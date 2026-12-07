@@ -15,7 +15,7 @@
 | D-08 | NB | What "reproducibility" means with an LLM | Open |
 | D-09 | NB | Parallel multi-device in v0.1? | Open |
 | D-10 | NB | Privacy of data sent to cloud LLMs | Open |
-| D-11 | B | iOS placeholders in the repo | Open |
+| D-11 | B | iOS placeholders in the repo | Closed → [ADR-0003](adr/0003-no-ios-placeholders.md) |
 | D-12 | B | Where the test target app lives | Open |
 | D-13 | NB | Test credential handling | Open |
 | D-14 | NB | Crash severity criteria | Open |
@@ -73,6 +73,7 @@
 ### D-11 — iOS placeholders
 **Problem:** the repo structure includes empty `ios/*.py` files.
 **Proposal:** do not create them (YAGNI). Extensibility is demonstrated by well-defined ports and by the `PlatformFactory`; iOS files are born when Phase 2 starts.
+**Outcome:** accepted — see [ADR-0003](adr/0003-no-ios-placeholders.md).
 
 ### D-12 — Test target app
 **Options:** (a) `fixtures/dummy-app/` in this repo (Gradle/Kotlin project); (b) separate repo; (c) use known-unstable open-source apps.
