@@ -33,4 +33,4 @@ Bombarda is a *dual-use* tool intended for **authorized QA and security testing*
 
 ## License
 
-To be defined (see decision D-03).
+Bombarda is licensed under the [Apache License 2.0](LICENSE). See [NOTICE](NOTICE) and [ADR-0002](docs/adr/0002-apache-2-0-license.md).
