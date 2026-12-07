@@ -71,6 +71,9 @@ All repository content is written in **English**: documentation, ADRs, code, com
 ### Merging
 - **Only the maintainer merges Pull Requests.** Authors open the PR and address review comments; they never merge it themselves.
 - A PR is merged only when all required checks pass and review comments are resolved.
+- Pull Requests are merged into `main` with **Squash and merge**: each PR becomes a single commit on `main`. Its header is the PR title, so the title must be a valid Conventional Commits header; its body lists the PR's commits.
+- Keep each PR to one logical change, since it becomes one commit on `main`. Small commits remain the unit of review inside the PR.
+- The source branch is deleted automatically after the merge.
 
 ## 6. Architecture rules
 
