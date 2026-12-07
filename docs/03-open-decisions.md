@@ -7,7 +7,7 @@
 |---|---|---|---|
 | D-01 | B | Configuration file format | Open |
 | D-02 | B | Pydantic in the Domain Layer? | Open |
-| D-03 | B | Open source license | Open |
+| D-03 | B | Open source license | Closed → [ADR-0002](adr/0002-apache-2-0-license.md) |
 | D-04 | NB | `.apks` / split APK support | Open |
 | D-05 | B | Semantics of `--blind` combined with `--maxima` | Open |
 | D-06 | NB | Default duration of the `light` profile | Open |
@@ -37,6 +37,7 @@
 **Options:** MIT, Apache-2.0, GPL-3.0/AGPL.
 **Considerations:** Apache-2.0 provides a patent clause and is compatible with androguard (Apache-2.0), uiautomator2 (MIT), LiteLLM (MIT). GPL would prevent integration into commercial tools (may or may not be desired).
 **Proposal:** Apache-2.0.
+**Outcome:** accepted — see [ADR-0002](adr/0002-apache-2-0-license.md).
 
 ### D-04 — `.apks` / split APK support
 **Problem:** `.apks` is `bundletool` output; moreover in `-p` mode, apps installed from the Play Store are often split APKs (`pm path` returns several files).
