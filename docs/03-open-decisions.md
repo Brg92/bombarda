@@ -1,0 +1,89 @@
+# Open Decisions
+
+> Questions that emerged from reading the specification: inconsistencies, ambiguities and choices not yet made.
+> Every closed decision becomes an ADR in [adr/](adr/). **B** = blocking for M1, **NB** = can wait.
+
+| ID | Priority | Topic | Status |
+|---|---|---|---|
+| D-01 | B | Configuration file format | Open |
+| D-02 | B | Pydantic in the Domain Layer? | Open |
+| D-03 | B | Open source license | Open |
+| D-04 | NB | `.apks` / split APK support | Open |
+| D-05 | B | Semantics of `--blind` combined with `--maxima` | Open |
+| D-06 | NB | Default duration of the `light` profile | Open |
+| D-07 | B | Async vs synchronous libraries | Open |
+| D-08 | NB | What "reproducibility" means with an LLM | Open |
+| D-09 | NB | Parallel multi-device in v0.1? | Open |
+| D-10 | NB | Privacy of data sent to cloud LLMs | Open |
+| D-11 | B | iOS placeholders in the repo | Open |
+| D-12 | B | Where the test target app lives | Open |
+| D-13 | NB | Test credential handling | Open |
+| D-14 | NB | Crash severity criteria | Open |
+| D-15 | NB | LLM input: UI tree only or screenshots too? | Open |
+
+---
+
+### D-01 — Configuration file format
+**Problem:** the specification says `--config` → default `~/.config/bombarda/config.toml`, but the repo includes `config.example.yaml` and the flag accepts "YAML/TOML".
+**Options:** (a) TOML only (stdlib `tomllib`, consistent with `pyproject.toml`); (b) YAML only (already in the stack for skills); (c) both.
+**Proposal:** (a) TOML for user configuration; YAML remains only for possible skill front-matter. Supporting two formats doubles tests and documentation.
+
+### D-02 — Pydantic in the Domain Layer?
+**Problem:** §4.A says "zero imports of external libraries" in the domain, but §4.C says the navigator returns "typed commands via Pydantic".
+**Options:** (a) domain with `dataclasses(frozen=True)` + its own validation; Pydantic only in adapters (LLM, config) that map to the domain; (b) allow Pydantic as the single exception in the domain.
+**Proposal:** (a). Keeps the Dependency Rule pure; the cost is an explicit mapping in the LLM adapter.
+
+### D-03 — License
+**Options:** MIT, Apache-2.0, GPL-3.0/AGPL.
+**Considerations:** Apache-2.0 provides a patent clause and is compatible with androguard (Apache-2.0), uiautomator2 (MIT), LiteLLM (MIT). GPL would prevent integration into commercial tools (may or may not be desired).
+**Proposal:** Apache-2.0.
+
+### D-04 — `.apks` / split APK support
+**Problem:** `.apks` is `bundletool` output; moreover in `-p` mode, apps installed from the Play Store are often split APKs (`pm path` returns several files).
+**Questions:** do we require `bundletool` (Java) as a dependency? Do we also support `.xapk`/`.apkm`?
+**Proposal:** v0.1 supports single `.apk` and splits via `adb install-multiple`; `.apks` via zip extraction of only the compatible splits. To be verified in spike S-02.
+
+### D-05 — `--blind` + `--maxima`
+**Problem:** table §3.A presents the three profiles as mutually exclusive, but conceptually they are **two independent axes**: *intensity* (light/maxima) and *LLM use* (yes/no). `--blind -m` (full 30-min chaos without LLM) looks like a legitimate use case.
+**Options:** (a) exclusive as per specification; (b) two orthogonal axes, `--blind` modifies the profile.
+**Proposal:** (b). To be confirmed before designing the Strategies.
+
+### D-06 — Default `light` duration
+**Problem:** "3–5 minutes" in the description, default `3` in the flag table.
+**Proposal:** fixed default of 3 minutes of bombardment + bootstrap/installation time not counted; "up to 5" if LLM exploration is still active? A precise rule is needed.
+
+### D-07 — Async vs synchronous libraries
+**Problem:** stack based on `asyncio`, but `adbutils`, `uiautomator2` and `androguard` are synchronous/blocking.
+**Options:** (a) adapters wrapping calls in `asyncio.to_thread`; (b) logcat via native async subprocess (`asyncio.create_subprocess_exec`); (c) drop asyncio and use threads.
+**Proposal:** (a)+(b): asynchronous ports, adapters delegating to threads; logcat as a true async stream. To be validated in spike S-01.
+
+### D-08 — Reproducibility with an LLM
+**Problem:** `--seed` makes deterministic chaos repeatable but not LLM responses.
+**Proposal:** distinguish *replay* (exact re-execution of the recorded command ring buffer, independent of the LLM) from *rerun* (new session with the same seed). The report exposes the replay. Consider a future `bombarda replay <report>` subcommand.
+
+### D-09 — Multi-device in v0.1
+**Proposal:** v0.1 supports one device per run (`--device`). The architecture (no singletons, injected `SessionContext`) stays ready for parallelism. Parallel → v0.2.
+
+### D-10 — Data privacy toward cloud LLMs
+**Problem:** UI trees and screenshots may contain real personal data (especially in `-p` mode with already authenticated sessions).
+**Questions:** explicit warning on first run with a cloud provider? Masking of emails/numbers/tokens in text before sending? A `--redact` flag?
+**Proposal:** heuristic redaction enabled by default with cloud models, can be disabled.
+
+### D-11 — iOS placeholders
+**Problem:** the repo structure includes empty `ios/*.py` files.
+**Proposal:** do not create them (YAGNI). Extensibility is demonstrated by well-defined ports and by the `PlatformFactory`; iOS files are born when Phase 2 starts.
+
+### D-12 — Test target app
+**Options:** (a) `fixtures/dummy-app/` in this repo (Gradle/Kotlin project); (b) separate repo; (c) use known-unstable open-source apps.
+**Proposal:** (a) to have e2e tests versioned together with the tool, with prebuilt APKs published as release assets for those without Android Studio.
+
+### D-13 — Test credentials
+**Questions:** plaintext in the TOML config (with 600 permissions)? Environment variables? System keyring (`secretstorage`)?
+**Proposal:** config + env override; never logged nor sent to the LLM (the LLM sees a `{{username}}` placeholder that the adapter substitutes at injection time).
+
+### D-14 — Crash severity
+**Initial proposal:** `CRITICAL` (native crash / crash at launch / data loss), `HIGH` (FATAL EXCEPTION on a user flow), `MEDIUM` (ANR, crash only via malformed Intent), `LOW` (non-fatal logged exceptions, StrictMode warnings). To be discussed.
+
+### D-15 — LLM input
+**Options:** text UI tree only (cheap, works with small local models) vs tree + screenshot (needed for Flutter/canvas/games, requires vision models).
+**Proposal:** text by default; screenshot as automatic fallback when the pruned tree is empty or uninformative and the model supports vision.

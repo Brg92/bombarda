@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+dist/
+build/
+*.egg-info/
+
+# Bombarda
+bombarda-reports/
+*.apk
+*.apks
+mapping.txt
+config.toml
+!config.example.toml
+
+# Editor / OS
+.idea/
+.vscode/
+.DS_Store

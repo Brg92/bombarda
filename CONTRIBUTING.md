@@ -1,0 +1,82 @@
+# Contributing to Bombarda
+
+Thanks for your interest in Bombarda. This document describes how work is organized, how to name branches and commits, and how changes are reviewed.
+
+> **Current phase: planning (Milestone 0).** No product code is accepted until the open decisions are closed. See [docs/01-work-plan.md](docs/01-work-plan.md).
+
+---
+
+## 1. Language
+
+All repository content is written in **English**: documentation, ADRs, code, comments, docstrings, commit messages, PR titles and descriptions, issues, CLI help and log output.
+
+## 2. Project documents
+
+| Document | Purpose |
+|---|---|
+| [docs/00-specification.md](docs/00-specification.md) | Master blueprint. Not edited directly: deviations are recorded as ADRs. |
+| [docs/01-work-plan.md](docs/01-work-plan.md) | Milestones, sequencing, Definition of Done. |
+| [docs/02-backlog.md](docs/02-backlog.md) | Tasks per milestone. Keep statuses current (☐ to do · ◐ in progress · ☑ done). |
+| [docs/03-open-decisions.md](docs/03-open-decisions.md) | Choices still to be made. |
+| [docs/04-risks.md](docs/04-risks.md) | Risk register. |
+| [docs/05-spikes.md](docs/05-spikes.md) | Time-boxed technical experiments. |
+| [docs/adr/](docs/adr/) | Architecture Decision Records. |
+
+### Recording a decision
+1. Copy [docs/adr/0000-template.md](docs/adr/0000-template.md) to the next number (`0002-short-title.md`).
+2. Fill in context, options, decision and consequences.
+3. Update the status of the matching `D-XX` entry in `docs/03-open-decisions.md`.
+
+## 3. Branches
+
+- Format: `<type>/<short-description>` — lowercase, words separated by hyphens, no spaces or underscores, ideally under 50 characters.
+- Optionally reference the backlog task: `feat/m2-3-cli-flags`.
+- Types: `feat`, `fix`, `docs`, `refactor`, `test`, `chore`, `ci`, `build`, `perf`, `style`.
+- Examples: `feat/intent-fuzzer`, `fix/logcat-pid-filter`, `docs/adr-0002-config-format`, `chore/ruff-setup`.
+- The description must be meaningful; rename the branch (`git branch -m <type>/<description>`) if its type or name no longer matches the work.
+- `main` is the default branch. Nobody commits directly to it.
+
+## 4. Commits — Conventional Commits 1.0.0
+
+```text
+<type>(<optional scope>): <description>
+
+<optional body: what and why, wrapped at 72 characters>
+
+<optional footer: Refs: M3-6 · Closes #12 · BREAKING CHANGE: ...>
+```
+
+- Description in the imperative mood, lowercase first letter, no trailing period, header ≤ 72 characters.
+- Scopes: `domain`, `application`, `cli`, `android`, `llm`, `reporting`, `skills`, `docs`, `adr`, …
+- Breaking changes: `feat(cli)!: …` and/or a `BREAKING CHANGE:` footer.
+- Examples:
+  - `docs(adr): add ADR-0002 on configuration format`
+  - `feat(android): stream logcat crashes into CrashEvent`
+  - `fix(sentinel): keep pid filter across app restarts`
+  - `chore: configure ruff and pytest`
+
+### Small, readable commits
+- Each commit does **one logical thing**, builds and passes tests on its own, and can be understood by a reviewer in isolation.
+- Keep refactors, formatting and behavior changes in separate commits.
+- Clean up history (squash fixups, reorder) before requesting review.
+
+## 5. Pull Requests
+
+- **Every milestone is delivered through Pull Requests.** No direct pushes to `main`.
+- **Large milestones are split into several PRs**, each a coherent, reviewable step — for example M3: `static_mapper` → `sentinel` → `intent_fuzzer` → blind run wiring. A PR should be readable in one sitting; if it grows too large, split it.
+- Title follows the commit header format: `feat(cli): add doctor subcommand`.
+- Description covers: what changes, why, how it was tested, the milestone and backlog tasks it covers, related ADRs, and the merge order of dependent PRs.
+
+## 6. Architecture rules
+
+- Clean Architecture + Hexagonal (Ports & Adapters) with a strict **Dependency Rule**: the `domain` package imports no external library and performs no I/O.
+- No global singletons: state lives in an injected `SessionContext`; all wiring happens in the Composition Root (`cli.py`).
+- No busy-waiting or arbitrary `sleep` loops: event- and stream-driven via `asyncio`.
+- No stringly-typed data: coordinates, payloads, intents and stacktraces are validated value objects.
+- Work in vertical slices ([ADR-0001](docs/adr/0001-clean-architecture-vertical-slices.md)).
+- Tooling: `uv`, `ruff`, `pytest`, type annotations everywhere.
+
+## 7. Safety and ethics
+
+- Bombarda is dual-use: only test apps you own or are explicitly authorized to test. See the disclaimer in the [README](README.md).
+- Never commit real credentials, API keys or personal data. Test credentials live in local configuration only.
