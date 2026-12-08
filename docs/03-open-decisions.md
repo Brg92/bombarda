@@ -8,18 +8,18 @@
 | D-01 | B | Configuration file format | Closed → [ADR-0006](adr/0006-toml-configuration.md) |
 | D-02 | B | Pydantic in the Domain Layer? | Closed → [ADR-0005](adr/0005-pure-domain-pydantic-in-adapters.md) |
 | D-03 | B | Open source license | Closed → [ADR-0002](adr/0002-apache-2-0-license.md) |
-| D-04 | NB | `.apks` / split APK support | Open |
+| D-04 | NB | `.apks` / split APK support | Closed → [ADR-0009](adr/0009-package-formats.md) |
 | D-05 | B | Semantics of `--blind` combined with `--maxima` | Closed → [ADR-0004](adr/0004-intensity-and-navigation-axes.md) |
-| D-06 | NB | Default duration of the `light` profile | Open |
+| D-06 | NB | Default duration of the `light` profile | Closed → [ADR-0010](adr/0010-session-duration.md) |
 | D-07 | B | Async vs synchronous libraries | Closed → [ADR-0008](adr/0008-async-core-thread-bridged-adapters.md) |
-| D-08 | NB | What "reproducibility" means with an LLM | Open |
-| D-09 | NB | Parallel multi-device in v0.1? | Open |
-| D-10 | NB | Privacy of data sent to cloud LLMs | Open |
+| D-08 | NB | What "reproducibility" means with an LLM | Closed → [ADR-0011](adr/0011-replay-and-rerun.md) |
+| D-09 | NB | Parallel multi-device in v0.1? | Closed → [ADR-0012](adr/0012-single-device-per-session.md) |
+| D-10 | NB | Privacy of data sent to cloud LLMs | Closed → [ADR-0013](adr/0013-redaction-for-cloud-llms.md) |
 | D-11 | B | iOS placeholders in the repo | Closed → [ADR-0003](adr/0003-no-ios-placeholders.md) |
 | D-12 | B | Where the test target app lives | Closed → [ADR-0007](adr/0007-test-target-app-in-repository.md) |
-| D-13 | NB | Test credential handling | Open |
-| D-14 | NB | Crash severity criteria | Open |
-| D-15 | NB | LLM input: UI tree only or screenshots too? | Open |
+| D-13 | NB | Test credential handling | Closed → [ADR-0014](adr/0014-test-credential-handling.md) |
+| D-14 | NB | Crash severity criteria | Closed → [ADR-0015](adr/0015-crash-severity-levels.md) |
+| D-15 | NB | LLM input: UI tree only or screenshots too? | Closed → [ADR-0016](adr/0016-llm-input-text-first.md) |
 
 ---
 
@@ -45,6 +45,7 @@
 **Problem:** `.apks` is `bundletool` output; moreover in `-p` mode, apps installed from the Play Store are often split APKs (`pm path` returns several files).
 **Questions:** do we require `bundletool` (Java) as a dependency? Do we also support `.xapk`/`.apkm`?
 **Proposal:** v0.1 supports single `.apk` and splits via `adb install-multiple`; `.apks` via zip extraction of only the compatible splits. To be verified in spike S-02.
+**Outcome:** accepted — see [ADR-0009](adr/0009-package-formats.md).
 
 ### D-05 — `--blind` + `--maxima`
 **Problem:** table §3.A presents the three profiles as mutually exclusive, but conceptually they are **two independent axes**: *intensity* (light/maxima) and *LLM use* (yes/no). `--blind -m` (full 30-min chaos without LLM) looks like a legitimate use case.
@@ -55,6 +56,7 @@
 ### D-06 — Default `light` duration
 **Problem:** "3–5 minutes" in the description, default `3` in the flag table.
 **Proposal:** fixed default of 3 minutes of bombardment + bootstrap/installation time not counted; "up to 5" if LLM exploration is still active? A precise rule is needed.
+**Outcome:** accepted — see [ADR-0010](adr/0010-session-duration.md).
 
 ### D-07 — Async vs synchronous libraries
 **Problem:** stack based on `asyncio`, but `adbutils`, `uiautomator2` and `androguard` are synchronous/blocking.
@@ -65,14 +67,17 @@
 ### D-08 — Reproducibility with an LLM
 **Problem:** `--seed` makes deterministic chaos repeatable but not LLM responses.
 **Proposal:** distinguish *replay* (exact re-execution of the recorded command ring buffer, independent of the LLM) from *rerun* (new session with the same seed). The report exposes the replay. Consider a future `bombarda replay <report>` subcommand.
+**Outcome:** accepted — see [ADR-0011](adr/0011-replay-and-rerun.md).
 
 ### D-09 — Multi-device in v0.1
 **Proposal:** v0.1 supports one device per run (`--device`). The architecture (no singletons, injected `SessionContext`) stays ready for parallelism. Parallel → v0.2.
+**Outcome:** accepted — see [ADR-0012](adr/0012-single-device-per-session.md).
 
 ### D-10 — Data privacy toward cloud LLMs
 **Problem:** UI trees and screenshots may contain real personal data (especially in `-p` mode with already authenticated sessions).
 **Questions:** explicit warning on first run with a cloud provider? Masking of emails/numbers/tokens in text before sending? A `--redact` flag?
 **Proposal:** heuristic redaction enabled by default with cloud models, can be disabled.
+**Outcome:** accepted — see [ADR-0013](adr/0013-redaction-for-cloud-llms.md).
 
 ### D-11 — iOS placeholders
 **Problem:** the repo structure includes empty `ios/*.py` files.
@@ -87,10 +92,13 @@
 ### D-13 — Test credentials
 **Questions:** plaintext in the TOML config (with 600 permissions)? Environment variables? System keyring (`secretstorage`)?
 **Proposal:** config + env override; never logged nor sent to the LLM (the LLM sees a `{{username}}` placeholder that the adapter substitutes at injection time).
+**Outcome:** accepted — see [ADR-0014](adr/0014-test-credential-handling.md).
 
 ### D-14 — Crash severity
 **Initial proposal:** `CRITICAL` (native crash / crash at launch / data loss), `HIGH` (FATAL EXCEPTION on a user flow), `MEDIUM` (ANR, crash only via malformed Intent), `LOW` (non-fatal logged exceptions, StrictMode warnings). To be discussed.
+**Outcome:** accepted — see [ADR-0015](adr/0015-crash-severity-levels.md).
 
 ### D-15 — LLM input
 **Options:** text UI tree only (cheap, works with small local models) vs tree + screenshot (needed for Flutter/canvas/games, requires vision models).
 **Proposal:** text by default; screenshot as automatic fallback when the pruned tree is empty or uninformative and the model supports vision.
+**Outcome:** accepted — see [ADR-0016](adr/0016-llm-input-text-first.md).
