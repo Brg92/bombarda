@@ -16,7 +16,7 @@ Spikes assigned to **M0** can change the architecture and must be completed to c
 | S-07 | UI tree quality: Views, Compose, Flutter, WebView | 1 d | M0 | — |
 | S-08 | Post-login emulator snapshots | 0.5 d | M5 | — |
 | S-09 | Local LLM: can a small model navigate? | 1 d | M0 | — |
-| S-10 | R8 retrace from CLI and Java prerequisites | 0.5 d | M6 | — |
+| S-10 | R8 retrace from CLI and Java prerequisites | 0.5 d | M2 | — |
 
 ---
 

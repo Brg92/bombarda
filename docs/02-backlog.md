@@ -32,6 +32,7 @@
 - ☐ **M2-7** Automatic headless emulator start if no device (1)
 - ☐ **M2-8** Composition Root: dependency assembly based on flags (0.5)
 - ☐ **M2-9** Spike S-02: split APK extraction and reinstall (0.5)
+- ☐ **M2-10** Spike S-10: R8 retrace and Java prerequisites, before `doctor` (M2-4) (0.5)
 
 ## M3 — Blind end-to-end
 - ☐ **M3-1** `static_mapper`: exported components, intent filters, deep links (1.5)
@@ -73,7 +74,6 @@
 - ☐ **M6-5** Forensic screenshots and logs at crash time (1)
 - ☐ **M6-6** `file_reporter` + HTML/MD templates (`--save`, `--out`) (1.5)
 - ☐ **M6-7** `--ci`: non-interactive mode and exit code (0.5)
-- ☐ **M6-8** Spike S-10: R8 retrace and Java prerequisites (0.5)
 
 ## M7 — Hardening & Release
 - ☐ **M7-1** App pinning / foreground watchdog (`--no-pin`) (1)
