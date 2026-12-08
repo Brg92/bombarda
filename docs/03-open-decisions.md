@@ -11,7 +11,7 @@
 | D-04 | NB | `.apks` / split APK support | Open |
 | D-05 | B | Semantics of `--blind` combined with `--maxima` | Closed → [ADR-0004](adr/0004-intensity-and-navigation-axes.md) |
 | D-06 | NB | Default duration of the `light` profile | Open |
-| D-07 | B | Async vs synchronous libraries | Open |
+| D-07 | B | Async vs synchronous libraries | Closed → [ADR-0008](adr/0008-async-core-thread-bridged-adapters.md) |
 | D-08 | NB | What "reproducibility" means with an LLM | Open |
 | D-09 | NB | Parallel multi-device in v0.1? | Open |
 | D-10 | NB | Privacy of data sent to cloud LLMs | Open |
@@ -60,6 +60,7 @@
 **Problem:** stack based on `asyncio`, but `adbutils`, `uiautomator2` and `androguard` are synchronous/blocking.
 **Options:** (a) adapters wrapping calls in `asyncio.to_thread`; (b) logcat via native async subprocess (`asyncio.create_subprocess_exec`); (c) drop asyncio and use threads.
 **Proposal:** (a)+(b): asynchronous ports, adapters delegating to threads; logcat as a true async stream. To be validated in spike S-01.
+**Outcome:** accepted — see [ADR-0008](adr/0008-async-core-thread-bridged-adapters.md).
 
 ### D-08 — Reproducibility with an LLM
 **Problem:** `--seed` makes deterministic chaos repeatable but not LLM responses.
