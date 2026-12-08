@@ -16,7 +16,7 @@ The work plan requires "CI active" as an M1 exit criterion without defining it. 
 No CI runs during M0; the pipeline below starts with M1 on GitHub Actions, and emulator end-to-end tests start with M3 as a non-blocking nightly and on-demand job.
 
 **Required on every PR (from M1):**
-- governance: PR title is a valid Conventional Commits header; no AI attribution in PR text, commit messages or branch names, and no `CLAUDE.md` / `.claude/` tracked; `docs/00-specification.md` unchanged;
+- governance: PR title is a valid Conventional Commits header; no AI attribution in PR text, commit messages or branch names, and no local-only assistant configuration files tracked; `docs/00-specification.md` unchanged;
 - `ruff check` and `ruff format --check`;
 - `pyright` in strict mode;
 - `pytest` with the coverage thresholds of ADR-0019 (domain ≥ 90%, overall ≥ 80%, diff coverage ≥ 80% via `diff-cover` against `main`);
