@@ -1,0 +1,91 @@
+# Dummy app — crash catalog
+
+The test target app (see [ADR-0007](../../docs/adr/0007-test-target-app-in-repository.md)) is an Android app built to crash in known ways. This catalog is its specification and the oracle for end-to-end tests: every entry has a stable ID, and tests assert that Bombarda detects it.
+
+**IDs are permanent.** Never renumber or reuse an ID; retire an entry by marking it *Removed*.
+
+## App requirements
+
+| Item | Value |
+|---|---|
+| Language | Kotlin |
+| `minSdk` / `targetSdk` | 26 / 35 (explicit `android:exported` on every component; `ApplicationExitInfo` available on API 30+ for spike S-03) |
+| UI stacks | Views (XML), Jetpack Compose, WebView, one custom `Canvas` screen |
+| Flutter | Not in v0.1 (keeps the Gradle build light); ID `FLT-01` is reserved |
+| Login | Fixed test credentials, stored only in the app's test configuration; deep screens are behind login |
+| Build variants | `debug`, and `release` obfuscated with R8 producing `mapping.txt` |
+| Native code | One JNI library for `NAT-01` |
+
+Severity values follow [ADR-0015](../../docs/adr/0015-crash-severity-levels.md). "M" is the milestone whose exit criterion depends on detecting the entry.
+
+## Crashes
+
+### Intent and deep link surface (M3)
+
+| ID | Where | Trigger | Expected | Severity | Found by |
+|---|---|---|---|---|---|
+| INT-01 | Exported Activity | Missing String extra | `NullPointerException` | MEDIUM | `intent_fuzzer` |
+| INT-02 | Exported Activity | Extra of the wrong type | `ClassCastException` | MEDIUM | `intent_fuzzer` |
+| INT-03 | Exported Activity | Malformed Parcelable extra | `BadParcelableException` | MEDIUM | `intent_fuzzer` |
+| INT-04 | Exported Service | Null Intent or missing action | `NullPointerException` | MEDIUM | `intent_fuzzer` |
+| DL-01 | Deep link `dummy://item/{id}` | Non-numeric `id` | `NumberFormatException` | MEDIUM | `intent_fuzzer` |
+| DL-02 | Deep link | Missing path segment | `IndexOutOfBoundsException` | MEDIUM | `intent_fuzzer` |
+
+### Process-level signals (M3)
+
+| ID | Where | Trigger | Expected | Severity | Found by |
+|---|---|---|---|---|---|
+| ANR-01 | Button | Blocks the main thread for 10 s | ANR | MEDIUM | `sentinel` |
+| NAT-01 | Button (JNI) | Native null dereference | `SIGSEGV`, tombstone | CRITICAL | `sentinel` (data source per S-03) |
+| LOW-01 | App start | Exception caught and logged | Non-fatal logged exception | LOW | `sentinel` |
+| LOW-02 | App start | Disk read on the main thread | StrictMode violation | LOW | `sentinel` |
+
+### Deterministic UI chaos (M4)
+
+| ID | Where | Trigger | Expected | Severity | Found by |
+|---|---|---|---|---|---|
+| FORM-01 | Amount form | `abc`, `1,5`, empty string | `NumberFormatException` | HIGH | UI chaos |
+| FORM-02 | Date form | Malformed date | `DateTimeParseException` | HIGH | UI chaos |
+| FORM-03 | Search field | 10,000 characters hitting a catastrophic regex | ANR | MEDIUM | UI chaos |
+| RACE-01 | "Pay" button | Double tap | `IllegalStateException` | HIGH | `concurrency_hammer` |
+| RACE-02 | Navigation | Rapid back + tap | `IllegalArgumentException` (unknown destination) | HIGH | `concurrency_hammer` |
+| WIN-01 | Screen with a delayed action | Tap an async action, then Back before it completes | `WindowManager$BadTokenException` (dialog on a finished Activity) | HIGH | `concurrency_hammer` |
+| LIFE-01 | Fragment | Rotation during an async operation | `IllegalStateException` (fragment not attached) | HIGH | `lifecycle_thrasher` |
+| LIFE-02 | Stateful screen | Background, process kill, resume | `NullPointerException` on lost state | HIGH | `lifecycle_thrasher` |
+| PERM-01 | Location screen | Runtime permission revoked | `SecurityException` | HIGH | `lifecycle_thrasher` |
+| NET-01 | List loading | Network cut during fetch | Unhandled `UnknownHostException` | HIGH | `lifecycle_thrasher` |
+| SER-01 | List / detail | Network cut makes the screen load a bundled cached JSON with `null` in a non-nullable field | `NullPointerException` / `JsonDataException` during deserialization | HIGH | `lifecycle_thrasher` |
+| COMP-01 | Compose list | Fast filter and scroll | `IndexOutOfBoundsException` | HIGH | UI chaos on Compose |
+
+### LLM navigation (M5)
+
+| ID | Where | Trigger | Expected | Severity | Found by |
+|---|---|---|---|---|---|
+| AUTH-01 | Profile, behind login | Save with an empty field | `NullPointerException` | HIGH | LLM navigation |
+| WEB-01 | WebView with JS bridge | Malformed input to a `@JavascriptInterface` method | Exception in the bridge | HIGH | WebView skill |
+| OPQ-01 | Custom `Canvas` screen (signature pad) | Tap in a specific region of the canvas | `IllegalArgumentException` | HIGH | Screenshot fallback ([ADR-0016](../../docs/adr/0016-llm-input-text-first.md)); may also be hit by random taps in M4 |
+| BOOT-01 | Deep settings screen | Saving a setting makes every launch crash | Crash loop | CRITICAL | LLM navigation + `RECOVERING` |
+
+### Forensics (M6)
+
+| ID | Where | Trigger | Expected | Severity | Found by |
+|---|---|---|---|---|---|
+| R8-01 | `release` build | Same trigger as INT-01 | Obfuscated stack trace, deobfuscated to source file and line | MEDIUM | retrace with `--mapping` |
+
+## Precision controls
+
+Screens that look like the crash sites above but are written defensively. They **must not** appear in a report; any finding on them is a false positive.
+
+| ID | Mirrors | Defensive behavior |
+|---|---|---|
+| CTRL-01 | INT-01, INT-02 | Exported Activity that validates extras and shows an error |
+| CTRL-02 | FORM-01, FORM-02 | Form that validates input and shows field errors |
+| CTRL-03 | RACE-01 | Button disabled while its action runs |
+| CTRL-04 | LIFE-01, LIFE-02 | Screen using `ViewModel` and `SavedStateHandle` |
+
+## End-to-end test notes
+
+- Each test starts from a clean app state (`adb shell pm clear` on the dummy package).
+- `BOOT-01` corrupts persisted state on purpose: run it last, or always follow it with `pm clear`, so it cannot contaminate other scenarios.
+- `NAT-01` depends on the crash data sources confirmed by spike S-03 on non-root devices.
+- The exit criteria of M3–M6 refer to the IDs in this catalog.
