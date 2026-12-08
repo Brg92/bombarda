@@ -21,6 +21,7 @@
 | D-14 | NB | Crash severity criteria | Closed → [ADR-0015](adr/0015-crash-severity-levels.md) |
 | D-15 | NB | LLM input: UI tree only or screenshots too? | Closed → [ADR-0016](adr/0016-llm-input-text-first.md) |
 | D-16 | NB | CI pipeline: checks and phasing | Closed → [ADR-0017](adr/0017-ci-pipeline.md) |
+| D-17 | NB | Default LLM model | Closed → [ADR-0018](adr/0018-no-default-llm.md) |
 
 ---
 
@@ -108,3 +109,9 @@
 **Problem:** the work plan only says "CI (GitHub Actions or equivalent)" in M1. Which checks run, when they start and which ones block a merge is not defined.
 **Proposal:** no CI during M0 (documents only); the full pipeline starts with M1; end-to-end tests on an emulator from M3, nightly or on demand.
 **Outcome:** accepted — see [ADR-0017](adr/0017-ci-pipeline.md).
+
+### D-17 — Default LLM model
+**Problem:** the specification makes Bombarda LLM-agnostic (`--model` in LiteLLM format, from config or environment) but defines no default model.
+**Options:** (a) no implicit default; (b) a local default (Ollama); (c) a cheap cloud default.
+**Proposal:** (a), with a recommended model documented after spike S-09.
+**Outcome:** accepted — see [ADR-0018](adr/0018-no-default-llm.md).
