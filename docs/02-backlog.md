@@ -15,7 +15,7 @@
 ## M1 — Skeleton & minimal Domain
 - ☐ **M1-1** Initialize repo: `pyproject.toml` (uv), ruff, pytest, pre-commit (0.5)
 - ☐ **M1-2** CI: lint + tests on push (0.5)
-- ☐ **M1-3** Domain: value objects (`Coordinates`, `PackageName`, `IntentSpec`, `StackTrace`…) (1)
+- ☐ **M1-3** Domain: value objects (`Coordinates`, `PackageName`, `IntentSpec`, `StackTrace`, `Secret`…) (1)
 - ☐ **M1-4** Domain: entities `UINode`, `AppMetadata`, `CrashEvent`, `ActionCommand` + subtypes (1)
 - ☐ **M1-5** Domain: events and `SessionContext` (0.5)
 - ☐ **M1-6** Domain: minimal ports `DeviceDriver`, `CrashSentinel`, `StaticAnalyzer` (0.5)
@@ -60,7 +60,7 @@
 - ☐ **M5-4** Writing the 4 skills (1.5)
 - ☐ **M5-5** `INFILTRATING` / `EXPLORING` states, `Light` / `Maxima` strategies (1.5)
 - ☐ **M5-6** Test credentials with placeholders (never sent to the LLM) (0.5)
-- ☐ **M5-7** Token budget, cost estimate, personal data redaction (1)
+- ☐ **M5-7** Token budget, cost estimate, personal data redaction with `--no-redact` and first-run warning ([ADR-0013](adr/0013-redaction-for-cloud-llms.md)) (1)
 
 ## M6 — Forensics & Report
 - ☐ **M6-1** Chain of Responsibility pipeline (1)
@@ -79,3 +79,10 @@
 - ☐ **M7-5** `--wipe` (0.5)
 - ☐ **M7-6** Complete README, CONTRIBUTING, examples (1)
 - ☐ **M7-7** `pipx` / `uv tool` packaging, `v0.1.0` release (0.5)
+
+## Later (v0.2 candidates)
+> Not scheduled. Recorded by the M0 decisions so they are not lost.
+- ☐ **V2-1** `bombarda replay <report>`: re-execute the recorded commands of a report ([ADR-0011](adr/0011-replay-and-rerun.md))
+- ☐ **V2-2** Parallel multi-device sessions ([ADR-0012](adr/0012-single-device-per-session.md))
+- ☐ **V2-3** `--fail-on <level>` severity threshold for `--ci` ([ADR-0015](adr/0015-crash-severity-levels.md))
+- ☐ **V2-4** System keyring as a credential source ([ADR-0014](adr/0014-test-credential-handling.md))
