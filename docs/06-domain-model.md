@@ -279,7 +279,9 @@ Normalization is a pure domain function, `signature_of(event, app_namespaces) ->
 6. ANR: main-thread frames of the application. Without a trace, the error type alone (`MINIMAL`).
 7. StrictMode: violation type plus application frames.
 
-Two occurrences are the same crash when their digests are equal.
+A crash with no stack, known only from a system record ([§3.5](#35-commandringbuffer-crashevent-and-crashgroup)), is signed with the event's `error_type` and no frames (`MINIMAL`).
+
+Two occurrences are the same crash when their digests are equal. One exception keeps a single bug from appearing twice: a group made only of stackless occurrences is merged into a traced group of the same kind and error type when, and only when, their occurrences match in time. The time window is set with deduplication (M3-5).
 
 ---
 
@@ -545,6 +547,10 @@ class CommandRingBuffer:
 Crashes are detected asynchronously, sometimes seconds late (ANR, system reports), so more commands may have run in between. The history attached to a crash is `until(crash.occurred_at)`, not the whole buffer. Chaos vectors send commands through a single executor, one at a time, so the history has one order.
 
 ```python
+class CrashSource(Enum):
+    LOG_STREAM = "log_stream"      # the report of the crash itself was read
+    SYSTEM_EVENT = "system_event"  # known only from what the system registered
+
 @dataclass(frozen=True)
 class CrashEvent:                  # what the sentinel observed, with no interpretation
     id: str                        # non-empty, unique within a session
@@ -555,7 +561,8 @@ class CrashEvent:                  # what the sentinel observed, with no interpr
     occurred_at: datetime
     error_type: str                # exception class, signal, ANR reason category or violation name;
                                    # never carries dynamic values
-    stack: StackTrace | None       # required for JAVA
+    source: CrashSource
+    stack: StackTrace | None       # required for JAVA, optional when source is SYSTEM_EVENT
     raw_report: str                # opaque excerpt for forensics, already masked
 
 class TriggerClass(Enum):
@@ -585,6 +592,8 @@ class CrashGroup:                  # one finding in the report
 ```
 
 Deduplication **groups** occurrences instead of discarding them, because a later occurrence can raise the severity.
+
+An app that floods the log can lose its own crash report while the system still registers the crash (S-01). Such a crash is reported with source `SYSTEM_EVENT` and may have no stack.
 
 **Severity rules** ([ADR-0020](adr/0020-crash-classification-rules.md); pure function `classify(kind, facts) -> Severity`, first match wins):
 
@@ -673,6 +682,12 @@ class CrashDetected(DomainEvent):
     crash: CrashEvent
 
 @dataclass(frozen=True)
+class CrashStreamGap(DomainEvent): # the crash capture was interrupted and has resumed
+    start: datetime                # last data read before the interruption
+    end: datetime                  # >= start; first data read after it
+    reconciled: int                # >= 0; crashes of the interval recovered from system records
+
+@dataclass(frozen=True)
 class AppRestarted(DomainEvent):
     reason: RestartReason
     attempt: int                   # >= 1, consecutive restarts
@@ -728,7 +743,9 @@ class CrashSentinel(ABC):
     # returns only once capture is active, so no crash caused afterwards can be missed
 ```
 
-Contract of `CrashWatch.events()`: each crash is yielded **once**, even when several data sources report it; it keeps working across app restarts; process deaths requested by a command are not yielded; no yielded event contains a configured secret value; `DeviceUnavailable` is raised if the capture is lost.
+Contract of `CrashWatch.events()`: each crash is yielded **once**, even when several data sources report it; it keeps working across app restarts; process deaths requested by a command are not yielded; no yielded event contains a configured secret value; `DeviceUnavailable` is raised if the capture is lost and cannot be resumed.
+
+The end of the underlying log stream is not a loss (S-01): the watch resumes from the last data read, de-duplicates, and reconciles the interval with the system records. It reports each such gap, with its start, end and reconciled count, to the application, which publishes `CrashStreamGap`; how the watch hands the gap over is fixed with the M3 sentinel (M3-4). A crash known only from a system record is yielded with source `SYSTEM_EVENT`, also outside a gap.
 
 M1 declares these ports; the Android implementations arrive in M2 (driver) and M3 (analyzer, sentinel).
 
@@ -831,6 +848,7 @@ classDiagram
     }
     class CrashEvent {
         +CrashKind kind
+        +CrashSource source
         +datetime occurred_at
     }
     class StackTrace
@@ -997,6 +1015,8 @@ None of these spikes has an outcome yet ([05-spikes.md](05-spikes.md)). Each row
 | I-11 | Specification §5 | The static mapper builds an initial `NavigationGraph`, but observed screens are identified by a hash that does not exist before launch | Two node types (`DeclaredDestination`, `StateHash`) |
 | I-12 | Specification §4.B | The forensic chain starts with deduplication and ends with severity; discarding duplicates would lose the occurrence that raises severity | Deduplication groups occurrences |
 | I-13 | Specification §7 | `state_hasher` is placed in the Android `ui_adapter`, although it works on the platform-neutral `UINode` | A domain function (Q-9) |
+| I-14 | S-01 vs §3.5 | A Java crash required a stack, but under log flood it is known only from the system record | `CrashEvent.source`; the stack is optional for `SYSTEM_EVENT`; stackless groups merge as in §2.5 |
+| I-15 | S-01 vs §4 and §5.1 | A gap in the crash stream must be recorded, but no event or contract could express it | `CrashStreamGap` event and the `CrashWatch` contract in §5.1 |
 
 ### 9.2 Decisions on the open questions
 
