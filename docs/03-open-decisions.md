@@ -9,7 +9,7 @@
 | D-02 | B | Pydantic in the Domain Layer? | Open |
 | D-03 | B | Open source license | Closed → [ADR-0002](adr/0002-apache-2-0-license.md) |
 | D-04 | NB | `.apks` / split APK support | Open |
-| D-05 | B | Semantics of `--blind` combined with `--maxima` | Open |
+| D-05 | B | Semantics of `--blind` combined with `--maxima` | Closed → [ADR-0004](adr/0004-intensity-and-navigation-axes.md) |
 | D-06 | NB | Default duration of the `light` profile | Open |
 | D-07 | B | Async vs synchronous libraries | Open |
 | D-08 | NB | What "reproducibility" means with an LLM | Open |
@@ -48,6 +48,7 @@
 **Problem:** table §3.A presents the three profiles as mutually exclusive, but conceptually they are **two independent axes**: *intensity* (light/maxima) and *LLM use* (yes/no). `--blind -m` (full 30-min chaos without LLM) looks like a legitimate use case.
 **Options:** (a) exclusive as per specification; (b) two orthogonal axes, `--blind` modifies the profile.
 **Proposal:** (b). To be confirmed before designing the Strategies.
+**Outcome:** accepted — see [ADR-0004](adr/0004-intensity-and-navigation-axes.md).
 
 ### D-06 — Default `light` duration
 **Problem:** "3–5 minutes" in the description, default `3` in the flag table.
