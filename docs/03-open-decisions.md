@@ -12,7 +12,7 @@
 | D-05 | B | Semantics of `--blind` combined with `--maxima` | Closed → [ADR-0004](adr/0004-intensity-and-navigation-axes.md) |
 | D-06 | NB | Default duration of the `light` profile | Closed → [ADR-0010](adr/0010-session-duration.md) |
 | D-07 | B | Async vs synchronous libraries | Closed → [ADR-0008](adr/0008-async-core-thread-bridged-adapters.md) |
-| D-08 | NB | What "reproducibility" means with an LLM | Open |
+| D-08 | NB | What "reproducibility" means with an LLM | Closed → [ADR-0011](adr/0011-replay-and-rerun.md) |
 | D-09 | NB | Parallel multi-device in v0.1? | Open |
 | D-10 | NB | Privacy of data sent to cloud LLMs | Open |
 | D-11 | B | iOS placeholders in the repo | Closed → [ADR-0003](adr/0003-no-ios-placeholders.md) |
@@ -67,6 +67,7 @@
 ### D-08 — Reproducibility with an LLM
 **Problem:** `--seed` makes deterministic chaos repeatable but not LLM responses.
 **Proposal:** distinguish *replay* (exact re-execution of the recorded command ring buffer, independent of the LLM) from *rerun* (new session with the same seed). The report exposes the replay. Consider a future `bombarda replay <report>` subcommand.
+**Outcome:** accepted — see [ADR-0011](adr/0011-replay-and-rerun.md).
 
 ### D-09 — Multi-device in v0.1
 **Proposal:** v0.1 supports one device per run (`--device`). The architecture (no singletons, injected `SessionContext`) stays ready for parallelism. Parallel → v0.2.
