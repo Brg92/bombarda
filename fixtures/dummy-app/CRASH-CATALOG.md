@@ -16,7 +16,7 @@ The test target app (see [ADR-0007](../../docs/adr/0007-test-target-app-in-repos
 | Build variants | `debug`, and `release` obfuscated with R8 producing `mapping.txt` |
 | Native code | One JNI library for `NAT-01` |
 
-Severity values follow [ADR-0015](../../docs/adr/0015-crash-severity-levels.md). "M" is the milestone whose exit criterion depends on detecting the entry.
+Severity values follow [ADR-0015](../../docs/adr/0015-crash-severity-levels.md). Each section title names the milestone whose exit criterion depends on detecting its entries.
 
 ## Crashes
 
