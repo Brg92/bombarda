@@ -23,6 +23,7 @@
 | D-16 | B | CI pipeline: checks and phasing | Closed → [ADR-0017](adr/0017-ci-pipeline.md) |
 | D-17 | NB | Default LLM model | Closed → [ADR-0018](adr/0018-no-default-llm.md) |
 | D-18 | B | Testing strategy and coverage thresholds | Closed → [ADR-0019](adr/0019-testing-strategy.md) |
+| D-19 | NB | Scope of `--polite` | Closed → [ADR-0023](adr/0023-polite-best-effort.md) |
 | D-20 | NB | Crash classification rules | Closed → [ADR-0020](adr/0020-crash-classification-rules.md) |
 | D-21 | NB | Masking known secrets in captured data | Closed → [ADR-0021](adr/0021-masking-known-secrets.md) |
 | D-22 | NB | Chaos vectors per intensity profile | Closed → [ADR-0022](adr/0022-chaos-vectors-per-intensity.md) |
@@ -124,6 +125,12 @@
 **Problem:** the work plan defines only a domain coverage threshold (≥ 90% at the end of M1). Test types per layer, overall thresholds and local tooling are not defined.
 **Proposal:** test types per layer (property-based, fakes, contract, golden, snapshot, end-to-end), coverage thresholds on domain, overall and new code, pre-commit hooks, regression test per fix.
 **Outcome:** accepted — see [ADR-0019](adr/0019-testing-strategy.md).
+
+### D-19 — Scope of `--polite`
+**Problem:** specification §8 requires a built-in anti-DoS mechanism. Spike S-06 showed that on a non-root device a proxy can pace new connections per host but cannot limit requests, and some clients ignore the system proxy.
+**Options:** (a) best effort: delay-only CONNECT proxy, full coverage with `-http-proxy` on emulators started by Bombarda, pacing of Bombarda's own actions, safe teardown; (b) pace Bombarda's own actions only; (c) drop `--polite` from v0.1.
+**Proposal:** (a).
+**Outcome:** accepted — see [ADR-0023](adr/0023-polite-best-effort.md).
 
 ### D-20 — Crash classification rules
 **Problem:** the severity criteria of ADR-0015 do not define "startup" or "crash loop", list a narrower user flow than the crash catalog expects, and give no order when several criteria match.
