@@ -1,20 +1,22 @@
-# Technical Spikes (Milestone 0)
+# Technical Spikes
 
 > Short, time-boxed experiments to reduce uncertainty **before** writing product code.
 > They are run with manual `adb` commands or throwaway scripts outside the repo. Record the outcome below.
 
-| ID | Question | Timebox | Outcome |
-|---|---|---|---|
-| S-01 | Reliable asynchronous logcat stream? | 0.5 d | — |
-| S-02 | Extracting and reinstalling split APKs | 0.5 d | — |
-| S-03 | Crash detection on **non-root** devices | 1 d | — |
-| S-04 | App pinning via adb without user interaction | 0.5 d | — |
-| S-05 | Cutting the network without losing the adb connection | 0.5 d | — |
-| S-06 | Feasibility of `--polite` (rate-limiting) | 1 d | — |
-| S-07 | UI tree quality: Views, Compose, Flutter, WebView | 1 d | — |
-| S-08 | Post-login emulator snapshots | 0.5 d | — |
-| S-09 | Local LLM: can a small model navigate? | 1 d | — |
-| S-10 | R8 retrace from CLI and Java prerequisites | 0.5 d | — |
+Spikes assigned to **M0** can change the architecture and must be completed to close Milestone 0. The others run at the start of the milestone that needs them.
+
+| ID | Question | Timebox | Milestone | Outcome |
+|---|---|---|---|---|
+| S-01 | Reliable asynchronous logcat stream? | 0.5 d | M0 | — |
+| S-02 | Extracting and reinstalling split APKs | 0.5 d | M2 | — |
+| S-03 | Crash detection on **non-root** devices | 1 d | M0 | — |
+| S-04 | App pinning via adb without user interaction | 0.5 d | M7 | — |
+| S-05 | Cutting the network without losing the adb connection | 0.5 d | M4 | — |
+| S-06 | Feasibility of `--polite` (rate-limiting) | 1 d | M0 | — |
+| S-07 | UI tree quality: Views, Compose, Flutter, WebView | 1 d | M0 | — |
+| S-08 | Post-login emulator snapshots | 0.5 d | M5 | — |
+| S-09 | Local LLM: can a small model navigate? | 1 d | M0 | — |
+| S-10 | R8 retrace from CLI and Java prerequisites | 0.5 d | M6 | — |
 
 ---
 
