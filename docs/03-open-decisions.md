@@ -8,7 +8,7 @@
 | D-01 | B | Configuration file format | Closed → [ADR-0006](adr/0006-toml-configuration.md) |
 | D-02 | B | Pydantic in the Domain Layer? | Closed → [ADR-0005](adr/0005-pure-domain-pydantic-in-adapters.md) |
 | D-03 | B | Open source license | Closed → [ADR-0002](adr/0002-apache-2-0-license.md) |
-| D-04 | NB | `.apks` / split APK support | Open |
+| D-04 | NB | `.apks` / split APK support | Closed → [ADR-0009](adr/0009-package-formats.md) |
 | D-05 | B | Semantics of `--blind` combined with `--maxima` | Closed → [ADR-0004](adr/0004-intensity-and-navigation-axes.md) |
 | D-06 | NB | Default duration of the `light` profile | Open |
 | D-07 | B | Async vs synchronous libraries | Closed → [ADR-0008](adr/0008-async-core-thread-bridged-adapters.md) |
@@ -45,6 +45,7 @@
 **Problem:** `.apks` is `bundletool` output; moreover in `-p` mode, apps installed from the Play Store are often split APKs (`pm path` returns several files).
 **Questions:** do we require `bundletool` (Java) as a dependency? Do we also support `.xapk`/`.apkm`?
 **Proposal:** v0.1 supports single `.apk` and splits via `adb install-multiple`; `.apks` via zip extraction of only the compatible splits. To be verified in spike S-02.
+**Outcome:** accepted — see [ADR-0009](adr/0009-package-formats.md).
 
 ### D-05 — `--blind` + `--maxima`
 **Problem:** table §3.A presents the three profiles as mutually exclusive, but conceptually they are **two independent axes**: *intensity* (light/maxima) and *LLM use* (yes/no). `--blind -m` (full 30-min chaos without LLM) looks like a legitimate use case.
