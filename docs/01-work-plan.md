@@ -70,7 +70,7 @@ M0 ─► M1 ─► M2 ─► M3 ─┬─► M4 ─► M5 ─┐
 
 ### M3 — Blind end-to-end
 - `static_mapper`: exported components, intent filters, deep links, stack detection (Flutter/RN/Compose/WebView).
-- `sentinel`: logcat stream → `CrashEvent` (FATAL EXCEPTION, ANR, native crash), basic deduplication.
+- `sentinel`: logcat stream → `CrashEvent` (FATAL EXCEPTION, ANR, native crash, plus non-fatal logged exceptions and StrictMode violations as LOW per [ADR-0015](adr/0015-crash-severity-levels.md)), basic deduplication.
 - `intent_fuzzer`: deterministic generation with `--seed`.
 - Command ring buffer.
 - `--blind` navigation mode combined with the `light` / `maxima` intensity profiles ([ADR-0004](adr/0004-intensity-and-navigation-axes.md)) + reduced FSM (`BOOTSTRAP → STRESSING → RECOVERING → TEARDOWN`).
