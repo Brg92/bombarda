@@ -2,6 +2,7 @@
 
 > Status: **draft** (backlog task M0-4). Design only: the code blocks are pseudocode with Python syntax, not product code.
 > Names, fields and signatures can change when the architecture spikes are done (see [§8](#8-pending-spike-outcomes)) and when vertical slices arrive ([ADR-0001](adr/0001-clean-architecture-vertical-slices.md)).
+> The decisions taken on the open questions of the first draft are listed in [§9.2](#92-decisions-on-the-open-questions).
 
 References: [Specification §4](00-specification.md) · [ADRs](adr/) · [Backlog](02-backlog.md) · [Spikes](05-spikes.md) · [Crash catalog](../fixtures/dummy-app/CRASH-CATALOG.md)
 
@@ -38,11 +39,11 @@ A crash of the target app is **data**, never an exception.
 
 | Milestone | Elements |
 |---|---|
-| M1 | value objects, `AppMetadata`, `UINode`, `CrashEvent`, `ActionCommand`, events, `SessionContext`, `DeviceDriver`, `CrashSentinel`, `StaticAnalyzer` |
+| M1 | value objects, `mask_secrets`, `AppMetadata`, `UINode`, `CrashEvent`, `ActionCommand`, events, `SessionContext`, `DeviceDriver`, `CrashSentinel`, `StaticAnalyzer` |
 | M2 | `PlatformFactory` |
 | M3 | `CrashSignature`, `CrashGroup`, `CommandRingBuffer` |
-| M4 | `UIAdapter`, `ScreenState`, `StateHash`, `NavigationGraph` |
-| M5 | `NavigatorPort`, secret placeholders in text input |
+| M4 | `UIAdapter`, `ScreenState`, `StateHash`, `NavigationGraph`, `NavigatorPort` with random exploration |
+| M5 | LLM implementation of `NavigatorPort`, secret placeholders in text input |
 | M6 | severity classification, deobfuscated stack traces |
 
 ---
@@ -99,11 +100,12 @@ class NavigationMode(Enum):        # ADR-0004
 class ChaosVector(Enum):
     INPUT_FUZZING = "input_fuzzing"
     ROTATION = "rotation"
-    INTENT_FUZZING = "intent_fuzzing"
-    CONCURRENCY = "concurrency"
+    INTENT_FUZZING_SAFE = "intent_fuzzing_safe"    # non-destructive
+    INTENT_FUZZING_FULL = "intent_fuzzing_full"
     NETWORK = "network"
     PERMISSIONS = "permissions"
-    PROCESS_LIFECYCLE = "process_lifecycle"
+    PROCESS_KILL = "process_kill"
+    CONCURRENCY = "concurrency"
 
 @dataclass(frozen=True)
 class SessionConfig:
@@ -111,11 +113,16 @@ class SessionConfig:
     navigation: NavigationMode
     active_duration: timedelta     # > 0; setup and teardown excluded (ADR-0010)
     seed: Seed
-    history_size: int              # >= 1; capacity of the command ring buffer (ADR-0011)
+    history_size: int = 100        # >= 1; capacity of the command ring buffer (ADR-0011)
     model: str | None = None       # required (non-empty) when navigation is LLM (ADR-0018)
 ```
 
-Proposed vector sets (see open question Q-5): `LIGHT` = input fuzzing, rotation, intent fuzzing; `MAXIMA` = all.
+Vector sets ([ADR-0022](adr/0022-chaos-vectors-per-intensity.md)):
+
+- `LIGHT`: `INPUT_FUZZING`, `ROTATION`, `INTENT_FUZZING_SAFE`;
+- `MAXIMA`: those of `LIGHT` plus `NETWORK`, `PERMISSIONS`, `PROCESS_KILL`, `CONCURRENCY`, `INTENT_FUZZING_FULL`.
+
+Where the non-destructive set ends is defined with `intent_fuzzer` (M3-6).
 
 ### 2.2 Secrets and text input
 
@@ -126,7 +133,7 @@ Proposed vector sets (see open question Q-5): `LIGHT` = input fuzzing, rotation,
 class Secret:                      # NOT a dataclass: asdict() and fields() would expose the value
     __slots__ = ("_value",)
     def __init__(self, value: str) -> None: ...     # non-empty
-    def reveal(self) -> str: ...                    # called only by the DeviceDriver adapter
+    def reveal(self) -> str: ...                    # only for typing (DeviceDriver) and mask_secrets
     def __str__(self) -> str: ...                   # "***"
     def __repr__(self) -> str: ...                  # "***"
     def __format__(self, spec: str) -> str: ...     # "***"
@@ -144,7 +151,15 @@ class TextTemplate:
     # structured, never parsed from a string: a fuzz payload containing "{{password}}" stays literal text
 ```
 
-Typed values can reappear in the UI tree, screenshots and logs. A pure function `mask_secrets(text, secrets) -> str` is proposed so that every captured text is masked before it is stored or sent (see I-6 and Q-4).
+Typed values can reappear in the UI tree, screenshots and logs ([ADR-0021](adr/0021-masking-known-secrets.md)):
+
+```python
+def mask_secrets(text: str, secrets: Mapping[Placeholder, Secret]) -> str: ...
+    # replaces every exact occurrence of a configured value with its placeholder, longest value first
+```
+
+- Every captured text is masked with this function, for every model, before it leaves the adapter that captured it. This is why `UIAdapter.capture` and `CrashSentinel.open` take `secrets`.
+- A screen that shows a secret value or contains a password field is marked `sensitive` ([§3.2](#32-screen-uinode-and-screenstate)). No screenshot of it is sent to a model or stored in a report.
 
 ### 2.3 Intents and deep links
 
@@ -212,7 +227,7 @@ class CrashKind(Enum):
     ANR = "anr"
     NON_FATAL = "non_fatal"        # logged exception, process survives
     STRICT_MODE = "strict_mode"
-    # is_failure: True for JAVA, NATIVE, ANR (drives the --ci exit code, see Q-3)
+    # is_failure: True for JAVA, NATIVE, ANR; only these change the --ci exit code (ADR-0020)
 
 class Severity(IntEnum):           # ADR-0015; ordered, so max() picks the worst
     LOW = 1
@@ -259,7 +274,7 @@ Normalization is a pure domain function, `signature_of(event, app_namespaces) ->
 1. Use the **root cause**, not the wrapper (`RuntimeException: Unable to start activity` is not the error).
 2. Drop the message, which carries dynamic values.
 3. Keep up to 5 frames owned by the application; if there are none, the top 5 frames (`PARTIAL`).
-4. Drop file names, line numbers, addresses and lambda or synthetic-class counters.
+4. Drop file names, line numbers, addresses and lambda or synthetic-class counters. Without line numbers, two bugs with the same error type in one method are merged.
 5. Native: signal plus (library, symbol). When a symbol is missing, keep the library offset, the only discriminator left.
 6. ANR: main-thread frames of the application. Without a trace, the error type alone (`MINIMAL`).
 7. StrictMode: violation type plus application frames.
@@ -367,14 +382,15 @@ class StateHash:
 
 @dataclass(frozen=True)
 class ScreenState:
-    root: UINode                   # already pruned by the adapter
+    root: UINode                   # already masked and pruned by the adapter
     screen_label: str | None       # activity or window name, informational
     stacks: frozenset[UiStack]
     captured_at: datetime
+    sensitive: bool                # a secret value or a PASSWORD node was found in the full tree
     # state_hash -> StateHash
 ```
 
-**State hash** (pure function over `ScreenState`, proposed in the domain, see Q-9):
+**State hash** (pure domain function over `ScreenState`; only pruning stays in the platform adapter):
 
 - includes role, resource id, `CLICKABLE`, `LONG_CLICKABLE`, `SCROLLABLE`, `PASSWORD` and the tree shape;
 - excludes text, descriptions, bounds, `CHECKED`, `ENABLED` and focus;
@@ -519,7 +535,7 @@ class ExecutedCommand:
 
 @dataclass(frozen=True)
 class CommandRingBuffer:
-    capacity: int                  # >= 1
+    capacity: int                  # >= 1; SessionConfig.history_size, 100 by default
     entries: tuple[ExecutedCommand, ...] = ()   # len <= capacity, increasing sequence
     dropped: int = 0               # >= 0; > 0 means the history is partial
     # append(entry) -> CommandRingBuffer
@@ -558,7 +574,7 @@ class CrashOccurrence:
     event: CrashEvent
     facts: CrashFacts
     history: tuple[ExecutedCommand, ...]
-    history_truncated: bool
+    history_truncated: bool        # stated in the report
 
 @dataclass(frozen=True)
 class CrashGroup:                  # one finding in the report
@@ -570,7 +586,7 @@ class CrashGroup:                  # one finding in the report
 
 Deduplication **groups** occurrences instead of discarding them, because a later occurrence can raise the severity.
 
-**Severity rules** (pure function `classify(kind, facts) -> Severity`, first match wins):
+**Severity rules** ([ADR-0020](adr/0020-crash-classification-rules.md); pure function `classify(kind, facts) -> Severity`, first match wins):
 
 | # | Condition | Severity |
 |---|---|---|
@@ -581,11 +597,14 @@ Deduplication **groups** occurrences instead of discarding them, because a later
 | 5 | `trigger` is `EXTERNAL_INTENT` | MEDIUM |
 | 6 | otherwise (`USER_FLOW` or `UNKNOWN`) | HIGH |
 
-How the facts are established (proposed, see Q-1, Q-2 and Q-10):
+How the facts are established:
 
 - `trigger` is `EXTERNAL_INTENT` when the last command before the crash is `SendIntentCommand`. "Reachable **only** through a malformed Intent" cannot be proven from one occurrence: taking the maximum over the group implements it.
+- `trigger` is `USER_FLOW` after any other command, including tap, text input, rotation, network change, back, background, process kill and permission revocation, and `UNKNOWN` when no command preceded the crash.
 - `during_startup`: the last command is `LaunchAppCommand` and the app crashed before showing a stable screen. A process started by an Intent, or restored after a kill, is **not** a startup.
 - `in_crash_loop`: the app crashed on two consecutive launches with no other input.
+
+An ANR during startup is MEDIUM, because rule 3 comes before rule 4. This is revisited after the first end-to-end runs.
 
 ### 3.6 `SessionContext`
 
@@ -692,7 +711,7 @@ class DeviceDriver(ABC):
         app: PackageName,
         command: ActionCommand,
         secrets: Mapping[Placeholder, Secret],     # substituted here and nowhere else
-    ) -> CommandResult: ...
+    ) -> CommandResult: ...                        # detail is masked
     async def is_running(self, device: DeviceId, app: PackageName) -> bool: ...
 
 class StaticAnalyzer(ABC):
@@ -703,11 +722,13 @@ class CrashWatch(ABC):                             # one running capture
     async def close(self) -> None: ...             # ends the iterator; safe to call twice
 
 class CrashSentinel(ABC):
-    async def open(self, device: DeviceId, app: PackageName) -> CrashWatch: ...
+    async def open(
+        self, device: DeviceId, app: PackageName, secrets: Mapping[Placeholder, Secret]
+    ) -> CrashWatch: ...
     # returns only once capture is active, so no crash caused afterwards can be missed
 ```
 
-Contract of `CrashWatch.events()`: each crash is yielded **once**, even when several data sources report it; it keeps working across app restarts; process deaths requested by a command are not yielded; `DeviceUnavailable` is raised if the capture is lost.
+Contract of `CrashWatch.events()`: each crash is yielded **once**, even when several data sources report it; it keeps working across app restarts; process deaths requested by a command are not yielded; no yielded event contains a configured secret value; `DeviceUnavailable` is raised if the capture is lost.
 
 M1 declares these ports; the Android implementations arrive in M2 (driver) and M3 (analyzer, sentinel).
 
@@ -721,7 +742,9 @@ class PlatformFactory(ABC):                        # M2, used by the Composition
     def ui_adapter(self) -> UIAdapter: ...         # added in M4
 
 class UIAdapter(ABC):                              # M4
-    async def capture(self, device: DeviceId) -> ScreenState: ...
+    async def capture(
+        self, device: DeviceId, secrets: Mapping[Placeholder, Secret]
+    ) -> ScreenState: ...
     async def wait_until_idle(self, device: DeviceId, timeout: timedelta) -> bool: ...
 
 @dataclass(frozen=True)
@@ -730,16 +753,17 @@ class NavigationRequest:
     app: AppMetadata
     recent: tuple[ExecutedCommand, ...]
     graph: NavigationGraph
+    seed: Seed                                     # derived per step: random exploration repeats
     playbooks: tuple[str, ...] = ()                # skill texts chosen by the SkillLoader
     placeholders: frozenset[Placeholder] = frozenset()    # names only, never values
-    screenshot: bytes | None = None                # ADR-0016 fallback
+    screenshot: bytes | None = None                # ADR-0016 fallback; None if screen.sensitive
 
 @dataclass(frozen=True)
 class NavigationDecision:
     commands: tuple[ActionCommand, ...]            # empty means "nothing useful to do here"
     rationale: str | None = None
 
-class NavigatorPort(ABC):                          # M5
+class NavigatorPort(ABC):                          # M4: random exploration; M5: LLM adapter
     async def decide(self, request: NavigationRequest) -> NavigationDecision: ...
 ```
 
@@ -747,7 +771,7 @@ Growing the port set during the slices:
 
 | Capability | Milestone |
 |---|---|
-| `DeviceDriver.screenshot(device) -> bytes` | M5 (reused by M6) |
+| `DeviceDriver.screenshot(device) -> bytes`, never requested for a sensitive screen | M5 (reused by M6) |
 | `DeviceDriver` snapshot and restore of rotation, network and permissions | M4 |
 | start of a virtual device when none is connected | M2 |
 | foreground pinning, battery temperature | M7 |
@@ -852,7 +876,7 @@ classDiagram
     }
     class CrashSentinel {
         <<interface>>
-        +open(device, app)
+        +open(device, app, secrets)
     }
     class CrashWatch {
         <<interface>>
@@ -861,7 +885,7 @@ classDiagram
     }
     class UIAdapter {
         <<interface>>
-        +capture(device)
+        +capture(device, secrets)
     }
     class NavigatorPort {
         <<interface>>
@@ -891,15 +915,15 @@ classDiagram
 
 | Catalog "Expected" | `CrashKind` | Facts that decide | `Severity` (rule) | Entries |
 |---|---|---|---|---|
-| Java exception, reached by Intent or deep link | `JAVA` | external intent | MEDIUM (5) | INT-01…04, DL-01, DL-02, R8-01 |
-| Java exception, reached by interaction or environment | `JAVA` | user flow | HIGH (6) | FORM-01, FORM-02, RACE-01, RACE-02, WIN-01, LIFE-01, LIFE-02, PERM-01, NET-01, SER-01, COMP-01, AUTH-01, WEB-01 (see I-10), OPQ-01 |
+| Java exception, reached by Intent or deep link | `JAVA` | external intent | MEDIUM (5) | INT-01, INT-02, INT-04, INT-05, DL-01, DL-02, R8-01 |
+| Java exception, reached by interaction or environment | `JAVA` | user flow | HIGH (6) | FORM-01, FORM-02, RACE-01, RACE-02, WIN-01, LIFE-01, LIFE-02, PERM-01, NET-01, SER-01, COMP-01, AUTH-01, WEB-01, OPQ-01 |
 | Crash loop | `JAVA` | in crash loop | CRITICAL (4) | BOOT-01 |
 | `SIGSEGV`, tombstone | `NATIVE` | none | CRITICAL (2) | NAT-01 |
 | ANR | `ANR` | none | MEDIUM (3) | ANR-01, FORM-03 |
 | Non-fatal logged exception | `NON_FATAL` | none | LOW (1) | LOW-01 |
 | StrictMode violation | `STRICT_MODE` | none | LOW (1) | LOW-02 |
 
-"Crash loop" is not a kind: it is a fact about how often the app crashes. The precision controls CTRL-01…04 must produce no `CrashEvent` at all.
+INT-03 is removed from the catalog. INT-05 leaves its exception to the app; it is assumed to be a fatal Java exception. "Crash loop" is not a kind: it is a fact about how often the app crashes. The precision controls CTRL-01…04 must produce no `CrashEvent` at all.
 
 ### 7.2 Worked examples
 
@@ -954,37 +978,39 @@ None of these spikes has an outcome yet ([05-spikes.md](05-spikes.md)). Each row
 
 ---
 
-## 9. Inconsistencies and open questions
+## 9. Inconsistencies and decisions
 
 ### 9.1 Inconsistencies
 
-| # | Source | Inconsistency | How this draft treats it |
+| # | Source | Inconsistency | Resolution |
 |---|---|---|---|
 | I-1 | [ADR-0003](adr/0003-no-ios-placeholders.md) vs specification §4 | ADR-0003 forbids Intents in port signatures, yet §4 requires `SendIntentCommand` and validated intent value objects. `PackageName` rules, `ANR` and `STRICT_MODE` are Android vocabulary too | `IntentSpec` uses only primitive data and reaches ports only inside an `ActionCommand`. Revisit in the Phase 2 ADR |
 | I-2 | Specification §4.C | The navigator "accepts normalized JSON trees"; the diagram in §4 omits `NavigatorPort` from the ports | The port takes `ScreenState`; JSON and Pydantic stay in the adapter ([ADR-0005](adr/0005-pure-domain-pydantic-in-adapters.md)) |
 | I-3 | Specification §4.B | "`CrashSentinel` publishes crash events on a bus" | The port yields a stream; the application publishes `CrashDetected` |
-| I-4 | [ADR-0015](adr/0015-crash-severity-levels.md) vs catalog | The HIGH user flow is "tap, text, rotation, network", but WIN-01 (back), LIFE-02 (process kill) and PERM-01 (revocation) are also HIGH | Every non-Intent command counts as user flow (Q-2) |
-| I-5 | [ADR-0015](adr/0015-crash-severity-levels.md) | "Crash during app startup" is undefined: LOW-01 and LOW-02 happen at start yet are LOW; LIFE-02 restarts the process yet is HIGH; Intent fuzzing may start the process | Definition and rule order in §3.5 (Q-1) |
-| I-6 | [ADR-0014](adr/0014-test-credential-handling.md) vs [ADR-0013](adr/0013-redaction-for-cloud-llms.md) | A typed username can appear in the next UI tree, screenshot or log. Redaction is off for local models and would not match a plain username | `mask_secrets` on captured text; screenshots remain unsolved (Q-4) |
-| I-7 | Specification §3.A vs [ADR-0004](adr/0004-intensity-and-navigation-axes.md) and the M3 exit criterion | ADR-0004 lets intensity choose the vectors, but the specification lists Intent fuzzing under `--maxima` and `--blind`, not `light`. If `light` excludes it, a `light --blind` run in M3 has nothing to do | Proposed vector sets in §2.1 (Q-5) |
-| I-8 | [ADR-0011](adr/0011-replay-and-rerun.md) | A bounded buffer is presented as the reproduction steps, but it can drop the login and navigation that led to the crash | `dropped` and `history_truncated` make this visible (Q-7) |
-| I-9 | Catalog INT-03 | As far as the options of `adb shell am` go, there is no way to attach a Parcelable extra, so a malformed one cannot be sent from the host. To be verified | No `PARCELABLE` extra type (Q-6) |
-| I-10 | Catalog WEB-01 | The WebView bridge is expected to catch exceptions thrown by a `@JavascriptInterface` method and hand them to JavaScript, in which case WEB-01 is not fatal. To be verified | Listed as HIGH, as in the catalog (Q-6) |
+| I-4 | [ADR-0015](adr/0015-crash-severity-levels.md) vs catalog | The HIGH user flow is "tap, text, rotation, network", but WIN-01 (back), LIFE-02 (process kill) and PERM-01 (revocation) are also HIGH | [ADR-0020](adr/0020-crash-classification-rules.md): every command except sending an Intent is user flow |
+| I-5 | [ADR-0015](adr/0015-crash-severity-levels.md) | "Crash during app startup" is undefined: LOW-01 and LOW-02 happen at start yet are LOW; LIFE-02 restarts the process yet is HIGH; Intent fuzzing may start the process | [ADR-0020](adr/0020-crash-classification-rules.md): definition of startup and rule order (§3.5) |
+| I-6 | [ADR-0014](adr/0014-test-credential-handling.md) vs [ADR-0013](adr/0013-redaction-for-cloud-llms.md) | A typed username can appear in the next UI tree, screenshot or log. Redaction is off for local models and would not match a plain username | [ADR-0021](adr/0021-masking-known-secrets.md): exact values masked in all captured text; no screenshots of sensitive screens |
+| I-7 | Specification §3.A vs [ADR-0004](adr/0004-intensity-and-navigation-axes.md) and the M3 exit criterion | ADR-0004 lets intensity choose the vectors, but the specification lists Intent fuzzing under `--maxima` and `--blind`, not `light`. If `light` excludes it, a `light --blind` run in M3 has nothing to do | [ADR-0022](adr/0022-chaos-vectors-per-intensity.md): `light` includes non-destructive Intent fuzzing |
+| I-8 | [ADR-0011](adr/0011-replay-and-rerun.md) | A bounded buffer is presented as the reproduction steps, but it can drop the login and navigation that led to the crash | 100 commands by default, configurable; the report states when the history is truncated |
+| I-9 | Catalog INT-03 | As far as the options of `adb shell am` go, there is no way to attach a Parcelable extra, so a malformed one cannot be sent from the host. To be verified | INT-03 removed from the catalog and replaced by INT-05; no `PARCELABLE` extra type |
+| I-10 | Catalog WEB-01 | The WebView bridge is expected to catch exceptions thrown by a `@JavascriptInterface` method and hand them to JavaScript, in which case WEB-01 is not fatal. To be verified | WEB-01 stays: the bridge method rethrows on the main thread |
 | I-11 | Specification §5 | The static mapper builds an initial `NavigationGraph`, but observed screens are identified by a hash that does not exist before launch | Two node types (`DeclaredDestination`, `StateHash`) |
 | I-12 | Specification §4.B | The forensic chain starts with deduplication and ends with severity; discarding duplicates would lose the occurrence that raises severity | Deduplication groups occurrences |
-| I-13 | Specification §7 | `state_hasher` is placed in the Android `ui_adapter`, although it works on the platform-neutral `UINode` | Proposed as a domain function (Q-9) |
+| I-13 | Specification §7 | `state_hasher` is placed in the Android `ui_adapter`, although it works on the platform-neutral `UINode` | A domain function (Q-9) |
 
-### 9.2 Open questions for the maintainer
+### 9.2 Decisions on the open questions
 
-- **Q-1** Is the definition of "startup" in §3.5 accepted? Is an ANR during startup MEDIUM (as drafted) or CRITICAL?
-- **Q-2** Should ADR-0015 be amended so that back, background, process kill and permission revocation count as user flow?
-- **Q-3** `--ci` fails on "any crash or ANR". Confirm that `NON_FATAL` and `STRICT_MODE` do not change the exit code.
-- **Q-4** Should known secrets be masked in all captured text, for local models too (a new ADR)? Should screenshots be skipped on screens where a secret was typed?
-- **Q-5** Which vectors does `light` enable? Proposed: input fuzzing, rotation and non-destructive Intent fuzzing.
-- **Q-6** For INT-03 and WEB-01: change the catalog entries, or keep them and add what is needed to trigger a fatal crash (a helper app for Parcelables, a rethrow on the main thread for the bridge)?
-- **Q-7** What is the default ring buffer size, and what does a report promise when the history is truncated? Proposed: 100 commands, marked as partial.
-- **Q-8** Is a mutable `SessionContext` acceptable as the single exception to immutability?
-- **Q-9** Should the structural state hash live in the domain, with only pruning in the platform adapter?
-- **Q-10** Is "two consecutive launch-only crashes" the right threshold for a crash loop?
-- **Q-11** Should the hash-guided random exploration of M4 implement `NavigatorPort`? One port with two implementations would move its definition from M5 to M4.
-- **Q-12** Should the signature include line numbers? Without them, two bugs with the same error type in one method are merged.
+| # | Decision | Recorded in |
+|---|---|---|
+| Q-1 | The definition of startup is accepted; an ANR at startup is MEDIUM, to be revisited after the first end-to-end runs | [ADR-0020](adr/0020-crash-classification-rules.md) |
+| Q-2 | Back, background, process kill and permission revocation count as user flow | [ADR-0020](adr/0020-crash-classification-rules.md) |
+| Q-3 | `NON_FATAL` and `STRICT_MODE` do not change the `--ci` exit code | [ADR-0020](adr/0020-crash-classification-rules.md) |
+| Q-4 | Configured secret values are masked in all captured text for every model; screenshots of screens with a secret value or a password field are never sent | [ADR-0021](adr/0021-masking-known-secrets.md) |
+| Q-5 | `light`: input fuzzing, rotation, non-destructive Intent fuzzing. `maxima` adds network cuts, permission revocation, process kill, concurrency hammer and full Intent fuzzing | [ADR-0022](adr/0022-chaos-vectors-per-intensity.md) |
+| Q-6 | INT-03 is removed and replaced by INT-05; WEB-01 stays, with the bridge rethrowing on the main thread | [crash catalog](../fixtures/dummy-app/CRASH-CATALOG.md) |
+| Q-7 | The history keeps 100 commands by default, configurable; truncation is stated in the report | this document |
+| Q-8 | `SessionContext` is mutable | this document |
+| Q-9 | The structural state hash lives in the domain | this document |
+| Q-10 | A crash loop is two consecutive launches that crash with no other input | [ADR-0020](adr/0020-crash-classification-rules.md) |
+| Q-11 | `NavigatorPort` is introduced in M4, with random exploration as its first implementation | this document (backlog to follow in M0-7) |
+| Q-12 | The crash signature has no line numbers | this document |
