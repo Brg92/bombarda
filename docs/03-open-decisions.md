@@ -20,9 +20,9 @@
 | D-13 | NB | Test credential handling | Closed → [ADR-0014](adr/0014-test-credential-handling.md) |
 | D-14 | NB | Crash severity criteria | Closed → [ADR-0015](adr/0015-crash-severity-levels.md) |
 | D-15 | NB | LLM input: UI tree only or screenshots too? | Closed → [ADR-0016](adr/0016-llm-input-text-first.md) |
-| D-16 | NB | CI pipeline: checks and phasing | Closed → [ADR-0017](adr/0017-ci-pipeline.md) |
+| D-16 | B | CI pipeline: checks and phasing | Closed → [ADR-0017](adr/0017-ci-pipeline.md) |
 | D-17 | NB | Default LLM model | Closed → [ADR-0018](adr/0018-no-default-llm.md) |
-| D-18 | NB | Testing strategy and coverage thresholds | Closed → [ADR-0019](adr/0019-testing-strategy.md) |
+| D-18 | B | Testing strategy and coverage thresholds | Closed → [ADR-0019](adr/0019-testing-strategy.md) |
 
 ---
 

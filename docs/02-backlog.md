@@ -4,7 +4,7 @@
 > ID format: `M<milestone>-<n>`. Status: ☐ to do · ◐ in progress · ☑ done.
 
 ## M0 — Decision foundations
-- ☑ **M0-1** Close the blocking decisions (D-01, D-02, D-03, D-05, D-07, D-11, D-12) → ADRs
+- ☑ **M0-1** Close the blocking decisions (D-01, D-02, D-03, D-05, D-07, D-11, D-12, D-16, D-18) → ADRs
 - ☐ **M0-2** Run spikes S-01 … S-10 and record the outcomes; save raw device samples from S-01, S-03 and S-07 as golden test data ([ADR-0019](adr/0019-testing-strategy.md))
 - ☐ **M0-3** Design the "Dummy" target app: catalog of expected crashes (ID, trigger, expected exception)
 - ☐ **M0-4** Define the domain model on paper: entities, value objects, events, ports (diagram + pseudocode signatures)
@@ -20,7 +20,7 @@
 - ☐ **M1-5** Domain: events and `SessionContext` (0.5)
 - ☐ **M1-6** Domain: minimal ports `DeviceDriver`, `CrashSentinel`, `StaticAnalyzer` (0.5)
 - ☐ **M1-7** Application: asynchronous event bus + tests (1)
-- ☐ **M1-8** Architecture contracts with import-linter: the `domain` package imports nothing external; `transport/` holds no logic (0.5)
+- ☐ **M1-8** Architecture contracts with import-linter: `domain` imports nothing outside the standard library; `transport/` imports nothing from the application layer or parsers (0.5)
 
 ## M2 — Device reconnaissance
 - ☐ **M2-1** `AndroidDriver`: device enumeration, physical vs emulator, SDK, root (1)
