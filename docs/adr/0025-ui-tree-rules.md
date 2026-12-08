@@ -34,7 +34,7 @@ A `WebView` without children is dumped again before the tree is judged.
 **Passwords and captured text.**
 - The adapter always discards the `text` of a password node.
 - Configured secret values are masked in all other text.
-- Raw hierarchy XML is captured text: it is never logged or stored unmasked ([ADR-0021](0021-masking-known-secrets.md)).
+- Raw hierarchy XML is captured text: before it is logged or stored, the `text` of every password node is removed and configured secret values are masked ([ADR-0021](0021-masking-known-secrets.md)). This also covers the last typed character that Views can show in clear (spike S-07).
 
 ## Consequences
 - Amends [ADR-0016](0016-llm-input-text-first.md): the UI stack no longer triggers the screenshot fallback. The need for a vision-capable model and the behavior without one are unchanged.
