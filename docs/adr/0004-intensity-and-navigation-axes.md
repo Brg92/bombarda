@@ -1,6 +1,7 @@
 # ADR-0004 — Intensity and navigation as independent axes
 
 - **Status:** Accepted
+- **Amended by:** ADR-0022
 - **Date:** 2026-12-08
 - **Originating open decision:** D-05
 

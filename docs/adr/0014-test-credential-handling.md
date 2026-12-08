@@ -1,6 +1,7 @@
 # ADR-0014 — Test credential handling
 
 - **Status:** Accepted
+- **Amended by:** ADR-0021
 - **Date:** 2026-12-08
 - **Originating open decision:** D-13
 

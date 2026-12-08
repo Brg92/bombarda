@@ -23,6 +23,9 @@
 | D-16 | B | CI pipeline: checks and phasing | Closed → [ADR-0017](adr/0017-ci-pipeline.md) |
 | D-17 | NB | Default LLM model | Closed → [ADR-0018](adr/0018-no-default-llm.md) |
 | D-18 | B | Testing strategy and coverage thresholds | Closed → [ADR-0019](adr/0019-testing-strategy.md) |
+| D-20 | NB | Crash classification rules | Closed → [ADR-0020](adr/0020-crash-classification-rules.md) |
+| D-21 | NB | Masking known secrets in captured data | Closed → [ADR-0021](adr/0021-masking-known-secrets.md) |
+| D-22 | NB | Chaos vectors per intensity profile | Closed → [ADR-0022](adr/0022-chaos-vectors-per-intensity.md) |
 
 ---
 
@@ -121,3 +124,18 @@
 **Problem:** the work plan defines only a domain coverage threshold (≥ 90% at the end of M1). Test types per layer, overall thresholds and local tooling are not defined.
 **Proposal:** test types per layer (property-based, fakes, contract, golden, snapshot, end-to-end), coverage thresholds on domain, overall and new code, pre-commit hooks, regression test per fix.
 **Outcome:** accepted — see [ADR-0019](adr/0019-testing-strategy.md).
+
+### D-20 — Crash classification rules
+**Problem:** the severity criteria of ADR-0015 do not define "startup" or "crash loop", list a narrower user flow than the crash catalog expects, and give no order when several criteria match.
+**Proposal:** an ordered rule list over three facts (trigger, startup, crash loop), with the highest severity winning across the occurrences of a crash.
+**Outcome:** accepted — see [ADR-0020](adr/0020-crash-classification-rules.md).
+
+### D-21 — Masking known secrets
+**Problem:** a typed credential can reappear in UI trees, screenshots and logs; placeholders (ADR-0014) do not cover it and redaction (ADR-0013) is off for local models.
+**Proposal:** mask the exact configured values in all captured text for every model, and never use screenshots of screens with a secret value or a password field.
+**Outcome:** accepted — see [ADR-0021](adr/0021-masking-known-secrets.md).
+
+### D-22 — Chaos vectors per intensity profile
+**Problem:** ADR-0004 does not say which vectors `light` and `maxima` enable, and the specification would leave `light --blind` without Intent fuzzing.
+**Proposal:** `light` = input fuzzing, rotation, non-destructive Intent fuzzing; `maxima` adds network cuts, permission revocation, process kill, concurrency hammer and full Intent fuzzing.
+**Outcome:** accepted — see [ADR-0022](adr/0022-chaos-vectors-per-intensity.md).

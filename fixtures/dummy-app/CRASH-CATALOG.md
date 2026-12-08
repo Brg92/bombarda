@@ -26,8 +26,9 @@ Severity values follow [ADR-0015](../../docs/adr/0015-crash-severity-levels.md).
 |---|---|---|---|---|---|
 | INT-01 | Exported Activity | Missing String extra | `NullPointerException` | MEDIUM | `intent_fuzzer` |
 | INT-02 | Exported Activity | Extra of the wrong type | `ClassCastException` | MEDIUM | `intent_fuzzer` |
-| INT-03 | Exported Activity | Malformed Parcelable extra | `BadParcelableException` | MEDIUM | `intent_fuzzer` |
+| INT-03 | Exported Activity | Malformed Parcelable extra | *Removed (cannot be triggered from adb)* | — | — |
 | INT-04 | Exported Service | Null Intent or missing action | `NullPointerException` | MEDIUM | `intent_fuzzer` |
+| INT-05 | Exported Activity | Malformed data URI sent with `-d` | Exception defined by the app | MEDIUM | `intent_fuzzer` |
 | DL-01 | Deep link `dummy://item/{id}` | Non-numeric `id` | `NumberFormatException` | MEDIUM | `intent_fuzzer` |
 | DL-02 | Deep link | Missing path segment | `IndexOutOfBoundsException` | MEDIUM | `intent_fuzzer` |
 
@@ -62,7 +63,7 @@ Severity values follow [ADR-0015](../../docs/adr/0015-crash-severity-levels.md).
 | ID | Where | Trigger | Expected | Severity | Found by |
 |---|---|---|---|---|---|
 | AUTH-01 | Profile, behind login | Save with an empty field | `NullPointerException` | HIGH | LLM navigation |
-| WEB-01 | WebView with JS bridge | Malformed input to a `@JavascriptInterface` method | Exception in the bridge | HIGH | WebView skill |
+| WEB-01 | WebView with JS bridge | Bridge method rethrows on the main thread | Exception in the bridge | HIGH | WebView skill |
 | OPQ-01 | Custom `Canvas` screen (signature pad) | Tap in a specific region of the canvas | `IllegalArgumentException` | HIGH | Screenshot fallback ([ADR-0016](../../docs/adr/0016-llm-input-text-first.md)); may also be hit by random taps in M4 |
 | BOOT-01 | Deep settings screen | Saving a setting makes every launch crash | Crash loop | CRITICAL | LLM navigation + `RECOVERING` |
 
