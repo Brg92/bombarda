@@ -22,7 +22,7 @@ Tests are organized by layer as follows, with coverage enforced on the domain, o
 | Adapters | golden tests on recorded samples | logcat, tombstone and ANR parsing, retrace, UI tree pruning |
 | Reporting | snapshot tests | generated HTML and Markdown do not change unintentionally |
 | System | end-to-end on the test target app | every catalogued crash is found (ADR-0007, ADR-0017) |
-| Architecture | import-linter | Dependency Rule and no global state |
+| Architecture | import-linter | Dependency Rule between layers |
 
 **Coverage thresholds** (configured in `pyproject.toml`, enforced in CI):
 - `domain` ≥ 90%;
@@ -34,11 +34,11 @@ Tests are organized by layer as follows, with coverage enforced on the domain, o
 **Golden samples from spikes.** Spikes S-01, S-03 and S-07 save the raw device output they observe (logcat streams, tombstones and exit-info dumps, UI hierarchy dumps from Views, Compose, Flutter and WebView apps) together with the Android version and device type. These files become the initial golden test corpus of the Android adapters.
 
 **Local tooling and rules.**
-- pre-commit hooks run ruff, ruff-format, pyright and the AI attribution check before each commit.
+- pre-commit hooks run ruff, ruff-format and pyright on staged files, and a `commit-msg` hook rejects tool-generated attribution (co-author trailers, generated-by footers) in commit messages.
 - Every bug fix adds a regression test that fails without the fix.
 
 ## Consequences
 - **Deviation from the specification:** §7 gains the `transport/` sub-package under `infrastructure/platforms/android/`; `driver.py`, `ui_adapter.py`, `sentinel.py` and `static_mapper.py` keep their logic but delegate raw device calls to it.
-- Code review rejects logic placed in `transport/`; an import-linter contract can enforce that `transport/` imports nothing from parsers or the application layer.
+- An import-linter contract enforces that `transport/` imports nothing from the application layer or from parsers; keeping `transport/` free of logic, and modules free of mutable global state, is enforced in code review.
 - Mutation testing is out of scope for v0.1 and is reconsidered after M3.
 - Golden samples must be checked for personal data before being committed.
