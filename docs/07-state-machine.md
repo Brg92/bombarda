@@ -297,16 +297,18 @@ The same write-ahead record covers every other device setting that is changed (n
 
 | Code | When |
 |---|---|
-| `0` | no crash or ANR |
+| `0` | no crash or ANR, and the run is not inconclusive |
 | `1` | at least one crash or ANR |
 | `2` | reason `ERROR`, or a configuration error before the session starts |
-| `130` | reason `INTERRUPTED` |
+| `3` | inconclusive: no crash or ANR, and either no screen was ever stable or `active_time` is zero |
+| `128 + n` | reason `INTERRUPTED` by signal `n`: `SIGHUP` 129, `SIGINT` 130, `SIGTERM` 143 |
 
-`2` and `130` take precedence over findings. The code of a `CRASH_LOOP` session with no crash or ANR recorded is not decided yet.
+When several codes could apply, the order is: signal, error, findings, inconclusive, `0`. For `3` the report states why the app could not be exercised; on Android 11 and later it includes the process exit reason from `exit-info` (S-03), when there is one, not counting the records left by Bombarda's own force stops.
 
-### 5.8 Ctrl-C
+### 5.8 Ctrl-C and termination signals
 
-- The first interrupt, in any state, cancels the current activity and enters `TEARDOWN` with `INTERRUPTED` (T22). In `RECOVERING` there is no relaunch.
+- The first interrupt (`SIGINT` from Ctrl-C, `SIGTERM` or `SIGHUP`), in any state, cancels the current activity and enters `TEARDOWN` with `INTERRUPTED` (T22). In `RECOVERING` there is no relaunch.
+- The process exits only after `TEARDOWN`, with 128 plus the number of the first signal (§5.7). The application keeps that number: `EndReason` does not carry it.
 - Blocking adapter calls already running in a thread cannot be cancelled ([ADR-0008](adr/0008-async-core-thread-bridged-adapters.md)): `TEARDOWN` waits for them up to the step timeout.
 - Restore steps are shielded from cancellation. A second interrupt skips optional steps (evidence collection), never the restore.
 - During `BOOTSTRAP` only what had already been changed is restored.
@@ -381,14 +383,14 @@ Application tests are asynchronous unit tests with fake ports ([ADR-0019](adr/00
 | Scenario | Expected |
 |---|---|
 | Stable launch, vectors spent | `BOOTSTRAP → STRESSING → RECOVERING → TEARDOWN`, `EXHAUSTED` |
-| Failure 1 s after the first two launches | two CRITICAL occurrences, `in_crash_loop`, `CRASH_LOOP`, active time zero |
+| Failure 1 s after the first two launches | two CRITICAL occurrences, `in_crash_loop`, `CRASH_LOOP`, active time zero, exit code `1` |
 | Failure at launch, then a stable launch | one startup occurrence, session continues |
 | Failure on an Intent | `RECOVERING` and back, not a startup, MEDIUM |
 | Startup failure delivered after the first input command | still `during_startup` |
 | Late event from the previous process during recovery | recorded, no extra relaunch |
-| Process gone with no event, three times | `CRASH_LOOP` |
+| Process gone with no event, three times | `CRASH_LOOP`; exit code `3` if no screen was ever stable |
 | `NON_FATAL` during `STRESSING` | recorded, no transition |
-| Interrupt in each state | `TEARDOWN`, restores run, `INTERRUPTED` |
+| Each of the three signals, in each state | `TEARDOWN`, restores run, `INTERRUPTED`, exit code 128 + signal |
 | `DeviceUnavailable` while a setting is changed | `ERROR`, host record kept |
 | Budget expires during a navigator call | call cancelled, final cold start, `TIMEOUT` |
 | Final cold start fails, and so does the next launch | `CRASH_LOOP`, not `TIMEOUT` |
@@ -436,7 +438,7 @@ Items since fixed in the domain model, and the BOOT-01 gap now covered by the fi
 |---|---|---|---|
 | I-1 | Specification §4.B | The six states are shown as one linear chain. In practice they loop, `--blind` skips two of them and the interrupt reaches `TEARDOWN` from anywhere | none: this document is the reference |
 | I-2 | [Domain model §3.6](06-domain-model.md#36-sessioncontext), [§4](06-domain-model.md#4-domain-events) | The state is left to this task. There is no event for a state transition, and `StateChanged` reads as if it were one | add `SessionPhase` and `PhaseChanged` (SM-9): follow-up for M0-7 |
-| I-5 | Domain model §5 | Missing for this design: a query for the foreground app (`LEFT_APP`), a device clock query (SM-12), a restore record, proxy changes (§5.2 lists only rotation, network and permissions) | add with the slices that need them |
+| I-5 | Domain model §5 | Missing for this design: a query for the foreground app (`LEFT_APP`), a device clock query (SM-12), the process exit reason (inconclusive runs), a restore record, proxy changes (§5.2 lists only rotation, network and permissions) | add with the slices that need them |
 | I-6 | Domain model §2.1 | `SessionConfig` has no `--wipe` and no field for the settle window | add `wipe` in M7; keep limits as application defaults |
 | I-7 | Domain model §5.2 | `NavigationDecision` cannot say that a barrier has been passed | the application classifies screens through the `SkillLoader` (SM-8) |
 | I-8 | Domain model §4 | `SessionStarted` requires `AppMetadata`, so a session that fails earlier ends without having started | accept: `SessionEnded` alone is valid |
@@ -445,7 +447,7 @@ Items since fixed in the domain model, and the BOOT-01 gap now covered by the fi
 | I-11 | [ADR-0010](adr/0010-session-duration.md) | Relaunches during the session are neither setup, teardown, exploration nor chaos | resolved by [ADR-0024](adr/0024-session-end-rules-and-exit-codes.md) |
 | I-12 | [ADR-0020](adr/0020-crash-classification-rules.md) | "Two consecutive launches crash": the text does not say whether an ANR counts | it does (SM-3) |
 | I-14 | Specification §2.B | Post-login emulator snapshots for restore after crashes are not part of this design | revisit with S-08 (M5) |
-| I-15 | Specification §3.B (`--ci`) | The exit code is defined only for found crashes; a run that failed or was interrupted would pass | clarified by [ADR-0024](adr/0024-session-end-rules-and-exit-codes.md) |
+| I-15 | Specification §3.B (`--ci`) | The exit code is defined only for found crashes; a run that failed, was interrupted or never exercised the app would pass | clarified by [ADR-0024](adr/0024-session-end-rules-and-exit-codes.md) |
 | I-16 | Domain model §4 | `RestartReason.PLANNED` is described as requested by a chaos vector; the final cold start uses it too | widen the comment: follow-up for M0-7 |
 
 ### 9.2 Decisions
@@ -460,7 +462,7 @@ All proposals were accepted by the maintainer.
 | SM-4 | 3 consecutive launches without a stable screen end the session with `CRASH_LOOP` | [ADR-0024](adr/0024-session-end-rules-and-exit-codes.md), §5.2 |
 | SM-5 | A session ending on time or exhaustion makes one final cold start, outside the budget | [ADR-0024](adr/0024-session-end-rules-and-exit-codes.md), §5.9 |
 | SM-6 | Device loss ends the session with a partial report | [ADR-0024](adr/0024-session-end-rules-and-exit-codes.md), §5.4 |
-| SM-7 | Exit codes `0` no findings, `1` findings, `2` tool or configuration error, `130` interrupted by Ctrl-C; a degraded run exits by its findings and prints a warning | [ADR-0024](adr/0024-session-end-rules-and-exit-codes.md), §5.7 |
+| SM-7 | Exit codes `0` no findings, `1` findings, `2` tool or configuration error, `3` inconclusive, `128 + signal` when interrupted; a degraded run exits by its findings and prints a warning | [ADR-0024](adr/0024-session-end-rules-and-exit-codes.md), §5.7 |
 | SM-8 | Barrier screens are recognized by the screen type chosen by the `SkillLoader`; the infiltration and exploration limits are tuned in M5 | §7.4 |
 | SM-9 | The orchestrator owns the current state; a `PhaseChanged` event announces changes | §1; domain model follow-up (I-2) |
 | SM-10 | Stream gaps are reported by `CrashWatch` as `CrashStreamGap`; `stack` is optional for crashes known only from the system; a stackless group merges into a traced one of the same error type only when they match in time | [domain model](06-domain-model.md) §2.5, §3.5, §4, §5.1 |

@@ -10,7 +10,7 @@ The session state machine ([07-state-machine.md](../07-state-machine.md)) needs 
 - ADR-0020 defines a crash loop, but an app can also fail to come back without crashing;
 - state corrupted during a run (catalog BOOT-01) shows only at the next launch, which may never happen;
 - the device can disappear during a run;
-- specification §3 gives `--ci` exit code `1` on a crash or ANR, so a run that failed or was interrupted would pass;
+- specification §3 gives `--ci` exit code `1` on a crash or ANR, so a run that failed, was interrupted or never exercised the app would pass;
 - `--wipe` could keep a session going after a crash loop.
 
 ## Options considered
@@ -32,15 +32,19 @@ A session has a bounded duration, ends for a stated reason and, with `--ci`, rep
 | `0` | no findings |
 | `1` | findings: at least one crash or ANR |
 | `2` | tool or configuration error |
-| `130` | interrupted by Ctrl-C |
+| `3` | inconclusive |
+| `128 + n` | interrupted by signal `n`: `SIGHUP` 129, `SIGINT` (Ctrl-C) 130, `SIGTERM` 143 |
 
-An error or an interrupt takes precedence over findings. A degraded run, which lost its LLM and finished without it, exits by its findings and prints a warning.
+A run is **inconclusive** when no crash or ANR was recorded and either the app never reached a stable screen or the session ended with zero active time. The report states why; on Android 11 and later it includes the process exit reason from `exit-info` (spike S-03), when there is one.
+
+When several codes could apply, the order is: signal, error, findings, inconclusive, `0`. All three signals go through `TEARDOWN` before the process exits. A degraded run, which lost its LLM and finished without it, exits by its findings and prints a warning.
 
 ## Consequences
 - Amends ADR-0010: recovery time is a further interval outside `--duration`, limited by the allowance, so the wall-clock time of a run stays bounded.
 - Clarifies specification §3 (`--ci`), and the same rule in ADR-0015: `1` still means a crash or ANR. Non-fatal exceptions and StrictMode violations are not findings for the exit code (ADR-0020).
-- `SIGTERM` and `SIGHUP` end a session like Ctrl-C and use code `130`.
-- Partial results are shown also when the code is `2` or `130`.
+- Callers see the conventional status of a signal, and the device is restored first.
+- A crash loop at startup exits `1`, not `3`, although its active time is zero: a recorded crash is a result.
+- A CI job must treat `3` as not passed: nothing was shown about the app.
+- Partial results are shown also after an error or a signal.
 - A session that ends on time or exhaustion lasts a few seconds longer, for the final cold start.
 - Clearing data after a crash loop destroys the state that caused it; the evidence must be collected first.
-- Not decided here: the code of a run that ends as a crash loop with no crash or ANR recorded, because the app never stays running or cannot be launched. To be settled before `--ci` is implemented (M6-7).

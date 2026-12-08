@@ -143,5 +143,5 @@
 
 ### D-23 — Session end rules and exit codes
 **Problem:** nothing says whether relaunches count toward `--duration`, when an app that cannot be restarted ends the session, what happens when the device is lost or `--wipe` meets a crash loop, how state corrupted during a run is exposed, or what `--ci` returns for a run that failed or was interrupted.
-**Proposal:** a recovery allowance equal to `--duration`, a limit of 3 launches without a stable screen, one final cold start, end with a partial report on device loss, `--wipe` breaking one crash loop per session, and exit codes `0`, `1`, `2` and `130`.
+**Proposal:** a recovery allowance equal to `--duration`, a limit of 3 launches without a stable screen, one final cold start, end with a partial report on device loss, `--wipe` breaking one crash loop per session, and exit codes `0`, `1`, `2`, `3` (inconclusive) and `128 + signal`.
 **Outcome:** accepted — see [ADR-0024](adr/0024-session-end-rules-and-exit-codes.md).
