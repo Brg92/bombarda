@@ -18,7 +18,7 @@
 | D-11 | B | iOS placeholders in the repo | Closed → [ADR-0003](adr/0003-no-ios-placeholders.md) |
 | D-12 | B | Where the test target app lives | Closed → [ADR-0007](adr/0007-test-target-app-in-repository.md) |
 | D-13 | NB | Test credential handling | Closed → [ADR-0014](adr/0014-test-credential-handling.md) |
-| D-14 | NB | Crash severity criteria | Open |
+| D-14 | NB | Crash severity criteria | Closed → [ADR-0015](adr/0015-crash-severity-levels.md) |
 | D-15 | NB | LLM input: UI tree only or screenshots too? | Open |
 
 ---
@@ -96,6 +96,7 @@
 
 ### D-14 — Crash severity
 **Initial proposal:** `CRITICAL` (native crash / crash at launch / data loss), `HIGH` (FATAL EXCEPTION on a user flow), `MEDIUM` (ANR, crash only via malformed Intent), `LOW` (non-fatal logged exceptions, StrictMode warnings). To be discussed.
+**Outcome:** accepted — see [ADR-0015](adr/0015-crash-severity-levels.md).
 
 ### D-15 — LLM input
 **Options:** text UI tree only (cheap, works with small local models) vs tree + screenshot (needed for Flutter/canvas/games, requires vision models).
