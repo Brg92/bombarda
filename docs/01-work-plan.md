@@ -1,6 +1,6 @@
 # Work Plan — Bombarda v0.1
 
-> Status: **active**. All Milestone 0 decisions are recorded as ADRs ([adr/](adr/), ADR-0001 … ADR-0019); spikes and the remaining M0 design tasks are in progress.
+> Status: **active**. All Milestone 0 decisions are recorded as ADRs ([adr/](adr/), ADR-0001 … ADR-0019); spikes (M0-2) and the remaining M0 design tasks (M0-3 … M0-6) are still to do.
 > No product code is written until Milestone 0 is closed (spikes completed in [05-spikes.md](05-spikes.md)).
 
 References: [Specification](00-specification.md) · [Backlog](02-backlog.md) · [Open decisions](03-open-decisions.md) · [Risks](04-risks.md) · [Spikes](05-spikes.md) · [ADR](adr/)
