@@ -10,7 +10,7 @@
 | D-03 | B | Open source license | Closed → [ADR-0002](adr/0002-apache-2-0-license.md) |
 | D-04 | NB | `.apks` / split APK support | Closed → [ADR-0009](adr/0009-package-formats.md) |
 | D-05 | B | Semantics of `--blind` combined with `--maxima` | Closed → [ADR-0004](adr/0004-intensity-and-navigation-axes.md) |
-| D-06 | NB | Default duration of the `light` profile | Open |
+| D-06 | NB | Default duration of the `light` profile | Closed → [ADR-0010](adr/0010-session-duration.md) |
 | D-07 | B | Async vs synchronous libraries | Closed → [ADR-0008](adr/0008-async-core-thread-bridged-adapters.md) |
 | D-08 | NB | What "reproducibility" means with an LLM | Open |
 | D-09 | NB | Parallel multi-device in v0.1? | Open |
@@ -56,6 +56,7 @@
 ### D-06 — Default `light` duration
 **Problem:** "3–5 minutes" in the description, default `3` in the flag table.
 **Proposal:** fixed default of 3 minutes of bombardment + bootstrap/installation time not counted; "up to 5" if LLM exploration is still active? A precise rule is needed.
+**Outcome:** accepted — see [ADR-0010](adr/0010-session-duration.md).
 
 ### D-07 — Async vs synchronous libraries
 **Problem:** stack based on `asyncio`, but `adbutils`, `uiautomator2` and `androguard` are synchronous/blocking.
