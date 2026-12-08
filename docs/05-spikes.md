@@ -236,6 +236,131 @@ The "TLS records" rows pace client-to-server application-data records, whose 5-b
 - Measure raw vs pruned tree size (estimated tokens).
 - **Samples:** save the raw hierarchy dumps per UI stack as golden test data.
 
+**Outcome** (2026-12-08, emulator 37.3.10 with a Google Play x86_64 system image, Android 16 / API 36.1, `user` build)
+
+**Views, Compose, Flutter with semantics and WebView give usable trees; canvas-drawn screens give nothing.** Three results constrain the design: a WebView is empty in the first dump, some password fields expose their value, and the state hash of the [domain model](06-domain-model.md) holds only in part.
+
+*Method*
+- Two throwaway debug apps outside the repository: Kotlin (`minSdk` 26, framework widgets, Compose UI 1.13, a WebView with local HTML) and Flutter 3.27.4. Fake data only.
+- Each screen was started in a fresh process and dumped twice with `adb shell uiautomator dump` and with uiautomator2 3.9.0 `dump_hierarchy`, each also in compressed mode.
+- A throwaway pruner kept the app's visible nodes that are interactive or carry a text, description or hint, moved a control's label up from its non-interactive children, and wrote one line per node (role, label, id, centre).
+- Tokens are estimated as characters / 4, not counted with a tokenizer.
+
+*Tree quality and size* (second dump; node counts and metrics from `uiautomator dump`)
+
+| Screen | App nodes | Actionable | Labelled | Raw tokens, `adb` / u2 | Pruned tokens | Largest unlabelled leaf |
+|---|---|---|---|---|---|---|
+| Views form with list | 30 | 6 (u2: 20) | 20 | 2,829 / 6,705 | 201 | 1% |
+| Compose form with list | 38 | 19 | 19 | 3,399 / 7,447 | 168 | 4% |
+| Compose form with test tags as ids | 38 | 19 | 19 | 3,406 / 7,454 | 178 | 4% |
+| Flutter form with list | 31 | 17 | 16 | 2,814 / 6,767 | 146 | 1% |
+| Flutter form, semantics excluded | 8 | 0 | 0 | 737 / 4,235 | 0 | 100% |
+| WebView page, first dump | 5 | 1 | 0 | 472 / 3,907 | 4 | 95% |
+| WebView page, second dump | 34 | 7 | 20 | 3,080 / 6,842 | 172 | 0% |
+| Login, Views | 9 | 4 | 5 | 855 / 4,355 | 42 | 0% |
+| Login, Compose | 23 | 5 | 6 | 2,056 / 5,849 | 54 | 4% |
+| Login, Flutter | 13 | 4 | 5 | 1,191 / 4,786 | 34 | 0% |
+| Dialog with one button | 6 | 1 | 2 | 563 / 4,015 | 14 | 0% |
+| Text only | 5 | 0 | 1 | 475 / 3,911 | 9 | 0% |
+| Signature pad, Views `Canvas` | 5 | 0 | 0 | 468 / 3,904 | 0 | 95% |
+| Signature pad with two real buttons | 8 | 2 | 2 | 734 / 4,223 | 12 | 90% |
+| Signature pad, Compose `Canvas` | 6 | 0 | 0 | 558 / 4,014 | 0 | 100% |
+| Signature pad, Flutter `CustomPaint` | 8 | 0 | 0 | 737 / 4,235 | 0 | 100% |
+| Canvas inside a WebView | 8 | 0 | 1 | 732 / 4,229 | 5 | 95% |
+
+Pruning removes at least 92% of the raw `adb` tokens on every screen. The uiautomator2 XML is larger because it is indented and includes System UI (28 nodes) and, when open, the keyboard.
+
+*Per stack*
+- **Views:** resource ids present; `INVISIBLE` and `GONE` views absent; an empty `EditText` repeats its hint in `text`.
+- **Compose:** no resource ids unless the app sets `testTagsAsResourceId` (then the bare tag, without a package prefix). The clickable node is often a plain `View`, with the label and even the `Button` class on non-clickable children; a `Switch` is a `View` that is only recognizable as checkable.
+- **Flutter:** labels are in `content-desc`, not `text`; the tree was complete from the first dump. The `IconButton` tooltip did not appear. `Semantics(identifier:)` becomes a resource id on a wrapper node, which pruning has to carry down to the control (the throwaway pruner lost it). No class name in the tree says "Flutter". With semantics excluded the tree is empty, like a canvas.
+- **WebView:** the first dump after launch holds only the empty `WebView` node, even after a 2.5 s wait; the next one holds the page (3 of 3 runs per tool). HTML `id` becomes the resource id, `display:none` content is absent, a clickable `div` without a role is not marked clickable, and a checkbox is not marked checkable. `uiautomator dump` lists content below the fold with zero height; uiautomator2 omits it. In 5 of 12 runs uiautomator2 reported the canvas element 13 px tall instead of full screen, still so in the following dump; no `adb` run did.
+- **Canvas:** one unlabelled leaf; painted text and buttons do not exist in the tree.
+
+*The two dump tools*
+
+| | `uiautomator dump` | uiautomator2 |
+|---|---|---|
+| Time per dump | 1.9–2.1 s | 0.06–0.13 s (connecting, agent start included: 0.6 s) |
+| Screen with text changing every 100 ms | fails after 11 s, `could not get idle state` | works |
+| Compressed mode | drops layout containers (Views form: 30 → 23 nodes) | no effect on node counts |
+| `ListView` rows | not clickable with 30 rows, clickable with 3 | clickable with 30 rows |
+
+The two cannot run together: while the agent is alive, `uiautomator dump` crashes with `UiAutomationService ... already registered`, produces no dump and logs a `FATAL EXCEPTION` without a `Process:` line in the crash buffer.
+
+*uiautomator2 footprint on the device*
+
+| Step | Effect |
+|---|---|
+| Connect and dump | pushes `/data/local/tmp/u2.apk` (3.7 MB) and runs it with `app_process`; no package installed; `accessibility_enabled` is 1 while it runs |
+| Client exits | the agent process ends within 2 s; the file stays |
+| `set_text` on a selector | nothing installed |
+| `send_keys` (also `clear_text`, `send_action` by their code) | installs `com.github.uiautomator2` and makes its `AdbKeyboard` the default input method; both persist after the client exits |
+
+Removal: `python -m uiautomator2 -s <serial> purge` uninstalled the package, removed the file and left the previous keyboard as default. Only an empty `/data/local/tmp/u2/` directory remained.
+
+*Password fields* (same result with both tools; the value was masked on screen unless stated)
+
+| Field | `password` attribute | Value in the dump |
+|---|---|---|
+| Views `textPassword` | true | bullets; **last character in clear** right after typing |
+| Views, revealed by the user | **false** | **clear** |
+| Compose `TextField` + `PasswordVisualTransformation` | true | bullets |
+| Compose, same field revealed | true | **clear** |
+| Compose `SecureTextField` | true | **clear** |
+| Compose password keyboard type, no masking (shown on screen) | **false** | **clear** |
+| WebView `<input type="password">` | true | **clear** |
+| Flutter `obscureText` | true | bullets |
+| Flutter, revealed | **false** | **clear** |
+
+Turning the system "show passwords" settings off removed only the last-character exposure of Views (checked with `uiautomator dump`).
+
+*Impact on [ADR-0021](adr/0021-masking-known-secrets.md)*
+- The dump cannot be relied on to mask. The adapter must discard the `text` of every `password` node and mask configured values in all other text, and raw XML is captured text: it must not be logged or stored unmasked.
+- The attribute alone does not identify sensitive screens: a revealed Views or Flutter field loses it. Matching the configured values covers that case, as long as the value appears verbatim.
+- Bullets still reveal the length.
+
+*Threshold proposal for [ADR-0016](adr/0016-llm-input-text-first.md)*
+
+A pruned tree is **uninformative** when either:
+1. it has no actionable node (clickable, long-clickable, checkable or text input; scroll containers do not count) **and** no label, the WebView document title not counted; or
+2. a visible leaf with no text, description or hint, other than a text input, covers **50% or more** of the app window.
+
+A `WebView` without children is dumped again before judging. On these screens the largest unlabelled leaf was at most 4% where the tree was usable and at least 90% where it was not (except the 13 px case, caught by rule 1). A count of interactive nodes does not work: the signature pad with two buttons has more than the one-button dialog. Neither does the share of the screen covered by useful nodes: both have 2%. The rules were fitted on these same screens, so this is not an independent validation.
+
+ADR-0016 also names a "detected Flutter/game/canvas stack" as a trigger. Flutter with semantics gives a usable tree, so the tree should decide, not the stack. This needs an amendment to the ADR, not made here.
+
+*Impact on `UINode` and `UiStack`*
+- `UINode` needs a `hint`; the label of a control is `text`, `description` or `hint`, depending on the stack.
+- `NodeRole` cannot come from the class name alone (Compose); it needs traits and the children's classes.
+- The `text is None` invariant for `PASSWORD` nodes is necessary and the adapter has to enforce it.
+- `NodeSelector` cannot be built for some controls (3 of 19 in Compose without tags, 4 of 17 in Flutter have neither label nor id); commands must work with coordinates alone.
+- `ScreenState.stacks` can detect Compose (`ComposeView`) and WebView from the tree, not Flutter, which has to come from static analysis (not tested). The tree does not tell a canvas from Flutter without semantics.
+- The assumption of [§8](06-domain-model.md#8-pending-spike-outcomes) that Views and Compose expose an id or description holds for Views, not for Compose by default.
+
+*Impact on the state hash* (recipe of §3.2, applied to the pruned tree)
+- Held: scrolling a list, ticking a checkbox and typing text keep the hash (Views, Compose, Flutter).
+- A list of 3 rows differs from one of 30 (Views, Compose): a short list is not scrollable, so the container changes. Ignoring scroll containers made Compose equal; Views also needed row clickability ignored.
+- Revealing a password changes the hash in Views and Flutter, because the attribute disappears.
+- The same Views screen hashes differently with the two tools: one dump source per session, and golden tests per source.
+- All screens with an empty tree share one hash, and so do different pages in the first WebView dump. In a single-activity app `screen_label` does not separate them: opaque screens should not count as one visited state, and a first WebView dump should never be hashed.
+- By construction, without ids two screens of the same shape and different texts collide (not measured).
+
+*For the `UIAdapter` (M4):* use uiautomator2 for dumps (faster, works on busy screens), type with `set_text` instead of `send_keys` to avoid installing a keyboard (not tested on Compose, Flutter or WebView), purge at the end of a session, and select the app's window before pruning.
+
+*Not tested:* physical devices, other Android versions, vendor builds, release or R8 builds, AppCompat, Material and `RecyclerView` widgets, React Native, OpenGL or `SurfaceView` games, system and permission dialogs, popups and multiple windows, rotation, trees deeper than the uiautomator2 default of 50, non-ASCII text, remote web pages and iframes, other accessibility services running, and whether a model can navigate with the pruned format (S-09).
+
+Golden sample candidates, in `~/bombarda-spikes/s07/samples/` with a `README.md` (not committed), to be reviewed before any commit:
+- `views/`: `views-{form,sparse-dialog,sparse-textonly,busy-spinner,busy-ticker}`
+- `compose/`: `compose-{form,form-testtags}`
+- `flutter/`: `flutter-{form,form-excluded-semantics,login,canvas}`
+- `webview/`: `webview-{page,canvas}`, their `first-dump` variants, `webview-canvas.transient-bounds`
+- `canvas/`: `canvas-{signature,toolbar,compose}`
+- `login/`: empty Views and Compose logins, typed, masked and revealed password states per stack, and `show-passwords-off/`
+- `variants/`: list length, scroll, checkbox and typed-text states
+
+Files end in `.adb.xml` or `.u2.xml` (most screens also `-compressed`); `busy-ticker` exists only for uiautomator2.
+
 ### S-08 — Emulator snapshots
 - `adb emu avd snapshot save/load <name>`: restore times, headless compatibility (`-no-window`), KVM on Pop!_OS.
 
