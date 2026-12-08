@@ -27,7 +27,7 @@ Bombarda is a *dual-use* tool intended for **authorized QA and security testing*
 | [docs/02-backlog.md](docs/02-backlog.md) | Tasks per milestone with estimates |
 | [docs/03-open-decisions.md](docs/03-open-decisions.md) | Inconsistencies and choices to close before coding |
 | [docs/04-risks.md](docs/04-risks.md) | Risk register |
-| [docs/05-spikes.md](docs/05-spikes.md) | Milestone 0 technical experiments |
+| [docs/05-spikes.md](docs/05-spikes.md) | Technical spikes and the milestone each one belongs to |
 | [docs/adr/](docs/adr/) | Architecture Decision Records |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Branch, commit and PR conventions, architecture rules |
 
