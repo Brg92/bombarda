@@ -1,7 +1,7 @@
 # Work Plan — Bombarda v0.1
 
 > Status: **active**. All Milestone 0 decisions are recorded as ADRs ([adr/](adr/), ADR-0001 … ADR-0019); spikes (M0-2) and the remaining M0 design tasks (M0-4 … M0-6) are still to do.
-> No product code is written until Milestone 0 is closed (spikes completed in [05-spikes.md](05-spikes.md)).
+> No product code is written until Milestone 0 is closed (architecture spikes S-01, S-03, S-06, S-07 and S-09 completed, see [05-spikes.md](05-spikes.md)).
 
 References: [Specification](00-specification.md) · [Backlog](02-backlog.md) · [Open decisions](03-open-decisions.md) · [Risks](04-risks.md) · [Spikes](05-spikes.md) · [ADR](adr/)
 
@@ -47,10 +47,10 @@ M0 ─► M1 ─► M2 ─► M3 ─┬─► M4 ─► M5 ─┐
 
 ### M0 — Decision foundations *(current phase)*
 - Answer the questions in [03-open-decisions.md](03-open-decisions.md) and turn the answers into ADRs.
-- Run the spikes in [05-spikes.md](05-spikes.md) (manual `adb` experiments, no product code).
+- Run the architecture spikes S-01, S-03, S-06, S-07 and S-09 in [05-spikes.md](05-spikes.md) (manual `adb` experiments, no product code); the other spikes run at the start of the milestone that needs them.
 - Define the **test target app** (see §4): without it no milestone is verifiable.
 - Choose the license and write the final disclaimer.
-- **Exit:** every *blocking* decision has an ADR in `Accepted` status *(done)*, spikes are documented, and the test app crash catalog, domain model and state machine are designed.
+- **Exit:** every *blocking* decision has an ADR in `Accepted` status *(done)*, the architecture spikes are documented, and the test app crash catalog, domain model and state machine are designed.
 
 ### M1 — Skeleton & minimal Domain
 - `pyproject.toml` (uv), ruff, pyright strict, pytest + Hypothesis, coverage thresholds, pre-commit hooks ([ADR-0019](adr/0019-testing-strategy.md)).

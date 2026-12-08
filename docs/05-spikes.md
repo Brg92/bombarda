@@ -1,20 +1,27 @@
-# Technical Spikes (Milestone 0)
+# Technical Spikes
 
 > Short, time-boxed experiments to reduce uncertainty **before** writing product code.
 > They are run with manual `adb` commands or throwaway scripts outside the repo. Record the outcome below.
 
-| ID | Question | Timebox | Outcome |
-|---|---|---|---|
-| S-01 | Reliable asynchronous logcat stream? | 0.5 d | — |
-| S-02 | Extracting and reinstalling split APKs | 0.5 d | — |
-| S-03 | Crash detection on **non-root** devices | 1 d | — |
-| S-04 | App pinning via adb without user interaction | 0.5 d | — |
-| S-05 | Cutting the network without losing the adb connection | 0.5 d | — |
-| S-06 | Feasibility of `--polite` (rate-limiting) | 1 d | — |
-| S-07 | UI tree quality: Views, Compose, Flutter, WebView | 1 d | — |
-| S-08 | Post-login emulator snapshots | 0.5 d | — |
-| S-09 | Local LLM: can a small model navigate? | 1 d | — |
-| S-10 | R8 retrace from CLI and Java prerequisites | 0.5 d | — |
+Spikes assigned to **M0** can change the architecture and must be completed to close Milestone 0. The others run at the start of the milestone that needs them.
+
+**Golden samples and personal data.** Samples committed as golden test data ([ADR-0019](adr/0019-testing-strategy.md)) must contain no personal data:
+- UI dumps and screenshots come only from sample projects with fake data, never from apps signed in to a real account;
+- logcat streams keep only the target app's process and the system lines that report its crashes (ANR report, native crash dump), and every sample is reviewed by hand before the commit;
+- prefer an emulator or a device without personal accounts for all spikes that record samples.
+
+| ID | Question | Timebox | Milestone | Outcome |
+|---|---|---|---|---|
+| S-01 | Reliable asynchronous logcat stream? | 0.5 d | M0 | — |
+| S-02 | Extracting and reinstalling split APKs | 0.5 d | M2 | — |
+| S-03 | Crash detection on **non-root** devices | 1 d | M0 | — |
+| S-04 | App pinning via adb without user interaction | 0.5 d | M7 | — |
+| S-05 | Cutting the network without losing the adb connection | 0.5 d | M4 | — |
+| S-06 | Feasibility of `--polite` (rate-limiting) | 1 d | M0 | — |
+| S-07 | UI tree quality: Views, Compose, Flutter, WebView | 1 d | M0 | — |
+| S-08 | Post-login emulator snapshots | 0.5 d | M5 | — |
+| S-09 | Local LLM: can a small model navigate? | 1 d | M0 | — |
+| S-10 | R8 retrace from CLI and Java prerequisites | 0.5 d | M2 | — |
 
 ---
 
@@ -49,6 +56,7 @@
 - **Output:** realistic implementation proposal or downscoping of the requirement (ADR).
 
 ### S-07 — UI tree
+- The dummy app does not exist yet: use substitute apps outside the repository (installed apps or sample projects with Views, Compose, WebView, a login screen and a custom Canvas screen). Substitutes are throwaway and are not committed.
 - `uiautomator2` dump on: Views/XML app, Compose app, Flutter app (with and without semantics), WebView (is content visible?).
 - Impact of installing the uiautomator2 agent on a physical device (extra apps installed, to be removed at end of run?).
 - Measure raw vs pruned tree size (estimated tokens).
@@ -58,6 +66,7 @@
 - `adb emu avd snapshot save/load <name>`: restore times, headless compatibility (`-no-window`), KVM on Pop!_OS.
 
 ### S-09 — Local LLM
+- The dummy app does not exist yet: use substitute apps outside the repository (installed apps or sample projects with Views, Compose, WebView, a login screen and a custom Canvas screen). Substitutes are throwaway and are not committed.
 - With Ollama (e.g. qwen2.5 7B / llama3.1 8B) and a pruned tree of the target app: does the model produce valid JSON commands and get past the login?
 - Latency per step and malformed output rate. Comparison with a cheap cloud model.
 - Also try a local vision-capable model on the opaque Canvas screen (crash OPQ-01) to validate the screenshot fallback of ADR-0016 without a cloud provider.
