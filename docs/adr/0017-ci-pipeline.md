@@ -32,5 +32,5 @@ No CI runs during M0; the pipeline below starts with M1 on GitHub Actions, and e
 ## Consequences
 - Required status checks are added to the `main` protection once the M1 workflows exist.
 - Workflows run with read-only `GITHUB_TOKEN` permissions (repository default) and elevate per job only when needed.
-- The same checks run locally through pre-commit hooks (ADR-0019), so CI failures should be rare.
+- The fastest checks (ruff, ruff-format, pyright and the commit message attribution check) also run locally through pre-commit hooks (ADR-0019); coverage, governance on PR text, security, license and matrix checks run in CI only.
 - Branch naming enforcement can move to a repository ruleset later; it is out of scope for M1.
