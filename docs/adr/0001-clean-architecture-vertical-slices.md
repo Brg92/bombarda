@@ -1,6 +1,6 @@
 # ADR-0001 — Clean Architecture built in vertical slices
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-07
 - **Originating open decision:** — (derived from comparing §4 and §9 of the specification)
 
