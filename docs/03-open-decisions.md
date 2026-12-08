@@ -5,18 +5,18 @@
 
 | ID | Priority | Topic | Status |
 |---|---|---|---|
-| D-01 | B | Configuration file format | Open |
-| D-02 | B | Pydantic in the Domain Layer? | Open |
+| D-01 | B | Configuration file format | Closed → [ADR-0006](adr/0006-toml-configuration.md) |
+| D-02 | B | Pydantic in the Domain Layer? | Closed → [ADR-0005](adr/0005-pure-domain-pydantic-in-adapters.md) |
 | D-03 | B | Open source license | Closed → [ADR-0002](adr/0002-apache-2-0-license.md) |
 | D-04 | NB | `.apks` / split APK support | Open |
-| D-05 | B | Semantics of `--blind` combined with `--maxima` | Open |
+| D-05 | B | Semantics of `--blind` combined with `--maxima` | Closed → [ADR-0004](adr/0004-intensity-and-navigation-axes.md) |
 | D-06 | NB | Default duration of the `light` profile | Open |
-| D-07 | B | Async vs synchronous libraries | Open |
+| D-07 | B | Async vs synchronous libraries | Closed → [ADR-0008](adr/0008-async-core-thread-bridged-adapters.md) |
 | D-08 | NB | What "reproducibility" means with an LLM | Open |
 | D-09 | NB | Parallel multi-device in v0.1? | Open |
 | D-10 | NB | Privacy of data sent to cloud LLMs | Open |
 | D-11 | B | iOS placeholders in the repo | Closed → [ADR-0003](adr/0003-no-ios-placeholders.md) |
-| D-12 | B | Where the test target app lives | Open |
+| D-12 | B | Where the test target app lives | Closed → [ADR-0007](adr/0007-test-target-app-in-repository.md) |
 | D-13 | NB | Test credential handling | Open |
 | D-14 | NB | Crash severity criteria | Open |
 | D-15 | NB | LLM input: UI tree only or screenshots too? | Open |
@@ -27,11 +27,13 @@
 **Problem:** the specification says `--config` → default `~/.config/bombarda/config.toml`, but the repo includes `config.example.yaml` and the flag accepts "YAML/TOML".
 **Options:** (a) TOML only (stdlib `tomllib`, consistent with `pyproject.toml`); (b) YAML only (already in the stack for skills); (c) both.
 **Proposal:** (a) TOML for user configuration; YAML remains only for possible skill front-matter. Supporting two formats doubles tests and documentation.
+**Outcome:** accepted — see [ADR-0006](adr/0006-toml-configuration.md).
 
 ### D-02 — Pydantic in the Domain Layer?
 **Problem:** §4.A says "zero imports of external libraries" in the domain, but §4.C says the navigator returns "typed commands via Pydantic".
 **Options:** (a) domain with `dataclasses(frozen=True)` + its own validation; Pydantic only in adapters (LLM, config) that map to the domain; (b) allow Pydantic as the single exception in the domain.
 **Proposal:** (a). Keeps the Dependency Rule pure; the cost is an explicit mapping in the LLM adapter.
+**Outcome:** accepted — see [ADR-0005](adr/0005-pure-domain-pydantic-in-adapters.md).
 
 ### D-03 — License
 **Options:** MIT, Apache-2.0, GPL-3.0/AGPL.
@@ -48,6 +50,7 @@
 **Problem:** table §3.A presents the three profiles as mutually exclusive, but conceptually they are **two independent axes**: *intensity* (light/maxima) and *LLM use* (yes/no). `--blind -m` (full 30-min chaos without LLM) looks like a legitimate use case.
 **Options:** (a) exclusive as per specification; (b) two orthogonal axes, `--blind` modifies the profile.
 **Proposal:** (b). To be confirmed before designing the Strategies.
+**Outcome:** accepted — see [ADR-0004](adr/0004-intensity-and-navigation-axes.md).
 
 ### D-06 — Default `light` duration
 **Problem:** "3–5 minutes" in the description, default `3` in the flag table.
@@ -57,6 +60,7 @@
 **Problem:** stack based on `asyncio`, but `adbutils`, `uiautomator2` and `androguard` are synchronous/blocking.
 **Options:** (a) adapters wrapping calls in `asyncio.to_thread`; (b) logcat via native async subprocess (`asyncio.create_subprocess_exec`); (c) drop asyncio and use threads.
 **Proposal:** (a)+(b): asynchronous ports, adapters delegating to threads; logcat as a true async stream. To be validated in spike S-01.
+**Outcome:** accepted — see [ADR-0008](adr/0008-async-core-thread-bridged-adapters.md).
 
 ### D-08 — Reproducibility with an LLM
 **Problem:** `--seed` makes deterministic chaos repeatable but not LLM responses.
@@ -78,6 +82,7 @@
 ### D-12 — Test target app
 **Options:** (a) `fixtures/dummy-app/` in this repo (Gradle/Kotlin project); (b) separate repo; (c) use known-unstable open-source apps.
 **Proposal:** (a) to have e2e tests versioned together with the tool, with prebuilt APKs published as release assets for those without Android Studio.
+**Outcome:** accepted — see [ADR-0007](adr/0007-test-target-app-in-repository.md).
 
 ### D-13 — Test credentials
 **Questions:** plaintext in the TOML config (with 600 permissions)? Environment variables? System keyring (`secretstorage`)?

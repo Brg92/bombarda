@@ -4,7 +4,7 @@
 > ID format: `M<milestone>-<n>`. Status: ☐ to do · ◐ in progress · ☑ done.
 
 ## M0 — Decision foundations
-- ◐ **M0-1** Close the blocking decisions (D-01, D-02, D-03, D-05, D-07, D-11, D-12) → ADRs
+- ☑ **M0-1** Close the blocking decisions (D-01, D-02, D-03, D-05, D-07, D-11, D-12) → ADRs
 - ☐ **M0-2** Run spikes S-01 … S-10 and record the outcomes
 - ☐ **M0-3** Design the "Dummy" target app: catalog of expected crashes (ID, trigger, expected exception)
 - ☐ **M0-4** Define the domain model on paper: entities, value objects, events, ports (diagram + pseudocode signatures)
