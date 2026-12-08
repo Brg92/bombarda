@@ -16,7 +16,7 @@
 | D-09 | NB | Parallel multi-device in v0.1? | Open |
 | D-10 | NB | Privacy of data sent to cloud LLMs | Open |
 | D-11 | B | iOS placeholders in the repo | Closed → [ADR-0003](adr/0003-no-ios-placeholders.md) |
-| D-12 | B | Where the test target app lives | Open |
+| D-12 | B | Where the test target app lives | Closed → [ADR-0007](adr/0007-test-target-app-in-repository.md) |
 | D-13 | NB | Test credential handling | Open |
 | D-14 | NB | Crash severity criteria | Open |
 | D-15 | NB | LLM input: UI tree only or screenshots too? | Open |
@@ -81,6 +81,7 @@
 ### D-12 — Test target app
 **Options:** (a) `fixtures/dummy-app/` in this repo (Gradle/Kotlin project); (b) separate repo; (c) use known-unstable open-source apps.
 **Proposal:** (a) to have e2e tests versioned together with the tool, with prebuilt APKs published as release assets for those without Android Studio.
+**Outcome:** accepted — see [ADR-0007](adr/0007-test-target-app-in-repository.md).
 
 ### D-13 — Test credentials
 **Questions:** plaintext in the TOML config (with 600 permissions)? Environment variables? System keyring (`secretstorage`)?
