@@ -17,7 +17,7 @@
 | D-10 | NB | Privacy of data sent to cloud LLMs | Closed → [ADR-0013](adr/0013-redaction-for-cloud-llms.md) |
 | D-11 | B | iOS placeholders in the repo | Closed → [ADR-0003](adr/0003-no-ios-placeholders.md) |
 | D-12 | B | Where the test target app lives | Closed → [ADR-0007](adr/0007-test-target-app-in-repository.md) |
-| D-13 | NB | Test credential handling | Open |
+| D-13 | NB | Test credential handling | Closed → [ADR-0014](adr/0014-test-credential-handling.md) |
 | D-14 | NB | Crash severity criteria | Open |
 | D-15 | NB | LLM input: UI tree only or screenshots too? | Open |
 
@@ -92,6 +92,7 @@
 ### D-13 — Test credentials
 **Questions:** plaintext in the TOML config (with 600 permissions)? Environment variables? System keyring (`secretstorage`)?
 **Proposal:** config + env override; never logged nor sent to the LLM (the LLM sees a `{{username}}` placeholder that the adapter substitutes at injection time).
+**Outcome:** accepted — see [ADR-0014](adr/0014-test-credential-handling.md).
 
 ### D-14 — Crash severity
 **Initial proposal:** `CRITICAL` (native crash / crash at launch / data loss), `HIGH` (FATAL EXCEPTION on a user flow), `MEDIUM` (ANR, crash only via malformed Intent), `LOW` (non-fatal logged exceptions, StrictMode warnings). To be discussed.
