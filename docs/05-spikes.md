@@ -5,6 +5,11 @@
 
 Spikes assigned to **M0** can change the architecture and must be completed to close Milestone 0. The others run at the start of the milestone that needs them.
 
+**Golden samples and personal data.** Samples committed as golden test data ([ADR-0019](adr/0019-testing-strategy.md)) must contain no personal data:
+- UI dumps and screenshots come only from sample projects with fake data, never from apps signed in to a real account;
+- logcat streams are filtered to the target app's process before saving, and every sample is reviewed by hand before the commit;
+- prefer an emulator or a device without personal accounts for all spikes that record samples.
+
 | ID | Question | Timebox | Milestone | Outcome |
 |---|---|---|---|---|
 | S-01 | Reliable asynchronous logcat stream? | 0.5 d | M0 | — |
