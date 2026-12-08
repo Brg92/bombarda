@@ -60,6 +60,7 @@
 ### S-09 — Local LLM
 - With Ollama (e.g. qwen2.5 7B / llama3.1 8B) and a pruned tree of the target app: does the model produce valid JSON commands and get past the login?
 - Latency per step and malformed output rate. Comparison with a cheap cloud model.
+- Also try a local vision-capable model on the opaque Canvas screen (crash OPQ-01) to validate the screenshot fallback of ADR-0016 without a cloud provider.
 
 ### S-10 — Retrace
 - Availability of `retrace` in cmdline-tools / R8, required Java version, input/output format, time per stacktrace.

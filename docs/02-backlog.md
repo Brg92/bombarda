@@ -6,7 +6,7 @@
 ## M0 — Decision foundations
 - ☑ **M0-1** Close the blocking decisions (D-01, D-02, D-03, D-05, D-07, D-11, D-12, D-16, D-18) → ADRs
 - ☐ **M0-2** Run spikes S-01 … S-10 and record the outcomes; save raw device samples from S-01, S-03 and S-07 as golden test data ([ADR-0019](adr/0019-testing-strategy.md))
-- ☐ **M0-3** Design the "Dummy" target app: catalog of expected crashes (ID, trigger, expected exception)
+- ☑ **M0-3** Design the "Dummy" target app: catalog of expected crashes (ID, trigger, expected exception)
 - ☐ **M0-4** Define the domain model on paper: entities, value objects, events, ports (diagram + pseudocode signatures)
 - ☐ **M0-5** Define the state machine: states, transitions, triggering events, error behavior
 - ☐ **M0-6** Final text of the legal/ethical disclaimer
@@ -36,7 +36,7 @@
 - ☐ **M3-1** `static_mapper`: exported components, intent filters, deep links (1.5)
 - ☐ **M3-2** `static_mapper`: stack detection (Flutter/RN/Compose/WebView) (0.5)
 - ☐ **M3-3** Package extraction from device in `-p` mode (0.5)
-- ☐ **M3-4** `sentinel`: logcat stream → `CrashEvent` (Java, native, ANR) (2)
+- ☐ **M3-4** `sentinel`: logcat stream → `CrashEvent` (Java, native, ANR, plus non-fatal logged exceptions and StrictMode violations as LOW per [ADR-0015](adr/0015-crash-severity-levels.md)) (2.5)
 - ☐ **M3-5** Stacktrace deduplication (normalized signature) (1)
 - ☐ **M3-6** `intent_fuzzer` with seeded generator (`--seed`) (2)
 - ☐ **M3-7** Command ring buffer (0.5)

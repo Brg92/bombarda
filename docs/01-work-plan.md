@@ -1,6 +1,6 @@
 # Work Plan — Bombarda v0.1
 
-> Status: **active**. All Milestone 0 decisions are recorded as ADRs ([adr/](adr/), ADR-0001 … ADR-0019); spikes (M0-2) and the remaining M0 design tasks (M0-3 … M0-6) are still to do.
+> Status: **active**. All Milestone 0 decisions are recorded as ADRs ([adr/](adr/), ADR-0001 … ADR-0019); spikes (M0-2) and the remaining M0 design tasks (M0-4 … M0-6) are still to do.
 > No product code is written until Milestone 0 is closed (spikes completed in [05-spikes.md](05-spikes.md)).
 
 References: [Specification](00-specification.md) · [Backlog](02-backlog.md) · [Open decisions](03-open-decisions.md) · [Risks](04-risks.md) · [Spikes](05-spikes.md) · [ADR](adr/)
@@ -70,14 +70,14 @@ M0 ─► M1 ─► M2 ─► M3 ─┬─► M4 ─► M5 ─┐
 
 ### M3 — Blind end-to-end
 - `static_mapper`: exported components, intent filters, deep links, stack detection (Flutter/RN/Compose/WebView).
-- `sentinel`: logcat stream → `CrashEvent` (FATAL EXCEPTION, ANR, native crash), basic deduplication.
+- `sentinel`: logcat stream → `CrashEvent` (FATAL EXCEPTION, ANR, native crash, plus non-fatal logged exceptions and StrictMode violations as LOW per [ADR-0015](adr/0015-crash-severity-levels.md)), basic deduplication.
 - `intent_fuzzer`: deterministic generation with `--seed`.
 - Command ring buffer.
 - `--blind` navigation mode combined with the `light` / `maxima` intensity profiles ([ADR-0004](adr/0004-intensity-and-navigation-axes.md)) + reduced FSM (`BOOTSTRAP → STRESSING → RECOVERING → TEARDOWN`).
 - Rich summary at end of run, with active, setup and total time ([ADR-0010](adr/0010-session-duration.md)).
 - Golden tests on the logcat and tombstone samples collected in spikes S-01 and S-03.
 - Nightly end-to-end job on an Android emulator ([ADR-0017](adr/0017-ci-pipeline.md)).
-- **Exit:** the target app crashes in at least N known ways via Intent and all of them are detected and deduplicated.
+- **Exit:** INT-01 ... INT-04, DL-01, DL-02, ANR-01, NAT-01, LOW-01 and LOW-02 of the [crash catalog](../fixtures/dummy-app/CRASH-CATALOG.md) are detected and deduplicated in `--blind`.
 
 ### M4 — Deterministic UI chaos
 - `ui_adapter` (uiautomator2) → `UINode`.
@@ -85,7 +85,7 @@ M0 ─► M1 ─► M2 ─► M3 ─┬─► M4 ─► M5 ─┐
 - Structural `state_hasher`.
 - `concurrency_hammer`, `lifecycle_thrasher` (rotations, permission revocation, network, background).
 - `NavigationGraph` populated by hash-guided random exploration (no LLM).
-- **Exit:** race-condition/lifecycle crashes of the target app detected; token reduction measured on UI trees.
+- **Exit:** FORM-*, RACE-*, WIN-01, LIFE-*, PERM-01, NET-01, SER-01 and COMP-01 are detected with no findings on CTRL-01 ... CTRL-04; token reduction measured on UI trees.
 
 ### M5 — AI navigation
 - `NavigatorPort` + LiteLLM adapter with structured output (validation at the adapter boundary).
@@ -94,14 +94,14 @@ M0 ─► M1 ─► M2 ─► M3 ─┬─► M4 ─► M5 ─┐
 - UI tree text first, screenshot fallback ([ADR-0016](adr/0016-llm-input-text-first.md)); no implicit default model ([ADR-0018](adr/0018-no-default-llm.md)).
 - Test credentials from config with placeholders toward the LLM ([ADR-0014](adr/0014-test-credential-handling.md)); redaction for cloud models ([ADR-0013](adr/0013-redaction-for-cloud-llms.md)).
 - Token budget / estimated cost at end of run.
-- **Exit:** with a local model (Ollama) and a cloud one, the `light` profile gets past the target app's onboarding + login.
+- **Exit:** with a local model (Ollama) and a cloud one, the `light` profile gets past the login and detects AUTH-01, WEB-01 and BOOT-01; OPQ-01 is detected with a vision-capable model.
 
 ### M6 — Forensics & Report
 - Pipeline: `Deduplication → RetraceDeobfuscation → SourceCodeMapper → SeverityClassifier`.
 - Severity levels of [ADR-0015](adr/0015-crash-severity-levels.md); `--ci` exits with `1` on any crash or ANR.
 - `--mapping`, `--source`, `--save`, `--out`, `--ci` (exit code).
 - Jinja2 HTML/Markdown templates with screenshots, logs and replay steps from the command ring buffer ([ADR-0011](adr/0011-replay-and-rerun.md)); snapshot tests on the output.
-- **Exit:** a crash of the R8-obfuscated target app is shown with source file/line.
+- **Exit:** R8-01 is shown with source file and line after retrace.
 
 ### M7 — Hardening & Release
 - App pinning, battery temperature monitoring, system package blocklist.
@@ -114,20 +114,9 @@ M0 ─► M1 ─► M2 ─► M3 ─┬─► M4 ─► M5 ─┐
 
 ## 4. Test target app ("The Dummy")
 
-We need an Android app **that we own**, deliberately fragile, containing known and catalogued crashes. It is the test bench for every milestone and the fixture for end-to-end tests. Proposed minimum content:
+We need an Android app **that we own**, deliberately fragile, containing known and catalogued crashes. It is the test bench for every milestone and the fixture for end-to-end tests. Its requirements and the full list of catalogued crashes and precision controls are in [fixtures/dummy-app/CRASH-CATALOG.md](../fixtures/dummy-app/CRASH-CATALOG.md).
 
-- Exported Activity that crashes on a missing / wrongly typed extra (NPE, ClassCastException).
-- Deep link with fragile URI parsing.
-- Login screen (fixed test credentials) guarding the deep screens.
-- Form with date/amount fields that crash on malformed input (NumberFormatException).
-- Button with a race condition (double tap → double transaction / IllegalStateException).
-- Fragment that crashes on rotation during an asynchronous operation.
-- Screen that crashes when a runtime permission is revoked.
-- One Compose screen, one WebView, (optional) one Flutter screen.
-- An R8-obfuscated build with `mapping.txt` to test retrace.
-- A native (JNI) crash and a triggerable ANR.
-
-It lives in `fixtures/dummy-app/` in this repository ([ADR-0007](adr/0007-test-target-app-in-repository.md)). Its crash catalog (ID, trigger, expected exception) is task M0-3.
+It lives in `fixtures/dummy-app/` in this repository ([ADR-0007](adr/0007-test-target-app-in-repository.md)).
 
 ---
 
