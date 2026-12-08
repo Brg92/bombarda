@@ -1,6 +1,7 @@
 # ADR-0010 — Session duration counts active time only
 
 - **Status:** Accepted
+- **Amended by:** ADR-0024
 - **Date:** 2026-12-08
 - **Originating open decision:** D-06
 

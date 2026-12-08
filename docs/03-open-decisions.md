@@ -26,6 +26,7 @@
 | D-20 | NB | Crash classification rules | Closed → [ADR-0020](adr/0020-crash-classification-rules.md) |
 | D-21 | NB | Masking known secrets in captured data | Closed → [ADR-0021](adr/0021-masking-known-secrets.md) |
 | D-22 | NB | Chaos vectors per intensity profile | Closed → [ADR-0022](adr/0022-chaos-vectors-per-intensity.md) |
+| D-23 | NB | Session end rules and exit codes | Closed → [ADR-0024](adr/0024-session-end-rules-and-exit-codes.md) |
 
 ---
 
@@ -139,3 +140,8 @@
 **Problem:** ADR-0004 does not say which vectors `light` and `maxima` enable, and the specification would leave `light --blind` without Intent fuzzing.
 **Proposal:** `light` = input fuzzing, rotation, non-destructive Intent fuzzing; `maxima` adds network cuts, permission revocation, process kill, concurrency hammer and full Intent fuzzing.
 **Outcome:** accepted — see [ADR-0022](adr/0022-chaos-vectors-per-intensity.md).
+
+### D-23 — Session end rules and exit codes
+**Problem:** nothing says whether relaunches count toward `--duration`, when an app that cannot be restarted ends the session, what happens when the device is lost or `--wipe` meets a crash loop, how state corrupted during a run is exposed, or what `--ci` returns for a run that failed or was interrupted.
+**Proposal:** a recovery allowance equal to `--duration`, a limit of 3 launches without a stable screen, one final cold start, end with a partial report on device loss, `--wipe` breaking one crash loop per session, and exit codes `0`, `1`, `2` and `130`.
+**Outcome:** accepted — see [ADR-0024](adr/0024-session-end-rules-and-exit-codes.md).
