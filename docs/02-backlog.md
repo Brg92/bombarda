@@ -20,7 +20,7 @@
 - ☐ **M1-5** Domain: events and `SessionContext` (0.5)
 - ☐ **M1-6** Domain: minimal ports `DeviceDriver`, `CrashSentinel`, `StaticAnalyzer` (0.5)
 - ☐ **M1-7** Application: asynchronous event bus + tests (1)
-- ☐ **M1-8** Architecture contracts with import-linter: the `domain` package imports nothing external; `transport/` holds no logic (0.5)
+- ☐ **M1-8** Architecture contracts with import-linter: `domain` imports nothing outside the standard library; `transport/` imports nothing from the application layer or parsers (0.5)
 
 ## M2 — Device reconnaissance
 - ☐ **M2-1** `AndroidDriver`: device enumeration, physical vs emulator, SDK, root (1)
