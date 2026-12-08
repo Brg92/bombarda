@@ -23,6 +23,7 @@
 | D-16 | B | CI pipeline: checks and phasing | Closed → [ADR-0017](adr/0017-ci-pipeline.md) |
 | D-17 | NB | Default LLM model | Closed → [ADR-0018](adr/0018-no-default-llm.md) |
 | D-18 | B | Testing strategy and coverage thresholds | Closed → [ADR-0019](adr/0019-testing-strategy.md) |
+| D-20 | NB | Crash classification rules | Closed → [ADR-0020](adr/0020-crash-classification-rules.md) |
 
 ---
 
@@ -121,3 +122,8 @@
 **Problem:** the work plan defines only a domain coverage threshold (≥ 90% at the end of M1). Test types per layer, overall thresholds and local tooling are not defined.
 **Proposal:** test types per layer (property-based, fakes, contract, golden, snapshot, end-to-end), coverage thresholds on domain, overall and new code, pre-commit hooks, regression test per fix.
 **Outcome:** accepted — see [ADR-0019](adr/0019-testing-strategy.md).
+
+### D-20 — Crash classification rules
+**Problem:** the severity criteria of ADR-0015 do not define "startup" or "crash loop", list a narrower user flow than the crash catalog expects, and give no order when several criteria match.
+**Proposal:** an ordered rule list over three facts (trigger, startup, crash loop), with the highest severity winning across the occurrences of a crash.
+**Outcome:** accepted — see [ADR-0020](adr/0020-crash-classification-rules.md).

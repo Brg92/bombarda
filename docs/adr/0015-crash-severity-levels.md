@@ -1,6 +1,7 @@
 # ADR-0015 — Crash severity levels
 
 - **Status:** Accepted
+- **Amended by:** ADR-0020
 - **Date:** 2026-12-08
 - **Originating open decision:** D-14
 
