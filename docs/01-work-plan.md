@@ -1,6 +1,6 @@
 # Work Plan — Bombarda v0.1
 
-> Status: **active**. All Milestone 0 decisions are recorded as ADRs ([adr/](adr/), ADR-0001 … ADR-0019); spikes (M0-2) and the remaining M0 design tasks (M0-3 … M0-6) are still to do.
+> Status: **active**. All Milestone 0 decisions are recorded as ADRs ([adr/](adr/), ADR-0001 … ADR-0019); spikes (M0-2) and the remaining M0 design tasks (M0-4 … M0-6) are still to do.
 > No product code is written until Milestone 0 is closed (spikes completed in [05-spikes.md](05-spikes.md)).
 
 References: [Specification](00-specification.md) · [Backlog](02-backlog.md) · [Open decisions](03-open-decisions.md) · [Risks](04-risks.md) · [Spikes](05-spikes.md) · [ADR](adr/)
@@ -94,7 +94,7 @@ M0 ─► M1 ─► M2 ─► M3 ─┬─► M4 ─► M5 ─┐
 - UI tree text first, screenshot fallback ([ADR-0016](adr/0016-llm-input-text-first.md)); no implicit default model ([ADR-0018](adr/0018-no-default-llm.md)).
 - Test credentials from config with placeholders toward the LLM ([ADR-0014](adr/0014-test-credential-handling.md)); redaction for cloud models ([ADR-0013](adr/0013-redaction-for-cloud-llms.md)).
 - Token budget / estimated cost at end of run.
-- **Exit:** with a local model (Ollama) and a cloud one, the `light` profile gets past the login and detects AUTH-01, WEB-01, OPQ-01 and BOOT-01.
+- **Exit:** with a local model (Ollama) and a cloud one, the `light` profile gets past the login and detects AUTH-01, WEB-01 and BOOT-01; OPQ-01 is detected with a vision-capable model.
 
 ### M6 — Forensics & Report
 - Pipeline: `Deduplication → RetraceDeobfuscation → SourceCodeMapper → SeverityClassifier`.
