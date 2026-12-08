@@ -35,7 +35,12 @@ A session has a bounded duration, ends for a stated reason and, with `--ci`, rep
 | `3` | inconclusive |
 | `128 + n` | interrupted by signal `n`: `SIGHUP` 129, `SIGINT` (Ctrl-C) 130, `SIGTERM` 143 |
 
-A run is **inconclusive** when no crash or ANR was recorded and either the app never reached a stable screen or the session ended with zero active time. The report states why; on Android 11 and later it includes the process exit reason from `exit-info` (spike S-03), when there is one.
+Code `3` means: inconclusive — the session ended before using its active-time budget for a reason other than a finding, an error or a signal (for example: the app never reaches a stable screen, the session ends as `CRASH_LOOP` with no crash or ANR recorded, or the recovery allowance is exhausted). The report states the reason; on Android 11+ it includes the process exit reason from `exit-info`.
+
+How this reads with the rules above:
+- exhausting the recovery allowance does not end a session by itself: recovery is then charged to the budget, so the budget is not all used for testing, and the run is inconclusive;
+- a crash loop with no crash or ANR is inconclusive also when the final cold start finds it, after the budget was spent;
+- the exit reason comes from `exit-info` (spike S-03) when there is a record of it.
 
 When several codes could apply, the order is: signal, error, findings, inconclusive, `0`. All three signals go through `TEARDOWN` before the process exits. A degraded run, which lost its LLM and finished without it, exits by its findings and prints a warning.
 
@@ -43,8 +48,9 @@ When several codes could apply, the order is: signal, error, findings, inconclus
 - Amends ADR-0010: recovery time is a further interval outside `--duration`, limited by the allowance, so the wall-clock time of a run stays bounded.
 - Clarifies specification §3 (`--ci`), and the same rule in ADR-0015: `1` still means a crash or ANR. Non-fatal exceptions and StrictMode violations are not findings for the exit code (ADR-0020).
 - Callers see the conventional status of a signal, and the device is restored first.
-- A crash loop at startup exits `1`, not `3`, although its active time is zero: a recorded crash is a result.
-- A CI job must treat `3` as not passed: nothing was shown about the app.
+- A crash loop at startup exits `1`, not `3`, although it ends before any active time: a recorded crash is a result.
+- A run that has nothing left to try before its budget is spent, with no crash or ANR, also exits `3`: a short clean run, for example in `--blind`, does not pass.
+- A CI job must treat `3` as not passed.
 - Partial results are shown also after an error or a signal.
 - A session that ends on time or exhaustion lasts a few seconds longer, for the final cold start.
 - Clearing data after a crash loop destroys the state that caused it; the evidence must be collected first.

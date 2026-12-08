@@ -300,10 +300,10 @@ The same write-ahead record covers every other device setting that is changed (n
 | `0` | no crash or ANR, and the run is not inconclusive |
 | `1` | at least one crash or ANR |
 | `2` | reason `ERROR`, or a configuration error before the session starts |
-| `3` | inconclusive: no crash or ANR, and either no screen was ever stable or `active_time` is zero |
+| `3` | inconclusive — the session ended before using its active-time budget for a reason other than a finding, an error or a signal (for example: the app never reaches a stable screen, the session ends as `CRASH_LOOP` with no crash or ANR recorded, or the recovery allowance is exhausted). The report states the reason; on Android 11+ it includes the process exit reason from `exit-info`. |
 | `128 + n` | reason `INTERRUPTED` by signal `n`: `SIGHUP` 129, `SIGINT` 130, `SIGTERM` 143 |
 
-When several codes could apply, the order is: signal, error, findings, inconclusive, `0`. For `3` the report states why the app could not be exercised; on Android 11 and later it includes the process exit reason from `exit-info` (S-03), when there is one, not counting the records left by Bombarda's own force stops.
+When several codes could apply, the order is: signal, error, findings, inconclusive, `0`. So `3` applies only without a crash or ANR. It covers a session that ends as `EXHAUSTED` before its budget is spent, a `CRASH_LOOP` found by the final cold start, and a session that used up its recovery allowance: that one still ends on `TIMEOUT`, but part of its budget went to recovery instead of testing. The exit reason is read from `exit-info` (S-03) when there is a record of it, not counting those left by Bombarda's own force stops.
 
 ### 5.8 Ctrl-C and termination signals
 
@@ -341,7 +341,7 @@ The final cold start is outside `--duration` and does not draw on the recovery a
 
 - `setup_time` runs from the start of `BOOTSTRAP` to the first stable screen. If there is none, it runs to `TEARDOWN` and `active_time` is zero.
 - `total_time` runs to the publication of `SessionEnded`, so it includes teardown. The three figures are those of [ADR-0010](adr/0010-session-duration.md).
-- [ADR-0024](adr/0024-session-end-rules-and-exit-codes.md) amends ADR-0010 with the allowance, which keeps the chaos budget of a crashy app intact while bounding the run: without it, an app that fails on every command, at about 5 s per recovery, would turn a 3-minute run into hours.
+- [ADR-0024](adr/0024-session-end-rules-and-exit-codes.md) amends ADR-0010 with the allowance, which keeps the chaos budget of a crashy app intact while bounding the run: without it, an app that fails on every command, at about 5 s per recovery, would turn a 3-minute run into hours. A run that uses up the allowance is inconclusive unless it has findings ([§5.7](#57-teardown)).
 - Durations come from a monotonic clock, injected so that tests can control it.
 
 ---
@@ -382,13 +382,14 @@ Application tests are asynchronous unit tests with fake ports ([ADR-0019](adr/00
 
 | Scenario | Expected |
 |---|---|
-| Stable launch, vectors spent | `BOOTSTRAP → STRESSING → RECOVERING → TEARDOWN`, `EXHAUSTED` |
+| Stable launch, vectors spent | `BOOTSTRAP → STRESSING → RECOVERING → TEARDOWN`, `EXHAUSTED`; exit code `3` if the budget was not spent and there are no findings |
 | Failure 1 s after the first two launches | two CRITICAL occurrences, `in_crash_loop`, `CRASH_LOOP`, active time zero, exit code `1` |
 | Failure at launch, then a stable launch | one startup occurrence, session continues |
 | Failure on an Intent | `RECOVERING` and back, not a startup, MEDIUM |
 | Startup failure delivered after the first input command | still `during_startup` |
 | Late event from the previous process during recovery | recorded, no extra relaunch |
-| Process gone with no event, three times | `CRASH_LOOP`; exit code `3` if no screen was ever stable |
+| Process gone with no event, three times | `CRASH_LOOP`; exit code `3` if no crash or ANR was recorded |
+| Recovery allowance used up, no crash or ANR | `TIMEOUT`, exit code `3` |
 | `NON_FATAL` during `STRESSING` | recorded, no transition |
 | Each of the three signals, in each state | `TEARDOWN`, restores run, `INTERRUPTED`, exit code 128 + signal |
 | `DeviceUnavailable` while a setting is changed | `ERROR`, host record kept |
