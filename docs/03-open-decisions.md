@@ -20,6 +20,9 @@
 | D-13 | NB | Test credential handling | Closed → [ADR-0014](adr/0014-test-credential-handling.md) |
 | D-14 | NB | Crash severity criteria | Closed → [ADR-0015](adr/0015-crash-severity-levels.md) |
 | D-15 | NB | LLM input: UI tree only or screenshots too? | Closed → [ADR-0016](adr/0016-llm-input-text-first.md) |
+| D-16 | NB | CI pipeline: checks and phasing | Closed → [ADR-0017](adr/0017-ci-pipeline.md) |
+| D-17 | NB | Default LLM model | Closed → [ADR-0018](adr/0018-no-default-llm.md) |
+| D-18 | NB | Testing strategy and coverage thresholds | Closed → [ADR-0019](adr/0019-testing-strategy.md) |
 
 ---
 
@@ -102,3 +105,19 @@
 **Options:** text UI tree only (cheap, works with small local models) vs tree + screenshot (needed for Flutter/canvas/games, requires vision models).
 **Proposal:** text by default; screenshot as automatic fallback when the pruned tree is empty or uninformative and the model supports vision.
 **Outcome:** accepted — see [ADR-0016](adr/0016-llm-input-text-first.md).
+
+### D-16 — CI pipeline
+**Problem:** the work plan only says "CI (GitHub Actions or equivalent)" in M1. Which checks run, when they start and which ones block a merge is not defined.
+**Proposal:** no CI during M0 (documents only); the full pipeline starts with M1; end-to-end tests on an emulator from M3, nightly or on demand.
+**Outcome:** accepted — see [ADR-0017](adr/0017-ci-pipeline.md).
+
+### D-17 — Default LLM model
+**Problem:** the specification makes Bombarda LLM-agnostic (`--model` in LiteLLM format, from config or environment) but defines no default model.
+**Options:** (a) no implicit default; (b) a local default (Ollama); (c) a cheap cloud default.
+**Proposal:** (a), with a recommended model documented after spike S-09.
+**Outcome:** accepted — see [ADR-0018](adr/0018-no-default-llm.md).
+
+### D-18 — Testing strategy
+**Problem:** the work plan defines only a domain coverage threshold (≥ 90% at the end of M1). Test types per layer, overall thresholds and local tooling are not defined.
+**Proposal:** test types per layer (property-based, fakes, contract, golden, snapshot, end-to-end), coverage thresholds on domain, overall and new code, pre-commit hooks, regression test per fix.
+**Outcome:** accepted — see [ADR-0019](adr/0019-testing-strategy.md).

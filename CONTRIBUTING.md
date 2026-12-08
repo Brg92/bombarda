@@ -59,6 +59,7 @@ All repository content is written in **English**: documentation, ADRs, code, com
 - Each commit does **one logical thing**, builds and passes tests on its own, and can be understood by a reviewer in isolation.
 - Keep refactors, formatting and behavior changes in separate commits.
 - Clean up history (squash fixups, reorder) before requesting review.
+- Every bug fix includes a regression test that fails without the fix. See [ADR-0019](docs/adr/0019-testing-strategy.md) for the testing strategy and coverage thresholds.
 
 ## 5. Pull Requests
 
