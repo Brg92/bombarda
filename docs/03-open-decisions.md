@@ -14,7 +14,7 @@
 | D-07 | B | Async vs synchronous libraries | Closed → [ADR-0008](adr/0008-async-core-thread-bridged-adapters.md) |
 | D-08 | NB | What "reproducibility" means with an LLM | Closed → [ADR-0011](adr/0011-replay-and-rerun.md) |
 | D-09 | NB | Parallel multi-device in v0.1? | Closed → [ADR-0012](adr/0012-single-device-per-session.md) |
-| D-10 | NB | Privacy of data sent to cloud LLMs | Open |
+| D-10 | NB | Privacy of data sent to cloud LLMs | Closed → [ADR-0013](adr/0013-redaction-for-cloud-llms.md) |
 | D-11 | B | iOS placeholders in the repo | Closed → [ADR-0003](adr/0003-no-ios-placeholders.md) |
 | D-12 | B | Where the test target app lives | Closed → [ADR-0007](adr/0007-test-target-app-in-repository.md) |
 | D-13 | NB | Test credential handling | Open |
@@ -77,6 +77,7 @@
 **Problem:** UI trees and screenshots may contain real personal data (especially in `-p` mode with already authenticated sessions).
 **Questions:** explicit warning on first run with a cloud provider? Masking of emails/numbers/tokens in text before sending? A `--redact` flag?
 **Proposal:** heuristic redaction enabled by default with cloud models, can be disabled.
+**Outcome:** accepted — see [ADR-0013](adr/0013-redaction-for-cloud-llms.md).
 
 ### D-11 — iOS placeholders
 **Problem:** the repo structure includes empty `ios/*.py` files.
