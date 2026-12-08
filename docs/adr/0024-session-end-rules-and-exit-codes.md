@@ -35,11 +35,13 @@ A session has a bounded duration, ends for a stated reason and, with `--ci`, rep
 | `3` | inconclusive |
 | `128 + n` | interrupted by signal `n`: `SIGHUP` 129, `SIGINT` (Ctrl-C) 130, `SIGTERM` 143 |
 
-Code `3` means: inconclusive — the session ended before using its active-time budget for a reason other than a finding, an error or a signal (for example: the app never reaches a stable screen, the session ends as `CRASH_LOOP` with no crash or ANR recorded, or the recovery allowance is exhausted). The report states the reason; on Android 11+ it includes the process exit reason from `exit-info`.
+Code `3` means: inconclusive — the session ended before using its active-time budget for a reason other than a finding, an error, a signal or `EXHAUSTED` (for example: the app never reaches a stable screen, the session ends as `CRASH_LOOP` with no crash or ANR recorded, or the recovery allowance is exhausted). The report states the reason; on Android 11+ it includes the process exit reason from `exit-info`.
+
+A session ending as `EXHAUSTED` (every available vector and target tried before the budget is used) is a completed run: it exits `0` or `1` by its findings, never `3`.
 
 How this reads with the rules above:
-- exhausting the recovery allowance does not end a session by itself: recovery is then charged to the budget, so the budget is not all used for testing, and the run is inconclusive;
-- a crash loop with no crash or ANR is inconclusive also when the final cold start finds it, after the budget was spent;
+- exhausting the recovery allowance does not end a session by itself: recovery is then charged to the budget, so the budget is not all used for testing, and the run is inconclusive unless it ends as `EXHAUSTED`;
+- a crash loop with no crash or ANR is inconclusive also when the final cold start finds it, whether the session was ending on time or on exhaustion: it then ends as `CRASH_LOOP`;
 - the exit reason comes from `exit-info` (spike S-03) when there is a record of it.
 
 When several codes could apply, the order is: signal, error, findings, inconclusive, `0`. All three signals go through `TEARDOWN` before the process exits. A degraded run, which lost its LLM and finished without it, exits by its findings and prints a warning.
@@ -49,7 +51,7 @@ When several codes could apply, the order is: signal, error, findings, inconclus
 - Clarifies specification §3 (`--ci`), and the same rule in ADR-0015: `1` still means a crash or ANR. Non-fatal exceptions and StrictMode violations are not findings for the exit code (ADR-0020).
 - Callers see the conventional status of a signal, and the device is restored first.
 - A crash loop at startup exits `1`, not `3`, although it ends before any active time: a recorded crash is a result.
-- A run that has nothing left to try before its budget is spent, with no crash or ANR, also exits `3`: a short clean run, for example in `--blind`, does not pass.
+- A clean run can pass well before its budget, for example in `--blind` once every vector is spent.
 - A CI job must treat `3` as not passed.
 - Partial results are shown also after an error or a signal.
 - A session that ends on time or exhaustion lasts a few seconds longer, for the final cold start.

@@ -300,10 +300,10 @@ The same write-ahead record covers every other device setting that is changed (n
 | `0` | no crash or ANR, and the run is not inconclusive |
 | `1` | at least one crash or ANR |
 | `2` | reason `ERROR`, or a configuration error before the session starts |
-| `3` | inconclusive — the session ended before using its active-time budget for a reason other than a finding, an error or a signal (for example: the app never reaches a stable screen, the session ends as `CRASH_LOOP` with no crash or ANR recorded, or the recovery allowance is exhausted). The report states the reason; on Android 11+ it includes the process exit reason from `exit-info`. |
+| `3` | inconclusive — the session ended before using its active-time budget for a reason other than a finding, an error, a signal or `EXHAUSTED` (for example: the app never reaches a stable screen, the session ends as `CRASH_LOOP` with no crash or ANR recorded, or the recovery allowance is exhausted). The report states the reason; on Android 11+ it includes the process exit reason from `exit-info`. |
 | `128 + n` | reason `INTERRUPTED` by signal `n`: `SIGHUP` 129, `SIGINT` 130, `SIGTERM` 143 |
 
-When several codes could apply, the order is: signal, error, findings, inconclusive, `0`. So `3` applies only without a crash or ANR. It covers a session that ends as `EXHAUSTED` before its budget is spent, a `CRASH_LOOP` found by the final cold start, and a session that used up its recovery allowance: that one still ends on `TIMEOUT`, but part of its budget went to recovery instead of testing. The exit reason is read from `exit-info` (S-03) when there is a record of it, not counting those left by Bombarda's own force stops.
+When several codes could apply, the order is: signal, error, findings, inconclusive, `0`. So `3` applies only without a crash or ANR. A session ending as `EXHAUSTED` (every available vector and target tried before the budget is used) is a completed run: it exits `0` or `1` by its findings, never `3`. Code `3` also covers a `CRASH_LOOP` found by the final cold start, and a session that used up its recovery allowance and ends on `TIMEOUT`, since part of its budget went to recovery instead of testing. The exit reason is read from `exit-info` (S-03) when there is a record of it, not counting those left by Bombarda's own force stops.
 
 ### 5.8 Ctrl-C and termination signals
 
@@ -341,7 +341,7 @@ The final cold start is outside `--duration` and does not draw on the recovery a
 
 - `setup_time` runs from the start of `BOOTSTRAP` to the first stable screen. If there is none, it runs to `TEARDOWN` and `active_time` is zero.
 - `total_time` runs to the publication of `SessionEnded`, so it includes teardown. The three figures are those of [ADR-0010](adr/0010-session-duration.md).
-- [ADR-0024](adr/0024-session-end-rules-and-exit-codes.md) amends ADR-0010 with the allowance, which keeps the chaos budget of a crashy app intact while bounding the run: without it, an app that fails on every command, at about 5 s per recovery, would turn a 3-minute run into hours. A run that uses up the allowance is inconclusive unless it has findings ([§5.7](#57-teardown)).
+- [ADR-0024](adr/0024-session-end-rules-and-exit-codes.md) amends ADR-0010 with the allowance, which keeps the chaos budget of a crashy app intact while bounding the run: without it, an app that fails on every command, at about 5 s per recovery, would turn a 3-minute run into hours. A run that uses up the allowance is inconclusive unless it has findings or ends as `EXHAUSTED` ([§5.7](#57-teardown)).
 - Durations come from a monotonic clock, injected so that tests can control it.
 
 ---
@@ -382,7 +382,7 @@ Application tests are asynchronous unit tests with fake ports ([ADR-0019](adr/00
 
 | Scenario | Expected |
 |---|---|
-| Stable launch, vectors spent | `BOOTSTRAP → STRESSING → RECOVERING → TEARDOWN`, `EXHAUSTED`; exit code `3` if the budget was not spent and there are no findings |
+| Stable launch, vectors spent | `BOOTSTRAP → STRESSING → RECOVERING → TEARDOWN`, `EXHAUSTED`; exit code `0` or `1` by its findings, also before the budget is spent |
 | Failure 1 s after the first two launches | two CRITICAL occurrences, `in_crash_loop`, `CRASH_LOOP`, active time zero, exit code `1` |
 | Failure at launch, then a stable launch | one startup occurrence, session continues |
 | Failure on an Intent | `RECOVERING` and back, not a startup, MEDIUM |
@@ -463,7 +463,7 @@ All proposals were accepted by the maintainer.
 | SM-4 | 3 consecutive launches without a stable screen end the session with `CRASH_LOOP` | [ADR-0024](adr/0024-session-end-rules-and-exit-codes.md), §5.2 |
 | SM-5 | A session ending on time or exhaustion makes one final cold start, outside the budget | [ADR-0024](adr/0024-session-end-rules-and-exit-codes.md), §5.9 |
 | SM-6 | Device loss ends the session with a partial report | [ADR-0024](adr/0024-session-end-rules-and-exit-codes.md), §5.4 |
-| SM-7 | Exit codes `0` no findings, `1` findings, `2` tool or configuration error, `3` inconclusive, `128 + signal` when interrupted; a degraded run exits by its findings and prints a warning | [ADR-0024](adr/0024-session-end-rules-and-exit-codes.md), §5.7 |
+| SM-7 | Exit codes `0` no findings, `1` findings, `2` tool or configuration error, `3` inconclusive, `128 + signal` when interrupted; an `EXHAUSTED` session is a completed run; a degraded run exits by its findings and prints a warning | [ADR-0024](adr/0024-session-end-rules-and-exit-codes.md), §5.7 |
 | SM-8 | Barrier screens are recognized by the screen type chosen by the `SkillLoader`; the infiltration and exploration limits are tuned in M5 | §7.4 |
 | SM-9 | The orchestrator owns the current state; a `PhaseChanged` event announces changes | §1; domain model follow-up (I-2) |
 | SM-10 | Stream gaps are reported by `CrashWatch` as `CrashStreamGap`; `stack` is optional for crashes known only from the system; a stackless group merges into a traced one of the same error type only when they match in time | [domain model](06-domain-model.md) §2.5, §3.5, §4, §5.1 |
