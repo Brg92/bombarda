@@ -5,7 +5,7 @@
 
 | ID | Priority | Topic | Status |
 |---|---|---|---|
-| D-01 | B | Configuration file format | Open |
+| D-01 | B | Configuration file format | Closed → [ADR-0006](adr/0006-toml-configuration.md) |
 | D-02 | B | Pydantic in the Domain Layer? | Closed → [ADR-0005](adr/0005-pure-domain-pydantic-in-adapters.md) |
 | D-03 | B | Open source license | Closed → [ADR-0002](adr/0002-apache-2-0-license.md) |
 | D-04 | NB | `.apks` / split APK support | Open |
@@ -27,6 +27,7 @@
 **Problem:** the specification says `--config` → default `~/.config/bombarda/config.toml`, but the repo includes `config.example.yaml` and the flag accepts "YAML/TOML".
 **Options:** (a) TOML only (stdlib `tomllib`, consistent with `pyproject.toml`); (b) YAML only (already in the stack for skills); (c) both.
 **Proposal:** (a) TOML for user configuration; YAML remains only for possible skill front-matter. Supporting two formats doubles tests and documentation.
+**Outcome:** accepted — see [ADR-0006](adr/0006-toml-configuration.md).
 
 ### D-02 — Pydantic in the Domain Layer?
 **Problem:** §4.A says "zero imports of external libraries" in the domain, but §4.C says the navigator returns "typed commands via Pydantic".
