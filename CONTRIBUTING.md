@@ -65,7 +65,15 @@ All repository content is written in **English**: documentation, ADRs, code, com
 - **Every milestone is delivered through Pull Requests.** No direct pushes to `main`.
 - **Large milestones are split into several PRs**, each a coherent, reviewable step — for example M3: `static_mapper` → `sentinel` → `intent_fuzzer` → blind run wiring. A PR should be readable in one sitting; if it grows too large, split it.
 - Title follows the commit header format: `feat(cli): add doctor subcommand`.
-- Description covers: what changes, why, how it was tested, the milestone and backlog tasks it covers, related ADRs, and the merge order of dependent PRs.
+- The description is a **review report** that follows [.github/pull_request_template.md](.github/pull_request_template.md): summary, context (milestone, backlog tasks, decisions, ADRs, merge order), changes by commit, deviations from the specification, how it was verified, a review guide (where to start, what needs the closest look, open doubts) and follow-ups.
+- The report is written when the work is finished and the PR is opened, and updated whenever new commits are pushed.
+
+### Merging
+- **Only the maintainer merges Pull Requests.** Authors open the PR and address review comments; they never merge it themselves.
+- A PR is merged only when all required checks pass and review comments are resolved.
+- Pull Requests are merged into `main` with **Squash and merge**: each PR becomes a single commit on `main`. Its header is the PR title, so the title must be a valid Conventional Commits header; its body lists the PR's commits.
+- Keep each PR to one logical change, since it becomes one commit on `main`. Small commits remain the unit of review inside the PR.
+- The source branch is deleted automatically after the merge.
 
 ## 6. Architecture rules
 
