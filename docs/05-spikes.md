@@ -51,6 +51,7 @@ Spikes assigned to **M0** can change the architecture and must be completed to c
 - **Output:** realistic implementation proposal or downscoping of the requirement (ADR).
 
 ### S-07 — UI tree
+- The dummy app does not exist yet: use substitute apps outside the repository (installed apps or sample projects with Views, Compose, WebView, a login screen and a custom Canvas screen). Substitutes are throwaway and are not committed.
 - `uiautomator2` dump on: Views/XML app, Compose app, Flutter app (with and without semantics), WebView (is content visible?).
 - Impact of installing the uiautomator2 agent on a physical device (extra apps installed, to be removed at end of run?).
 - Measure raw vs pruned tree size (estimated tokens).
@@ -60,6 +61,7 @@ Spikes assigned to **M0** can change the architecture and must be completed to c
 - `adb emu avd snapshot save/load <name>`: restore times, headless compatibility (`-no-window`), KVM on Pop!_OS.
 
 ### S-09 — Local LLM
+- The dummy app does not exist yet: use substitute apps outside the repository (installed apps or sample projects with Views, Compose, WebView, a login screen and a custom Canvas screen). Substitutes are throwaway and are not committed.
 - With Ollama (e.g. qwen2.5 7B / llama3.1 8B) and a pruned tree of the target app: does the model produce valid JSON commands and get past the login?
 - Latency per step and malformed output rate. Comparison with a cheap cloud model.
 - Also try a local vision-capable model on the opaque Canvas screen (crash OPQ-01) to validate the screenshot fallback of ADR-0016 without a cloud provider.
