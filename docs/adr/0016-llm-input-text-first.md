@@ -1,6 +1,7 @@
 # ADR-0016 — LLM input: UI tree text first, screenshot as fallback
 
 - **Status:** Accepted
+- **Amended by:** ADR-0025
 - **Date:** 2026-12-08
 - **Originating open decision:** D-15
 
