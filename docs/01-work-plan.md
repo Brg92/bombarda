@@ -77,7 +77,7 @@ M0 ─► M1 ─► M2 ─► M3 ─┬─► M4 ─► M5 ─┐
 - Rich summary at end of run, with active, setup and total time ([ADR-0010](adr/0010-session-duration.md)).
 - Golden tests on the logcat and tombstone samples collected in spikes S-01 and S-03.
 - Nightly end-to-end job on an Android emulator ([ADR-0017](adr/0017-ci-pipeline.md)).
-- **Exit:** INT-01 ... INT-04, DL-01, DL-02, ANR-01, NAT-01, LOW-01 and LOW-02 of the [crash catalog](../fixtures/dummy-app/CRASH-CATALOG.md) are detected and deduplicated in `--blind`.
+- **Exit:** INT-01, INT-02, INT-04, INT-05, DL-01, DL-02, ANR-01, NAT-01, LOW-01 and LOW-02 of the [crash catalog](../fixtures/dummy-app/CRASH-CATALOG.md) are detected and deduplicated in `--blind`.
 
 ### M4 — Deterministic UI chaos
 - `ui_adapter` (uiautomator2) → `UINode`.
