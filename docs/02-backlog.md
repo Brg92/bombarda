@@ -5,7 +5,7 @@
 
 ## M0 — Decision foundations
 - ☑ **M0-1** Close the blocking decisions (D-01, D-02, D-03, D-05, D-07, D-11, D-12) → ADRs
-- ☐ **M0-2** Run spikes S-01 … S-10 and record the outcomes
+- ☐ **M0-2** Run spikes S-01 … S-10 and record the outcomes; save raw device samples from S-01, S-03 and S-07 as golden test data ([ADR-0019](adr/0019-testing-strategy.md))
 - ☐ **M0-3** Design the "Dummy" target app: catalog of expected crashes (ID, trigger, expected exception)
 - ☐ **M0-4** Define the domain model on paper: entities, value objects, events, ports (diagram + pseudocode signatures)
 - ☐ **M0-5** Define the state machine: states, transitions, triggering events, error behavior
@@ -13,14 +13,14 @@
 - ☐ **M0-7** Update plan and backlog with M0 outcomes
 
 ## M1 — Skeleton & minimal Domain
-- ☐ **M1-1** Initialize repo: `pyproject.toml` (uv), ruff, pytest, pre-commit (0.5)
-- ☐ **M1-2** CI: lint + tests on push (0.5)
+- ☐ **M1-1** Initialize repo: `pyproject.toml` (uv), ruff, pyright strict, pytest + Hypothesis, coverage thresholds, pre-commit hooks ([ADR-0019](adr/0019-testing-strategy.md)) (0.5)
+- ☐ **M1-2** CI on GitHub Actions with the checks of [ADR-0017](adr/0017-ci-pipeline.md); add them as required status checks on `main` (1)
 - ☐ **M1-3** Domain: value objects (`Coordinates`, `PackageName`, `IntentSpec`, `StackTrace`, `Secret`…) (1)
 - ☐ **M1-4** Domain: entities `UINode`, `AppMetadata`, `CrashEvent`, `ActionCommand` + subtypes (1)
 - ☐ **M1-5** Domain: events and `SessionContext` (0.5)
 - ☐ **M1-6** Domain: minimal ports `DeviceDriver`, `CrashSentinel`, `StaticAnalyzer` (0.5)
 - ☐ **M1-7** Application: asynchronous event bus + tests (1)
-- ☐ **M1-8** Architecture test: the `domain` package imports nothing external (0.5)
+- ☐ **M1-8** Architecture contracts with import-linter: the `domain` package imports nothing external; `transport/` holds no logic (0.5)
 
 ## M2 — Device reconnaissance
 - ☐ **M2-1** `AndroidDriver`: device enumeration, physical vs emulator, SDK, root (1)

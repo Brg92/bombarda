@@ -22,6 +22,7 @@
 - `adb logcat -v threadtime -b crash,main,system` read as a stream: lines lost under load? Behavior on USB disconnection?
 - Does filtering by the target app's PID survive process restarts (`--pid` changes)?
 - **Success criterion:** no crash lost across 50 consecutive provoked crashes.
+- **Samples:** save the raw logcat streams as golden test data (Android version, device type).
 
 ### S-02 — Split APKs
 - `pm path <pkg>` on Play Store apps → how many files? Does `adb pull` work without root?
@@ -31,6 +32,7 @@
 - Tombstones (`/data/tombstones`) are unreadable without root: alternatives → `dumpsys dropbox --print data_app_crash`, `dumpsys activity exit-info <pkg>` (Android 11+), logcat `crash` buffer.
 - ANR: `/data/anr/traces.txt` not accessible → `dumpsys dropbox data_app_anr`?
 - **Output:** "data source × Android version × root/non-root" matrix.
+- **Samples:** save raw tombstones, `dumpsys dropbox` and `exit-info` outputs as golden test data.
 
 ### S-04 — App pinning
 - Do `am task lock <taskId>` / `cmd activity` work without device-owner? Is on-screen confirmation required?
@@ -50,6 +52,7 @@
 - `uiautomator2` dump on: Views/XML app, Compose app, Flutter app (with and without semantics), WebView (is content visible?).
 - Impact of installing the uiautomator2 agent on a physical device (extra apps installed, to be removed at end of run?).
 - Measure raw vs pruned tree size (estimated tokens).
+- **Samples:** save the raw hierarchy dumps per UI stack as golden test data.
 
 ### S-08 — Emulator snapshots
 - `adb emu avd snapshot save/load <name>`: restore times, headless compatibility (`-no-window`), KVM on Pop!_OS.
