@@ -36,7 +36,7 @@
 - ☐ **M3-1** `static_mapper`: exported components, intent filters, deep links (1.5)
 - ☐ **M3-2** `static_mapper`: stack detection (Flutter/RN/Compose/WebView) (0.5)
 - ☐ **M3-3** Package extraction from device in `-p` mode (0.5)
-- ☐ **M3-4** `sentinel`: logcat stream → `CrashEvent` (Java, native, ANR) (2)
+- ☐ **M3-4** `sentinel`: logcat stream → `CrashEvent` (Java, native, ANR, plus non-fatal logged exceptions and StrictMode violations as LOW per [ADR-0015](adr/0015-crash-severity-levels.md)) (2.5)
 - ☐ **M3-5** Stacktrace deduplication (normalized signature) (1)
 - ☐ **M3-6** `intent_fuzzer` with seeded generator (`--seed`) (2)
 - ☐ **M3-7** Command ring buffer (0.5)
