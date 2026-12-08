@@ -10,7 +10,7 @@
 - ☐ **M0-4** Define the domain model on paper: entities, value objects, events, ports (diagram + pseudocode signatures)
 - ☐ **M0-5** Define the state machine: states, transitions, triggering events, error behavior
 - ☐ **M0-6** Final text of the legal/ethical disclaimer
-- ☐ **M0-7** Update plan and backlog with M0 outcomes
+- ◐ **M0-7** Update plan and backlog with M0 outcomes
 
 ## M1 — Skeleton & minimal Domain
 - ☐ **M1-1** Initialize repo: `pyproject.toml` (uv), ruff, pyright strict, pytest + Hypothesis, coverage thresholds, pre-commit hooks ([ADR-0019](adr/0019-testing-strategy.md)) (0.5)
@@ -26,9 +26,9 @@
 - ☐ **M2-1** `AndroidDriver`: device enumeration, physical vs emulator, SDK, root (1)
 - ☐ **M2-2** Third-party app list and basic metadata (0.5)
 - ☐ **M2-3** Typer CLI: `run` / `doctor` / `list` command structure, all flags with validation (1)
-- ☐ **M2-4** `doctor`: binary checks, Java, udev, LLM endpoint (stub) (1)
+- ☐ **M2-4** `doctor`: binary checks (`adb`, `aapt2`, `retrace`, Java per spike S-10), udev, configured LLM model and endpoint ([ADR-0018](adr/0018-no-default-llm.md)) (1)
 - ☐ **M2-5** Interactive target selection (0.5)
-- ☐ **M2-6** Install from `--apk` / split, app start and stop (1)
+- ☐ **M2-6** Install from `--apk`, device splits and `.apks` ([ADR-0009](adr/0009-package-formats.md)), app start and stop (1)
 - ☐ **M2-7** Automatic headless emulator start if no device (1)
 - ☐ **M2-8** Composition Root: dependency assembly based on flags (0.5)
 
@@ -40,7 +40,7 @@
 - ☐ **M3-5** Stacktrace deduplication (normalized signature) (1)
 - ☐ **M3-6** `intent_fuzzer` with seeded generator (`--seed`) (2)
 - ☐ **M3-7** Command ring buffer (0.5)
-- ☐ **M3-8** Reduced FSM + `BlindStrategy` + recovery (app restart after crash) (1.5)
+- ☐ **M3-8** Reduced FSM + `--blind` navigation mode with intensity profiles ([ADR-0004](adr/0004-intensity-and-navigation-axes.md)) + recovery (app restart after crash) (1.5)
 - ☐ **M3-9** Rich summary at end of run (+ seed printout) (0.5)
 - ☐ **M3-10** End-to-end test on the Dummy app (1)
 
@@ -58,7 +58,7 @@
 - ☐ **M5-2** LiteLLM adapter with structured output, retries, timeouts (1.5)
 - ☐ **M5-3** `skill_loader` + selection by screen type (1)
 - ☐ **M5-4** Writing the 4 skills (1.5)
-- ☐ **M5-5** `INFILTRATING` / `EXPLORING` states, `Light` / `Maxima` strategies (1.5)
+- ☐ **M5-5** `INFILTRATING` / `EXPLORING` states, LLM navigation mode with intensity profiles ([ADR-0004](adr/0004-intensity-and-navigation-axes.md)) (1.5)
 - ☐ **M5-6** Test credentials with placeholders (never sent to the LLM) (0.5)
 - ☐ **M5-7** Token budget, cost estimate, personal data redaction with `--no-redact` and first-run warning ([ADR-0013](adr/0013-redaction-for-cloud-llms.md)) (1)
 

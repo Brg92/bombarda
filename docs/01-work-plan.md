@@ -1,7 +1,7 @@
 # Work Plan — Bombarda v0.1
 
-> Status: **DRAFT for discussion**. No code is to be written until Milestone 0 is closed
-> (decisions made in [03-open-decisions.md](03-open-decisions.md), spikes completed in [05-spikes.md](05-spikes.md)).
+> Status: **active**. All Milestone 0 decisions are recorded as ADRs ([adr/](adr/), ADR-0001 … ADR-0019); spikes (M0-2) and the remaining M0 design tasks (M0-3 … M0-6) are still to do.
+> No product code is written until Milestone 0 is closed (spikes completed in [05-spikes.md](05-spikes.md)).
 
 References: [Specification](00-specification.md) · [Backlog](02-backlog.md) · [Open decisions](03-open-decisions.md) · [Risks](04-risks.md) · [Spikes](05-spikes.md) · [ADR](adr/)
 
@@ -50,21 +50,22 @@ M0 ─► M1 ─► M2 ─► M3 ─┬─► M4 ─► M5 ─┐
 - Run the spikes in [05-spikes.md](05-spikes.md) (manual `adb` experiments, no product code).
 - Define the **test target app** (see §4): without it no milestone is verifiable.
 - Choose the license and write the final disclaimer.
-- **Exit:** every *blocking* decision has an ADR in `Accepted` status.
+- **Exit:** every *blocking* decision has an ADR in `Accepted` status *(done)*, spikes are documented, and the test app crash catalog, domain model and state machine are designed.
 
 ### M1 — Skeleton & minimal Domain
-- `pyproject.toml` (uv), ruff, pytest, pre-commit, CI (GitHub Actions or equivalent).
-- Domain: `UINode`, `AppMetadata`, `CrashEvent`, `ActionCommand` (+ subtypes), `SessionContext`, domain events.
+- `pyproject.toml` (uv), ruff, pyright strict, pytest + Hypothesis, coverage thresholds, pre-commit hooks ([ADR-0019](adr/0019-testing-strategy.md)).
+- CI on GitHub Actions with the checks of [ADR-0017](adr/0017-ci-pipeline.md), set as required status checks on `main`.
+- Domain, standard library only ([ADR-0005](adr/0005-pure-domain-pydantic-in-adapters.md)): `UINode`, `AppMetadata`, `CrashEvent`, `ActionCommand` (+ subtypes), `Secret`, `SessionContext`, domain events.
 - Minimal ports: `DeviceDriver`, `CrashSentinel`, `StaticAnalyzer` (the others arrive with the slices that use them).
 - Asynchronous event bus with tests.
-- **Exit:** domain unit tests ≥ 90% coverage; no external imports in the `domain` package (enforced by test/lint).
+- **Exit:** coverage ≥ 90% on `domain`, ≥ 80% overall and on new code; import-linter contracts green; CI required on `main`.
 
 ### M2 — Device reconnaissance
-- `AndroidDriver` (adbutils): device enumeration, physical vs emulator, root info, SDK version.
+- `AndroidDriver` (adbutils): device enumeration, physical vs emulator, root info, SDK version; raw device calls isolated in `infrastructure/platforms/android/transport/` ([ADR-0019](adr/0019-testing-strategy.md)).
 - `bombarda list`: devices + third-party apps.
-- `bombarda doctor`: checks for `adb`, `aapt2`, `retrace`, Java, udev permissions, LLM endpoint (stub until M5).
-- Interactive selection when no target is given.
-- Install from `--apk` (including `.apks`, see decision D-04) and app launch.
+- `bombarda doctor`: checks for `adb`, `aapt2`, `retrace`, udev permissions, configured LLM model and endpoint, suggesting a local model when Ollama is detected ([ADR-0018](adr/0018-no-default-llm.md)); Java, required by R8 `retrace` for `--mapping` (minimum version from spike S-10) and by the optional `bundletool` fallback.
+- Interactive selection when no target or device is given; one device per session ([ADR-0012](adr/0012-single-device-per-session.md)).
+- Install from `--apk` (single `.apk`, device splits, `.apks` without `bundletool`, [ADR-0009](adr/0009-package-formats.md)) and app launch.
 - **Exit:** manual tests documented on 1 physical device + 1 emulator.
 
 ### M3 — Blind end-to-end
@@ -72,8 +73,10 @@ M0 ─► M1 ─► M2 ─► M3 ─┬─► M4 ─► M5 ─┐
 - `sentinel`: logcat stream → `CrashEvent` (FATAL EXCEPTION, ANR, native crash), basic deduplication.
 - `intent_fuzzer`: deterministic generation with `--seed`.
 - Command ring buffer.
-- `BlindStrategy` + reduced FSM (`BOOTSTRAP → STRESSING → RECOVERING → TEARDOWN`).
-- Rich summary at end of run.
+- `--blind` navigation mode combined with the `light` / `maxima` intensity profiles ([ADR-0004](adr/0004-intensity-and-navigation-axes.md)) + reduced FSM (`BOOTSTRAP → STRESSING → RECOVERING → TEARDOWN`).
+- Rich summary at end of run, with active, setup and total time ([ADR-0010](adr/0010-session-duration.md)).
+- Golden tests on the logcat and tombstone samples collected in spikes S-01 and S-03.
+- Nightly end-to-end job on an Android emulator ([ADR-0017](adr/0017-ci-pipeline.md)).
 - **Exit:** the target app crashes in at least N known ways via Intent and all of them are detected and deduplicated.
 
 ### M4 — Deterministic UI chaos
@@ -87,15 +90,17 @@ M0 ─► M1 ─► M2 ─► M3 ─┬─► M4 ─► M5 ─┐
 ### M5 — AI navigation
 - `NavigatorPort` + LiteLLM adapter with structured output (validation at the adapter boundary).
 - `skill_loader` + the 4 skills.
-- `INFILTRATING` / `EXPLORING` states, `LightStrategy`, `MaximaStrategy`.
-- Test credential handling from config.
+- `INFILTRATING` / `EXPLORING` states; LLM navigation mode combined with the intensity profiles ([ADR-0004](adr/0004-intensity-and-navigation-axes.md)).
+- UI tree text first, screenshot fallback ([ADR-0016](adr/0016-llm-input-text-first.md)); no implicit default model ([ADR-0018](adr/0018-no-default-llm.md)).
+- Test credentials from config with placeholders toward the LLM ([ADR-0014](adr/0014-test-credential-handling.md)); redaction for cloud models ([ADR-0013](adr/0013-redaction-for-cloud-llms.md)).
 - Token budget / estimated cost at end of run.
 - **Exit:** with a local model (Ollama) and a cloud one, the `light` profile gets past the target app's onboarding + login.
 
 ### M6 — Forensics & Report
 - Pipeline: `Deduplication → RetraceDeobfuscation → SourceCodeMapper → SeverityClassifier`.
+- Severity levels of [ADR-0015](adr/0015-crash-severity-levels.md); `--ci` exits with `1` on any crash or ANR.
 - `--mapping`, `--source`, `--save`, `--out`, `--ci` (exit code).
-- Jinja2 HTML/Markdown templates with screenshots, logs, reproduction commands.
+- Jinja2 HTML/Markdown templates with screenshots, logs and replay steps from the command ring buffer ([ADR-0011](adr/0011-replay-and-rerun.md)); snapshot tests on the output.
 - **Exit:** a crash of the R8-obfuscated target app is shown with source file/line.
 
 ### M7 — Hardening & Release
@@ -122,15 +127,15 @@ We need an Android app **that we own**, deliberately fragile, containing known a
 - An R8-obfuscated build with `mapping.txt` to test retrace.
 - A native (JNI) crash and a triggerable ANR.
 
-Open decision: where it lives (`fixtures/` subfolder of this repo or a separate repo) → see D-12.
+It lives in `fixtures/dummy-app/` in this repository ([ADR-0007](adr/0007-test-target-app-in-repository.md)). Its crash catalog (ID, trigger, expected exception) is task M0-3.
 
 ---
 
 ## 5. Definition of Done (for every task)
 
 - Respects the Dependency Rule (no outward imports from `domain`).
-- Unit tests for pure logic; tests with fakes/mocks of the ports for the application layer.
-- `ruff` clean, type-annotated.
+- Tests as defined in [ADR-0019](adr/0019-testing-strategy.md), meeting the coverage threshold on new code; every bug fix adds a regression test.
+- `ruff` and `pyright` (strict) clean.
 - Behavior documented (CLI help or docs) when visible to the user.
 - Manually verified on the target app when it touches the device.
 - Delivered through a Pull Request made of small, self-contained, easy-to-review commits. Large milestones are split into several PRs, each a coherent reviewable step.
@@ -139,7 +144,8 @@ Open decision: where it lives (`fixtures/` subfolder of this repo or a separate 
 
 ## 6. Out of scope for v0.1
 
-- iOS (only the port design must make it possible; **no placeholder files**, see D-11).
+- iOS (only the port design must make it possible; **no placeholder files**, see [ADR-0003](adr/0003-no-ios-placeholders.md)).
 - Phase 2 (vulnerability discovery).
-- Parallel execution on multiple devices (ports and `SessionContext` must allow it, but the command is not in v0.1 — see D-09).
+- Parallel execution on multiple devices (ports and `SessionContext` must allow it, but the command is not in v0.1 — see [ADR-0012](adr/0012-single-device-per-session.md)).
+- `bombarda replay <report>` ([ADR-0011](adr/0011-replay-and-rerun.md)); candidates are listed in the backlog under "Later".
 - Graphical interface.
