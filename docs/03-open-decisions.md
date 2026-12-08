@@ -6,7 +6,7 @@
 | ID | Priority | Topic | Status |
 |---|---|---|---|
 | D-01 | B | Configuration file format | Open |
-| D-02 | B | Pydantic in the Domain Layer? | Open |
+| D-02 | B | Pydantic in the Domain Layer? | Closed → [ADR-0005](adr/0005-pure-domain-pydantic-in-adapters.md) |
 | D-03 | B | Open source license | Closed → [ADR-0002](adr/0002-apache-2-0-license.md) |
 | D-04 | NB | `.apks` / split APK support | Open |
 | D-05 | B | Semantics of `--blind` combined with `--maxima` | Closed → [ADR-0004](adr/0004-intensity-and-navigation-axes.md) |
@@ -32,6 +32,7 @@
 **Problem:** §4.A says "zero imports of external libraries" in the domain, but §4.C says the navigator returns "typed commands via Pydantic".
 **Options:** (a) domain with `dataclasses(frozen=True)` + its own validation; Pydantic only in adapters (LLM, config) that map to the domain; (b) allow Pydantic as the single exception in the domain.
 **Proposal:** (a). Keeps the Dependency Rule pure; the cost is an explicit mapping in the LLM adapter.
+**Outcome:** accepted — see [ADR-0005](adr/0005-pure-domain-pydantic-in-adapters.md).
 
 ### D-03 — License
 **Options:** MIT, Apache-2.0, GPL-3.0/AGPL.
