@@ -1005,7 +1005,7 @@ None of these spikes has an outcome yet ([05-spikes.md](05-spikes.md)). Each row
 | Q-1 | The definition of startup is accepted; an ANR at startup is MEDIUM, to be revisited after the first end-to-end runs | [ADR-0020](adr/0020-crash-classification-rules.md) |
 | Q-2 | Back, background, process kill and permission revocation count as user flow | [ADR-0020](adr/0020-crash-classification-rules.md) |
 | Q-3 | `NON_FATAL` and `STRICT_MODE` do not change the `--ci` exit code | [ADR-0020](adr/0020-crash-classification-rules.md) |
-| Q-4 | Configured secret values are masked in all captured text for every model; screenshots of screens with a secret value or a password field are never sent | [ADR-0021](adr/0021-masking-known-secrets.md) |
+| Q-4 | Configured secret values are masked in all captured text for every model; screenshots of sensitive screens (with a secret value or a password field) are neither sent to any model nor saved in reports, and the report notes "screenshot withheld: sensitive screen" (detail for M6-5) | [ADR-0021](adr/0021-masking-known-secrets.md) |
 | Q-5 | `light`: input fuzzing, rotation, non-destructive Intent fuzzing. `maxima` adds network cuts, permission revocation, process kill, concurrency hammer and full Intent fuzzing | [ADR-0022](adr/0022-chaos-vectors-per-intensity.md) |
 | Q-6 | INT-03 is removed and replaced by INT-05; WEB-01 stays, with the bridge rethrowing on the main thread | [crash catalog](../fixtures/dummy-app/CRASH-CATALOG.md) |
 | Q-7 | The history keeps 100 commands by default, configurable; truncation is stated in the report | this document |
