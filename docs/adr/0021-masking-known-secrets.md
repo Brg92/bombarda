@@ -1,6 +1,7 @@
 # ADR-0021 — Masking known secrets in captured data
 
 - **Status:** Accepted
+- **Amended by:** ADR-0025
 - **Date:** 2026-12-08
 - **Originating open decision:** D-21
 
