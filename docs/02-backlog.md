@@ -26,7 +26,7 @@
 - ☐ **M2-1** `AndroidDriver`: device enumeration, physical vs emulator, SDK, root (1)
 - ☐ **M2-2** Third-party app list and basic metadata (0.5)
 - ☐ **M2-3** Typer CLI: `run` / `doctor` / `list` command structure, all flags with validation (1)
-- ☐ **M2-4** `doctor`: binary checks, udev, configured LLM model and endpoint ([ADR-0018](adr/0018-no-default-llm.md)) (1)
+- ☐ **M2-4** `doctor`: binary checks (`adb`, `aapt2`, `retrace`, Java per spike S-10), udev, configured LLM model and endpoint ([ADR-0018](adr/0018-no-default-llm.md)) (1)
 - ☐ **M2-5** Interactive target selection (0.5)
 - ☐ **M2-6** Install from `--apk`, device splits and `.apks` ([ADR-0009](adr/0009-package-formats.md)), app start and stop (1)
 - ☐ **M2-7** Automatic headless emulator start if no device (1)
