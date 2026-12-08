@@ -25,6 +25,7 @@
 | D-18 | B | Testing strategy and coverage thresholds | Closed → [ADR-0019](adr/0019-testing-strategy.md) |
 | D-20 | NB | Crash classification rules | Closed → [ADR-0020](adr/0020-crash-classification-rules.md) |
 | D-21 | NB | Masking known secrets in captured data | Closed → [ADR-0021](adr/0021-masking-known-secrets.md) |
+| D-22 | NB | Chaos vectors per intensity profile | Closed → [ADR-0022](adr/0022-chaos-vectors-per-intensity.md) |
 
 ---
 
@@ -133,3 +134,8 @@
 **Problem:** a typed credential can reappear in UI trees, screenshots and logs; placeholders (ADR-0014) do not cover it and redaction (ADR-0013) is off for local models.
 **Proposal:** mask the exact configured values in all captured text for every model, and never use screenshots of screens with a secret value or a password field.
 **Outcome:** accepted — see [ADR-0021](adr/0021-masking-known-secrets.md).
+
+### D-22 — Chaos vectors per intensity profile
+**Problem:** ADR-0004 does not say which vectors `light` and `maxima` enable, and the specification would leave `light --blind` without Intent fuzzing.
+**Proposal:** `light` = input fuzzing, rotation, non-destructive Intent fuzzing; `maxima` adds network cuts, permission revocation, process kill, concurrency hammer and full Intent fuzzing.
+**Outcome:** accepted — see [ADR-0022](adr/0022-chaos-vectors-per-intensity.md).
