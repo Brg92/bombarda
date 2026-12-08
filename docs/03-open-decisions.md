@@ -19,7 +19,7 @@
 | D-12 | B | Where the test target app lives | Closed → [ADR-0007](adr/0007-test-target-app-in-repository.md) |
 | D-13 | NB | Test credential handling | Closed → [ADR-0014](adr/0014-test-credential-handling.md) |
 | D-14 | NB | Crash severity criteria | Closed → [ADR-0015](adr/0015-crash-severity-levels.md) |
-| D-15 | NB | LLM input: UI tree only or screenshots too? | Open |
+| D-15 | NB | LLM input: UI tree only or screenshots too? | Closed → [ADR-0016](adr/0016-llm-input-text-first.md) |
 
 ---
 
@@ -101,3 +101,4 @@
 ### D-15 — LLM input
 **Options:** text UI tree only (cheap, works with small local models) vs tree + screenshot (needed for Flutter/canvas/games, requires vision models).
 **Proposal:** text by default; screenshot as automatic fallback when the pruned tree is empty or uninformative and the model supports vision.
+**Outcome:** accepted — see [ADR-0016](adr/0016-llm-input-text-first.md).
