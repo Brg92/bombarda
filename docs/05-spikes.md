@@ -55,6 +55,75 @@ Spikes assigned to **M0** can change the architecture and must be completed to c
 - Rate-limiting, however, does not require TLS inspection: a TCP/CONNECT proxy limiting connections/sec per host is enough. Feasible?
 - **Output:** realistic implementation proposal or downscoping of the requirement (ADR).
 
+**Outcome** (2026-12-08, emulator 37.3.10 with a Google Play x86_64 system image, Android 16 / API 36.1, `user` build, `adb root` refused)
+
+**Conclusion: feasible with limits.** On a non-root device and without TLS inspection, a CONNECT proxy can pace the **new connections** an app opens to each host. It cannot guarantee a **request** rate, and it does not see every client. The anti-DoS wording of specification §8 can only be met as best effort.
+
+*Method*
+- Throwaway app (`targetSdk` 35, outside the repository) sending HTTPS requests from OkHttp 4.12, `HttpURLConnection`, the platform `HttpEngine` (Cronet), WebView, `HttpURLConnection` with `Proxy.NO_PROXY` and a raw `SSLSocket`, mostly to `https://www.gstatic.com/generate_204`.
+- Two limiters: a throwaway asyncio CONNECT proxy and a mitmproxy 12.3.1 addon with `--ignore-hosts '.*'`, both listening on the host loopback only.
+- Three ways to route traffic: `settings put global http_proxy 10.0.2.2:<port>`; `adb reverse` plus `http_proxy 127.0.0.1:<port>`; the emulator option `-http-proxy`.
+- One run per case: read the figures as indicative.
+
+*Client behavior with the global proxy*
+
+| Client | Uses the proxy | Interception, no trusted CA | Proxy refuses the tunnel (429) | Nothing listening |
+|---|---|---|---|---|
+| OkHttp | yes | `SSLHandshakeException` | `IOException` | `ConnectException` |
+| `HttpURLConnection` | yes | `SSLHandshakeException` | **connects directly** | **connects directly** |
+| `HttpEngine` (Cronet) | yes | `ERR_CERT_AUTHORITY_INVALID` | `ERR_TUNNEL_CONNECTION_FAILED` | `ERR_PROXY_CONNECTION_FAILED` |
+| WebView | yes | handshake refused | `ERR_TUNNEL_CONNECTION_FAILED` | not tested |
+| `HttpURLConnection` + `NO_PROXY` | **no** | — | — | — |
+| Raw `SSLSocket` | **no** | — | — | — |
+
+With interception off, CONNECT tunnels pass and all requests succeed. No user CA was installed, so the rule that apps targeting API 24+ ignore user CAs was not exercised.
+
+*Measurements* (limit applied to the target host only)
+
+| Limiter | Client and connection use | Requests | Tunnels | Time | Result |
+|---|---|---|---|---|---|
+| 2 tunnels/s, delay | OkHttp, HTTP/2 reuse | 60 | 6 | 2.6 s | 60 ok, **not limited** (~23 req/s) |
+| 2 tunnels/s, delay | `HttpURLConnection`, keep-alive | 60 | 6 | 2.8 s | 60 ok, **not limited** |
+| 2 tunnels/s, delay | `HttpURLConnection`, one connection per request | 30 | 30 | 14.9 s | 30 ok, ~2 req/s, median latency 3.0 s |
+| 2 tunnels/s, delay | OkHttp, `Connection: close` | 30 | 30 | 14.7 s | 30 ok, median latency 3.0 s |
+| mitmproxy addon, 2 CONNECT/s | `HttpURLConnection`, one connection per request | 30 | 30 | 15.3 s | 30 ok, peak 2 CONNECT/s |
+| 2 tunnels/s, 1.5 s client timeout, 12 parallel | OkHttp | 24 | 3 | 3.0 s | 3 ok, 21 timeouts |
+| 2 tunnels/s, 1.5 s client timeout, 12 parallel | `HttpURLConnection` | 24 | 3 | 3.0 s | 24 ok, **most bypassed the proxy** |
+| 2 tunnels/s, refuse with 429 | `HttpURLConnection` | 30 | 2 | 1.1 s | 30 ok, **bypassed the proxy** |
+| 2 tunnels/s, refuse with 429 | OkHttp | 30 | 1 | 0.2 s | 1 ok, 29 errors |
+| 2 TLS records/s | `HttpURLConnection` (HTTP/1.1) | 30 | 6 | 17.9 s | 30 ok, ~1.7 req/s |
+| 2 TLS records/s | `HttpEngine` (HTTP/2) | 30 | 6 | 21.2 s | 30 ok, ~1.4 req/s |
+| 2 TLS records/s | OkHttp (HTTP/2) | 30 | 8 | 45.0 s | 16 ok, 14 `SocketTimeoutException` |
+| 10 TLS records/s | OkHttp (HTTP/2) | 100 | 21 | 23.5 s | 81 ok, 19 timeouts |
+
+The "TLS records" rows pace client-to-server application-data records, whose 5-byte header is in clear. This slows requests on reused connections without decrypting, but protocol control frames are paced too, which broke OkHttp over HTTP/2. Not recommended as a default.
+
+*Routing options*
+- `adb reverse` plus `127.0.0.1` worked and limited as above. It needs no host address reachable from the device, so it is the candidate route for physical devices (not tested on one).
+- `-http-proxy` sent **all** the TCP traffic of the five cases that were run (OkHttp, `HttpURLConnection`, `NO_PROXY`, raw socket, Cronet) through the proxy, without touching device settings, and failed closed when the proxy was down or refused. The proxy sees IP addresses, not host names. Emulator only, and only when the emulator is started with it.
+
+*Side effects and teardown*
+- `adb` kept working with the proxy set, including with nothing listening.
+- The proxy is device-wide: Google and system services also went through it. It cannot tell which app opened a tunnel, so limits are per host, not per app.
+- Setting `http_proxy` also creates `global_http_proxy_host`, `global_http_proxy_port`, `global_http_proxy_exclusion_list` and `global_proxy_pac_url`.
+- **`settings delete global http_proxy` does not remove the proxy**: it stayed in effect, even after a reboot. `settings put global http_proxy :0` removes it at once; deleting the five keys afterwards left a clean table that survived a reboot.
+- If Bombarda dies mid-run the proxy stays set, across reboots, and OkHttp and Cronet clients lose the network while `HttpURLConnection` keeps working. With `adb reverse`, dropping the adb transport removes the mapping but not the setting, with the same effect.
+
+*Limits to carry into the decision*
+1. Caps new connections per host, not requests; connection reuse and HTTP/2 make the cap ineffective.
+2. Without `-http-proxy`, only clients that honor the system proxy are covered.
+3. The limiter must never refuse, and long delays leak through `HttpURLConnection`.
+4. Delays reach the app as latency and timeouts, which can change what a session finds.
+5. TCP only: UDP and QUIC are not covered by a CONNECT proxy (not tested).
+
+*Proposal for the later decision*
+- Define `--polite` as best effort: a CONNECT proxy that only delays new tunnels, per host, routed through `adb reverse`, and a warning that states what it does not cover.
+- Pace Bombarda's own actions as well, since that does not depend on the client stack (not tested here).
+- Teardown: save the previous proxy value; restore it, or write `:0` and delete the keys; record that the proxy was set, so the next run or `doctor` can repair a device left behind.
+- S-05: a proxy that returns errors is not a reliable network cut, because `HttpURLConnection` goes around it.
+
+*Not tested:* physical devices, other Android versions, a user-installed CA, mitmproxy upstream mode, QUIC, NDK or Flutter clients, connections already open when the proxy is set, host matching by SNI, an on-device `VpnService`.
+
 ### S-07 — UI tree
 - The dummy app does not exist yet: use substitute apps outside the repository (installed apps or sample projects with Views, Compose, WebView, a login screen and a custom Canvas screen). Substitutes are throwaway and are not committed.
 - `uiautomator2` dump on: Views/XML app, Compose app, Flutter app (with and without semantics), WebView (is content visible?).
