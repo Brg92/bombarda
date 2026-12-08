@@ -19,7 +19,7 @@ Specification §8 requires a built-in rate-limiting mechanism (`--polite`) so th
 ## Decision
 `--polite` is best-effort traffic pacing: it delays, and never refuses, new connections per host through a local CONNECT proxy, paces Bombarda's own actions, and warns clearly about what it does not cover.
 
-- **Emulators started by Bombarda** (M2-7): the emulator is launched with `-http-proxy`, which covers all its TCP traffic.
+- **Emulators started by Bombarda** (M2-7): the emulator is launched with `-http-proxy`, which covers all its TCP traffic. With `-http-proxy` the proxy sees IP addresses, not host names (spike S-06), so pacing there is per IP address: a backend served from several addresses or a CDN is paced less precisely.
 - **Physical devices and emulators already running:** the system proxy is set to the local proxy through `adb reverse`; only clients that honor the system proxy are covered.
 - **Never refuse:** the limiter only delays, with a delay short enough that clients do not fall back to direct connections.
 - **Teardown:** the previous proxy value is saved before the change and restored at the end; if there was none, `http_proxy` is set to `:0` and the related keys are deleted. A marker records that a proxy was set, so the next run or `bombarda doctor` can repair a device left behind by a crashed run.
