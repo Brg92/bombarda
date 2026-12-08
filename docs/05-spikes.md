@@ -96,6 +96,56 @@ Golden sample candidates, in `~/bombarda-spikes/s01-s03/samples/{android16,andro
 - **Output:** "data source × Android version × root/non-root" matrix.
 - **Samples:** save raw tombstones, `dumpsys dropbox` and `exit-info` outputs as golden test data.
 
+**Outcome** (2026-12-08, x86_64 emulators, Android 16 and Android 10; builds listed under S-01)
+
+**Java crashes, native crashes and ANRs can all be detected and described without root on both versions.** No single source is complete.
+
+**Method.** On a fresh boot of each emulator: one Java crash, one native crash and two broadcast ANRs (in one the process survived and was then force-stopped; in the other `hide_error_dialogs=1` let the system kill it). Every source was read as the shell user, then with `adb root` on Android 10.
+
+✓ readable and reports the fault · ✗ denied or not available · — records nothing for this fault · n/v not verified
+
+| Fault | Source | Content | 10 shell | 10 root | 16 shell | 16 root |
+|---|---|---|---|---|---|---|
+| Java | `logcat -b crash` | full stack trace, PID, package | ✓ | ✓ | ✓ | n/v |
+| Java | `logcat -b events`, `am_crash` | PID, package, class, message, file and line; no stack | ✓ | ✓¹ | ✓ | n/v |
+| Java | `dumpsys dropbox`, `data_app_crash` | process headers and full stack | ✓ | ✓ | ✓² | n/v |
+| Java | `dumpsys activity exit-info` | reason 4, PID, time; no stack | ✗ | ✗ | ✓ | n/v |
+| Native | `logcat -b crash` | `Fatal signal` line and dump of the crashing thread | ✓ | ✓ | ✓ | n/v |
+| Native | `logcat -b events`, `am_crash` | `Native crash` and signal name | ✓ | ✓¹ | ✓ | n/v |
+| Native | dropbox `data_app_native_crash` | process headers and dump of the crashing thread | ✓ | ✓ | ✓² | n/v |
+| Native | dropbox `SYSTEM_TOMBSTONE` | tombstone text, cut with `[[TRUNCATED]]` | ✓ | ✓ | ✓² | n/v |
+| Native | `dumpsys activity exit-info` | reason 5, signal number; no trace | ✗ | ✗ | ✓ | n/v |
+| Native | `/data/tombstones` | complete tombstone | ✗ | ✓ | ✓ | n/v |
+| ANR | `logcat -b crash` | nothing | — | — | — | n/v |
+| ANR | `logcat -b main,system`, `ANR in` | PID, reason, load, CPU usage; no stack | ✓ | ✓¹ | ✓ | n/v |
+| ANR | `logcat -b events`, `am_anr` | PID, package, reason | ✓ | ✓¹ | ✓ | n/v |
+| ANR | dropbox `data_app_anr` | headers, CPU usage, thread stacks | ✓ | ✓ | ✓² | n/v |
+| ANR | `dumpsys activity exit-info` | reason 6, only in the conditions below | ✗ | ✗ | ✓ | n/v |
+| ANR | `/data/anr` | complete traces; the shell can list but not read them | ✗ | ✓ | ✗ | n/v |
+| Native, ANR | `adb bugreport` | zip with the `/data/tombstones` and `/data/anr` files | ✓ | n/v | ✓ | n/v |
+
+¹ Not read again as root; marked from the shell result. ² Rate-limited, see below.
+
+**Limits found.**
+- **Tombstones are readable by the shell on the Android 16 emulator** (`-rw-rw-r--`, `adb pull` works), contrary to the premise of this spike. On Android 10 they are not. Physical devices and vendor builds were not checked.
+- **Dropbox rate limit (Android 16 only).** Only 6 entries per tag were accepted in a burst: the 50 Java crashes of the S-01 run added none, and the next accepted entry reported `Dropped-Count: 50`. Android 10 kept all of them (74 `data_app_crash` entries).
+- **Dropbox truncation.** `SYSTEM_TOMBSTONE` printed about 99 KB of a 490 KB tombstone on Android 10 and 66 KB of 451 KB on Android 16.
+- **`exit-info` and ANR.** While the hung process survives there is no record. A force-stop records reason 10 (user requested), keeping a `trace=` path to the ANR file. Reason 6 appears when the system kills the process for the ANR. The shell cannot read the trace files.
+- **`exit-info` history** held 16 records for the package after 65 provoked faults.
+- **Android 10** has no `exit-info` command.
+
+**Not verified:** root on Android 16 (the image refuses it), the shell's access on a `user` build of Android 10, Android 11 to 15, physical devices, ANRs other than broadcast ones in this matrix, how long dropbox and tombstone files are retained.
+
+**Impact on [ADR-0008](adr/0008-async-core-thread-bridged-adapters.md):** none.
+
+**Impact on the `CrashSentinel` port:**
+- Detection comes from the live log streams (S-01). Evidence (stack, tombstone, ANR traces) is collected after the event, from sources probed at run time: none can be assumed present.
+- Read dropbox soon after the event and treat it as enrichment, not as the crash counter.
+- Use `exit-info` (Android 11 and later) to reconcile process deaths, for example after a gap in the stream.
+- Read tombstone files when the device allows it, without depending on it; `adb bugreport` can collect them at the end of a session.
+
+Golden sample candidates, in `~/bombarda-spikes/s01-s03/samples/{android16,android10}/`, to be reviewed and committed in M1: `tombstone_00.txt`, `anr-trace.txt`, `dropbox-{data_app_crash,data_app_native_crash,data_app_anr,SYSTEM_TOMBSTONE}.txt`, `exit-info-*.txt`, `logcat-buffer-{crash,main-system,events}.log`.
+
 ### S-04 — App pinning
 - Do `am task lock <taskId>` / `cmd activity` work without device-owner? Is on-screen confirmation required?
 - Alternative: watchdog that detects leaving the app (`dumpsys activity activities` / focus event) and brings it back to the foreground.
