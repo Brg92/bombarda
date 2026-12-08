@@ -5,7 +5,7 @@
 
 ## M0 — Decision foundations
 - ☑ **M0-1** Close the blocking decisions (D-01, D-02, D-03, D-05, D-07, D-11, D-12, D-16, D-18) → ADRs
-- ☐ **M0-2** Run spikes S-01 … S-10 and record the outcomes; save raw device samples from S-01, S-03 and S-07 as golden test data ([ADR-0019](adr/0019-testing-strategy.md))
+- ☐ **M0-2** Run architecture spikes S-01, S-03, S-06, S-07 and S-09 and record the outcomes; save raw device samples from S-01, S-03 and S-07 as golden test data ([ADR-0019](adr/0019-testing-strategy.md))
 - ☑ **M0-3** Design the "Dummy" target app: catalog of expected crashes (ID, trigger, expected exception)
 - ☐ **M0-4** Define the domain model on paper: entities, value objects, events, ports (diagram + pseudocode signatures)
 - ☐ **M0-5** Define the state machine: states, transitions, triggering events, error behavior
@@ -31,6 +31,7 @@
 - ☐ **M2-6** Install from `--apk`, device splits and `.apks` ([ADR-0009](adr/0009-package-formats.md)), app start and stop (1)
 - ☐ **M2-7** Automatic headless emulator start if no device (1)
 - ☐ **M2-8** Composition Root: dependency assembly based on flags (0.5)
+- ☐ **M2-9** Spike S-02: split APK extraction and reinstall (0.5)
 
 ## M3 — Blind end-to-end
 - ☐ **M3-1** `static_mapper`: exported components, intent filters, deep links (1.5)
@@ -52,6 +53,7 @@
 - ☐ **M4-5** `concurrency_hammer` (1)
 - ☐ **M4-6** `lifecycle_thrasher`: rotation, permissions, network, background (2)
 - ☐ **M4-7** Device state restore in `TEARDOWN` (also on exception/Ctrl-C) (1)
+- ☐ **M4-8** Spike S-05: cut the network without losing adb (0.5)
 
 ## M5 — AI navigation
 - ☐ **M5-1** `NavigatorPort` + exchange format (JSON tree → typed command) (1)
@@ -61,6 +63,7 @@
 - ☐ **M5-5** `INFILTRATING` / `EXPLORING` states, LLM navigation mode with intensity profiles ([ADR-0004](adr/0004-intensity-and-navigation-axes.md)) (1.5)
 - ☐ **M5-6** Test credentials with placeholders (never sent to the LLM) (0.5)
 - ☐ **M5-7** Token budget, cost estimate, personal data redaction with `--no-redact` and first-run warning ([ADR-0013](adr/0013-redaction-for-cloud-llms.md)) (1)
+- ☐ **M5-8** Spike S-08: post-login emulator snapshots (0.5)
 
 ## M6 — Forensics & Report
 - ☐ **M6-1** Chain of Responsibility pipeline (1)
@@ -70,6 +73,7 @@
 - ☐ **M6-5** Forensic screenshots and logs at crash time (1)
 - ☐ **M6-6** `file_reporter` + HTML/MD templates (`--save`, `--out`) (1.5)
 - ☐ **M6-7** `--ci`: non-interactive mode and exit code (0.5)
+- ☐ **M6-8** Spike S-10: R8 retrace and Java prerequisites (0.5)
 
 ## M7 — Hardening & Release
 - ☐ **M7-1** App pinning / foreground watchdog (`--no-pin`) (1)
@@ -79,6 +83,7 @@
 - ☐ **M7-5** `--wipe` (0.5)
 - ☐ **M7-6** Complete README, CONTRIBUTING, examples (1)
 - ☐ **M7-7** `pipx` / `uv tool` packaging, `v0.1.0` release (0.5)
+- ☐ **M7-8** Spike S-04: app pinning without user interaction (0.5)
 
 ## Later (v0.2 candidates)
 > Not scheduled. Recorded by the M0 decisions so they are not lost.
