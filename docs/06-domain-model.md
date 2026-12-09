@@ -39,7 +39,7 @@ A crash of the target app is **data**, never an exception.
 
 | Milestone | Elements |
 |---|---|
-| M1 | value objects, `mask_secrets`, `AppMetadata`, `UINode`, `CrashEvent`, `ActionCommand`, events, `SessionContext`, `DeviceDriver`, `CrashSentinel`, `StaticAnalyzer` |
+| M1 | value objects, `mask_secrets`, `AppMetadata`, `UINode`, `CrashEvent`, `ActionCommand`, events (including `SessionPhase` and `PhaseChanged`), `SessionContext`, `DeviceDriver`, `CrashSentinel`, `StaticAnalyzer` |
 | M2 | `PlatformFactory` |
 | M3 | `CrashSignature`, `CrashGroup`, `CommandRingBuffer` |
 | M4 | `UIAdapter`, `ScreenState`, `StateHash`, `NavigationGraph`, `NavigatorPort` with random exploration |
@@ -675,7 +675,7 @@ class SessionContext:
     active_elapsed: timedelta = timedelta()    # never exceeds the budget by more than one command
 ```
 
-The state machine phase is deliberately absent: it is defined by task M0-5.
+The state machine phase is deliberately absent: the orchestrator owns it ([07-state-machine.md](07-state-machine.md#1-scope-and-vocabulary), SM-9) and announces every change with `PhaseChanged` ([§4](#4-domain-events)).
 
 ---
 
@@ -693,13 +693,21 @@ class RestartReason(Enum):
     AFTER_CRASH = "after_crash"
     AFTER_HANG = "after_hang"
     LEFT_APP = "left_app"
-    PLANNED = "planned"            # requested by a chaos vector
+    PLANNED = "planned"            # requested by a chaos vector, or the final cold start before a session ends
+
+class SessionPhase(Enum):          # the states of the session state machine (07-state-machine.md)
+    BOOTSTRAP = "bootstrap"
+    INFILTRATING = "infiltrating"
+    EXPLORING = "exploring"
+    STRESSING = "stressing"
+    RECOVERING = "recovering"
+    TEARDOWN = "teardown"
 
 class EndReason(Enum):
     TIMEOUT = "timeout"
     EXHAUSTED = "exhausted"        # nothing left to try
     CRASH_LOOP = "crash_loop"      # the app can no longer be restarted
-    INTERRUPTED = "interrupted"    # Ctrl-C
+    INTERRUPTED = "interrupted"    # Ctrl-C, SIGTERM or SIGHUP; the application keeps the signal number for the exit code
     ERROR = "error"
 
 @dataclass(frozen=True)
@@ -709,7 +717,12 @@ class SessionStarted(DomainEvent):
     app: AppMetadata
 
 @dataclass(frozen=True)
-class StateChanged(DomainEvent):
+class PhaseChanged(DomainEvent):   # a state of the session state machine, not a screen
+    previous: SessionPhase | None  # None for the first phase
+    current: SessionPhase
+
+@dataclass(frozen=True)
+class StateChanged(DomainEvent):   # a screen change; never published for an opaque screen (ADR-0025)
     previous: StateHash | None
     current: StateHash
     caused_by: int | None          # command sequence
