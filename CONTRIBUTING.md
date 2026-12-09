@@ -113,7 +113,58 @@ The hooks run ruff, ruff-format and pyright on staged files and reject co-author
 - `fixtures/` is excluded from every Python check ([ADR-0017](docs/adr/0017-ci-pipeline.md)).
 - Every source file starts with the header `# SPDX-License-Identifier: Apache-2.0`.
 
-## 8. Safety and ethics
+## 8. Continuous integration
+
+Two GitHub Actions workflows run on every pull request ([ADR-0017](docs/adr/0017-ci-pipeline.md)). Their results are summarized by two final jobs, and **those two are the required status checks of `main`**:
+
+| Required check | Workflow | Passes when |
+|---|---|---|
+| `ci-ok` | [ci.yml](.github/workflows/ci.yml) | every quality job succeeded (none failed or was cancelled) |
+| `governance-ok` | [governance.yml](.github/workflows/governance.yml) | every governance job succeeded |
+
+The other jobs are not marked as required one by one: adding or renaming a job never touches the branch protection. `ci.yml` also runs on every push to `main`; `governance.yml` runs on pull requests only. Import-linter contracts join `ci.yml` with M1-8.
+
+### Quality checks (`ci.yml`)
+
+Run the same commands locally before pushing. Everything runs from the repository root after `uv sync`.
+
+| Job | What it checks | Run it locally |
+|---|---|---|
+| `lint` | ruff lint and format | `uv run ruff check` and `uv run ruff format --check` |
+| `pyright` | strict type check | `uv run pyright` |
+| `pytest (3.11)`, `(3.12)`, `(3.13)` | tests, overall coverage ≥ 80%, domain coverage ≥ 90% | `uv run pytest`, then `uv run coverage report --include='src/bombarda/domain/*' --fail-under=90`. Another interpreter: `uv run --python 3.11 pytest` (this rebuilds `.venv`; run `uv sync` afterwards to restore it) |
+| `diff-cover` | new code ≥ 80% covered, against the base branch (pull requests only) | `uv run pytest --cov-report=xml:/tmp/coverage.xml`, then `uv run diff-cover /tmp/coverage.xml --compare-branch=origin/main --fail-under=80` |
+| `uv lock --check` | `uv.lock` matches `pyproject.toml` | `uv lock --check` |
+| `pip-audit` | no known vulnerability in the locked dependencies | `uv export --locked --no-emit-project --format requirements-txt --output-file /tmp/requirements.txt`, then `uvx pip-audit==2.10.1 --requirement /tmp/requirements.txt --no-deps --disable-pip` (keep the version in step with `PIP_AUDIT_VERSION` in `ci.yml`) |
+| `SPDX headers` | every `.py` file under `src/`, `tests/` and `scripts/` has the header | `uv run python scripts/check_spdx_headers.py src tests scripts` |
+| `dependency licenses` | installed dependencies use a license allowed by [ADR-0002](docs/adr/0002-apache-2-0-license.md) | `uv run python scripts/check_licenses.py` |
+
+- A dependency whose license is not on the allowlist fails `dependency licenses`. Replace it, or review it as ADR-0002 asks, record the decision and add it to `REVIEWED` in `scripts/check_licenses.py`.
+- The workflow files themselves can be linted with `uvx --from actionlint-py actionlint`.
+
+### Governance checks (`governance.yml`)
+
+| Job | What it checks | Run it locally |
+|---|---|---|
+| `PR title` | Conventional Commits header (CONTRIBUTING §4), at most 72 characters | `PR_TITLE='ci: add a thing' uv run python scripts/check_pr_title.py` |
+| `no tool-generated attribution` | no co-author trailer or "generated with/by" footer in the PR title, the PR body, any commit message of the PR, or the branch name | `uv run python scripts/check_commit_msg.py --verbatim <file>` for a message, `BRANCH_NAME=$(git branch --show-current) uv run python scripts/check_branch_name.py` for the branch |
+| `no tracked local-only files` | none of the paths listed in `LOCAL_ONLY_PATHS` is tracked by git | `LOCAL_ONLY_PATHS=$'first/path\nsecond/path' uv run python scripts/check_local_only_files.py` |
+| `specification unchanged` | `docs/00-specification.md` is identical to the base branch | `git diff --exit-code origin/main...HEAD -- docs/00-specification.md` |
+
+The commit message check also runs locally as the `commit-msg` hook ([section 7](#7-local-development-setup)).
+
+#### The `LOCAL_ONLY_PATHS` variable
+
+The list of local-only files (personal tool configuration that must stay on a developer's machine) is deliberately not written in the repository. The maintainer keeps it in the repository variable `LOCAL_ONLY_PATHS` (*Settings → Secrets and variables → Actions → Variables*):
+
+- one pattern per line; blank lines and lines starting with `#` are ignored;
+- a pattern without a slash matches a file or directory of that name at any depth;
+- a pattern with a slash is matched from the repository root; a match on a directory covers everything below it;
+- `*`, `?` and `[...]` are wildcards, and `*` also matches `/`.
+
+While the variable is empty or missing the check is skipped and the job prints a warning. Contributors keep such files out of git through `.git/info/exclude`, never through `.gitignore`.
+
+## 9. Safety and ethics
 
 - Bombarda is dual-use: only test apps you own or are explicitly authorized to test. See the disclaimer in the [README](README.md).
 - Never commit real credentials, API keys or personal data. Test credentials live in local configuration only.
