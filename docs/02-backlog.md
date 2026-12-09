@@ -46,7 +46,8 @@
 - ☐ **M3-8** Reduced FSM + `--blind` navigation mode with intensity profiles ([ADR-0004](adr/0004-intensity-and-navigation-axes.md)) + recovery (app restart after crash) (1.5)
 - ☐ **M3-9** Rich summary at end of run (+ seed printout) (0.5)
 - ☐ **M3-10** End-to-end test on the Dummy app (1)
-- ☐ **M3-11** Check the device-to-host clock conversion and the 5 s settle window on a physical device; evaluate `am start -W` (SM-1, SM-12 of the [state machine](07-state-machine.md)) (0.5)
+- ☐ **M3-11** Build `fixtures/dummy-app/` with the M3 catalog entries (including FLOOD-01) and CTRL-01; first task of M3 (1.5)
+- ☐ **M3-12** Check the device-to-host clock conversion and the 5 s settle window on a physical device; evaluate `am start -W` (SM-1, SM-12 of the [state machine](07-state-machine.md)) (0.5)
 
 ## M4 — Deterministic UI chaos
 - ☐ **M4-1** uiautomator2 `ui_adapter` → `UINode`, following [ADR-0025](adr/0025-ui-tree-rules.md): password text dropped, configured values masked, one dump source per session, an empty `WebView` dumped again (1)
@@ -58,6 +59,7 @@
 - ☐ **M4-7** Device state restore in `TEARDOWN` (also on exception/Ctrl-C), including what the UI dump agent left on the device (1)
 - ☐ **M4-8** Spike S-05: cut the network without losing adb (0.5)
 - ☐ **M4-9** `NavigatorPort` with `NavigationRequest` and `NavigationDecision` ([domain model §5.2](06-domain-model.md#52-arriving-later)); random exploration seeded per step is its first implementation (0.5)
+- ☐ **M4-10** Add the M4 catalog entries and CTRL-02 … CTRL-04 to `fixtures/dummy-app/` (1.5)
 
 ## M5 — AI navigation
 - **M5-1** *Moved to M4-9* (`NavigatorPort`); the exchange format is part of M5-2. The ID is retired, not reused
@@ -68,6 +70,7 @@
 - ☐ **M5-6** Test credentials with placeholders (never sent to the LLM); configured values masked in all captured text and password text dropped, following [ADR-0021](adr/0021-masking-known-secrets.md) and [ADR-0025](adr/0025-ui-tree-rules.md) (0.5)
 - ☐ **M5-7** Token budget, cost estimate, personal data redaction with `--no-redact` and first-run warning ([ADR-0013](adr/0013-redaction-for-cloud-llms.md)) (1)
 - ☐ **M5-8** Spike S-08: post-login emulator snapshots (0.5)
+- ☐ **M5-9** Add the M5 catalog entries to `fixtures/dummy-app/`: login, WebView bridge, Canvas screen, BOOT-01 (1)
 
 ## M6 — Forensics & Report
 - ☐ **M6-1** Chain of Responsibility pipeline (1)
@@ -77,6 +80,7 @@
 - ☐ **M6-5** Forensic screenshots and logs at crash time (1)
 - ☐ **M6-6** `file_reporter` + HTML/MD templates (`--save`, `--out`) (1.5)
 - ☐ **M6-7** `--ci`: non-interactive mode and exit codes `0`, `1`, `2`, `3` and `128 + signal` ([ADR-0024](adr/0024-session-end-rules-and-exit-codes.md)). An `EXHAUSTED` session with zero executed commands is inconclusive and exits `3`, any other `EXHAUSTED` session exits `0` or `1` ([ADR-0026](adr/0026-sessions-with-nothing-to-try.md)) (0.5)
+- ☐ **M6-9** Add the obfuscated `release` variant with `mapping.txt` for R8-01 to `fixtures/dummy-app/` (0.5)
 
 ## M7 — Hardening & Release
 - ☐ **M7-1** App pinning / foreground watchdog (`--no-pin`) (1)
