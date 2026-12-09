@@ -370,5 +370,93 @@ Files end in `.adb.xml` or `.u2.xml` (most screens also `-compressed`); `busy-ti
 - Latency per step and malformed output rate. Comparison with a cheap cloud model.
 - Also try a local vision-capable model on the opaque Canvas screen (crash OPQ-01) to validate the screenshot fallback of ADR-0016 without a cloud provider.
 
+**Outcome** (2026-12-09, emulator 37.3.10 with a Google Play x86_64 system image, Android 16 / API 36.1, `user` build; Ryzen 7 8745HS, integrated Radeon 780M, 32 GB RAM, Pop!_OS 22.04)
+
+**Yes, on a simple login screen: both local models got past it in every run of the baseline format.** `qwen2.5:7b` takes about 2 s per step; the vision model is 5 times slower on text and needs a median of 22 s or more per screenshot. The screenshot fallback works in part. The evidence is one login screen and one canvas screen.
+
+*Method*
+- Ollama 0.40.21 unpacked in user space, cloud features off, **Vulkan** backend on the 780M with all layers on the GPU. Ollama drops integrated GPUs by default and needed `OLLAMA_IGPU_ENABLE=1`. The backend is the one reported by the server log (`vulkaninfo` was not installed). llama.cpp was not needed.
+- Models, both Q4_K_M: `qwen2.5:7b` (4.7 GB) and `qwen3-vl:4b` (3.3 GB, vision, a "thinking" model).
+- The Views login of the S-07 sample app and the S-07 pruner. A throwaway script sent the goal, the last 8 commands and the pruned tree (315–561 prompt tokens), validated the JSON reply (tap, text or back), executed it, and stopped on success or after 15 steps. Configured values were masked, the text of the password node discarded, and the `{{username}}` / `{{password}}` placeholders substituted only when typing.
+- The sample app accepts any input, so the harness judged success: the app greets the configured username and the password field holds a value of the right length.
+- Each model ran with the JSON only requested in the prompt, and with decoding constrained to the JSON schema. Temperature 0.2, fixed seeds. Runs are very similar to each other: they show repeatability more than robustness.
+- The emulator rendered in software, leaving the GPU to the model. Other desktop applications were running (6.5–8.7 GiB of RAM available, 10–13 GiB of swap in use).
+
+*Login*
+
+| Model | Decoding | Passed | Steps per run | Seconds per step, median (max) | Invalid replies |
+|---|---|---|---|---|---|
+| `qwen2.5:7b` | prompt only | 5/5 | 12, 11, 3, 3, 3 | 2.0 (2.5) | 0 of 32 |
+| `qwen2.5:7b` | constrained | 5/5 | 12, 11, 3, 3, 3 | 1.9 (2.5) | 0 of 32 |
+| `qwen3-vl:4b` | prompt only | 5/5 | 3, 3, 3, 3, 3 | 10.6 (28.9) | 0 of 15 |
+| `qwen3-vl:4b` | constrained | 5/5 | 3, 3, 4, 3, 3 | 10.4 (75.3) | 1 of 16 |
+
+Three steps is the minimum. Times exclude the first model load (20–24 s).
+
+Two settings had to be corrected before measuring (one smoke run each, not counted):
+- With the goal "sign in with the test account", `qwen2.5:7b` invented an email and a password although the system prompt named the placeholders. The goal now repeats them.
+- `qwen3-vl:4b` thinks even with `think: false`. With a 200-token reply limit all 15 replies were empty; with 2,048 tokens one reply still hit the limit.
+
+`qwen2.5:7b` typed `{{password}}}` or `{{username}}}` in 4 of the 15 text commands of each mode; these are the 12 and 11 step runs. Such a reply is valid JSON and matches the schema, so neither validation nor constrained decoding catches it.
+
+*Command format* (`qwen2.5:7b` only; same loop, seeds and temperature)
+
+- **Baseline:** `{"action": "text", "x": …, "y": …, "text": "{{password}}"}`
+- **A, structured field:** `{"action": "text", "x": …, "y": …, "secret": "username" | "password"}`, or `"value": "<literal>"` for other text
+- **B, numbered nodes and structured field:** `{"action": "text", "target": <n>, "secret": …}`; screen lines are numbered instead of carrying coordinates, and taps use `target` too
+
+A and B also reword the goal to ask for the `secret` field.
+
+| Format | Decoding | Passed | Steps per run | Median s | Invalid replies | Stray braces |
+|---|---|---|---|---|---|---|
+| Baseline | prompt only | 5/5 | 12, 11, 3, 3, 3 | 2.0 | 0 of 32 | 4 of 15 |
+| Baseline | constrained | 5/5 | 12, 11, 3, 3, 3 | 1.9 | 0 of 32 | 4 of 15 |
+| A | prompt only | 5/5 | 4, 4, 4, 3, 4 | 2.1 | 4 of 19 | 0 of 10 |
+| A | constrained | 5/5 | 3, 3, 3, 3, 3 | 2.1 | 0 of 15 | 0 of 10 |
+| B | prompt only | **0/5** | 15 in every run | 1.1 | 0 of 75 | 0 of 20 |
+| B | constrained | **0/5** | 15 in every run | 1.2 | 0 of 75 | 0 of 20 |
+
+- **A** removed the stray braces and, constrained, took the minimum number of steps in every run.
+- The 4 invalid replies of A without constraint were the first step of 4 runs, where the model answered with the whole plan (three correct commands) instead of one.
+- **B** failed because the model typed the password into node 2, the email input, every time (10 of 10 in each mode), after which it tapped "Log in" until the limit. The `secret` field itself was always well formed, and A shows it works. Numbered targets were not tried with the baseline format, nor with other wording, so this is one negative result and not a verdict on numbered targets.
+
+*Vision on the canvas screen*
+
+The pruned tree of the Views signature pad is empty. A full-resolution screenshot was sent to `qwen3-vl:4b`, asking once for pixel coordinates and once for a 0–1000 scale; 3 runs per request. Only this screen was captured: it has no password field ([ADR-0021](adr/0021-masking-known-secrets.md)).
+
+| Request (hit = inside the painted target) | Pixels | 0–1000 scale |
+|---|---|---|
+| "Propose one tap" (anywhere on the canvas) | 3/3 | 3/3 |
+| Painted "Accept" button | 1/3 | 2/3 |
+| Painted "Clear" button | 1/3 | 3/3 |
+| Signature line (±80 px) | 0/3 | 1/3 |
+| Seconds per call, median (max) | 60 (125) | 22 (40) |
+
+- **A tap inside the drawable area:** 12 of 12 on the 0–1000 scale; 9 of 12 in pixels (2 fell below the canvas, 1 reply hit the 3,000-token limit). The first request is easy to satisfy, since the canvas fills the window.
+- The screenshot took about 2,630 prompt tokens. With a 4,096-token context the thinking was cut off and replies came back empty; the figures use 8,192.
+- Repeated calls reused the processed image. The first one spent 16 s on it, which a real session, with a new screenshot each time, would pay at every step.
+
+The screenshot fallback of [ADR-0016](adr/0016-llm-input-text-first.md) is **usable but weak** locally: enough to reach large painted controls, slowly and not reliably. The OPQ-01 crash itself was not reproduced.
+
+*Recommendation for the documentation ([ADR-0018](adr/0018-no-default-llm.md))*
+- Local model: **`qwen2.5:7b`** (Ollama), with format A and constrained decoding. It has no vision, so opaque screens get deterministic chaos only.
+- When opaque screens matter: `qwen3-vl:4b`, which also passed the login but is much slower. Request coordinates on a 0–1000 scale, which worked better here.
+- Mention that an integrated AMD GPU needs `OLLAMA_IGPU_ENABLE=1`.
+- Treat both as provisional until they are tried on the test app (M5).
+
+*Impact on `NavigatorPort`* ([§5.2](06-domain-model.md#52-arriving-later)): the port signature holds. For the LLM adapter:
+- **Output format:** text commands carry either a `secret` name, taken from `NavigationRequest.placeholders`, or a literal `value`. This maps onto `TextTemplate` without parsing a string, as [§2.2](06-domain-model.md#22-secrets-and-text-input) requires.
+- **Targets:** ask for coordinates. The adapter would derive the `NodeSelector` from the node at that point (not built here).
+- Use constrained decoding where the provider offers it, and still validate every reply. An invalid reply must not become an empty `commands`, which means "nothing useful to do here": retry or raise.
+- Either accept a list of commands or constrain to one; `commands` is already a tuple.
+- Send `recent`: with the password text discarded, the screen looks the same before and after typing the password.
+- Time limit, reply limit and context size must be configurable per model, and `think: false` cannot be assumed to work.
+- Convert vision coordinates according to the model's convention.
+- A secret can land in the wrong field, as in B, and be shown in clear. `ScreenState.sensitive` must keep relying on the values as well as on password nodes.
+
+*Not tested:* a cloud model (no API key was provided), llama.cpp, CPU-only speed, navigation on Compose, Flutter or WebView screens, a login that rejects wrong credentials, flows over several screens, other temperatures, smaller screenshots, physical devices.
+
+Throwaway scripts and per-step logs are in `~/bombarda-spikes/s09/` (not committed).
+
 ### S-10 — Retrace
 - Availability of `retrace` in cmdline-tools / R8, required Java version, input/output format, time per stacktrace.
