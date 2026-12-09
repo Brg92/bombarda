@@ -10,6 +10,10 @@ Spikes assigned to **M0** can change the architecture and must be completed to c
 - logcat streams keep only the target app's process and the system lines that report its crashes (ANR report, native crash dump), and every sample is reviewed by hand before the commit;
 - prefer an emulator or a device without personal accounts for all spikes that record samples.
 
+**Committed samples** (M1-9, 2026-12-09). The golden sample candidates of S-01, S-03 and S-07 named below are committed under `tests/golden/android/`; [its manifest](../tests/golden/android/MANIFEST.toml) records the origin, Android version, device type, tool and redaction of each file. Package names of the stock emulator images are kept. The `dumpsys` outputs lost the two header lines that the capture script had added. Excluded:
+- the two `README.md` files of the sample folders: they describe the captures and are not samples;
+- `exit-info-2-*` to `exit-info-5-*` of Android 10: byte-for-byte copies of `exit-info-1-after-java.txt`, the error of a command that Android 10 does not have.
+
 | ID | Question | Timebox | Milestone | Outcome |
 |---|---|---|---|---|
 | S-01 | Reliable asynchronous logcat stream? | 0.5 d | M0 | **Criterion met** (50 of 50 Java crashes, Android 16 and 10), but logcat alone loses crashes when the app floods the log: `events` is a second signal ([S-01](#s-01--asynchronous-logcat)) |
