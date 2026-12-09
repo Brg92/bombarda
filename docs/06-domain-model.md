@@ -39,10 +39,10 @@ A crash of the target app is **data**, never an exception.
 
 | Milestone | Elements |
 |---|---|
-| M1 | value objects, `mask_secrets`, `AppMetadata`, `UINode`, `CrashEvent`, `ActionCommand`, events (including `SessionPhase` and `PhaseChanged`), `SessionContext`, `DeviceDriver`, `CrashSentinel`, `StaticAnalyzer` |
+| M1 | value objects, `mask_secrets`, `AppMetadata`, `UINode`, `CrashEvent`, `ActionCommand`, events (including `SessionPhase` and `PhaseChanged`; all but `CommandExecuted` and `StateChanged`), `SessionContext` (without `history`, `crashes`, `graph` and `screen`), `DeviceDriver`, `CrashSentinel`, `StaticAnalyzer` |
 | M2 | `PlatformFactory` |
-| M3 | `CrashSignature`, `CrashGroup`, `CommandRingBuffer` |
-| M4 | `UIAdapter`, `ScreenState`, `StateHash`, `NavigationGraph`, `NavigatorPort` with random exploration |
+| M3 | `CrashSignature`, `CrashGroup`, `CommandRingBuffer`, `ExecutedCommand`, `CommandExecuted`, `SessionContext.history` and `SessionContext.crashes` |
+| M4 | `UIAdapter`, `ScreenState`, `StateHash`, `NavigationGraph`, `NavigatorPort` with random exploration, `StateChanged`, `SessionContext.graph` and `SessionContext.screen` |
 | M5 | LLM implementation of `NavigatorPort`, secret placeholders in text input |
 | M6 | severity classification, deobfuscated stack traces |
 
@@ -660,6 +660,8 @@ An ANR during startup is MEDIUM, because rule 3 comes before rule 4. This is rev
 
 All session state lives here and is injected ([ADR-0012](adr/0012-single-device-per-session.md)); there are no global singletons. It is the one **mutable** aggregate: it holds immutable values and is changed only from the event loop (Q-8).
 
+It grows with the slices ([ADR-0029](adr/0029-session-context-grows-with-the-slices.md)): a field is added with the type it holds, and no placeholder type stands in for it. From M1:
+
 ```python
 @dataclass
 class SessionContext:
@@ -667,13 +669,18 @@ class SessionContext:
     config: SessionConfig
     device: DeviceInfo
     secrets: Mapping[Placeholder, Secret]
-    history: CommandRingBuffer
     app: AppMetadata | None = None             # known after BOOTSTRAP
-    graph: NavigationGraph = field(default_factory=NavigationGraph)
-    screen: ScreenState | None = None
-    crashes: dict[str, CrashGroup] = field(default_factory=dict)   # key: signature digest
     active_elapsed: timedelta = timedelta()    # never exceeds the budget by more than one command
 ```
+
+Added later:
+
+| Field | Declaration | Milestone |
+|---|---|---|
+| `history` | `history: CommandRingBuffer`, no default, so it goes before `app` | M3 |
+| `crashes` | `crashes: dict[str, CrashGroup] = field(default_factory=dict)`, keyed by signature digest | M3 |
+| `graph` | `graph: NavigationGraph = field(default_factory=NavigationGraph)` | M4 |
+| `screen` | `screen: ScreenState \| None = None` | M4 |
 
 The state machine phase is deliberately absent: the orchestrator owns it ([07-state-machine.md](07-state-machine.md#1-scope-and-vocabulary), SM-9) and announces every change with `PhaseChanged` ([§4](#4-domain-events)).
 
