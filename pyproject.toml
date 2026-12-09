@@ -113,3 +113,34 @@ exclude_also = [
     "raise NotImplementedError",
     "^\\s*\\.\\.\\.$",
 ]
+
+# Architecture contracts, checked with `uv run lint-imports` (CONTRIBUTING.md section 6).
+[tool.importlinter]
+root_package = "bombarda"
+# Imports of the standard library and of installed packages are part of the graph.
+include_external_packages = true
+contract_types = ["allow_only: scripts.import_contracts.AllowOnlyContract"]
+
+[[tool.importlinter.contracts]]
+id = "layers"
+name = "Dependency Rule: infrastructure, application, domain"
+type = "layers"
+layers = ["bombarda.infrastructure", "bombarda.application", "bombarda.domain"]
+
+[[tool.importlinter.contracts]]
+id = "pure-domain"
+name = "Pure domain: standard library only (ADR-0005)"
+type = "allow_only"
+source_module = "bombarda.domain"
+
+# Transport must not import the application layer, parsers or logic modules (ADR-0019). Parsers
+# do not exist yet, so the contract lists what is allowed instead: everything under bombarda is
+# forbidden except bombarda.domain and transport itself. Third-party packages are allowed,
+# because transport is where the device libraries are wrapped.
+[[tool.importlinter.contracts]]
+id = "thin-transport"
+name = "Android transport: no application or logic (ADR-0019)"
+type = "allow_only"
+source_module = "bombarda.infrastructure.platforms.android.transport"
+allowed_modules = ["bombarda.domain"]
+allow_third_party = true

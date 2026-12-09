@@ -55,6 +55,25 @@ jobs:
       - name: pyright (strict)
         run: uv run --no-sync pyright
 
+  # Architecture contracts of [tool.importlinter] in pyproject.toml (ADR-0005, ADR-0019).
+  import-linter:
+    name: import-linter
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version-file: pyproject.toml
+          python-version: "3.13"
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+      - run: uv sync --locked
+      - name: lint-imports
+        run: uv run --no-sync lint-imports --no-cache
+
   tests:
     name: pytest (${{ matrix.python-version }})
     runs-on: ubuntu-24.04
@@ -177,7 +196,8 @@ jobs:
   ci-ok:
     name: ci-ok
     if: ${{ always() }}
-    needs: [lint, typecheck, tests, diff-coverage, lockfile, audit, spdx, licenses]
+    needs:
+      [lint, typecheck, import-linter, tests, diff-coverage, lockfile, audit, spdx, licenses]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
