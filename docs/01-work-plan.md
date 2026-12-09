@@ -41,7 +41,7 @@ M0 ─► M1 ─► M2 ─► M3 ─┬─► M4 ─► M5 ─┐
                       └─► M6 ───────┴─► M7
 ```
 
-**Estimates.** The person-days in the [backlog](02-backlog.md) are a reference, not a commitment. The actual time spent on M0 and M1 is recorded when each closes, and the estimates of M2 and later are recalibrated from it before M2 starts.
+**Estimates.** The person-days in the [backlog](02-backlog.md) are a reference, not a commitment. The actual time spent on M0 and M1 is recorded when each closes, and the estimates of M2 and later are recalibrated from it before M2 starts. M0: 2026-12-07 → 2026-12-09, about 2 calendar days; executed largely by automated sessions; maintainer time went to decisions, reviews and merges.
 
 ---
 
