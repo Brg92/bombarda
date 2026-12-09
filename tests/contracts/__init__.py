@@ -9,4 +9,8 @@ implementation, subclass it in a `test_*.py` module and provide that fixture.
 import pytest
 
 # The suites live outside `test_*.py` modules: without this their failed asserts show no values.
-pytest.register_assert_rewrite("tests.contracts.device_driver", "tests.contracts.static_analyzer")
+pytest.register_assert_rewrite(
+    "tests.contracts.crash_sentinel",
+    "tests.contracts.device_driver",
+    "tests.contracts.static_analyzer",
+)
