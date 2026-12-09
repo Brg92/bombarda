@@ -32,6 +32,7 @@ jobs:
           persist-credentials: false
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
+          version-file: pyproject.toml
           python-version: "3.13"
           enable-cache: false
       - name: Conventional Commits header, at most 72 characters
@@ -51,6 +52,7 @@ jobs:
           persist-credentials: false
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
+          version-file: pyproject.toml
           python-version: "3.13"
           enable-cache: false
       - name: Pull request title
@@ -92,6 +94,7 @@ jobs:
           persist-credentials: false
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
+          version-file: pyproject.toml
           python-version: "3.13"
           enable-cache: false
       # The paths come from the repository variable LOCAL_ONLY_PATHS, not from a file here.

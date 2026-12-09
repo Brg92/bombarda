@@ -87,7 +87,7 @@ All repository content is written in **English**: documentation, ADRs, code, com
 
 ## 7. Local development setup
 
-Requirements: Linux, [uv](https://docs.astral.sh/uv/) and Git. uv installs a suitable Python (3.11 or later) if none is available.
+Requirements: Linux, [uv](https://docs.astral.sh/uv/) 0.12 (pinned by `required-version` in `pyproject.toml`, which CI also reads) and Git. uv installs a suitable Python (3.11 or later) if none is available.
 
 ```bash
 # Create the virtual environment with the locked development dependencies
