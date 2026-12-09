@@ -25,7 +25,12 @@ build-backend = "uv_build"
 
 [dependency-groups]
 dev = [
+    "diff-cover>=12.0.0",
+    "hypothesis>=6.170.35",
     "pyright>=1.1.414",
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
+    "pytest-cov>=7.1.0",
     "ruff>=0.17.6",
 ]
 
@@ -67,3 +72,36 @@ pythonVersion = "3.11"
 typeCheckingMode = "strict"
 venvPath = "."
 venv = ".venv"
+
+[tool.pytest.ini_options]
+minversion = "9.0"
+testpaths = ["tests"]
+addopts = ["-ra", "--strict-markers", "--strict-config", "--cov", "--cov-report=term-missing"]
+xfail_strict = true
+asyncio_mode = "strict"
+asyncio_default_fixture_loop_scope = "function"
+filterwarnings = ["error"]
+
+[tool.coverage.run]
+source = ["bombarda"]
+branch = true
+omit = [
+    # Thin wrappers around raw device calls, the only package excluded from coverage (ADR-0019).
+    "*/bombarda/infrastructure/platforms/android/transport/*",
+]
+
+[tool.coverage.paths]
+source = ["src/bombarda", "*/site-packages/bombarda"]
+
+[tool.coverage.report]
+# Overall threshold (ADR-0019). The domain threshold (90%) is checked separately:
+#   uv run coverage report --include='src/bombarda/domain/*' --fail-under=90
+fail_under = 80
+show_missing = true
+skip_empty = false
+exclude_also = [
+    "if TYPE_CHECKING:",
+    "@overload",
+    "raise NotImplementedError",
+    "^\\s*\\.\\.\\.$",
+]
