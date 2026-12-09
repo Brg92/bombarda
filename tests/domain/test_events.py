@@ -2,17 +2,50 @@
 """Domain events and the enums they carry."""
 
 import dataclasses
+from collections.abc import Callable
 from datetime import UTC, datetime, timedelta, timezone
 from enum import Enum
 
 import pytest
 
+from bombarda.domain.app_metadata import AppMetadata
+from bombarda.domain.device import DeviceInfo, DeviceKind, DeviceLink
 from bombarda.domain.errors import InvariantViolation
-from bombarda.domain.events import DomainEvent, EndReason, RestartReason, SessionPhase
-from bombarda.domain.identity import SessionId
+from bombarda.domain.events import (
+    DomainEvent,
+    EndReason,
+    PhaseChanged,
+    RestartReason,
+    SessionEnded,
+    SessionPhase,
+    SessionStarted,
+    SessionTimeout,
+)
+from bombarda.domain.identity import DeviceId, PackageName, SessionId
+from bombarda.domain.seed import Seed
+from bombarda.domain.session_config import IntensityProfile, NavigationMode, SessionConfig
+from bombarda.domain.ui_stack import UiStack
 
 SESSION = SessionId("session-1")
 NOW = datetime(2026, 1, 1, tzinfo=UTC)
+SECOND = timedelta(seconds=1)
+MICROSECOND = timedelta(microseconds=1)
+CONFIG = SessionConfig(IntensityProfile.LIGHT, NavigationMode.BLIND, 180 * SECOND, Seed(1))
+DEVICE = DeviceInfo(
+    DeviceId("emulator-5554"), DeviceKind.VIRTUAL, DeviceLink.LOCAL, "sdk", 34, False, ("x86_64",)
+)
+APP = AppMetadata(
+    PackageName("com.example.app"),
+    "1.0",
+    1,
+    34,
+    True,
+    (),
+    (),
+    frozenset({UiStack.VIEWS}),
+    (),
+    ("com.example",),
+)
 
 NOT_UTC = [
     datetime(2026, 1, 1),  # naive
@@ -41,10 +74,22 @@ def test_an_event_happens_at_a_utc_time(at: datetime) -> None:
     assert DomainEvent(SESSION, at).at == NOW
 
 
+EVENTS_AT: list[Callable[[datetime], DomainEvent]] = [
+    lambda at: DomainEvent(SESSION, at),
+    lambda at: SessionStarted(SESSION, at, CONFIG, DEVICE, APP),
+    lambda at: PhaseChanged(SESSION, at, None, SessionPhase.BOOTSTRAP),
+    lambda at: SessionTimeout(SESSION, at, SECOND),
+    lambda at: SessionEnded(SESSION, at, EndReason.TIMEOUT, SECOND, SECOND, 2 * SECOND),
+]
+
+
+@pytest.mark.parametrize("make", EVENTS_AT)
 @pytest.mark.parametrize("at", NOT_UTC)
-def test_a_time_without_utc_is_refused(at: datetime) -> None:
+def test_a_time_without_utc_is_refused(
+    make: Callable[[datetime], DomainEvent], at: datetime
+) -> None:
     with pytest.raises(InvariantViolation):
-        DomainEvent(SESSION, at)
+        make(at)
 
 
 def test_an_event_is_immutable() -> None:
@@ -52,3 +97,56 @@ def test_an_event_is_immutable() -> None:
 
     with pytest.raises(dataclasses.FrozenInstanceError):
         event.at = NOW  # pyright: ignore[reportAttributeAccessIssue]
+
+
+def test_a_started_session_carries_its_config_device_and_app() -> None:
+    event = SessionStarted(SESSION, NOW, CONFIG, DEVICE, APP)
+
+    assert (event.config, event.device, event.app) == (CONFIG, DEVICE, APP)
+
+
+@pytest.mark.parametrize(
+    ("previous", "current"),
+    [(None, SessionPhase.BOOTSTRAP), (SessionPhase.STRESSING, SessionPhase.RECOVERING)],
+)
+def test_a_phase_change_names_both_states(
+    previous: SessionPhase | None, current: SessionPhase
+) -> None:
+    event = PhaseChanged(SESSION, NOW, previous, current)
+
+    assert (event.previous, event.current) == (previous, current)
+
+
+def test_a_timeout_carries_the_active_time_spent() -> None:
+    assert SessionTimeout(SESSION, NOW, 180 * SECOND).active_elapsed == 180 * SECOND
+
+
+@pytest.mark.parametrize(
+    ("setup", "active", "total"),
+    [
+        (timedelta(), timedelta(), timedelta()),
+        (10 * SECOND, 180 * SECOND, 190 * SECOND),
+        (10 * SECOND, 180 * SECOND, 190 * SECOND + MICROSECOND),
+    ],
+)
+def test_a_session_lasts_at_least_its_setup_and_active_time(
+    setup: timedelta, active: timedelta, total: timedelta
+) -> None:
+    event = SessionEnded(SESSION, NOW, EndReason.EXHAUSTED, setup, active, total)
+
+    assert (event.setup_time, event.active_time, event.total_time) == (setup, active, total)
+
+
+@pytest.mark.parametrize(
+    ("setup", "active", "total"),
+    [
+        (10 * SECOND, 180 * SECOND, 190 * SECOND - MICROSECOND),
+        (SECOND, timedelta(), timedelta()),
+        (timedelta(), SECOND, timedelta()),
+    ],
+)
+def test_a_total_time_shorter_than_its_parts_is_refused(
+    setup: timedelta, active: timedelta, total: timedelta
+) -> None:
+    with pytest.raises(InvariantViolation):
+        SessionEnded(SESSION, NOW, EndReason.ERROR, setup, active, total)
