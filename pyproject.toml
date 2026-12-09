@@ -27,6 +27,7 @@ build-backend = "uv_build"
 dev = [
     "diff-cover>=12.0.0",
     "hypothesis>=6.170.35",
+    "pre-commit>=4.7.0",
     "pyright>=1.1.414",
     "pytest>=9.2.0",
     "pytest-asyncio>=1.5.0",
@@ -66,7 +67,7 @@ known-first-party = ["bombarda"]
 docstring-code-format = true
 
 [tool.pyright]
-include = ["src", "tests"]
+include = ["src", "tests", "scripts"]
 exclude = ["fixtures", "**/__pycache__", ".venv"]
 pythonVersion = "3.11"
 typeCheckingMode = "strict"
