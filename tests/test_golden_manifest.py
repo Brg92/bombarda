@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: Apache-2.0
 """The golden corpus and its manifest list the same files (ADR-0019).
 
-This module lives outside `tests/golden/`: pytest does not recurse into directories of that
-name (`norecursedirs`), which hold recorded device output rather than tests.
+This module lives outside `tests/golden/`: pytest ignores that directory (`--ignore` in
+`addopts`), which holds recorded device output rather than tests.
 """
 
 from __future__ import annotations
