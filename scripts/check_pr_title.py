@@ -5,10 +5,15 @@ The title becomes the squash commit header on `main` (CONTRIBUTING.md section 4 
 known type, an optional lowercase scope, an optional `!`, a description in lowercase with no
 trailing period, and at most 72 characters.
 
-The title is read from the PR_TITLE environment variable, so that the workflow never
-interpolates untrusted text into a shell script.
+Dependabot titles are exempt from the length limit only: its "update <package> requirement
+from <range> to <range>" titles cannot be shortened by configuration. Every other rule still
+applies to them. The exemption is decided by the login of the pull request author, which only
+GitHub sets and which nobody else can take.
 
-Usage: PR_TITLE=<title> python scripts/check_pr_title.py
+The title and the author are read from the PR_TITLE and PR_AUTHOR environment variables, so
+that the workflow never interpolates untrusted text into a shell script.
+
+Usage: PR_TITLE=<title> PR_AUTHOR=<login> python scripts/check_pr_title.py
 """
 
 from __future__ import annotations
@@ -19,6 +24,7 @@ import sys
 
 TYPES = ("feat", "fix", "docs", "refactor", "test", "chore", "ci", "build", "perf", "style")
 MAX_LENGTH = 72
+DEPENDABOT_LOGIN = "dependabot[bot]"
 
 HEADER = re.compile(
     r"^(?P<type>[a-z]+)"
@@ -28,8 +34,11 @@ HEADER = re.compile(
 )
 
 
-def find_problems(title: str) -> list[str]:
-    """Return what is wrong with the title; an empty list means it is valid."""
+def find_problems(title: str, author: str = "") -> list[str]:
+    """Return what is wrong with the title; an empty list means it is valid.
+
+    The author is the login of the pull request author; only Dependabot skips the length limit.
+    """
     if "\n" in title or "\r" in title:
         return ["the title must be a single line"]
     if title != title.strip():
@@ -46,7 +55,7 @@ def find_problems(title: str) -> list[str]:
         problems.append("the description must start with a lowercase letter")
     if description.endswith("."):
         problems.append("the description must not end with a period")
-    if len(title) > MAX_LENGTH:
+    if len(title) > MAX_LENGTH and author != DEPENDABOT_LOGIN:
         problems.append(f"the title has {len(title)} characters; the maximum is {MAX_LENGTH}")
     return problems
 
@@ -57,7 +66,7 @@ def main(environ: dict[str, str] | None = None) -> int:
     if title is None:
         print("PR_TITLE is not set", file=sys.stderr)
         return 2
-    problems = find_problems(title)
+    problems = find_problems(title, env.get("PR_AUTHOR", ""))
     for problem in problems:
         print(f"pull request title: {problem}", file=sys.stderr)
     if problems:

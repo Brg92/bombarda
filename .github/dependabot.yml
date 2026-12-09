@@ -1,8 +1,10 @@
 # Weekly dependency updates (ADR-0017). One grouped pull request per ecosystem.
 #
-# The prefix and the group name are kept short so that generated titles stay within the
-# 72 characters the governance workflow accepts: for example
-# `build(deps): bump the python group with 12 updates`.
+# The prefix and the group name are short, so grouped titles stay brief: for example
+# `build(deps): bump the python group with 12 updates`. Titles of updates that edit a
+# requirement in pyproject.toml are longer (`update <package> requirement from <range> to
+# <range> in the python group`) and cannot be shortened here: the governance workflow exempts
+# Dependabot from the 72-character limit, and from that rule only.
 version: 2
 updates:
   - package-ecosystem: github-actions
@@ -24,3 +26,7 @@ updates:
     groups:
       python:
         patterns: ["*"]
+    ignore:
+      # The build backend requirement in [build-system] moves together with [tool.uv]
+      # required-version, by hand: a newer uv_build than the pinned uv series is not wanted.
+      - dependency-name: uv-build

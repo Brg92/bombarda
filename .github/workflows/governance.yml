@@ -35,9 +35,10 @@ jobs:
           version-file: pyproject.toml
           python-version: "3.13"
           enable-cache: false
-      - name: Conventional Commits header, at most 72 characters
+      - name: Conventional Commits header, at most 72 characters (not for Dependabot)
         env:
           PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
         run: uv run --no-project python scripts/check_pr_title.py
 
   attribution:
