@@ -82,6 +82,12 @@ venv = ".venv"
 [tool.pytest.ini_options]
 minversion = "9.0"
 testpaths = ["tests"]
+# Directories named `golden` hold recorded device output, not tests. The other entries are the
+# pytest defaults, which setting this option would otherwise replace.
+norecursedirs = [
+    "golden",
+    "*.egg", ".*", "_darcs", "build", "CVS", "dist", "node_modules", "venv", "{arch}",
+]
 # The repository root makes the standalone scripts importable as `scripts.<name>` (CI helpers).
 pythonpath = ["."]
 addopts = ["-ra", "--strict-markers", "--strict-config", "--cov", "--cov-report=term-missing"]
