@@ -76,7 +76,7 @@
 - ☐ **M6-4** Severity classifier (0.5)
 - ☐ **M6-5** Forensic screenshots and logs at crash time (1)
 - ☐ **M6-6** `file_reporter` + HTML/MD templates (`--save`, `--out`) (1.5)
-- ☐ **M6-7** `--ci`: non-interactive mode and exit codes `0`, `1`, `2`, `3` and `128 + signal` ([ADR-0024](adr/0024-session-end-rules-and-exit-codes.md)). An `EXHAUSTED` session with zero executed commands is inconclusive (exit `3`); ADR-0024 as written says an `EXHAUSTED` session never exits `3`, so this needs an amendment before M6-7 starts (0.5)
+- ☐ **M6-7** `--ci`: non-interactive mode and exit codes `0`, `1`, `2`, `3` and `128 + signal` ([ADR-0024](adr/0024-session-end-rules-and-exit-codes.md)). An `EXHAUSTED` session with zero executed commands is inconclusive and exits `3`, any other `EXHAUSTED` session exits `0` or `1` ([ADR-0026](adr/0026-sessions-with-nothing-to-try.md)) (0.5)
 
 ## M7 — Hardening & Release
 - ☐ **M7-1** App pinning / foreground watchdog (`--no-pin`) (1)

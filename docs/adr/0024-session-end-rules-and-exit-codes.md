@@ -1,6 +1,7 @@
 # ADR-0024 — Session end rules and exit codes
 
 - **Status:** Accepted
+- **Amended by:** ADR-0026
 - **Date:** 2026-12-08
 - **Originating open decision:** D-23
 
