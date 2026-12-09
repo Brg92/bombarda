@@ -24,11 +24,13 @@ ALLOWED = frozenset(
     {"mit", "bsd", "bsd-2-clause", "bsd-3-clause", "apache-2.0", "isc", "psf-2.0", "0bsd"}
 )
 
-# Case-by-case reviews (ADR-0002): normalized distribution name -> the one license accepted for
-# it. Keyed by license too, so a later change of license fails the check again.
+# Case-by-case reviews: normalized distribution name -> the one license accepted for it. Keyed by
+# license too, so a later change of license fails the check again. Only weak (file-level)
+# copyleft licenses, only for development-only dependencies that are never distributed with
+# Bombarda, and only after review (ADR-0027). Runtime dependencies follow ADR-0002.
 REVIEWED: dict[str, str] = {
-    # Development dependency, never distributed with Bombarda. MPL-2.0 is file-level copyleft
-    # and does not affect the license of the code that uses the library.
+    # Development dependency. MPL-2.0 applies per file and does not affect the license of the
+    # code that uses the library.
     "hypothesis": "mpl-2.0",
 }
 

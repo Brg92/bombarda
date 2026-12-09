@@ -30,6 +30,7 @@
 | D-23 | NB | Session end rules and exit codes | Closed → [ADR-0024](adr/0024-session-end-rules-and-exit-codes.md) |
 | D-24 | NB | UI tree rules | Closed → [ADR-0025](adr/0025-ui-tree-rules.md) |
 | D-25 | NB | Sessions with nothing to try | Closed → [ADR-0026](adr/0026-sessions-with-nothing-to-try.md) |
+| D-26 | NB | Licenses of development-only dependencies | Closed → [ADR-0027](adr/0027-development-only-dependency-licenses.md) |
 
 ---
 
@@ -164,3 +165,9 @@
 **Problem:** ADR-0024 makes a session that ends as `EXHAUSTED` a completed run that exits `0` or `1`. A session that finds nothing to try at all (no target and no applicable vector, or an unreadable first screen) is also `EXHAUSTED`, so with `--ci` it exits `0` although the app was never exercised.
 **Proposal:** an `EXHAUSTED` session with zero executed commands is inconclusive and exits `3`; any other `EXHAUSTED` session stays a completed run, exiting `0` or `1` by its findings.
 **Outcome:** accepted — see [ADR-0026](adr/0026-sessions-with-nothing-to-try.md).
+
+### D-26 — Licenses of development-only dependencies
+**Problem:** ADR-0002 accepts permissive licenses and reviews LGPL and GPL case by case, but says nothing about weak (file-level) copyleft such as MPL-2.0. The CI license check of M1-2 found it in `hypothesis`, a development dependency chosen in ADR-0019.
+**Options:** (a) permissive licenses only; (b) weak copyleft accepted for development-only dependencies, after review, one entry per package and license; (c) weak copyleft accepted everywhere.
+**Proposal:** (b): nothing development-only is distributed with Bombarda, so its license puts no obligation on users; runtime dependencies keep the rules of ADR-0002.
+**Outcome:** accepted — see [ADR-0027](adr/0027-development-only-dependency-licenses.md).
