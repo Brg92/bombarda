@@ -15,7 +15,9 @@ from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from functools import partial
 from types import TracebackType
-from typing import Generic, Self, TypeVar
+from typing import Generic, Self, TypeAlias, TypeVar
+
+from bombarda.domain.events import DomainEvent
 
 _EventT = TypeVar("_EventT")
 _SubscribedT = TypeVar("_SubscribedT")
@@ -201,3 +203,7 @@ class EventBus(Generic[_EventT]):
             self._error_handler(failure)
         except Exception:
             _logger.exception("event bus error handler failed for %s", failure.subscriber)
+
+
+# The bus of a session: the application layer publishes the domain events on it.
+DomainEventBus: TypeAlias = EventBus[DomainEvent]
