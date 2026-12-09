@@ -61,7 +61,7 @@ select = [
 ]
 
 [tool.ruff.lint.isort]
-known-first-party = ["bombarda"]
+known-first-party = ["bombarda", "scripts"]
 
 [tool.ruff.format]
 docstring-code-format = true
@@ -77,6 +77,8 @@ venv = ".venv"
 [tool.pytest.ini_options]
 minversion = "9.0"
 testpaths = ["tests"]
+# The repository root makes the standalone scripts importable as `scripts.<name>` (CI helpers).
+pythonpath = ["."]
 addopts = ["-ra", "--strict-markers", "--strict-config", "--cov", "--cov-report=term-missing"]
 xfail_strict = true
 asyncio_mode = "strict"
