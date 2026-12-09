@@ -22,3 +22,48 @@ dependencies = []
 [build-system]
 requires = ["uv_build>=0.11.0,<0.12"]
 build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pyright>=1.1.414",
+    "ruff>=0.17.6",
+]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+src = ["src", "tests"]
+# Python sources only: Markdown documents are not formatted.
+include = ["*.py", "*.pyi", "**/pyproject.toml"]
+extend-exclude = ["fixtures"]
+force-exclude = true
+
+[tool.ruff.lint]
+select = [
+    "E",    # pycodestyle errors
+    "W",    # pycodestyle warnings
+    "F",    # pyflakes
+    "I",    # isort
+    "UP",   # pyupgrade
+    "B",    # flake8-bugbear
+    "SIM",  # flake8-simplify
+    "RUF",  # ruff-specific rules
+    "C4",   # flake8-comprehensions
+    "PTH",  # flake8-use-pathlib
+    "ASYNC", # flake8-async
+    "PT",   # flake8-pytest-style
+]
+
+[tool.ruff.lint.isort]
+known-first-party = ["bombarda"]
+
+[tool.ruff.format]
+docstring-code-format = true
+
+[tool.pyright]
+include = ["src", "tests"]
+exclude = ["fixtures", "**/__pycache__", ".venv"]
+pythonVersion = "3.11"
+typeCheckingMode = "strict"
+venvPath = "."
+venv = ".venv"
