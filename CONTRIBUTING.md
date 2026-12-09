@@ -2,7 +2,7 @@
 
 Thanks for your interest in Bombarda. This document describes how work is organized, how to name branches and commits, and how changes are reviewed.
 
-> **Current phase: planning (Milestone 0).** No product code is accepted until the open decisions are closed. See [docs/01-work-plan.md](docs/01-work-plan.md).
+> **Current phase: Milestone 1 (skeleton and minimal domain).** Milestone 0 was closed on 2026-12-09. See [docs/01-work-plan.md](docs/01-work-plan.md).
 
 ---
 
@@ -85,7 +85,35 @@ All repository content is written in **English**: documentation, ADRs, code, com
 - Work in vertical slices ([ADR-0001](docs/adr/0001-clean-architecture-vertical-slices.md)).
 - Tooling: `uv`, `ruff`, `pytest`, type annotations everywhere.
 
-## 7. Safety and ethics
+## 7. Local development setup
+
+Requirements: Linux, [uv](https://docs.astral.sh/uv/) and Git. uv installs a suitable Python (3.11 or later) if none is available.
+
+```bash
+# Create the virtual environment with the locked development dependencies
+uv sync
+
+# Install the pre-commit and commit-msg hooks
+uv run pre-commit install --hook-type pre-commit --hook-type commit-msg
+```
+
+The hooks run ruff, ruff-format and pyright on staged files and reject co-author trailers and generated-by footers in commit messages ([ADR-0019](docs/adr/0019-testing-strategy.md)).
+
+| Check | Command |
+|---|---|
+| Lint | `uv run ruff check` |
+| Format | `uv run ruff format` (`--check` to verify only) |
+| Type check (strict) | `uv run pyright` |
+| Tests with overall coverage (≥ 80%) | `uv run pytest` |
+| Domain coverage (≥ 90%), after `uv run pytest` | `uv run coverage report --include='src/bombarda/domain/*' --fail-under=90` |
+| Lockfile up to date | `uv lock --check` |
+| All hooks on every file | `uv run pre-commit run --all-files` |
+
+- `uv run pytest` measures coverage on every run and fails under the overall threshold; add `--no-cov` when running a subset of the tests.
+- `fixtures/` is excluded from every Python check ([ADR-0017](docs/adr/0017-ci-pipeline.md)).
+- Every source file starts with the header `# SPDX-License-Identifier: Apache-2.0`.
+
+## 8. Safety and ethics
 
 - Bombarda is dual-use: only test apps you own or are explicitly authorized to test. See the disclaimer in the [README](README.md).
 - Never commit real credentials, API keys or personal data. Test credentials live in local configuration only.

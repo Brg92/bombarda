@@ -1,0 +1,108 @@
+[project]
+name = "bombarda"
+version = "0.0.0"
+description = "Hybrid adversarial engine (LLM navigation + deterministic chaos) that makes Android apps crash and isolates every crash in a reproducible report."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+classifiers = [
+    "Development Status :: 1 - Planning",
+    "Environment :: Console",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Software Development :: Testing",
+    "Typing :: Typed",
+]
+dependencies = []
+
+[build-system]
+requires = ["uv_build>=0.11.0,<0.12"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "diff-cover>=12.0.0",
+    "hypothesis>=6.170.35",
+    "pre-commit>=4.7.0",
+    "pyright>=1.1.414",
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
+    "pytest-cov>=7.1.0",
+    "ruff>=0.17.6",
+]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+src = ["src", "tests"]
+# Python sources only: Markdown documents are not formatted.
+include = ["*.py", "*.pyi", "**/pyproject.toml"]
+extend-exclude = ["fixtures"]
+force-exclude = true
+
+[tool.ruff.lint]
+select = [
+    "E",    # pycodestyle errors
+    "W",    # pycodestyle warnings
+    "F",    # pyflakes
+    "I",    # isort
+    "UP",   # pyupgrade
+    "B",    # flake8-bugbear
+    "SIM",  # flake8-simplify
+    "RUF",  # ruff-specific rules
+    "C4",   # flake8-comprehensions
+    "PTH",  # flake8-use-pathlib
+    "ASYNC", # flake8-async
+    "PT",   # flake8-pytest-style
+]
+
+[tool.ruff.lint.isort]
+known-first-party = ["bombarda"]
+
+[tool.ruff.format]
+docstring-code-format = true
+
+[tool.pyright]
+include = ["src", "tests", "scripts"]
+exclude = ["fixtures", "**/__pycache__", ".venv"]
+pythonVersion = "3.11"
+typeCheckingMode = "strict"
+venvPath = "."
+venv = ".venv"
+
+[tool.pytest.ini_options]
+minversion = "9.0"
+testpaths = ["tests"]
+addopts = ["-ra", "--strict-markers", "--strict-config", "--cov", "--cov-report=term-missing"]
+xfail_strict = true
+asyncio_mode = "strict"
+asyncio_default_fixture_loop_scope = "function"
+filterwarnings = ["error"]
+
+[tool.coverage.run]
+source = ["bombarda"]
+branch = true
+omit = [
+    # Thin wrappers around raw device calls, the only package excluded from coverage (ADR-0019).
+    "*/bombarda/infrastructure/platforms/android/transport/*",
+]
+
+[tool.coverage.paths]
+source = ["src/bombarda", "*/site-packages/bombarda"]
+
+[tool.coverage.report]
+# Overall threshold (ADR-0019). The domain threshold (90%) is checked separately:
+#   uv run coverage report --include='src/bombarda/domain/*' --fail-under=90
+fail_under = 80
+show_missing = true
+skip_empty = false
+exclude_also = [
+    "if TYPE_CHECKING:",
+    "@overload",
+    "raise NotImplementedError",
+    "^\\s*\\.\\.\\.$",
+]
