@@ -1,0 +1,113 @@
+# SPDX-License-Identifier: Apache-2.0
+"""Ports: what the core asks of a platform (domain model §5.1).
+
+Adapters implement these abstract classes. A port is stateless (ADR-0012): the device is a
+parameter, and a running capture lives in a handle. Failures are raised as `PortError`
+subclasses, and a device that cannot be reached raises `DeviceUnavailable` from any port. A
+crash of the target app is data, never an exception.
+
+Each port has a contract test suite in `tests/contracts/` that every implementation passes
+(ADR-0003, ADR-0019).
+"""
+
+from abc import ABC, abstractmethod
+from collections.abc import AsyncIterator, Mapping, Sequence
+from pathlib import Path
+
+from bombarda.domain.app_metadata import AppMetadata
+from bombarda.domain.artifact import AppArtifact
+from bombarda.domain.command_result import CommandResult
+from bombarda.domain.commands import ActionCommand
+from bombarda.domain.crash import CrashEvent
+from bombarda.domain.device import DeviceInfo
+from bombarda.domain.identity import DeviceId, PackageName
+from bombarda.domain.secret import Placeholder, Secret
+
+
+class DeviceDriver(ABC):
+    """Find devices and act on them."""
+
+    @abstractmethod
+    async def list_devices(self) -> Sequence[DeviceInfo]:
+        """Return the connected devices."""
+
+    @abstractmethod
+    async def list_apps(self, device: DeviceId) -> Sequence[PackageName]:
+        """Return the third-party apps installed on the device."""
+
+    @abstractmethod
+    async def install(self, device: DeviceId, artifact: AppArtifact) -> PackageName:
+        """Install the app and return its package name."""
+
+    @abstractmethod
+    async def fetch_artifact(
+        self, device: DeviceId, app: PackageName, destination: Path
+    ) -> AppArtifact:
+        """Copy the files of the installed app into the `destination` directory."""
+
+    @abstractmethod
+    async def execute(
+        self,
+        device: DeviceId,
+        app: PackageName,
+        command: ActionCommand,
+        secrets: Mapping[Placeholder, Secret],
+    ) -> CommandResult:
+        """Carry out one command on the app.
+
+        The values of `secrets` replace the placeholders of the text to type here and nowhere
+        else, and the `detail` of the result is masked (ADR-0021). A command that does not
+        succeed gives a `FAILED` result or raises `CommandFailed`; a kind of command the adapter
+        cannot carry out raises `UnsupportedCommand`.
+        """
+
+    @abstractmethod
+    async def is_running(self, device: DeviceId, app: PackageName) -> bool:
+        """Whether the app has a running process."""
+
+
+class StaticAnalyzer(ABC):
+    """Read what an app declares, without running it."""
+
+    @abstractmethod
+    async def analyze(self, artifact: AppArtifact) -> AppMetadata:
+        """Describe the app in these files, or raise `AnalysisFailed`."""
+
+
+class CrashWatch(ABC):
+    """One running capture of the crashes of an app."""
+
+    @abstractmethod
+    def events(self) -> AsyncIterator[CrashEvent]:
+        """Yield the crashes as they are captured, until the watch is closed.
+
+        Every implementation keeps these promises:
+
+        - each crash is yielded once, even when several data sources report it;
+        - the capture keeps working across restarts of the app;
+        - a process death requested by a command is not yielded;
+        - no yielded event contains a configured secret value;
+        - `DeviceUnavailable` is raised if the capture is lost and cannot be resumed.
+        """
+
+    @abstractmethod
+    async def close(self) -> None:
+        """Stop the capture; calling it again does nothing.
+
+        The iterator still yields the crashes captured before the call and then ends
+        (state machine §5.7).
+        """
+
+
+class CrashSentinel(ABC):
+    """Open captures of crashes."""
+
+    @abstractmethod
+    async def open(
+        self, device: DeviceId, app: PackageName, secrets: Mapping[Placeholder, Secret]
+    ) -> CrashWatch:
+        """Start capturing and return once the capture is active.
+
+        No crash caused after the call returns can be missed, and no crash that happened before
+        the call is yielded (state machine §2.3). `secrets` are masked in all captured text.
+        """
