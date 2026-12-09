@@ -50,9 +50,14 @@ def find_tracked(patterns: Iterable[str], paths: Iterable[str]) -> list[str]:
 
 
 def tracked_files() -> list[str]:
-    """List the files tracked by git in the current repository."""
+    """List the files tracked by git in the repository of the working directory.
+
+    GIT_DIR, GIT_INDEX_FILE and the other GIT_* variables, as set by git hooks and
+    `git rebase --exec`, would redirect the command elsewhere, so none is passed on.
+    """
+    env = {name: value for name, value in os.environ.items() if not name.startswith("GIT_")}
     output = subprocess.run(
-        ["git", "ls-files", "-z"], check=True, capture_output=True, text=True
+        ["git", "ls-files", "-z"], check=True, capture_output=True, text=True, env=env
     ).stdout
     return [path for path in output.split("\0") if path]
 
