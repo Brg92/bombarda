@@ -90,6 +90,26 @@ def test_tracked_files_lists_only_tracked_paths(repository: Path) -> None:
     assert ".toolcache/settings.json" in check_local_only_files.tracked_files()
 
 
+@pytest.mark.parametrize(
+    ("variable", "path"), [("GIT_DIR", ".git"), ("GIT_INDEX_FILE", ".git/index")]
+)
+def test_tracked_files_ignores_inherited_git_variables(
+    variable: str,
+    path: str,
+    repository: Path,
+    tmp_path_factory: pytest.TempPathFactory,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    del repository
+    decoy = tmp_path_factory.mktemp("decoy")
+    _git(decoy, "init", "-q")
+    (decoy / "decoy.txt").write_text("x\n", encoding="utf-8")
+    _git(decoy, "add", "decoy.txt")
+    monkeypatch.setenv(variable, str(decoy / path))
+
+    assert sorted(check_local_only_files.tracked_files()) == ["src/a.py", "with space.txt"]
+
+
 def test_main_passes_when_the_forbidden_files_are_not_tracked(
     repository: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
