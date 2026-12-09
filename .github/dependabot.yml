@@ -1,0 +1,26 @@
+# Weekly dependency updates (ADR-0017). One grouped pull request per ecosystem.
+#
+# The prefix and the group name are kept short so that generated titles stay within the
+# 72 characters the governance workflow accepts: for example
+# `build(deps): bump the python group with 12 updates`.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: ci(deps)
+    groups:
+      actions:
+        patterns: ["*"]
+
+  - package-ecosystem: uv
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: build(deps)
+    groups:
+      python:
+        patterns: ["*"]

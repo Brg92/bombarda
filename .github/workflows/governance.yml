@@ -1,0 +1,139 @@
+# Repository rules checked on every pull request (ADR-0017).
+# The only check to mark as required in the `main` protection is `governance-ok`.
+#
+# Security notes:
+# - The trigger is `pull_request`, never `pull_request_target`: pull request code never runs
+#   with a write token or with secrets.
+# - Untrusted values (title, body, branch name) reach the scripts only through environment
+#   variables; no `${{ }}` expression is interpolated inside a `run:` script.
+# - The scripts under scripts/ come from the pull request itself, so a change to them is
+#   reviewed like any other change.
+name: Governance
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: governance-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  pr-title:
+    name: PR title
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version-file: pyproject.toml
+          python-version: "3.13"
+          enable-cache: false
+      - name: Conventional Commits header, at most 72 characters
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: uv run --no-project python scripts/check_pr_title.py
+
+  attribution:
+    name: no tool-generated attribution
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Every commit of the pull request is read: the whole history is needed.
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version-file: pyproject.toml
+          python-version: "3.13"
+          enable-cache: false
+      - name: Pull request title
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          printf '%s\n' "${PR_TITLE}" > "${RUNNER_TEMP}/pr-title.txt"
+          uv run --no-project python scripts/check_commit_msg.py --verbatim "${RUNNER_TEMP}/pr-title.txt"
+      - name: Pull request body
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: |
+          printf '%s\n' "${PR_BODY}" > "${RUNNER_TEMP}/pr-body.txt"
+          uv run --no-project python scripts/check_commit_msg.py --verbatim "${RUNNER_TEMP}/pr-body.txt"
+      - name: Commit messages
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          status=0
+          for sha in $(git rev-list "${BASE_SHA}..${HEAD_SHA}"); do
+            echo "Checking commit ${sha}"
+            git log -1 --format=%B "${sha}" > "${RUNNER_TEMP}/commit-message.txt"
+            uv run --no-project python scripts/check_commit_msg.py --verbatim "${RUNNER_TEMP}/commit-message.txt" || status=1
+          done
+          exit "${status}"
+      - name: Branch name
+        env:
+          BRANCH_NAME: ${{ github.head_ref }}
+        run: uv run --no-project python scripts/check_branch_name.py
+
+  local-only-files:
+    name: no tracked local-only files
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version-file: pyproject.toml
+          python-version: "3.13"
+          enable-cache: false
+      # The paths come from the repository variable LOCAL_ONLY_PATHS, not from a file here.
+      - name: Check the tracked files
+        env:
+          LOCAL_ONLY_PATHS: ${{ vars.LOCAL_ONLY_PATHS }}
+        run: uv run --no-project python scripts/check_local_only_files.py
+
+  specification:
+    name: specification unchanged
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: docs/00-specification.md is not modified
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          if ! git diff --exit-code --stat "${BASE_SHA}...${HEAD_SHA}" -- docs/00-specification.md; then
+            echo "::error file=docs/00-specification.md::The specification is not edited directly; record the deviation as an ADR."
+            exit 1
+          fi
+          echo "docs/00-specification.md is unchanged."
+
+  # The single required check: it fails when any job above failed or was cancelled.
+  governance-ok:
+    name: governance-ok
+    if: ${{ always() }}
+    needs: [pr-title, attribution, local-only-files, specification]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Verify the result of every job
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: |
+          echo "${NEEDS}" | jq -r 'to_entries[] | "\(.key): \(.value.result)"'
+          echo "${NEEDS}" | jq -e 'all(.[]; .result != "failure" and .result != "cancelled")' > /dev/null

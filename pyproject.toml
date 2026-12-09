@@ -7,7 +7,7 @@ requires-python = ">=3.11"
 license = "Apache-2.0"
 license-files = ["LICENSE", "NOTICE"]
 classifiers = [
-    "Development Status :: 1 - Planning",
+    "Development Status :: 2 - Pre-Alpha",
     "Environment :: Console",
     "Operating System :: POSIX :: Linux",
     "Programming Language :: Python :: 3",
@@ -35,6 +35,10 @@ dev = [
     "ruff>=0.17.6",
 ]
 
+[tool.uv]
+# The uv series used locally and in CI (read by astral-sh/setup-uv). Raise it deliberately.
+required-version = ">=0.12,<0.13"
+
 [tool.ruff]
 target-version = "py311"
 line-length = 100
@@ -61,7 +65,7 @@ select = [
 ]
 
 [tool.ruff.lint.isort]
-known-first-party = ["bombarda"]
+known-first-party = ["bombarda", "scripts"]
 
 [tool.ruff.format]
 docstring-code-format = true
@@ -77,6 +81,8 @@ venv = ".venv"
 [tool.pytest.ini_options]
 minversion = "9.0"
 testpaths = ["tests"]
+# The repository root makes the standalone scripts importable as `scripts.<name>` (CI helpers).
+pythonpath = ["."]
 addopts = ["-ra", "--strict-markers", "--strict-config", "--cov", "--cov-report=term-missing"]
 xfail_strict = true
 asyncio_mode = "strict"

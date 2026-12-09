@@ -1,9 +1,15 @@
 # SPDX-License-Identifier: Apache-2.0
-"""commit-msg hook: reject tool-generated attribution in commit messages.
+"""Reject tool-generated attribution in commit messages and pull request text.
 
-Rejects co-author trailers and "generated with/by" footers (ADR-0017, ADR-0019).
+Rejects co-author trailers and "generated with/by" footers (ADR-0017, ADR-0019). Used as the
+commit-msg hook and by the governance workflow.
 
-Usage: python scripts/check_commit_msg.py <commit-message-file>
+Usage: python scripts/check_commit_msg.py [--verbatim] <message-file>
+
+By default the text is an editor buffer: lines starting with `#` and everything after the
+scissors line are git comments and are skipped. With --verbatim, the text is checked as is;
+use it for stored commit messages and for pull request titles and bodies, where a line that
+starts with `#` is content (a Markdown heading, for example).
 """
 
 from __future__ import annotations
@@ -23,14 +29,15 @@ FORBIDDEN_PATTERNS: tuple[tuple[re.Pattern[str], str], ...] = (
 SCISSORS = "# ------------------------ >8 ------------------------"
 
 
-def find_violations(message: str) -> list[tuple[int, str, str]]:
+def find_violations(message: str, *, verbatim: bool = False) -> list[tuple[int, str, str]]:
     """Return (line number, reason, line) for every forbidden line in the message."""
     violations: list[tuple[int, str, str]] = []
     for number, line in enumerate(message.splitlines(), start=1):
-        if line.startswith(SCISSORS):
-            break
-        if line.startswith("#"):
-            continue
+        if not verbatim:
+            if line.startswith(SCISSORS):
+                break
+            if line.startswith("#"):
+                continue
         for pattern, reason in FORBIDDEN_PATTERNS:
             if pattern.search(line):
                 violations.append((number, reason, line))
@@ -38,18 +45,22 @@ def find_violations(message: str) -> list[tuple[int, str, str]]:
 
 
 def main(argv: list[str]) -> int:
-    if len(argv) != 2:
-        print(f"usage: {argv[0]} <commit-message-file>", file=sys.stderr)
+    arguments = argv[1:]
+    verbatim = "--verbatim" in arguments
+    if verbatim:
+        arguments.remove("--verbatim")
+    if len(arguments) != 1:
+        print(f"usage: {argv[0]} [--verbatim] <commit-message-file>", file=sys.stderr)
         return 2
-    message = Path(argv[1]).read_text(encoding="utf-8")
-    violations = find_violations(message)
+    message = Path(arguments[0]).read_text(encoding="utf-8")
+    violations = find_violations(message, verbatim=verbatim)
     for number, reason, line in violations:
         print(
-            f"commit message line {number}: {reason} is not allowed: {line.strip()}",
+            f"line {number}: {reason} is not allowed: {line.strip()}",
             file=sys.stderr,
         )
     if violations:
-        print("Remove tool-generated attribution from the commit message.", file=sys.stderr)
+        print("Remove the tool-generated attribution.", file=sys.stderr)
         return 1
     return 0
 
