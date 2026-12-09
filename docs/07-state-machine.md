@@ -3,13 +3,13 @@
 > Status: **draft** (backlog task M0-5). Design only: no product code.
 > The questions raised by this design are decided as SM-1 … SM-12 ([§9.2](#92-decisions)); the session end rules and exit codes are in [ADR-0024](adr/0024-session-end-rules-and-exit-codes.md). Other numeric limits are initial values to tune ([§7.4](#74-parameters)).
 
-References: [Specification §4.B](00-specification.md) · [Domain model](06-domain-model.md) · [Work plan](01-work-plan.md) · [Spikes](05-spikes.md) (S-01, S-03, S-06) · [Crash catalog](../fixtures/dummy-app/CRASH-CATALOG.md) (BOOT-01) · ADRs [0004](adr/0004-intensity-and-navigation-axes.md), [0008](adr/0008-async-core-thread-bridged-adapters.md), [0010](adr/0010-session-duration.md), [0011](adr/0011-replay-and-rerun.md), [0012](adr/0012-single-device-per-session.md), [0019](adr/0019-testing-strategy.md), [0020](adr/0020-crash-classification-rules.md), [0021](adr/0021-masking-known-secrets.md), [0022](adr/0022-chaos-vectors-per-intensity.md), [0024](adr/0024-session-end-rules-and-exit-codes.md)
+References: [Specification §4.B](00-specification.md) · [Domain model](06-domain-model.md) · [Work plan](01-work-plan.md) · [Spikes](05-spikes.md) (S-01, S-03, S-06) · [Crash catalog](../fixtures/dummy-app/CRASH-CATALOG.md) (BOOT-01) · ADRs [0004](adr/0004-intensity-and-navigation-axes.md), [0008](adr/0008-async-core-thread-bridged-adapters.md), [0010](adr/0010-session-duration.md), [0011](adr/0011-replay-and-rerun.md), [0012](adr/0012-single-device-per-session.md), [0019](adr/0019-testing-strategy.md), [0020](adr/0020-crash-classification-rules.md), [0021](adr/0021-masking-known-secrets.md), [0022](adr/0022-chaos-vectors-per-intensity.md), [0023](adr/0023-polite-best-effort.md), [0024](adr/0024-session-end-rules-and-exit-codes.md), [0025](adr/0025-ui-tree-rules.md), [0026](adr/0026-sessions-with-nothing-to-try.md)
 
 ---
 
 ## 1. Scope and vocabulary
 
-The state machine is part of the application layer. It drives one session on one device ([ADR-0012](adr/0012-single-device-per-session.md)) through the ports of the domain model, and it is the only component that decides when a command may run. The orchestrator owns the current state, which is not part of `SessionContext`, and announces every change with a `PhaseChanged` event for observers such as the terminal UI (SM-9; the event is still to be added to the domain model, I-2).
+The state machine is part of the application layer. It drives one session on one device ([ADR-0012](adr/0012-single-device-per-session.md)) through the ports of the domain model, and it is the only component that decides when a command may run. The orchestrator owns the current state, which is not part of `SessionContext`, and announces every change with a `PhaseChanged` event for observers such as the terminal UI (SM-9; [domain model §4](06-domain-model.md#4-domain-events)).
 
 | Term | Meaning |
 |---|---|
@@ -265,6 +265,7 @@ The session does not wait for the device to come back ([ADR-0024](adr/0024-sessi
 | 5 consecutive failed commands outside a launch | `TEARDOWN`, `ERROR` |
 | `UnsupportedCommand` | disable the vector that needs it, note it in the summary |
 | `CaptureFailed` (M4 and later) | retry once; then treat the screen as unreadable: back in navigation, screen-independent vectors in `STRESSING` |
+| Opaque screen (M4 and later; [ADR-0025](adr/0025-ui-tree-rules.md)) | the screen has no state hash and is not a graph node, so it is not counted as visited and publishes no `StateChanged`. In LLM mode a vision-capable model gets a screenshot, never of a sensitive screen ([ADR-0016](adr/0016-llm-input-text-first.md), [ADR-0021](adr/0021-masking-known-secrets.md)); otherwise only screen-independent vectors and coordinate-based input run in `STRESSING`. An empty `WebView` is dumped again before the screen is judged |
 | `NavigationFailed` or navigator timeout (60 s) | stay in the state and ask again; the adapter owns network retries (M5-2) |
 | 3 consecutive navigator failures, model answered before | T11: continue without the model. The summary warns that the run was degraded and from when; the exit code follows the findings |
 | 3 consecutive navigator failures, model never answered | T12: end with `ERROR`. A wrong key or endpoint must not turn into a silent `--blind` run |
@@ -279,7 +280,7 @@ The application publishes `SessionTimeout` when the active clock reaches `active
 
 `TEARDOWN` runs once, whatever the reason. Each step has its own timeout; a failing step is reported and never skips the following ones.
 
-1. **Restore** the device, in reverse order of the changes: proxy, network, permissions, rotation (M4-7, M7-4); later app pinning.
+1. **Restore** the device, in reverse order of the changes: proxy, network, permissions, rotation (M4-7, M7-4); later app pinning. What the UI dump agent left on the device is removed too (M4; spike S-07: an agent file, and an input method installed by some text commands).
 2. **Force-stop** the app, to leave no error dialog or crash loop on screen.
 3. **Close** the `CrashWatch` and record what it still yields.
 4. Collect end-of-session evidence (from M6).
@@ -290,6 +291,7 @@ The application publishes `SessionTimeout` when the active clock reaches `active
 - Before setting the proxy, save the previous value and **record on the host that a proxy was set**. The record is written first: the setting survives reboots and the death of Bombarda, and some HTTP clients lose the network while it is left behind.
 - To restore: write the previous value; if there was none, `settings put global http_proxy :0`, then delete `http_proxy`, `global_http_proxy_host`, `global_http_proxy_port`, `global_http_proxy_exclusion_list` and `global_proxy_pac_url`. `settings delete global http_proxy` alone does **not** remove the proxy.
 - Remove the `adb reverse` mapping. Delete the host record only after the restore succeeded.
+- On an emulator started by Bombarda with `-http-proxy` ([ADR-0023](adr/0023-polite-best-effort.md)) no device setting is changed, so there is no device setting to restore on that route (S-06).
 
 The same write-ahead record covers every other device setting that is changed (network, permissions, rotation).
 
@@ -300,10 +302,10 @@ The same write-ahead record covers every other device setting that is changed (n
 | `0` | no crash or ANR, and the run is not inconclusive |
 | `1` | at least one crash or ANR |
 | `2` | reason `ERROR`, or a configuration error before the session starts |
-| `3` | inconclusive — the session ended before using its active-time budget for a reason other than a finding, an error, a signal or `EXHAUSTED` (for example: the app never reaches a stable screen, the session ends as `CRASH_LOOP` with no crash or ANR recorded, or the recovery allowance is exhausted). The report states the reason; on Android 11+ it includes the process exit reason from `exit-info`. |
+| `3` | inconclusive — the session ended before using its active-time budget for a reason other than a finding, an error, a signal or `EXHAUSTED` with at least one executed command; an `EXHAUSTED` session with none is inconclusive (for example: the app never reaches a stable screen, the session ends as `CRASH_LOOP` with no crash or ANR recorded, or the recovery allowance is exhausted). The report states the reason; on Android 11+ it includes the process exit reason from `exit-info`. |
 | `128 + n` | reason `INTERRUPTED` by signal `n`: `SIGHUP` 129, `SIGINT` 130, `SIGTERM` 143 |
 
-When several codes could apply, the order is: signal, error, findings, inconclusive, `0`. So `3` applies only without a crash or ANR. A session ending as `EXHAUSTED` (every available vector and target tried before the budget is used) is a completed run: it exits `0` or `1` by its findings, never `3`. Code `3` also covers a `CRASH_LOOP` found by the final cold start, and a session that used up its recovery allowance and ends on `TIMEOUT`, since part of its budget went to recovery instead of testing. The exit reason is read from `exit-info` (S-03) when there is a record of it, not counting those left by Bombarda's own force stops.
+When several codes could apply, the order is: signal, error, findings, inconclusive, `0`. So `3` applies only without a crash or ANR. A session ending as `EXHAUSTED` (every available vector and target tried before the budget is used) is a completed run: it exits `0` or `1` by its findings, never `3`, unless it executed no command at all ([ADR-0026](adr/0026-sessions-with-nothing-to-try.md)): with no target and no applicable vector, or an unreadable first screen, it is inconclusive and exits `3`. A command counts when a vector or the navigator issued it in an active state; the stop and launch of the launch procedure, the final cold start and the restores do not. Code `3` also covers a `CRASH_LOOP` found by the final cold start, and a session that used up its recovery allowance and ends on `TIMEOUT`, since part of its budget went to recovery instead of testing. The exit reason is read from `exit-info` (S-03) when there is a record of it, not counting those left by Bombarda's own force stops.
 
 ### 5.8 Ctrl-C and termination signals
 
@@ -341,7 +343,7 @@ The final cold start is outside `--duration` and does not draw on the recovery a
 
 - `setup_time` runs from the start of `BOOTSTRAP` to the first stable screen. If there is none, it runs to `TEARDOWN` and `active_time` is zero.
 - `total_time` runs to the publication of `SessionEnded`, so it includes teardown. The three figures are those of [ADR-0010](adr/0010-session-duration.md).
-- [ADR-0024](adr/0024-session-end-rules-and-exit-codes.md) amends ADR-0010 with the allowance, which keeps the chaos budget of a crashy app intact while bounding the run: without it, an app that fails on every command, at about 5 s per recovery, would turn a 3-minute run into hours. A run that uses up the allowance is inconclusive unless it has findings or ends as `EXHAUSTED` ([§5.7](#57-teardown)).
+- [ADR-0024](adr/0024-session-end-rules-and-exit-codes.md) amends ADR-0010 with the allowance, which keeps the chaos budget of a crashy app intact while bounding the run: without it, an app that fails on every command, at about 5 s per recovery, would turn a 3-minute run into hours. A run that uses up the allowance is inconclusive unless it has findings or ends as `EXHAUSTED` with at least one executed command ([§5.7](#57-teardown)).
 - Durations come from a monotonic clock, injected so that tests can control it.
 
 ---
@@ -383,6 +385,7 @@ Application tests are asynchronous unit tests with fake ports ([ADR-0019](adr/00
 | Scenario | Expected |
 |---|---|
 | Stable launch, vectors spent | `BOOTSTRAP → STRESSING → RECOVERING → TEARDOWN`, `EXHAUSTED`; exit code `0` or `1` by its findings, also before the budget is spent |
+| Stable launch, no target and no applicable vector (or an unreadable first screen), no command executed | `EXHAUSTED` after the final cold start; exit code `3` without a crash or ANR, `1` with one |
 | Failure 1 s after the first two launches | two CRITICAL occurrences, `in_crash_loop`, `CRASH_LOOP`, active time zero, exit code `1` |
 | Failure at launch, then a stable launch | one startup occurrence, session continues |
 | Failure on an Intent | `RECOVERING` and back, not a startup, MEDIUM |
@@ -410,7 +413,7 @@ The crash loop threshold, the recovery limit and the allowance are decided ([ADR
 | Recovery allowance | equal to `--duration` |
 | Stream restart attempts; `events` grace period | 3; 2 s |
 | Consecutive failed commands | 5 |
-| Navigator timeout; consecutive failures | 60 s; 3 (revisit after S-09) |
+| Navigator timeout; consecutive failures | 60 s, configurable per model; 3. S-09: a text model took about 2 s per step, a local vision model a median of 22 s and up to 125 s per screenshot |
 | Infiltration limit | one third of `--duration` (tuned in M5, SM-8) |
 | Exploration step limit before stressing | 10 steps (tuned in M5, SM-8) |
 | Drain before the final cold start; `TEARDOWN` step timeout | 2 s; 10 s |
@@ -438,18 +441,15 @@ Items since fixed in the domain model, and the BOOT-01 gap now covered by the fi
 | # | Source | Inconsistency | Needed change |
 |---|---|---|---|
 | I-1 | Specification §4.B | The six states are shown as one linear chain. In practice they loop, `--blind` skips two of them and the interrupt reaches `TEARDOWN` from anywhere | none: this document is the reference |
-| I-2 | [Domain model §3.6](06-domain-model.md#36-sessioncontext), [§4](06-domain-model.md#4-domain-events) | The state is left to this task. There is no event for a state transition, and `StateChanged` reads as if it were one | add `SessionPhase` and `PhaseChanged` (SM-9): follow-up for M0-7 |
 | I-5 | Domain model §5 | Missing for this design: a query for the foreground app (`LEFT_APP`), a device clock query (SM-12), the process exit reason (inconclusive runs), a restore record, proxy changes (§5.2 lists only rotation, network and permissions) | add with the slices that need them |
 | I-6 | Domain model §2.1 | `SessionConfig` has no `--wipe` and no field for the settle window | add `wipe` in M7; keep limits as application defaults |
 | I-7 | Domain model §5.2 | `NavigationDecision` cannot say that a barrier has been passed | the application classifies screens through the `SkillLoader` (SM-8) |
 | I-8 | Domain model §4 | `SessionStarted` requires `AppMetadata`, so a session that fails earlier ends without having started | accept: `SessionEnded` alone is valid |
 | I-9 | Domain model §5.1 | `execute` returns a `FAILED` result and there is also a `CommandFailed` exception | say which one is used when |
-| I-10 | Domain model §8 | It says no spike has an outcome; S-01, S-03 and S-06 now have one, and S-01 did not cover device-to-host time conversion | refresh the table: follow-up for M0-7 |
 | I-11 | [ADR-0010](adr/0010-session-duration.md) | Relaunches during the session are neither setup, teardown, exploration nor chaos | resolved by [ADR-0024](adr/0024-session-end-rules-and-exit-codes.md) |
 | I-12 | [ADR-0020](adr/0020-crash-classification-rules.md) | "Two consecutive launches crash": the text does not say whether an ANR counts | it does (SM-3) |
 | I-14 | Specification §2.B | Post-login emulator snapshots for restore after crashes are not part of this design | revisit with S-08 (M5) |
 | I-15 | Specification §3.B (`--ci`) | The exit code is defined only for found crashes; a run that failed, was interrupted or never exercised the app would pass | clarified by [ADR-0024](adr/0024-session-end-rules-and-exit-codes.md) |
-| I-16 | Domain model §4 | `RestartReason.PLANNED` is described as requested by a chaos vector; the final cold start uses it too | widen the comment: follow-up for M0-7 |
 
 ### 9.2 Decisions
 
@@ -463,9 +463,9 @@ All proposals were accepted by the maintainer.
 | SM-4 | 3 consecutive launches without a stable screen end the session with `CRASH_LOOP` | [ADR-0024](adr/0024-session-end-rules-and-exit-codes.md), §5.2 |
 | SM-5 | A session ending on time or exhaustion makes one final cold start, outside the budget | [ADR-0024](adr/0024-session-end-rules-and-exit-codes.md), §5.9 |
 | SM-6 | Device loss ends the session with a partial report | [ADR-0024](adr/0024-session-end-rules-and-exit-codes.md), §5.4 |
-| SM-7 | Exit codes `0` no findings, `1` findings, `2` tool or configuration error, `3` inconclusive, `128 + signal` when interrupted; an `EXHAUSTED` session is a completed run; a degraded run exits by its findings and prints a warning | [ADR-0024](adr/0024-session-end-rules-and-exit-codes.md), §5.7 |
+| SM-7 | Exit codes `0` no findings, `1` findings, `2` tool or configuration error, `3` inconclusive, `128 + signal` when interrupted; an `EXHAUSTED` session is a completed run unless it executed no command; a degraded run exits by its findings and prints a warning | [ADR-0024](adr/0024-session-end-rules-and-exit-codes.md), [ADR-0026](adr/0026-sessions-with-nothing-to-try.md), §5.7 |
 | SM-8 | Barrier screens are recognized by the screen type chosen by the `SkillLoader`; the infiltration and exploration limits are tuned in M5 | §7.4 |
-| SM-9 | The orchestrator owns the current state; a `PhaseChanged` event announces changes | §1; domain model follow-up (I-2) |
+| SM-9 | The orchestrator owns the current state; a `PhaseChanged` event announces changes | §1; [domain model §4](06-domain-model.md#4-domain-events) |
 | SM-10 | Stream gaps are reported by `CrashWatch` as `CrashStreamGap`; `stack` is optional for crashes known only from the system; a stackless group merges into a traced one of the same error type only when they match in time | [domain model](06-domain-model.md) §2.5, §3.5, §4, §5.1 |
 | SM-11 | With `--wipe`, clearing data breaks a crash loop once per session | [ADR-0024](adr/0024-session-end-rules-and-exit-codes.md), §5.2 |
 | SM-12 | The device clock offset is measured in `BOOTSTRAP` and verified early in M3 | §4.2 |

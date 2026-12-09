@@ -37,9 +37,10 @@ Severity values follow [ADR-0015](../../docs/adr/0015-crash-severity-levels.md).
 | ID | Where | Trigger | Expected | Severity | Found by |
 |---|---|---|---|---|---|
 | ANR-01 | Button | Blocks the main thread for 10 s | ANR | MEDIUM | `sentinel` |
-| NAT-01 | Button (JNI) | Native null dereference | `SIGSEGV`, tombstone | CRITICAL | `sentinel` (data source per S-03) |
+| NAT-01 | Button (JNI) | Native null dereference | `SIGSEGV`, tombstone | CRITICAL | `sentinel` (`crash` log buffer and system record, S-03) |
 | LOW-01 | App start | Exception caught and logged | Non-fatal logged exception | LOW | `sentinel` |
 | LOW-02 | App start | Disk read on the main thread | StrictMode violation | LOW | `sentinel` |
+| FLOOD-01 | Button | Starts at least four threads that write log lines without pause, then throws an uncaught exception on the main thread | Java exception whose report may never reach the log stream, while the system still registers the crash (S-01) | HIGH | `sentinel`, system records (`events`); tests that the crash is counted once even without a stack |
 
 ### Deterministic UI chaos (M4)
 
@@ -63,7 +64,7 @@ Severity values follow [ADR-0015](../../docs/adr/0015-crash-severity-levels.md).
 | ID | Where | Trigger | Expected | Severity | Found by |
 |---|---|---|---|---|---|
 | AUTH-01 | Profile, behind login | Save with an empty field | `NullPointerException` | HIGH | LLM navigation |
-| WEB-01 | WebView with JS bridge | Bridge method rethrows on the main thread | Exception in the bridge | HIGH | WebView skill |
+| WEB-01 | WebView with JS bridge | Malformed input to a `@JavascriptInterface` method that rethrows on the main thread | Exception in the bridge | HIGH | WebView skill |
 | OPQ-01 | Custom `Canvas` screen (signature pad) | Tap in a specific region of the canvas | `IllegalArgumentException` | HIGH | Screenshot fallback ([ADR-0016](../../docs/adr/0016-llm-input-text-first.md)); may also be hit by random taps in M4 |
 | BOOT-01 | Deep settings screen | Saving a setting makes every launch crash | Crash loop | CRITICAL | LLM navigation + `RECOVERING` |
 
@@ -89,4 +90,5 @@ Screens that look like the crash sites above but are written defensively. They *
 - Each test starts from a clean app state (`adb shell pm clear` on the dummy package).
 - `BOOT-01` corrupts persisted state on purpose: run it last, or always follow it with `pm clear`, so it cannot contaminate other scenarios.
 - `NAT-01` depends on the crash data sources confirmed by spike S-03 on non-root devices.
+- `FLOOD-01` checks the second crash signal of spike S-01: the test passes when the crash is detected exactly once, whether or not its stack trace was read from the log stream. On Android 16 and 10 emulators 6 of 20 and 16 of 20 such crashes had no stack trace in the stream, so the test must not require one. Run it with the flood threads in the same process as the crash.
 - The exit criteria of M3–M6 refer to the IDs in this catalog.

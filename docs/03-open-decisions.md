@@ -29,6 +29,7 @@
 | D-22 | NB | Chaos vectors per intensity profile | Closed → [ADR-0022](adr/0022-chaos-vectors-per-intensity.md) |
 | D-23 | NB | Session end rules and exit codes | Closed → [ADR-0024](adr/0024-session-end-rules-and-exit-codes.md) |
 | D-24 | NB | UI tree rules | Closed → [ADR-0025](adr/0025-ui-tree-rules.md) |
+| D-25 | NB | Sessions with nothing to try | Closed → [ADR-0026](adr/0026-sessions-with-nothing-to-try.md) |
 
 ---
 
@@ -158,3 +159,8 @@
 **Problem:** ADR-0016 leaves the "uninformative tree" threshold to spike S-07, which also showed that the first WebView dump is empty, that opaque screens share one state hash, that the two dump tools give different hashes and that dumps can expose password values.
 **Proposal:** judge the tree instead of the UI stack; never hash or send the first WebView dump after a launch; do not count opaque screens as one visited state; one dump source per session; discard the text of password nodes and mask raw hierarchy XML like any captured text.
 **Outcome:** accepted — see [ADR-0025](adr/0025-ui-tree-rules.md).
+
+### D-25 — Sessions with nothing to try
+**Problem:** ADR-0024 makes a session that ends as `EXHAUSTED` a completed run that exits `0` or `1`. A session that finds nothing to try at all (no target and no applicable vector, or an unreadable first screen) is also `EXHAUSTED`, so with `--ci` it exits `0` although the app was never exercised.
+**Proposal:** an `EXHAUSTED` session with zero executed commands is inconclusive and exits `3`; any other `EXHAUSTED` session stays a completed run, exiting `0` or `1` by its findings.
+**Outcome:** accepted — see [ADR-0026](adr/0026-sessions-with-nothing-to-try.md).

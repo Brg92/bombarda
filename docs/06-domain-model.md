@@ -1,7 +1,7 @@
 # Domain Model
 
-> Status: **draft** (backlog task M0-4). Design only: the code blocks are pseudocode with Python syntax, not product code.
-> Names, fields and signatures can change when the architecture spikes are done (see [§8](#8-pending-spike-outcomes)) and when vertical slices arrive ([ADR-0001](adr/0001-clean-architecture-vertical-slices.md)).
+> Status: **reconciled with the Milestone 0 spike outcomes** (backlog tasks M0-4 and M0-7). Design only: the code blocks are pseudocode with Python syntax, not product code.
+> The spikes S-01, S-03, S-07 and S-09 have an outcome; [§8](#8-spike-outcomes) states what each one changed. Names, fields and signatures can still change when vertical slices arrive ([ADR-0001](adr/0001-clean-architecture-vertical-slices.md)).
 > The decisions taken on the open questions of the first draft are listed in [§9.2](#92-decisions-on-the-open-questions).
 
 References: [Specification §4](00-specification.md) · [ADRs](adr/) · [Backlog](02-backlog.md) · [Spikes](05-spikes.md) · [Crash catalog](../fixtures/dummy-app/CRASH-CATALOG.md)
@@ -39,7 +39,7 @@ A crash of the target app is **data**, never an exception.
 
 | Milestone | Elements |
 |---|---|
-| M1 | value objects, `mask_secrets`, `AppMetadata`, `UINode`, `CrashEvent`, `ActionCommand`, events, `SessionContext`, `DeviceDriver`, `CrashSentinel`, `StaticAnalyzer` |
+| M1 | value objects, `mask_secrets`, `AppMetadata`, `UINode`, `CrashEvent`, `ActionCommand`, events (including `SessionPhase` and `PhaseChanged`), `SessionContext`, `DeviceDriver`, `CrashSentinel`, `StaticAnalyzer` |
 | M2 | `PlatformFactory` |
 | M3 | `CrashSignature`, `CrashGroup`, `CommandRingBuffer` |
 | M4 | `UIAdapter`, `ScreenState`, `StateHash`, `NavigationGraph`, `NavigatorPort` with random exploration |
@@ -151,6 +151,8 @@ class TextTemplate:
     # structured, never parsed from a string: a fuzz payload containing "{{password}}" stays literal text
 ```
 
+The same rule holds on the model side (S-09): the navigator's text output names a secret in a field of its own (`secret`, one of `NavigationRequest.placeholders`) or gives a literal `value`, and the adapter builds the `TextTemplate` from it. The model never writes the `{{...}}` string, so a malformed one (`{{password}}}`, seen in 4 of 15 text commands of `qwen2.5:7b`) cannot reach the device ([§5.2](#52-arriving-later)).
+
 Typed values can reappear in the UI tree, screenshots and logs ([ADR-0021](adr/0021-masking-known-secrets.md)):
 
 ```python
@@ -220,6 +222,10 @@ class UiStack(Enum):
     CUSTOM_DRAWN = "custom_drawn"  # canvas and game engines: no useful tree (ADR-0016)
     UNKNOWN = "unknown"
     # an app has a frozenset of stacks (hybrid apps are common)
+    # the stack does not decide whether a screen is opaque: the pruned tree does (ADR-0025)
+    # from the tree alone only COMPOSE (ComposeView) and WEBVIEW can be recognized (S-07);
+    # FLUTTER comes from static analysis, and the tree cannot tell a canvas from Flutter
+    # without semantics
 
 class CrashKind(Enum):
     JAVA = "java"                  # fatal Java or Kotlin exception
@@ -362,22 +368,36 @@ class NodeTrait(Enum):
 
 @dataclass(frozen=True)
 class UINode:
-    role: NodeRole
+    role: NodeRole                 # from traits and children, not from class_name alone (see below)
     bounds: Bounds
     traits: frozenset[NodeTrait]
     class_name: str | None = None
     resource_id: str | None = None
-    text: str | None = None        # must be None for PASSWORD nodes
+    text: str | None = None        # must be None for PASSWORD nodes; the adapter enforces it
     description: str | None = None
+    hint: str | None = None        # placeholder text of an input (S-07)
     children: tuple[UINode, ...] = ()
+    # label -> str | None : text, description or hint, whichever the stack fills
+```
 
+Why the model changed after S-07:
+
+- **`hint`.** The label of a control is `text` (Views), `description` (Flutter) or `hint`, depending on the stack. An empty Views `EditText` repeats its hint in `text`.
+- **Role.** The class name alone does not give the role in Compose: the clickable node is often a plain `View`, the label and even the `Button` class sit on non-clickable children, and a `Switch` is a `View` recognizable only as checkable. The adapter derives `NodeRole` from the traits and from the children's classes.
+- **Passwords.** The dump cannot be relied on to mask: some password nodes expose their value in clear, and a revealed field can lose the `PASSWORD` attribute (Views, Flutter). The adapter drops the `text` of every password node and masks configured values in all other text; raw hierarchy XML is captured text and gets the same treatment before it is logged or stored ([ADR-0025](adr/0025-ui-tree-rules.md), [ADR-0021](adr/0021-masking-known-secrets.md)).
+
+```python
 @dataclass(frozen=True)
 class NodeSelector:                # how a command remembers its target, for replay and reports
     resource_id: str | None = None
     description: str | None = None
     text: str | None = None
     index: int = 0                 # >= 0; at least one of the three fields above is set
+```
 
+A selector is **optional** everywhere it appears (`target: NodeSelector | None`). Some controls have neither label nor id (3 of 19 in Compose without test tags, 4 of 17 in Flutter; S-07), so the adapter builds a selector only when the node has at least one of the three fields. Otherwise the command carries coordinates alone: a tap has its `point`, and text is typed after a tap that focused the field. Such commands replay by position only, which is weaker ([ADR-0011](adr/0011-replay-and-rerun.md)). Whether the selector should also match on `hint` is left open (§9.3).
+
+```python
 @dataclass(frozen=True)
 class StateHash:
     value: str                     # 64 hexadecimal characters
@@ -389,15 +409,30 @@ class ScreenState:
     stacks: frozenset[UiStack]
     captured_at: datetime
     sensitive: bool                # a secret value or a PASSWORD node was found in the full tree
-    # state_hash -> StateHash
+                                   # the match on configured values matters as much as the attribute:
+                                   # a revealed field loses it, and a secret can land in the wrong field (S-09)
+    # is_opaque -> bool            : the pruned tree is uninformative (ADR-0025, below)
+    # state_hash -> StateHash | None : None when is_opaque
 ```
+
+**Opaque screens** ([ADR-0025](adr/0025-ui-tree-rules.md); pure function over the pruned tree, replacing the stack-based trigger of [ADR-0016](adr/0016-llm-input-text-first.md)). A screen is opaque when either:
+
+1. its tree has no actionable node (clickable, long-clickable, checkable or text input; scroll containers do not count) **and** no label (`UINode.label`; the WebView document title does not count); or
+2. one visible leaf with no label, other than a text input, covers 50% or more of the app window (`root.bounds`).
+
+The thresholds were fitted on the S-07 screens: revisit them with other apps and devices.
 
 **State hash** (pure domain function over `ScreenState`; only pruning stays in the platform adapter):
 
 - includes role, resource id, `CLICKABLE`, `LONG_CLICKABLE`, `SCROLLABLE`, `PASSWORD` and the tree shape;
-- excludes text, descriptions, bounds, `CHECKED`, `ENABLED` and focus;
+- excludes text, descriptions, hints, bounds, `CHECKED`, `ENABLED` and focus;
 - collapses consecutive siblings with identical subtree hashes, so a list of 3 rows equals a list of 30;
-- includes `screen_label` when present.
+- includes `screen_label` when present;
+- is **not defined for an opaque screen** (`None`). All empty trees would otherwise share one hash, and in a single-activity app `screen_label` does not tell them apart. An opaque screen is therefore not a visited state: it is not a `NavigationGraph` node, it publishes no `StateChanged`, and the commands run on it keep `state_before = None`;
+- is never computed from the first dump of a `WebView` after a launch, which holds only the empty `WebView` node (S-07). A `WebView` node without children is dumped again before the tree is judged, so the empty dump is neither hashed nor sent to a model ([§5.2](#52-arriving-later));
+- is computed from one dump source for the whole session: the same Views screen hashes differently with `uiautomator dump` and with uiautomator2, so a session never mixes them and golden tests are kept per source.
+
+S-07 also showed that the recipe as written does not fully hold: a list of 3 rows hashed differently from one of 30 (a short list is not scrollable; for Views, row clickability also changed), and revealing a password changed the hash in Views and Flutter because the attribute disappears. Ignoring scroll containers made Compose equal, Views also needed row clickability ignored. The adjustment is not decided here: it is settled against golden samples of each dump source with the hasher (M4-3, §9.3). Two screens of the same shape and different texts collide when they have no ids (by construction; not measured).
 
 ### 3.3 `NavigationGraph`
 
@@ -420,6 +455,7 @@ class NavigationGraph:
     nodes: frozenset[GraphNode] = frozenset()
     transitions: tuple[Transition, ...] = ()
     # every transition connects nodes that are in `nodes`
+    # opaque screens (ADR-0025) are not nodes: they have no StateHash and are not counted as visited
     # with_transition(source, command, target) -> NavigationGraph
     # visited() -> frozenset[StateHash]
     # tried(source) -> tuple[ActionCommand, ...]      (guides exploration away from loops)
@@ -497,9 +533,10 @@ class GrantPermissionCommand(ActionCommand):    # restores state in TEARDOWN
 
 # --- lifecycle
 @dataclass(frozen=True)
-class LaunchAppCommand(ActionCommand): ...
+class LaunchAppCommand(ActionCommand): ...      # always issued right after a StopAppCommand (state machine §2.2)
 @dataclass(frozen=True)
-class StopAppCommand(ActionCommand): ...        # force stop
+class StopAppCommand(ActionCommand): ...        # force stop: after repeated crashes the system keeps the dead
+                                                # process behind its error dialog and swallows a plain start (S-01)
 @dataclass(frozen=True)
 class BackgroundAppCommand(ActionCommand): ...
 @dataclass(frozen=True)
@@ -548,8 +585,8 @@ Crashes are detected asynchronously, sometimes seconds late (ANR, system reports
 
 ```python
 class CrashSource(Enum):
-    LOG_STREAM = "log_stream"      # the report of the crash itself was read
-    SYSTEM_EVENT = "system_event"  # known only from what the system registered
+    LOG_STREAM = "log_stream"      # the report of the crash itself was read in the log stream: evidence
+    SYSTEM_EVENT = "system_event"  # known only from what the system registered (S-01, S-03): the count
 
 @dataclass(frozen=True)
 class CrashEvent:                  # what the sentinel observed, with no interpretation
@@ -557,12 +594,14 @@ class CrashEvent:                  # what the sentinel observed, with no interpr
     kind: CrashKind
     package: PackageName
     process: str                   # may differ from the package (secondary processes)
-    pid: int | None                # > 0
+    pid: int | None                # > 0; None when the source gives only the PID of the system server
+                                   # (the system record of a native crash)
     occurred_at: datetime
     error_type: str                # exception class, signal, ANR reason category or violation name;
                                    # never carries dynamic values
     source: CrashSource
-    stack: StackTrace | None       # required for JAVA, optional when source is SYSTEM_EVENT
+    stack: StackTrace | None       # required for JAVA from the log stream, optional when source is
+                                   # SYSTEM_EVENT and for ANR (the log line carries no stack)
     raw_report: str                # opaque excerpt for forensics, already masked
 
 class TriggerClass(Enum):
@@ -593,7 +632,9 @@ class CrashGroup:                  # one finding in the report
 
 Deduplication **groups** occurrences instead of discarding them, because a later occurrence can raise the severity.
 
-An app that floods the log can lose its own crash report while the system still registers the crash (S-01). Such a crash is reported with source `SYSTEM_EVENT` and may have no stack.
+**Two crash signals** (S-01, S-03). The log stream carries the evidence: the full Java stack, the native crash dump, the ANR report. It is not a reliable count: an app that floods the log loses its own crash report before the log daemon (14 of 20 Java crashes seen on Android 16, 4 of 20 on Android 10), while the system still registers every crash in its own `events` records (`am_crash`, `am_anr`), which carry no stack. The `events` records are therefore the count and the log stream is the evidence. A crash known only from the system record is reported with source `SYSTEM_EVENT` and may have no stack.
+
+**Enrichment.** Material read after the event, such as dropbox entries (stack of an ANR, truncated tombstone text), tombstone files when the device allows it, `exit-info` (Android 11 and later) and `adb bugreport`, is enrichment: it can add to `stack` and `raw_report` of an existing event, and it can reconcile a gap, but it never creates or counts a crash by itself. None of these sources can be assumed present: dropbox is rate-limited on Android 16 (6 entries per tag in a burst), and tombstone files are readable by the shell on the Android 16 emulator but not on Android 10. How enrichment reaches the report is fixed with the sentinel (M3-4) and the forensics chain (M6).
 
 **Severity rules** ([ADR-0020](adr/0020-crash-classification-rules.md); pure function `classify(kind, facts) -> Severity`, first match wins):
 
@@ -634,7 +675,7 @@ class SessionContext:
     active_elapsed: timedelta = timedelta()    # never exceeds the budget by more than one command
 ```
 
-The state machine phase is deliberately absent: it is defined by task M0-5.
+The state machine phase is deliberately absent: the orchestrator owns it ([07-state-machine.md](07-state-machine.md#1-scope-and-vocabulary), SM-9) and announces every change with `PhaseChanged` ([§4](#4-domain-events)).
 
 ---
 
@@ -652,13 +693,21 @@ class RestartReason(Enum):
     AFTER_CRASH = "after_crash"
     AFTER_HANG = "after_hang"
     LEFT_APP = "left_app"
-    PLANNED = "planned"            # requested by a chaos vector
+    PLANNED = "planned"            # requested by a chaos vector, or the final cold start before a session ends
+
+class SessionPhase(Enum):          # the states of the session state machine (07-state-machine.md)
+    BOOTSTRAP = "bootstrap"
+    INFILTRATING = "infiltrating"
+    EXPLORING = "exploring"
+    STRESSING = "stressing"
+    RECOVERING = "recovering"
+    TEARDOWN = "teardown"
 
 class EndReason(Enum):
     TIMEOUT = "timeout"
     EXHAUSTED = "exhausted"        # nothing left to try
     CRASH_LOOP = "crash_loop"      # the app can no longer be restarted
-    INTERRUPTED = "interrupted"    # Ctrl-C
+    INTERRUPTED = "interrupted"    # Ctrl-C, SIGTERM or SIGHUP; the application keeps the signal number for the exit code
     ERROR = "error"
 
 @dataclass(frozen=True)
@@ -668,7 +717,12 @@ class SessionStarted(DomainEvent):
     app: AppMetadata
 
 @dataclass(frozen=True)
-class StateChanged(DomainEvent):
+class PhaseChanged(DomainEvent):   # a state of the session state machine, not a screen
+    previous: SessionPhase | None  # None for the first phase
+    current: SessionPhase
+
+@dataclass(frozen=True)
+class StateChanged(DomainEvent):   # a screen change; never published for an opaque screen (ADR-0025)
     previous: StateHash | None
     current: StateHash
     caused_by: int | None          # command sequence
@@ -747,6 +801,14 @@ Contract of `CrashWatch.events()`: each crash is yielded **once**, even when sev
 
 The end of the underlying log stream is not a loss (S-01): the watch resumes from the last data read, de-duplicates, and reconciles the interval with the system records. It reports each such gap, with its start, end and reconciled count, to the application, which publishes `CrashStreamGap`; how the watch hands the gap over is fixed with the M3 sentinel (M3-4). A crash known only from a system record is yielded with source `SYSTEM_EVENT`, also outside a gap.
 
+What S-01 and S-03 fix for the Android sentinel (M3-4), without changing the port:
+
+- **Two signals, always.** It reads the log stream (evidence) and the `events` records `am_crash` and `am_anr` (count) together, and merges them into one event per crash, by process name and time: the PID of a native `am_crash` belongs to the system server. The `events` records carry no stack, and Android 16 appends one more field than Android 10. `WindowManager` can log a second `ANR in` line for one hang, which must not be counted twice.
+- **No PID filter.** `--pid` keeps only the process instance it started with and `--uid` drops the ANR report, so the stream is read unfiltered and each event is attributed to the package inside the parser.
+- **Restart with a timestamp.** When `logcat` exits (status 255, nothing on stderr after a connection drop), the stream is restarted with `-T <timestamp of the last line read>`, which recovered a crash provoked while no reader was attached.
+- **Force stop before every relaunch.** See `StopAppCommand` ([§3.4](#34-actioncommand-hierarchy)).
+- **Evidence is probed, not assumed.** Dropbox, `exit-info` and tombstone files are read after the event, soon after it, from sources found at run time ([§3.5](#35-commandringbuffer-crashevent-and-crashgroup)).
+
 M1 declares these ports; the Android implementations arrive in M2 (driver) and M3 (analyzer, sentinel).
 
 ### 5.2 Arriving later
@@ -763,17 +825,27 @@ class UIAdapter(ABC):                              # M4
         self, device: DeviceId, secrets: Mapping[Placeholder, Secret]
     ) -> ScreenState: ...
     async def wait_until_idle(self, device: DeviceId, timeout: timedelta) -> bool: ...
+    # contract of capture (ADR-0025, S-07):
+    #   - the text of every password node is dropped and configured values are masked in all other text,
+    #     also in any raw hierarchy XML the adapter keeps;
+    #   - a WebView node without children is dumped again before the tree is returned;
+    #   - one dump source for the whole session: the adapter never switches between tools.
+    # the dump source is chosen in M4 (S-07 measured uiautomator2 as faster and able to dump busy screens);
+    # it leaves things on the device (an agent file, and an input method after some text commands),
+    # which must be removed at the end of the session (state machine §5.7)
 
 @dataclass(frozen=True)
 class NavigationRequest:
     screen: ScreenState
     app: AppMetadata
-    recent: tuple[ExecutedCommand, ...]
+    recent: tuple[ExecutedCommand, ...]            # always sent: with the password text discarded, the
+                                                   # screen looks the same before and after typing it (S-09)
     graph: NavigationGraph
     seed: Seed                                     # derived per step: random exploration repeats
     playbooks: tuple[str, ...] = ()                # skill texts chosen by the SkillLoader
     placeholders: frozenset[Placeholder] = frozenset()    # names only, never values
-    screenshot: bytes | None = None                # ADR-0016 fallback; None if screen.sensitive
+    screenshot: bytes | None = None                # ADR-0016 fallback for an opaque screen (ADR-0025);
+                                                   # None if screen.sensitive
 
 @dataclass(frozen=True)
 class NavigationDecision:
@@ -784,12 +856,22 @@ class NavigatorPort(ABC):                          # M4: random exploration; M5:
     async def decide(self, request: NavigationRequest) -> NavigationDecision: ...
 ```
 
+**What S-09 fixes for the LLM adapter (M5).** The port signature holds; the model-facing format is:
+
+- **Structured output.** A text command names a secret in a field of its own, `secret` (taken from `NavigationRequest.placeholders`), or gives a literal `value`; the adapter builds the `TextTemplate` from it ([§2.2](#22-secrets-and-text-input)). With the placeholder written inside a string, `qwen2.5:7b` produced `{{password}}}` in 4 of 15 text commands, which is valid JSON and matches the schema; with the `secret` field it never did (0 of 10).
+- **Schema-constrained decoding** where the provider offers it, and every reply validated anyway. An invalid reply never becomes an empty `commands`, which means "nothing useful to do here": the adapter retries or raises `NavigationFailed`. Constrained decoding removed the invalid replies of the structured format (4 of 19 without it, 0 of 15 with it) and made every run take the minimum of 3 steps.
+- **Targets by coordinates.** The model gives a point and the adapter derives the `NodeSelector` from the node at that point, when there is one ([§3.2](#32-screen-uinode-and-screenstate)). Vision models: convert coordinates according to the model's convention (a 0 to 1000 scale hit more often than pixels).
+- **One command or a list.** `commands` stays a tuple. Without constraint, 4 runs answered the first step with a whole plan instead of one command; the adapter either constrains the reply to one command or accepts a list.
+- **Per-model settings.** Time limit, reply limit and context size are configurable per model, and `think: false` cannot be assumed to work (a vision model returned empty replies at a 200-token limit and with a 4,096-token context).
+- **Wrong field.** A secret can land in the wrong field and be shown in clear (variant B). `ScreenState.sensitive` therefore keeps relying on the configured values as well as on password nodes.
+
 Growing the port set during the slices:
 
 | Capability | Milestone |
 |---|---|
 | `DeviceDriver.screenshot(device) -> bytes`, never requested for a sensitive screen | M5 (reused by M6) |
 | `DeviceDriver` snapshot and restore of rotation, network and permissions | M4 |
+| `DeviceDriver` proxy setting, save and restore for `--polite` ([ADR-0023](adr/0023-polite-best-effort.md)) | M7 |
 | start of a virtual device when none is connected | M2 |
 | foreground pinning, battery temperature | M7 |
 
@@ -934,7 +1016,7 @@ classDiagram
 | Catalog "Expected" | `CrashKind` | Facts that decide | `Severity` (rule) | Entries |
 |---|---|---|---|---|
 | Java exception, reached by Intent or deep link | `JAVA` | external intent | MEDIUM (5) | INT-01, INT-02, INT-04, INT-05, DL-01, DL-02, R8-01 |
-| Java exception, reached by interaction or environment | `JAVA` | user flow | HIGH (6) | FORM-01, FORM-02, RACE-01, RACE-02, WIN-01, LIFE-01, LIFE-02, PERM-01, NET-01, SER-01, COMP-01, AUTH-01, WEB-01, OPQ-01 |
+| Java exception, reached by interaction or environment | `JAVA` | user flow | HIGH (6) | FLOOD-01, FORM-01, FORM-02, RACE-01, RACE-02, WIN-01, LIFE-01, LIFE-02, PERM-01, NET-01, SER-01, COMP-01, AUTH-01, WEB-01, OPQ-01 |
 | Crash loop | `JAVA` | in crash loop | CRITICAL (4) | BOOT-01 |
 | `SIGSEGV`, tombstone | `NATIVE` | none | CRITICAL (2) | NAT-01 |
 | ANR | `ANR` | none | MEDIUM (3) | ANR-01, FORM-03 |
@@ -975,24 +1057,31 @@ INT-03 is removed from the catalog. INT-05 leaves its exception to the app; it i
 
 ---
 
-## 8. Pending spike outcomes
+## 8. Spike outcomes
 
-None of these spikes has an outcome yet ([05-spikes.md](05-spikes.md)). Each row states what this draft assumes.
+The first draft assumed an answer for every element below. The spikes S-01, S-03, S-07 and S-09 are done ([05-spikes.md](05-spikes.md)); S-06 is listed because it changes the restore of device settings. "Held" means the assumption stands, "changed" that the model above was updated, "open" that no spike measured it.
 
-| Element | Spike | Assumption | If it fails |
-|---|---|---|---|
-| `CrashWatch` / `CrashSentinel` | S-01 | A log stream loses no crash over 50 provoked crashes and survives process restarts | New ADR ([ADR-0008](adr/0008-async-core-thread-bridged-adapters.md) condition). The port keeps its shape; the adapter merges periodic system reports, events arrive late, and "no busy-waiting" needs a documented exception |
-| `CrashSentinel.open` returning once capture is active | S-01 | The adapter can tell when the stream is live | The application needs a readiness event or accepts a blind window after launch |
-| `CrashEvent.occurred_at` | S-01 | Device timestamps can be converted to host time accurately enough to order crashes against commands | History is cut by command sequence at detection time; attribution of trigger and severity becomes less reliable |
-| `CrashEvent.stack`, `process`, `pid` | S-03 | A non-root device exposes the Java stack, the native signal and an ANR report with process identity | Fields become optional for more kinds; the report documents the limit (R-01) |
-| `NATIVE` detection | S-03 | Native crashes are visible without reading tombstone files | NAT-01 and the CRITICAL rule cover only some Android versions; `CrashEvent` gains a record of what could not be observed |
-| Expected process deaths | S-03 | Exit information distinguishes a requested kill from a crash | The application filters events by correlating them with its own kill commands |
-| One event per crash | S-03 | Reports from different sources can be merged by process and time | Merging moves to `CrashGroup`, keyed also by time, and occurrence counts become approximate |
-| `CrashSignature` | S-01, S-03 | Application frames are available and stable for Java, native and ANR | Coarser signatures (`PARTIAL`, `MINIMAL`); native and ANR crashes may be over-merged |
-| `UINode` fields and roles | S-07 | Views and Compose dumps expose class, id or description, text, bounds and traits | Fewer mandatory fields; `NodeSelector` falls back to coordinates, which weakens replay |
-| `StateHash` | S-07 | Ids and roles identify a screen even in Compose | The recipe adds coarse bounds buckets or text of non-list nodes |
-| `UiStack` | S-07 | Stacks are detected per app, with `ScreenState.stacks` refining per screen | The enum changes; the ADR-0016 "uninformative tree" threshold replaces stack-based decisions |
-| `NavigationDecision` | S-09 | A small local model can emit typed commands as structured output and pass a login screen | The request carries numbered candidate actions built by the application and the model only picks one; `NavigationDecision` becomes an index |
+| Element | Spike | Assumption of the first draft | Outcome | Effect |
+|---|---|---|---|---|
+| `CrashWatch` / `CrashSentinel` | S-01 | A log stream loses no crash over 50 provoked crashes and survives process restarts | **Held at normal log volume** (50 of 50 Java crashes on Android 16 and 10, with a restart between each). **Changed under load**: an app that floods the log loses its own report, while the `events` records keep every crash | Two signals: the log stream is the evidence, `am_crash` and `am_anr` are the count ([§3.5](#35-commandringbuffer-crashevent-and-crashgroup), [§5.1](#51-needed-in-m1)). [ADR-0008](adr/0008-async-core-thread-bridged-adapters.md): its condition is met |
+| Stream restart and gaps | S-01 | The end of the stream is a normal event | **Held**: `logcat` exits with status 255 and nothing on stderr; restarting with `-T <last timestamp>` recovered a crash caused with no reader attached | `CrashStreamGap` and the restart in the `CrashWatch` contract ([§5.1](#51-needed-in-m1), [state machine §5.3](07-state-machine.md#53-crash-stream-end-or-gap)). A gap long enough to overwrite the device buffer, physical USB disconnection and reboot were not tested |
+| Relaunch after a crash | S-01 | A plain start relaunches the app | **Changed**: after repeated crashes the system keeps the dead process behind its error dialog and a plain start is swallowed | Force stop before every launch ([§3.4](#34-actioncommand-hierarchy), [state machine §2.2](07-state-machine.md#22-the-launch-procedure)) |
+| `CrashSentinel.open` returning once capture is active | S-01 | The adapter can tell when the stream is live | **Open**: the throwaway harness did not measure it | Decided with the M3 sentinel (M3-4) |
+| `CrashEvent.occurred_at` | S-01 | Device timestamps convert to host time accurately enough | **Open**: not measured. Startup and crash-loop facts depend on it | Clock offset measured in `BOOTSTRAP` and checked early in M3 (SM-12) |
+| `CrashEvent.stack`, `process`, `pid` | S-03 | A non-root device exposes the Java stack, the native signal and an ANR report with process identity | **Held, with limits**: Java, native and ANR are detectable and described without root on both versions, but no single source is complete. The ANR line in the log has no stack; the PID of a native `am_crash` is the system server's | `stack` is optional for ANR and for `SYSTEM_EVENT`, `pid` is optional ([§3.5](#35-commandringbuffer-crashevent-and-crashgroup)); the report documents the limit (R-01) |
+| `NATIVE` detection | S-03 | Native crashes are visible without reading tombstone files | **Held**: the `crash` log buffer carries the signal and the dump of the crashing thread, and `am_crash` names the native crash. Tombstone files are readable by the shell on the Android 16 emulator, not on Android 10 | NAT-01 and the CRITICAL rule apply on both versions. Physical devices and vendor builds were not checked |
+| Expected process deaths | S-03 | Exit information distinguishes a requested kill from a crash | **Partly held**: from Android 11, `exit-info` records a force stop as reason 10 (user requested), distinct from a crash; Android 10 has no `exit-info`. That a requested stop leaves no crash record in the log or `events` was not checked on its own | The watch yields no event for a death the application requested ([§5.1](#51-needed-in-m1)); reconciliation with `exit-info` ignores the stops Bombarda made |
+| One event per crash | S-03 | Reports from different sources merge by process and time | **Held**, matching by process name and time, not by PID | Merge in the sentinel ([§5.1](#51-needed-in-m1)); stackless groups merge as in [§2.5](#25-stack-traces-and-crash-signature) |
+| `CrashSignature` | S-01, S-03 | Application frames are available and stable for Java, native and ANR | **Held for Java and native** (log stream, dropbox); **ANR** has frames only from dropbox, which is rate-limited on Android 16 (6 entries per tag in a burst) and truncates tombstones. R8-minified builds were not tested | `PARTIAL` and `MINIMAL` signatures stay needed; dropbox is enrichment only ([§3.5](#35-commandringbuffer-crashevent-and-crashgroup)) |
+| `UINode` fields and roles | S-07 | Views and Compose dumps expose class, id or description, text, bounds and traits | **Held for Views. Changed for Compose and Flutter**: Compose has no ids unless the app sets test tags as resource ids, and its clickable node is often a plain `View`; Flutter puts labels in the description | `hint` added, `NodeRole` from traits and children ([§3.2](#32-screen-uinode-and-screenstate)) |
+| `NodeSelector` | S-07 | A target can always be described by id, description or text | **Changed**: 3 of 19 controls in Compose without test tags and 4 of 17 in Flutter have neither label nor id | Optional everywhere; coordinates as the fallback ([§3.2](#32-screen-uinode-and-screenstate)) |
+| Text of `PASSWORD` nodes | S-07 | `text` is `None` for password nodes | **Changed**: the dump can expose the value (Views `textPassword` right after typing, Compose `SecureTextField`, WebView), and a revealed field can lose the attribute | The adapter enforces the invariant and masks configured values everywhere, including raw XML ([ADR-0025](adr/0025-ui-tree-rules.md), [§3.2](#32-screen-uinode-and-screenstate)) |
+| `StateHash` | S-07 | Ids and roles identify a screen even in Compose | **Changed**: all empty trees share one hash; the first WebView dump after a launch is empty; the two dump tools give different hashes for one screen; list length and a revealed password change the hash | Rules for opaque screens, the first WebView dump and one dump source ([§3.2](#32-screen-uinode-and-screenstate)). Scroll and row traits: open (§9.3) |
+| `UiStack` | S-07 | Stacks are detected per app, with `ScreenState.stacks` refining per screen | **Changed**: only Compose and WebView show in the tree; Flutter with semantics gives a usable tree; a canvas is not told from Flutter without semantics | The ADR-0016 "uninformative tree" test replaces the stack as the screenshot trigger ([ADR-0025](adr/0025-ui-tree-rules.md), [§3.2](#32-screen-uinode-and-screenstate)). The enum stays |
+| `NavigationDecision` | S-09 | A small local model can emit typed commands as structured output and pass a login screen | **Held on one simple login screen**: `qwen2.5:7b` passed 5 of 5 runs in each decoding mode, about 2 s per step. It invented credentials until the goal repeated the placeholders, and typed `{{password}}}` in 4 of 15 text commands | Output carries a `secret` or a `value` field, with schema-constrained decoding ([§5.2](#52-arriving-later)); see the fallback below |
+| Numbered candidate actions (fallback of the first draft) | S-09 | If the model cannot emit commands, the application builds numbered candidate actions and the model picks one | **Not supported by the evidence, not ruled out**: the one numbered variant tried (numbered target nodes with the structured field, S-09 variant B) failed 5 of 5 runs, because the model typed the password into the email node every time. It was not tried with other wording or with prebuilt commands | The fallback stays a fallback. Order: the coordinate format with the `secret` field and constrained decoding (variant A, 5 of 5 passed, minimum steps) first; numbered candidates only if a model fails with it, and then re-measured, not assumed. `NavigationDecision` would become an index only then |
+| Screenshot fallback | S-09 | A local vision model can find controls on an opaque screen | **Usable but weak**: `qwen3-vl:4b` hit a tap inside the canvas in 12 of 12 replies on the 0 to 1000 scale and a painted button in 1 to 3 of 3, taking a median of 22 s or more per call. The OPQ-01 crash itself was not reproduced | `NavigationRequest.screenshot` is kept; coordinate convention is converted by the adapter ([§5.2](#52-arriving-later)) |
+| Restore of device settings | S-06 | Rotation, network and permissions are all that is restored | **Changed**: a proxy set for `--polite` survives reboots and the death of Bombarda, and `settings delete global http_proxy` alone does not remove it | Proxy added to the settings restored in `TEARDOWN`, with a host record written first ([§5.2](#52-arriving-later), [state machine §5.7](07-state-machine.md#57-teardown), [ADR-0023](adr/0023-polite-best-effort.md)) |
 
 ---
 
@@ -1017,6 +1106,9 @@ None of these spikes has an outcome yet ([05-spikes.md](05-spikes.md)). Each row
 | I-13 | Specification §7 | `state_hasher` is placed in the Android `ui_adapter`, although it works on the platform-neutral `UINode` | A domain function (Q-9) |
 | I-14 | S-01 vs §3.5 | A Java crash required a stack, but under log flood it is known only from the system record | `CrashEvent.source`; the stack is optional for `SYSTEM_EVENT`; stackless groups merge as in §2.5 |
 | I-15 | S-01 vs §4 and §5.1 | A gap in the crash stream must be recorded, but no event or contract could express it | `CrashStreamGap` event and the `CrashWatch` contract in §5.1 |
+| I-16 | S-07 vs §3.2 | The state hash recipe assumed that a list of 3 rows equals one of 30 and that ids and roles identify a screen. All empty trees share one hash, the first WebView dump is empty, the two dump tools disagree, and list length and a revealed password change the hash | Opaque screens have no hash, the first WebView dump is never hashed, one dump source per session ([ADR-0025](adr/0025-ui-tree-rules.md), §3.2). Scroll and row traits stay open (§9.3) |
+| I-17 | S-07 vs [ADR-0016](adr/0016-llm-input-text-first.md) and §2.4 | The screenshot fallback was triggered by the UI stack, but Flutter with semantics gives a usable tree and the tree cannot tell a canvas from Flutter without semantics | The tree decides ([ADR-0025](adr/0025-ui-tree-rules.md)); `UiStack` stays informational |
+| I-18 | S-09 vs §2.2 and §5.2 | The model was left to write a `{{password}}` placeholder inside the text it types, which a valid but malformed reply can corrupt | The model output has a `secret` or a `value` field and the adapter builds the `TextTemplate` (§5.2) |
 
 ### 9.2 Decisions on the open questions
 
@@ -1032,5 +1124,18 @@ None of these spikes has an outcome yet ([05-spikes.md](05-spikes.md)). Each row
 | Q-8 | `SessionContext` is mutable | this document |
 | Q-9 | The structural state hash lives in the domain | this document |
 | Q-10 | A crash loop is two consecutive launches that crash with no other input | [ADR-0020](adr/0020-crash-classification-rules.md) |
-| Q-11 | `NavigatorPort` is introduced in M4, with random exploration as its first implementation | this document (backlog to follow in M0-7) |
+| Q-11 | `NavigatorPort` is introduced in M4, with random exploration as its first implementation | this document; backlog M4-9 (formerly M5-1) |
 | Q-12 | The crash signature has no line numbers | this document |
+
+### 9.3 Open questions left by the spike outcomes
+
+These need a measurement or a decision that this reconciliation does not take; none of them changes an accepted ADR.
+
+| # | Question | Where it is settled |
+|---|---|---|
+| O-1 | Which traits leave the state hash so that list length, scrolling and a revealed password do not change it (scroll containers, row clickability, the `PASSWORD` attribute) | M4-3, against golden samples of each dump source |
+| O-2 | Whether `NodeSelector` should also match on `hint`, for inputs that have no id, text or description | M4-1 |
+| O-3 | How an opaque screen is remembered by the exploration (it is not a graph node), for example by a region of the screen | M4-4 |
+| O-4 | How enrichment (dropbox, tombstone, `exit-info`) reaches the report: a later record or a delayed event | M3-4 and M6 |
+| O-5 | The dump source of a session (uiautomator2 was faster and handled busy screens) and how its leftovers are removed | M4-1 and M4-7 |
+| O-6 | Whether the LLM adapter constrains a reply to one command or accepts a list | M5-2 |
