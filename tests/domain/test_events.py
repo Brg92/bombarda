@@ -9,9 +9,13 @@ from enum import Enum
 import pytest
 
 from bombarda.domain.app_metadata import AppMetadata
+from bombarda.domain.crash import CrashEvent, CrashKind, CrashSource
 from bombarda.domain.device import DeviceInfo, DeviceKind, DeviceLink
 from bombarda.domain.errors import InvariantViolation
 from bombarda.domain.events import (
+    AppRestarted,
+    CrashDetected,
+    CrashStreamGap,
     DomainEvent,
     EndReason,
     PhaseChanged,
@@ -46,6 +50,18 @@ APP = AppMetadata(
     (),
     ("com.example",),
 )
+CRASH = CrashEvent(
+    id="crash-1",
+    kind=CrashKind.ANR,
+    package=APP.package,
+    process="com.example.app",
+    pid=1234,
+    occurred_at=NOW,
+    error_type="input_dispatching",
+    source=CrashSource.LOG_STREAM,
+    stack=None,
+    raw_report="",
+)
 
 NOT_UTC = [
     datetime(2026, 1, 1),  # naive
@@ -78,6 +94,9 @@ EVENTS_AT: list[Callable[[datetime], DomainEvent]] = [
     lambda at: DomainEvent(SESSION, at),
     lambda at: SessionStarted(SESSION, at, CONFIG, DEVICE, APP),
     lambda at: PhaseChanged(SESSION, at, None, SessionPhase.BOOTSTRAP),
+    lambda at: CrashDetected(SESSION, at, CRASH),
+    lambda at: CrashStreamGap(SESSION, at, NOW, NOW, 0),
+    lambda at: AppRestarted(SESSION, at, RestartReason.PLANNED, 1),
     lambda at: SessionTimeout(SESSION, at, SECOND),
     lambda at: SessionEnded(SESSION, at, EndReason.TIMEOUT, SECOND, SECOND, 2 * SECOND),
 ]
@@ -150,3 +169,47 @@ def test_a_total_time_shorter_than_its_parts_is_refused(
 ) -> None:
     with pytest.raises(InvariantViolation):
         SessionEnded(SESSION, NOW, EndReason.ERROR, setup, active, total)
+
+
+def test_a_detected_crash_carries_what_was_observed() -> None:
+    assert CrashDetected(SESSION, NOW, CRASH).crash is CRASH
+
+
+@pytest.mark.parametrize(
+    ("end", "reconciled"),
+    [(NOW, 0), (NOW + MICROSECOND, 1), (NOW + 5 * SECOND, 3)],
+)
+def test_a_gap_ends_at_or_after_its_start(end: datetime, reconciled: int) -> None:
+    gap = CrashStreamGap(SESSION, end, NOW, end, reconciled)
+
+    assert (gap.start, gap.end, gap.reconciled) == (NOW, end, reconciled)
+
+
+@pytest.mark.parametrize(
+    ("end", "reconciled"),
+    [(NOW - MICROSECOND, 0), (NOW, -1)],
+)
+def test_a_gap_with_an_impossible_value_is_refused(end: datetime, reconciled: int) -> None:
+    with pytest.raises(InvariantViolation):
+        CrashStreamGap(SESSION, NOW, NOW, end, reconciled)
+
+
+@pytest.mark.parametrize("bound", NOT_UTC)
+def test_the_bounds_of_a_gap_are_utc_times(bound: datetime) -> None:
+    with pytest.raises(InvariantViolation):
+        CrashStreamGap(SESSION, NOW, bound, NOW, 0)
+    with pytest.raises(InvariantViolation):
+        CrashStreamGap(SESSION, NOW, NOW, bound, 0)
+
+
+@pytest.mark.parametrize("attempt", [1, 3])
+def test_a_restart_counts_its_attempts_from_one(attempt: int) -> None:
+    event = AppRestarted(SESSION, NOW, RestartReason.AFTER_CRASH, attempt)
+
+    assert (event.reason, event.attempt) == (RestartReason.AFTER_CRASH, attempt)
+
+
+@pytest.mark.parametrize("attempt", [0, -1])
+def test_a_restart_attempt_below_one_is_refused(attempt: int) -> None:
+    with pytest.raises(InvariantViolation):
+        AppRestarted(SESSION, NOW, RestartReason.LEFT_APP, attempt)

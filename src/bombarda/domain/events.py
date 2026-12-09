@@ -9,6 +9,7 @@ from datetime import datetime, timedelta
 from enum import Enum
 
 from bombarda.domain.app_metadata import AppMetadata
+from bombarda.domain.crash import CrashEvent
 from bombarda.domain.device import DeviceInfo
 from bombarda.domain.errors import InvariantViolation
 from bombarda.domain.identity import SessionId
@@ -71,6 +72,53 @@ class PhaseChanged(DomainEvent):
 
     previous: SessionPhase | None
     current: SessionPhase
+
+
+@dataclass(frozen=True)
+class CrashDetected(DomainEvent):
+    """The crash capture observed a crash."""
+
+    crash: CrashEvent
+
+
+@dataclass(frozen=True)
+class CrashStreamGap(DomainEvent):
+    """The crash capture was interrupted and has resumed.
+
+    `start` is the last data read before the interruption and `end` the first read after it.
+    `reconciled` counts the crashes of the interval recovered from system records.
+    """
+
+    start: datetime
+    end: datetime
+    reconciled: int
+
+    def __post_init__(self) -> None:
+        super().__post_init__()
+        _require_utc(self.start)
+        _require_utc(self.end)
+        if self.end < self.start:
+            raise InvariantViolation(
+                f"a gap cannot end before it starts, got {self.start.isoformat()} "
+                f"to {self.end.isoformat()}"
+            )
+        if self.reconciled < 0:
+            raise InvariantViolation(
+                f"a number of crashes cannot be negative, got {self.reconciled}"
+            )
+
+
+@dataclass(frozen=True)
+class AppRestarted(DomainEvent):
+    """The app under test was restarted. `attempt` counts consecutive restarts, from 1."""
+
+    reason: RestartReason
+    attempt: int
+
+    def __post_init__(self) -> None:
+        super().__post_init__()
+        if self.attempt < 1:
+            raise InvariantViolation(f"a restart attempt is at least 1, got {self.attempt}")
 
 
 @dataclass(frozen=True)
