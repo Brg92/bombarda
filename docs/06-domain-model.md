@@ -78,7 +78,7 @@ class Bounds:
     right: int                     # >= left
     bottom: int                    # >= top
     # negative values are valid (off-screen nodes), zero area is valid
-    # center() -> Coordinates raises InvariantViolation if the area is zero or the center is off-screen
+    # center() -> Coordinates raises InvariantViolation if the area is zero or the center has a negative coordinate
 
 @dataclass(frozen=True)
 class Seed:
@@ -373,7 +373,7 @@ class UINode:
     traits: frozenset[NodeTrait]
     class_name: str | None = None
     resource_id: str | None = None
-    text: str | None = None        # must be None for PASSWORD nodes; the adapter enforces it
+    text: str | None = None        # must be None for PASSWORD nodes; the adapter drops it, the entity rejects it
     description: str | None = None
     hint: str | None = None        # placeholder text of an input (S-07)
     children: tuple[UINode, ...] = ()

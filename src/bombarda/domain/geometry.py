@@ -40,7 +40,8 @@ class Bounds:
     def center(self) -> Coordinates:
         """Return the center, rounded down.
 
-        Raise InvariantViolation if the area is zero or the center is off screen.
+        Raise InvariantViolation if the area is zero, or, through Coordinates, if a coordinate of
+        the center is negative. The size of the screen is not known here.
         """
         if self.left == self.right or self.top == self.bottom:
             raise InvariantViolation("bounds with a zero area have no center")

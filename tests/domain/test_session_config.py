@@ -79,7 +79,7 @@ def test_llm_navigation_takes_a_model() -> None:
     assert make_config(navigation=NavigationMode.LLM, model="m").model == "m"
 
 
-@pytest.mark.parametrize("model", [None, ""])
+@pytest.mark.parametrize("model", [None, "", " ", "\t\n"])
 def test_llm_navigation_needs_a_model(model: str | None) -> None:
     with pytest.raises(InvariantViolation):
         make_config(navigation=NavigationMode.LLM, model=model)

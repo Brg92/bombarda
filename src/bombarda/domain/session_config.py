@@ -80,5 +80,5 @@ class SessionConfig:
             )
         if self.history_size < 1:
             raise InvariantViolation(f"the history size is at least 1, got {self.history_size}")
-        if self.navigation is NavigationMode.LLM and not self.model:
+        if self.navigation is NavigationMode.LLM and not (self.model and self.model.strip()):
             raise InvariantViolation("LLM navigation needs a model; there is no default one")
