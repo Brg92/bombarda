@@ -1,0 +1,117 @@
+# SPDX-License-Identifier: Apache-2.0
+"""A `DeviceDriver` over fake devices."""
+
+from collections.abc import Mapping, Sequence
+from pathlib import Path
+
+from bombarda.domain.artifact import AppArtifact
+from bombarda.domain.command_result import CommandResult, CommandStatus
+from bombarda.domain.commands import (
+    ActionCommand,
+    ClearAppDataCommand,
+    InputTextCommand,
+    KillProcessCommand,
+    LaunchAppCommand,
+    RevokePermissionCommand,
+    StopAppCommand,
+)
+from bombarda.domain.device import DeviceInfo
+from bombarda.domain.errors import (
+    CaptureFailed,
+    CommandFailed,
+    InvariantViolation,
+    PortError,
+)
+from bombarda.domain.identity import DeviceId, PackageName
+from bombarda.domain.ports import DeviceDriver
+from bombarda.domain.secret import Placeholder, Secret, TextTemplate, mask_secrets
+from tests.fakes.device import FakeDevice, ProcessState, find_device, write_package
+
+
+class FakeDeviceDriver(DeviceDriver):
+    """Records the commands it executes and can be told how one of them turns out."""
+
+    def __init__(self, *devices: FakeDevice) -> None:
+        self.executed: list[ActionCommand] = []
+        self._devices = devices
+        self._outcomes: dict[int, CommandResult | PortError] = {}
+
+    def answer(self, position: int, outcome: CommandResult | PortError) -> None:
+        """Make the command executed at `position`, from 0, return or raise `outcome`."""
+        self._outcomes[position] = outcome
+
+    async def list_devices(self) -> Sequence[DeviceInfo]:
+        return [device.info for device in self._devices if device.connected]
+
+    async def list_apps(self, device: DeviceId) -> Sequence[PackageName]:
+        return sorted(find_device(self._devices, device).apps, key=lambda app: app.value)
+
+    async def install(self, device: DeviceId, artifact: AppArtifact) -> PackageName:
+        target = find_device(self._devices, device)
+        app = _read_package(artifact.base)
+        target.apps.add(app)
+        target.stop(app)
+        return app
+
+    async def fetch_artifact(
+        self, device: DeviceId, app: PackageName, destination: Path
+    ) -> AppArtifact:
+        if app not in find_device(self._devices, device).apps:
+            raise CaptureFailed(f"{app.value} is not installed")
+        return write_package(destination / f"{app.value}.apk", app)
+
+    async def execute(
+        self,
+        device: DeviceId,
+        app: PackageName,
+        command: ActionCommand,
+        secrets: Mapping[Placeholder, Secret],
+    ) -> CommandResult:
+        target = find_device(self._devices, device)
+        outcome = self._outcomes.pop(len(self.executed), None)
+        self.executed.append(command)
+        if isinstance(outcome, PortError):
+            raise outcome
+        if outcome is not None:
+            return outcome
+        if app not in target.apps:
+            return CommandResult(CommandStatus.FAILED, f"{app.value} is not installed")
+        match command:
+            case LaunchAppCommand():
+                target.launch(app)
+            case (
+                StopAppCommand()
+                | KillProcessCommand()
+                | ClearAppDataCommand()
+                | RevokePermissionCommand()
+            ):
+                target.stop(app)
+            case InputTextCommand(text=text):
+                typed = _fill(text, secrets)
+                target.focused_text += typed
+                return CommandResult(CommandStatus.DONE, mask_secrets(f"typed {typed}", secrets))
+            case _:
+                pass
+        return CommandResult(CommandStatus.DONE)
+
+    async def is_running(self, device: DeviceId, app: PackageName) -> bool:
+        return find_device(self._devices, device).state(app) is ProcessState.RUNNING
+
+
+def _read_package(path: Path) -> PackageName:
+    try:
+        return PackageName(path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, InvariantViolation) as error:
+        raise CommandFailed(f"{path.name} cannot be installed") from error
+
+
+def _fill(text: TextTemplate, secrets: Mapping[Placeholder, Secret]) -> str:
+    pieces: list[str] = []
+    for part in text.parts:
+        if not isinstance(part, Placeholder):
+            pieces.append(part)
+        elif part in secrets:
+            pieces.append(secrets[part].reveal())
+        else:
+            raise CommandFailed(f"no value is configured for {part.value}")
+    return "".join(pieces)
