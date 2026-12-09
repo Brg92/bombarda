@@ -12,16 +12,16 @@ Spikes assigned to **M0** can change the architecture and must be completed to c
 
 | ID | Question | Timebox | Milestone | Outcome |
 |---|---|---|---|---|
-| S-01 | Reliable asynchronous logcat stream? | 0.5 d | M0 | — |
-| S-02 | Extracting and reinstalling split APKs | 0.5 d | M2 | — |
-| S-03 | Crash detection on **non-root** devices | 1 d | M0 | — |
-| S-04 | App pinning via adb without user interaction | 0.5 d | M7 | — |
-| S-05 | Cutting the network without losing the adb connection | 0.5 d | M4 | — |
-| S-06 | Feasibility of `--polite` (rate-limiting) | 1 d | M0 | — |
-| S-07 | UI tree quality: Views, Compose, Flutter, WebView | 1 d | M0 | — |
-| S-08 | Post-login emulator snapshots | 0.5 d | M5 | — |
-| S-09 | Local LLM: can a small model navigate? | 1 d | M0 | — |
-| S-10 | R8 retrace from CLI and Java prerequisites | 0.5 d | M2 | — |
+| S-01 | Reliable asynchronous logcat stream? | 0.5 d | M0 | **Criterion met** (50 of 50 Java crashes, Android 16 and 10), but logcat alone loses crashes when the app floods the log: `events` is a second signal ([S-01](#s-01--asynchronous-logcat)) |
+| S-02 | Extracting and reinstalling split APKs | 0.5 d | M2 | Pending (M2) |
+| S-03 | Crash detection on **non-root** devices | 1 d | M0 | **Done**: Java, native and ANR are detectable without root on Android 10 and 16; no single source is complete, dropbox is enrichment only ([S-03](#s-03--crashes-on-non-root)) |
+| S-04 | App pinning via adb without user interaction | 0.5 d | M7 | Pending (M7) |
+| S-05 | Cutting the network without losing the adb connection | 0.5 d | M4 | Pending (M4) |
+| S-06 | Feasibility of `--polite` (rate-limiting) | 1 d | M0 | **Feasible with limits**: paces new connections per host, not requests; best effort, [ADR-0023](adr/0023-polite-best-effort.md) ([S-06](#s-06----polite)) |
+| S-07 | UI tree quality: Views, Compose, Flutter, WebView | 1 d | M0 | **Done**: usable trees for Views, Compose, Flutter with semantics and WebView (from the second dump); canvas screens give nothing; rules in [ADR-0025](adr/0025-ui-tree-rules.md) ([S-07](#s-07--ui-tree)) |
+| S-08 | Post-login emulator snapshots | 0.5 d | M5 | Pending (M5) |
+| S-09 | Local LLM: can a small model navigate? | 1 d | M0 | **Yes, on a simple login**: `qwen2.5:7b` passed 5 of 5 runs at about 2 s per step; the screenshot fallback is usable but weak ([S-09](#s-09--local-llm)) |
+| S-10 | R8 retrace from CLI and Java prerequisites | 0.5 d | M2 | Pending (M2) |
 
 ---
 
