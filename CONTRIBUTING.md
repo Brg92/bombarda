@@ -85,6 +85,26 @@ All repository content is written in **English**: documentation, ADRs, code, com
 - Work in vertical slices ([ADR-0001](docs/adr/0001-clean-architecture-vertical-slices.md)).
 - Tooling: `uv`, `ruff`, `pytest`, type annotations everywhere.
 
+### Architecture contracts
+
+[import-linter](https://import-linter.readthedocs.io/) reads the imports of the `bombarda` package and fails when they break one of the contracts declared under `[tool.importlinter]` in `pyproject.toml`:
+
+| Contract (`id`) | Enforces |
+|---|---|
+| `layers` | The Dependency Rule: `infrastructure` may import `application` and `domain`, `application` may import `domain`, `domain` imports neither. Indirect imports count. |
+| `pure-domain` | `domain` imports only the standard library and itself ([ADR-0005](docs/adr/0005-pure-domain-pydantic-in-adapters.md)): no third-party package and nothing else from `bombarda`. |
+| `thin-transport` | `infrastructure/platforms/android/transport/` imports nothing from `bombarda` but `domain` and itself, so neither the application layer nor parsers and logic ([ADR-0019](docs/adr/0019-testing-strategy.md)). Third-party packages are allowed. |
+
+```bash
+uv run lint-imports                           # every contract
+uv run lint-imports --contract pure-domain    # one contract, by id
+```
+
+- `pure-domain` and `thin-transport` use the `allow_only` contract type of [scripts/import_contracts.py](scripts/import_contracts.py). It states what is allowed, so a new dependency or a new module never requires a change to it. The standard library is `sys.stdlib_module_names` of the interpreter that runs the check.
+- Imports under `if TYPE_CHECKING:` or inside a function count. Imports made at run time through `importlib` or `__import__` are not seen: that remains a matter for review.
+- Every directory with modules needs an `__init__.py`: import-linter skips the others, and `tests/test_package.py` fails on them.
+- Fix a broken contract by moving the code or by depending on a port. Changing a contract changes the architecture and needs an ADR.
+
 ## 7. Local development setup
 
 Requirements: Linux, [uv](https://docs.astral.sh/uv/) 0.12 (pinned by `required-version` in `pyproject.toml`, which CI also reads) and Git. uv installs a suitable Python (3.11 or later) if none is available.
@@ -97,13 +117,14 @@ uv sync
 uv run pre-commit install --hook-type pre-commit --hook-type commit-msg
 ```
 
-The hooks run ruff, ruff-format and pyright on staged files and reject co-author trailers and generated-by footers in commit messages ([ADR-0019](docs/adr/0019-testing-strategy.md)).
+The hooks run ruff, ruff-format and pyright on staged files, check the [architecture contracts](#architecture-contracts), and reject co-author trailers and generated-by footers in commit messages ([ADR-0019](docs/adr/0019-testing-strategy.md)).
 
 | Check | Command |
 |---|---|
 | Lint | `uv run ruff check` |
 | Format | `uv run ruff format` (`--check` to verify only) |
 | Type check (strict) | `uv run pyright` |
+| Architecture contracts | `uv run lint-imports` |
 | Tests with overall coverage (≥ 80%) | `uv run pytest` |
 | Domain coverage (≥ 90%), after `uv run pytest` | `uv run coverage report --include='src/bombarda/domain/*' --fail-under=90` |
 | Lockfile up to date | `uv lock --check` |
@@ -122,7 +143,7 @@ Two GitHub Actions workflows run on every pull request ([ADR-0017](docs/adr/0017
 | `ci-ok` | [ci.yml](.github/workflows/ci.yml) | every quality job succeeded (none failed or was cancelled) |
 | `governance-ok` | [governance.yml](.github/workflows/governance.yml) | every governance job succeeded |
 
-The other jobs are not marked as required one by one: adding or renaming a job never touches the branch protection. `ci.yml` also runs on every push to `main`; `governance.yml` runs on pull requests only. Import-linter contracts join `ci.yml` with M1-8.
+The other jobs are not marked as required one by one: adding or renaming a job never touches the branch protection. `ci.yml` also runs on every push to `main`; `governance.yml` runs on pull requests only.
 
 ### Quality checks (`ci.yml`)
 
@@ -132,6 +153,7 @@ Run the same commands locally before pushing. Everything runs from the repositor
 |---|---|---|
 | `lint` | ruff lint and format | `uv run ruff check` and `uv run ruff format --check` |
 | `pyright` | strict type check | `uv run pyright` |
+| `import-linter` | [architecture contracts](#architecture-contracts) | `uv run lint-imports` |
 | `pytest (3.11)`, `(3.12)`, `(3.13)` | tests, overall coverage ≥ 80%, domain coverage ≥ 90% | `uv run pytest`, then `uv run coverage report --include='src/bombarda/domain/*' --fail-under=90`. Another interpreter: `uv run --python 3.11 pytest` (this rebuilds `.venv`; run `uv sync` afterwards to restore it) |
 | `diff-cover` | new code ≥ 80% covered, against the base branch (pull requests only) | `uv run pytest --cov-report=xml:/tmp/coverage.xml`, then `uv run diff-cover /tmp/coverage.xml --compare-branch=origin/main --fail-under=80` |
 | `uv lock --check` | `uv.lock` matches `pyproject.toml` | `uv lock --check` |

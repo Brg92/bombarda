@@ -21,6 +21,13 @@ repos:
         entry: uv run --frozen pyright
         language: system
         types_or: [python, pyi]
+      - id: import-linter
+        name: import-linter
+        entry: uv run --frozen lint-imports
+        language: system
+        files: '\.pyi?$|^pyproject\.toml$'
+        # The contracts are about the whole import graph, not about the staged files.
+        pass_filenames: false
       - id: no-generated-attribution
         name: no tool-generated attribution in commit messages
         entry: uv run --frozen python scripts/check_commit_msg.py

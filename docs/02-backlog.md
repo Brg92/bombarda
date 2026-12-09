@@ -20,7 +20,7 @@
 - ☐ **M1-5** Domain: events and `SessionContext` (0.5)
 - ☐ **M1-6** Domain: minimal ports `DeviceDriver`, `CrashSentinel`, `StaticAnalyzer` (0.5)
 - ☑ **M1-7** Application: asynchronous event bus + tests (1)
-- ☐ **M1-8** Architecture contracts with import-linter: `domain` imports nothing outside the standard library; `transport/` imports nothing from the application layer or parsers (0.5)
+- ☑ **M1-8** Architecture contracts with import-linter: `domain` imports nothing outside the standard library; `transport/` imports nothing from the application layer or parsers (0.5)
 - ☐ **M1-9** Review by hand and commit the golden samples of S-01, S-03 and S-07 from `~/bombarda-spikes/*/samples/` (no personal data, [05-spikes.md](05-spikes.md)); keep S-09's scripts and logs out of the repository (0.5)
 
 ## M2 — Device reconnaissance

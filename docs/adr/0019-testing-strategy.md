@@ -34,7 +34,7 @@ Tests are organized by layer as follows, with coverage enforced on the domain, o
 **Golden samples from spikes.** Spikes S-01, S-03 and S-07 save the raw device output they observe (logcat streams, tombstones and exit-info dumps, UI hierarchy dumps from Views, Compose, Flutter and WebView apps) together with the Android version and device type. These files become the initial golden test corpus of the Android adapters.
 
 **Local tooling and rules.**
-- pre-commit hooks run ruff, ruff-format and pyright on staged files, and a `commit-msg` hook rejects tool-generated attribution (co-author trailers, generated-by footers) in commit messages.
+- pre-commit hooks run ruff, ruff-format and pyright on staged files and lint-imports on the whole import graph, and a `commit-msg` hook rejects tool-generated attribution (co-author trailers, generated-by footers) in commit messages.
 - Every bug fix adds a regression test that fails without the fix.
 
 ## Consequences
