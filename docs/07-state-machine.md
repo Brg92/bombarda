@@ -265,6 +265,7 @@ The session does not wait for the device to come back ([ADR-0024](adr/0024-sessi
 | 5 consecutive failed commands outside a launch | `TEARDOWN`, `ERROR` |
 | `UnsupportedCommand` | disable the vector that needs it, note it in the summary |
 | `CaptureFailed` (M4 and later) | retry once; then treat the screen as unreadable: back in navigation, screen-independent vectors in `STRESSING` |
+| Opaque screen (M4 and later; [ADR-0025](adr/0025-ui-tree-rules.md)) | the screen has no state hash and is not a graph node, so it is not counted as visited and publishes no `StateChanged`. In LLM mode a vision-capable model gets a screenshot, never of a sensitive screen ([ADR-0016](adr/0016-llm-input-text-first.md), [ADR-0021](adr/0021-masking-known-secrets.md)); otherwise only screen-independent vectors and coordinate-based input run in `STRESSING`. An empty `WebView` is dumped again before the screen is judged |
 | `NavigationFailed` or navigator timeout (60 s) | stay in the state and ask again; the adapter owns network retries (M5-2) |
 | 3 consecutive navigator failures, model answered before | T11: continue without the model. The summary warns that the run was degraded and from when; the exit code follows the findings |
 | 3 consecutive navigator failures, model never answered | T12: end with `ERROR`. A wrong key or endpoint must not turn into a silent `--blind` run |
@@ -279,7 +280,7 @@ The application publishes `SessionTimeout` when the active clock reaches `active
 
 `TEARDOWN` runs once, whatever the reason. Each step has its own timeout; a failing step is reported and never skips the following ones.
 
-1. **Restore** the device, in reverse order of the changes: proxy, network, permissions, rotation (M4-7, M7-4); later app pinning.
+1. **Restore** the device, in reverse order of the changes: proxy, network, permissions, rotation (M4-7, M7-4); later app pinning. What the UI dump agent left on the device is removed too (M4; spike S-07: an agent file, and an input method installed by some text commands).
 2. **Force-stop** the app, to leave no error dialog or crash loop on screen.
 3. **Close** the `CrashWatch` and record what it still yields.
 4. Collect end-of-session evidence (from M6).
@@ -410,7 +411,7 @@ The crash loop threshold, the recovery limit and the allowance are decided ([ADR
 | Recovery allowance | equal to `--duration` |
 | Stream restart attempts; `events` grace period | 3; 2 s |
 | Consecutive failed commands | 5 |
-| Navigator timeout; consecutive failures | 60 s; 3 (revisit after S-09) |
+| Navigator timeout; consecutive failures | 60 s, configurable per model; 3. S-09: a text model took about 2 s per step, a local vision model a median of 22 s and up to 125 s per screenshot |
 | Infiltration limit | one third of `--duration` (tuned in M5, SM-8) |
 | Exploration step limit before stressing | 10 steps (tuned in M5, SM-8) |
 | Drain before the final cold start; `TEARDOWN` step timeout | 2 s; 10 s |
@@ -444,7 +445,6 @@ Items since fixed in the domain model, and the BOOT-01 gap now covered by the fi
 | I-7 | Domain model §5.2 | `NavigationDecision` cannot say that a barrier has been passed | the application classifies screens through the `SkillLoader` (SM-8) |
 | I-8 | Domain model §4 | `SessionStarted` requires `AppMetadata`, so a session that fails earlier ends without having started | accept: `SessionEnded` alone is valid |
 | I-9 | Domain model §5.1 | `execute` returns a `FAILED` result and there is also a `CommandFailed` exception | say which one is used when |
-| I-10 | Domain model §8 | It says no spike has an outcome; S-01, S-03 and S-06 now have one, and S-01 did not cover device-to-host time conversion | refresh the table: follow-up for M0-7 |
 | I-11 | [ADR-0010](adr/0010-session-duration.md) | Relaunches during the session are neither setup, teardown, exploration nor chaos | resolved by [ADR-0024](adr/0024-session-end-rules-and-exit-codes.md) |
 | I-12 | [ADR-0020](adr/0020-crash-classification-rules.md) | "Two consecutive launches crash": the text does not say whether an ANR counts | it does (SM-3) |
 | I-14 | Specification §2.B | Post-login emulator snapshots for restore after crashes are not part of this design | revisit with S-08 (M5) |

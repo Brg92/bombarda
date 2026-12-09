@@ -336,7 +336,7 @@ ADR-0016 also names a "detected Flutter/game/canvas stack" as a trigger. Flutter
 - The `text is None` invariant for `PASSWORD` nodes is necessary and the adapter has to enforce it.
 - `NodeSelector` cannot be built for some controls (3 of 19 in Compose without tags, 4 of 17 in Flutter have neither label nor id); commands must work with coordinates alone.
 - `ScreenState.stacks` can detect Compose (`ComposeView`) and WebView from the tree, not Flutter, which has to come from static analysis (not tested). The tree does not tell a canvas from Flutter without semantics.
-- The assumption of [§8](06-domain-model.md#8-pending-spike-outcomes) that Views and Compose expose an id or description holds for Views, not for Compose by default.
+- The assumption of [§8](06-domain-model.md#8-spike-outcomes) that Views and Compose expose an id or description holds for Views, not for Compose by default.
 
 *Impact on the state hash* (recipe of §3.2, applied to the pruned tree)
 - Held: scrolling a list, ticking a checkbox and typing text keep the hash (Views, Compose, Flutter).
