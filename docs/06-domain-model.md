@@ -1124,7 +1124,7 @@ The first draft assumed an answer for every element below. The spikes S-01, S-03
 | Q-8 | `SessionContext` is mutable | this document |
 | Q-9 | The structural state hash lives in the domain | this document |
 | Q-10 | A crash loop is two consecutive launches that crash with no other input | [ADR-0020](adr/0020-crash-classification-rules.md) |
-| Q-11 | `NavigatorPort` is introduced in M4, with random exploration as its first implementation | this document (backlog to follow in M0-7) |
+| Q-11 | `NavigatorPort` is introduced in M4, with random exploration as its first implementation | this document; backlog M4-9 (formerly M5-1) |
 | Q-12 | The crash signature has no line numbers | this document |
 
 ### 9.3 Open questions left by the spike outcomes

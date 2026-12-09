@@ -1,16 +1,16 @@
 # Backlog v0.1
 
-> Organized by milestone (see [work plan](01-work-plan.md)). Estimates are indicative person-days, to be revised after M0.
+> Organized by milestone (see [work plan](01-work-plan.md)). Estimates are indicative person-days, a reference and not a commitment: the actual time of M0 and M1 is recorded when each closes, and the estimates are recalibrated from it before M2.
 > ID format: `M<milestone>-<n>`. Status: ☐ to do · ◐ in progress · ☑ done.
 
 ## M0 — Decision foundations
 - ☑ **M0-1** Close the blocking decisions (D-01, D-02, D-03, D-05, D-07, D-11, D-12, D-16, D-18) → ADRs
-- ☐ **M0-2** Run architecture spikes S-01, S-03, S-06, S-07 and S-09 and record the outcomes; save raw device samples from S-01, S-03 and S-07 as golden test data ([ADR-0019](adr/0019-testing-strategy.md))
+- ☑ **M0-2** Run architecture spikes S-01, S-03, S-06, S-07 and S-09 and record the outcomes; save raw device samples from S-01, S-03 and S-07 as golden test data ([ADR-0019](adr/0019-testing-strategy.md)) — samples are saved outside the repository and committed after review in M1-9
 - ☑ **M0-3** Design the "Dummy" target app: catalog of expected crashes (ID, trigger, expected exception)
-- ☐ **M0-4** Define the domain model on paper: entities, value objects, events, ports (diagram + pseudocode signatures)
-- ☐ **M0-5** Define the state machine: states, transitions, triggering events, error behavior
-- ☐ **M0-6** Final text of the legal/ethical disclaimer
-- ◐ **M0-7** Update plan and backlog with M0 outcomes
+- ☑ **M0-4** Define the domain model on paper: entities, value objects, events, ports (diagram + pseudocode signatures)
+- ☑ **M0-5** Define the state machine: states, transitions, triggering events, error behavior
+- ☑ **M0-6** Final text of the legal/ethical disclaimer
+- ☑ **M0-7** Update plan and backlog with M0 outcomes
 
 ## M1 — Skeleton & minimal Domain
 - ☐ **M1-1** Initialize repo: `pyproject.toml` (uv), ruff, pyright strict, pytest + Hypothesis, coverage thresholds, pre-commit hooks ([ADR-0019](adr/0019-testing-strategy.md)) (0.5)
@@ -21,6 +21,7 @@
 - ☐ **M1-6** Domain: minimal ports `DeviceDriver`, `CrashSentinel`, `StaticAnalyzer` (0.5)
 - ☐ **M1-7** Application: asynchronous event bus + tests (1)
 - ☐ **M1-8** Architecture contracts with import-linter: `domain` imports nothing outside the standard library; `transport/` imports nothing from the application layer or parsers (0.5)
+- ☐ **M1-9** Review by hand and commit the golden samples of S-01, S-03 and S-07 from `~/bombarda-spikes/*/samples/` (no personal data, [05-spikes.md](05-spikes.md)); keep S-09's scripts and logs out of the repository (0.5)
 
 ## M2 — Device reconnaissance
 - ☐ **M2-1** `AndroidDriver`: device enumeration, physical vs emulator, SDK, root (1)
@@ -38,31 +39,33 @@
 - ☐ **M3-1** `static_mapper`: exported components, intent filters, deep links (1.5)
 - ☐ **M3-2** `static_mapper`: stack detection (Flutter/RN/Compose/WebView) (0.5)
 - ☐ **M3-3** Package extraction from device in `-p` mode (0.5)
-- ☐ **M3-4** `sentinel`: logcat stream → `CrashEvent` (Java, native, ANR, plus non-fatal logged exceptions and StrictMode violations as LOW per [ADR-0015](adr/0015-crash-severity-levels.md)) (2.5)
+- ☐ **M3-4** `sentinel`: log stream and `events` records (`am_crash`, `am_anr`) merged into one `CrashEvent` per crash (Java, native, ANR, plus non-fatal logged exceptions and StrictMode violations as LOW per [ADR-0015](adr/0015-crash-severity-levels.md)); no PID filter, restart from the last timestamp, gap report, dropbox and `exit-info` as enrichment only (S-01, S-03) (2.5)
 - ☐ **M3-5** Stacktrace deduplication (normalized signature) (1)
 - ☐ **M3-6** `intent_fuzzer` with seeded generator (`--seed`) (2)
 - ☐ **M3-7** Command ring buffer (0.5)
 - ☐ **M3-8** Reduced FSM + `--blind` navigation mode with intensity profiles ([ADR-0004](adr/0004-intensity-and-navigation-axes.md)) + recovery (app restart after crash) (1.5)
 - ☐ **M3-9** Rich summary at end of run (+ seed printout) (0.5)
 - ☐ **M3-10** End-to-end test on the Dummy app (1)
+- ☐ **M3-11** Check the device-to-host clock conversion and the 5 s settle window on a physical device; evaluate `am start -W` (SM-1, SM-12 of the [state machine](07-state-machine.md)) (0.5)
 
 ## M4 — Deterministic UI chaos
-- ☐ **M4-1** uiautomator2 `ui_adapter` → `UINode` (1)
-- ☐ **M4-2** Per-stack `tree_pruner` (2)
-- ☐ **M4-3** Structural `state_hasher` (1)
-- ☐ **M4-4** `NavigationGraph` + hash-guided random exploration (1.5)
+- ☐ **M4-1** uiautomator2 `ui_adapter` → `UINode`, following [ADR-0025](adr/0025-ui-tree-rules.md): password text dropped, configured values masked, one dump source per session, an empty `WebView` dumped again (1)
+- ☐ **M4-2** Per-stack `tree_pruner`, with the opaque-screen test on the pruned tree (2)
+- ☐ **M4-3** Structural `state_hasher`: no hash for opaque screens or the first WebView dump; settle the scroll and row traits against golden samples ([domain model §9.3](06-domain-model.md#93-open-questions-left-by-the-spike-outcomes)) (1)
+- ☐ **M4-4** `NavigationGraph` + hash-guided random exploration, as the first `NavigatorPort` implementation (M4-9) (1.5)
 - ☐ **M4-5** `concurrency_hammer` (1)
 - ☐ **M4-6** `lifecycle_thrasher`: rotation, permissions, network, background (2)
-- ☐ **M4-7** Device state restore in `TEARDOWN` (also on exception/Ctrl-C) (1)
+- ☐ **M4-7** Device state restore in `TEARDOWN` (also on exception/Ctrl-C), including what the UI dump agent left on the device (1)
 - ☐ **M4-8** Spike S-05: cut the network without losing adb (0.5)
+- ☐ **M4-9** `NavigatorPort` with `NavigationRequest` and `NavigationDecision` ([domain model §5.2](06-domain-model.md#52-arriving-later)); random exploration seeded per step is its first implementation (0.5)
 
 ## M5 — AI navigation
-- ☐ **M5-1** `NavigatorPort` + exchange format (JSON tree → typed command) (1)
-- ☐ **M5-2** LiteLLM adapter with structured output, retries, timeouts (1.5)
+- **M5-1** *Moved to M4-9* (`NavigatorPort`); the exchange format is part of M5-2. The ID is retired, not reused
+- ☐ **M5-2** LiteLLM adapter implementing `NavigatorPort`: exchange format (pruned tree in, typed command out with a `secret` or `value` field), structured output and schema-constrained decoding, validation of every reply, retries, timeouts and limits per model (S-09) (2)
 - ☐ **M5-3** `skill_loader` + selection by screen type (1)
 - ☐ **M5-4** Writing the 4 skills (1.5)
 - ☐ **M5-5** `INFILTRATING` / `EXPLORING` states, LLM navigation mode with intensity profiles ([ADR-0004](adr/0004-intensity-and-navigation-axes.md)) (1.5)
-- ☐ **M5-6** Test credentials with placeholders (never sent to the LLM) (0.5)
+- ☐ **M5-6** Test credentials with placeholders (never sent to the LLM); configured values masked in all captured text and password text dropped, following [ADR-0021](adr/0021-masking-known-secrets.md) and [ADR-0025](adr/0025-ui-tree-rules.md) (0.5)
 - ☐ **M5-7** Token budget, cost estimate, personal data redaction with `--no-redact` and first-run warning ([ADR-0013](adr/0013-redaction-for-cloud-llms.md)) (1)
 - ☐ **M5-8** Spike S-08: post-login emulator snapshots (0.5)
 
@@ -73,13 +76,13 @@
 - ☐ **M6-4** Severity classifier (0.5)
 - ☐ **M6-5** Forensic screenshots and logs at crash time (1)
 - ☐ **M6-6** `file_reporter` + HTML/MD templates (`--save`, `--out`) (1.5)
-- ☐ **M6-7** `--ci`: non-interactive mode and exit code (0.5)
+- ☐ **M6-7** `--ci`: non-interactive mode and exit codes `0`, `1`, `2`, `3` and `128 + signal` ([ADR-0024](adr/0024-session-end-rules-and-exit-codes.md)). An `EXHAUSTED` session with zero executed commands is inconclusive (exit `3`); ADR-0024 as written says an `EXHAUSTED` session never exits `3`, so this needs an amendment before M6-7 starts (0.5)
 
 ## M7 — Hardening & Release
 - ☐ **M7-1** App pinning / foreground watchdog (`--no-pin`) (1)
 - ☐ **M7-2** Battery temperature monitor with automatic pause (0.5)
 - ☐ **M7-3** System package blocklist for fuzzing (0.5)
-- ☐ **M7-4** `--polite` (according to S-06 outcome) (2)
+- ☐ **M7-4** `--polite` as best effort ([ADR-0023](adr/0023-polite-best-effort.md)): delay-only CONNECT proxy per host through `adb reverse`, `-http-proxy` on emulators started by Bombarda, pacing of Bombarda's own actions, a warning of what it does not cover, and the proxy saved, restored and repaired by the next run or `doctor` (2)
 - ☐ **M7-5** `--wipe` (0.5)
 - ☐ **M7-6** Complete README, CONTRIBUTING, examples (1)
 - ☐ **M7-7** `pipx` / `uv tool` packaging, `v0.1.0` release (0.5)
