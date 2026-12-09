@@ -13,7 +13,7 @@
 - ☑ **M0-7** Update plan and backlog with M0 outcomes
 
 ## M1 — Skeleton & minimal Domain
-- ☐ **M1-1** Initialize repo: `pyproject.toml` (uv), ruff, pyright strict, pytest + Hypothesis, coverage thresholds, pre-commit hooks ([ADR-0019](adr/0019-testing-strategy.md)) (0.5)
+- ◐ **M1-1** Initialize repo: `pyproject.toml` (uv), ruff, pyright strict, pytest + Hypothesis, coverage thresholds, pre-commit hooks ([ADR-0019](adr/0019-testing-strategy.md)) (0.5)
 - ☐ **M1-2** CI on GitHub Actions with the checks of [ADR-0017](adr/0017-ci-pipeline.md); add them as required status checks on `main` (1)
 - ☐ **M1-3** Domain: value objects (`Coordinates`, `PackageName`, `IntentSpec`, `StackTrace`, `Secret`…) (1)
 - ☐ **M1-4** Domain: entities `UINode`, `AppMetadata`, `CrashEvent`, `ActionCommand` + subtypes (1)

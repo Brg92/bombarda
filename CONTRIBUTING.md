@@ -2,7 +2,7 @@
 
 Thanks for your interest in Bombarda. This document describes how work is organized, how to name branches and commits, and how changes are reviewed.
 
-> **Current phase: planning (Milestone 0).** No product code is accepted until the open decisions are closed. See [docs/01-work-plan.md](docs/01-work-plan.md).
+> **Current phase: Milestone 1 (skeleton and minimal domain).** Milestone 0 was closed on 2026-12-09. See [docs/01-work-plan.md](docs/01-work-plan.md).
 
 ---
 
