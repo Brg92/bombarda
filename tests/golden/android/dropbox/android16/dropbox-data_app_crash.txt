@@ -1,0 +1,36 @@
+Drop box contents: 7 entries
+Max entries: 1000
+Low priority rate limit period: 2000 ms
+Low priority tags: {data_app_wtf, keymaster, system_server_wtf, system_app_strictmode, system_app_wtf, system_server_strictmode, data_app_strictmode, netstats}
+Searching for: data_app_crash
+
+========================================
+2026-12-08 18:59:46 data_app_crash (text, 1170 bytes)
+SystemUptimeMs: 50910
+Process: dev.bombarda.crashlab
+PID: 4950
+UID: 10227
+Frozen: false
+Flags: 0x20a9be46
+Package: dev.bombarda.crashlab v1 (1.0)
+Foreground: Yes
+Process-Runtime: 489
+Timestamp: 2026-12-08 18:59:46.442+0100
+Build: google/sdk_gphone64_x86_64/emu64xa:16/BE4B.251210.005/14574095:user/release-keys
+Crash-Handler: com.android.internal.os.RuntimeInit$KillApplicationHandler
+Loading-Progress: 1.0
+Dropped-Count: 0
+
+java.lang.RuntimeException: crashlab java crash seq=1
+	at dev.bombarda.crashlab.MainActivity.handle$lambda$0(MainActivity.kt:36)
+	at dev.bombarda.crashlab.MainActivity$$ExternalSyntheticLambda0.run(D8$$SyntheticClass:0)
+	at android.os.Handler.handleCallback(Handler.java:1070)
+	at android.os.Handler.dispatchMessage(Handler.java:125)
+	at android.os.Looper.dispatchMessage(Looper.java:333)
+	at android.os.Looper.loopOnce(Looper.java:263)
+	at android.os.Looper.loop(Looper.java:367)
+	at android.app.ActivityThread.main(ActivityThread.java:9287)
+	at java.lang.reflect.Method.invoke(Native Method)
+	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:566)
+	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:929)
+

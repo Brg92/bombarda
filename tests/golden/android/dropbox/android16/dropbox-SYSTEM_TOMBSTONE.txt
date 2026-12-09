@@ -1,0 +1,547 @@
+Drop box contents: 7 entries
+Max entries: 1000
+Low priority rate limit period: 2000 ms
+Low priority tags: {data_app_wtf, keymaster, system_server_wtf, system_app_strictmode, system_app_wtf, system_server_strictmode, data_app_strictmode, netstats}
+Searching for: SYSTEM_TOMBSTONE
+
+========================================
+2026-12-08 18:59:53 SYSTEM_TOMBSTONE (compressed text, 6799 bytes)
+isPrevious: true
+Build: google/sdk_gphone64_x86_64/emu64xa:16/BE4B.251210.005/14574095:user/release-keys
+Hardware: goldfish_x86_64
+Revision: 0
+Bootloader: unknown
+Radio: 1.0.0.0
+Kernel: Linux version 6.12.38-android16-5-gbb9513914902-ab13996879 (kleaf@build-host) (Android (12833971, +pgo, +bolt, +lto, +mlgo, based on r536225) clang version 19.0.1 (https://android.googlesource.com/toolchain/llvm-project b3a530ec6537146650e42be89f1089e9a3588460), LLD 19.0.1) #1 SMP PREEMPT Mon Aug 25 21:58:46 UTC 2025
+
+Dropped-Count: 0
+*** *** *** *** *** *** *** *** *** *** *** *** *** *** *** ***
+Build fingerprint: 'google/sdk_gphone64_x86_64/emu64xa:16/BE4B.251210.005/14574095:user/release-keys'
+Kernel Release: '6.12.38-android16-5-gbb9513914902-ab13996879'
+Revision: '0'
+ABI: 'x86_64'
+Timestamp: 2026-12-08 18:59:53.260549090+0100
+Process uptime: 2s
+Executable: /system/bin/app_process64
+Cmdline: dev.bombarda.crashlab
+pid: 5133, tid: 5133, name: mbarda.crashlab  >>> dev.bombarda.crashlab <<<
+uid: 10227
+signal 11 (SIGSEGV), code 0 (SI_USER), fault addr --------
+    rax 0000000000000000  rbx 00007c6b52c0ee50  rcx 00007c6d54974117  rdx 000000000000140d
+    r8  00007c6ab1815890  r9  0000000000000001  r10 fffffffffffffffd  r11 0000000000000202
+    r12 000000000000140d  r13 00007ffdf2223068  r14 00007c6ab1000780  r15 000000000000000b
+    rdi 000000000000140d  rsi 000000000000000b
+    rbp 00007ffdf2222f40  rsp 00007ffdf2222f18  rip 00007c6d54974117  err 0000000000000004
+
+71 total frames
+backtrace:
+      #00 pc 00000000000df117  /apex/com.android.runtime/lib64/bionic/libc.so (kill+7) (BuildId: 3f8afd2a8485f380e843af6d787a9af4)
+      #01 pc 00000000000254aa  /apex/com.android.art/lib64/libjavacore.so (Linux_kill(_JNIEnv*, _jobject*, int, int)+42) (BuildId: 27eccedd7ddecd2b080e9a3ca7a667e6)
+      #02 pc 000000000022cbeb  /apex/com.android.art/lib64/libart.so (art_quick_generic_jni_trampoline+219) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #03 pc 000000000020a5e6  /apex/com.android.art/lib64/libart.so (nterp_helper+7258) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #04 pc 000000000003df58  /apex/com.android.art/javalib/core-libart.jar (libcore.io.ForwardingOs.kill+4)
+      #05 pc 000000000020a581  /apex/com.android.art/lib64/libart.so (nterp_helper+7157) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #06 pc 000000000003df58  /apex/com.android.art/javalib/core-libart.jar (libcore.io.ForwardingOs.kill+4)
+      #07 pc 000000000020a581  /apex/com.android.art/lib64/libart.so (nterp_helper+7157) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #08 pc 0000000000023ecc  /apex/com.android.art/javalib/core-libart.jar (android.system.Os.kill+4)
+      #09 pc 0000000000212516  /apex/com.android.art/lib64/libart.so (art_quick_invoke_static_stub+806) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #10 pc 0000000000466505  /apex/com.android.art/lib64/libart.so (art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*)+261) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #11 pc 000000000060e00c  /apex/com.android.art/lib64/libart.so (bool art::interpreter::DoCall<false>(art::ArtMethod*, art::Thread*, art::ShadowFrame&, art::Instruction const*, unsigned short, bool, art::JValue*)+2396) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #12 pc 000000000023506f  /apex/com.android.art/lib64/libart.so (void art::interpreter::ExecuteSwitchImplCpp<false>(art::interpreter::SwitchImplContext*)+16383) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #13 pc 0000000000210c35  /apex/com.android.art/lib64/libart.so (ExecuteSwitchImplAsm+5) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #14 pc 0000000000000bc8  <anonymous:7c6d6d225000> (dev.bombarda.crashlab.MainActivity.handle$lambda$0+0)
+      #15 pc 000000000060520e  /apex/com.android.art/lib64/libart.so (art::interpreter::Execute(art::Thread*, art::CodeItemDataAccessor const&, art::ShadowFrame&, art::JValue, bool, bool) (.__uniq.112435418011751916792819755956732575238)+478) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #16 pc 000000000060d276  /apex/com.android.art/lib64/libart.so (art::interpreter::ArtInterpreterToInterpreterBridge(art::Thread*, art::CodeItemDataAccessor const&, art::ShadowFrame*, art::JValue*)+102) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #17 pc 000000000060dff1  /apex/com.android.art/lib64/libart.so (bool art::interpreter::DoCall<false>(art::ArtMethod*, art::Thread*, art::ShadowFrame&, art::Instruction const*, unsigned short, bool, art::JValue*)+2369) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #18 pc 000000000023506f  /apex/com.android.art/lib64/libart.so (void art::interpreter::ExecuteSwitchImplCpp<false>(art::interpreter::SwitchImplContext*)+16383) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #19 pc 0000000000210c35  /apex/com.android.art/lib64/libart.so (ExecuteSwitchImplAsm+5) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #20 pc 0000000000000980  <anonymous:7c6d6d225000> (dev.bombarda.crashlab.MainActivity$$ExternalSyntheticLambda0.run+0)
+      #21 pc 000000000060520e  /apex/com.android.art/lib64/libart.so (art::interpreter::Execute(art::Thread*, art::CodeItemDataAccessor const&, art::ShadowFrame&, art::JValue, bool, bool) (.__uniq.112435418011751916792819755956732575238)+478) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #22 pc 000000000060d276  /apex/com.android.art/lib64/libart.so (art::interpreter::ArtInterpreterToInterpreterBridge(art::Thread*, art::CodeItemDataAccessor const&, art::ShadowFrame*, art::JValue*)+102) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #23 pc 000000000060dff1  /apex/com.android.art/lib64/libart.so (bool art::interpreter::DoCall<false>(art::ArtMethod*, art::Thread*, art::ShadowFrame&, art::Instruction const*, unsigned short, bool, art::JValue*)+2369) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #24 pc 0000000000234c36  /apex/com.android.art/lib64/libart.so (void art::interpreter::ExecuteSwitchImplCpp<false>(art::interpreter::SwitchImplContext*)+15302) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #25 pc 0000000000210c35  /apex/com.android.art/lib64/libart.so (ExecuteSwitchImplAsm+5) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #26 pc 000000000025ebe4  /system/framework/framework.jar (offset 0x12c2000) (android.os.Handler.handleCallback+0)
+      #27 pc 000000000060520e  /apex/com.android.art/lib64/libart.so (art::interpreter::Execute(art::Thread*, art::CodeItemDataAccessor const&, art::ShadowFrame&, art::JValue, bool, bool) (.__uniq.112435418011751916792819755956732575238)+478) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #28 pc 00000000009d1834  /apex/com.android.art/lib64/libart.so (artQuickToInterpreterBridge+772) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #29 pc 000000000022cd7c  /apex/com.android.art/lib64/libart.so (art_quick_to_interpreter_bridge+140) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #30 pc 000000000007b48f  [anon_shmem:dalvik-jit-code-cache] (offset 0x2000000) (android.os.Handler.dispatchMessage+159)
+      #31 pc 000000000007b329  [anon_shmem:dalvik-jit-code-cache] (offset 0x2000000) (android.os.Looper.dispatchMessage+153)
+      #32 pc 000000000007972f  [anon_shmem:dalvik-jit-code-cache] (offset 0x2000000) (android.os.Looper.loopOnce+1535)
+      #33 pc 0000000000212516  /apex/com.android.art/lib64/libart.so (art_quick_invoke_static_stub+806) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #34 pc 0000000000466505  /apex/com.android.art/lib64/libart.so (art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*)+261) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #35 pc 000000000060e00c  /apex/com.android.art/lib64/libart.so (bool art::interpreter::DoCall<false>(art::ArtMethod*, art::Thread*, art::ShadowFrame&, art::Instruction const*, unsigned short, bool, art::JValue*)+2396) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #36 pc 000000000023506f  /apex/com.android.art/lib64/libart.so (void art::interpreter::ExecuteSwitchImplCpp<false>(art::interpreter::SwitchImplContext*)+16383) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #37 pc 0000000000210c35  /apex/com.android.art/lib64/libart.so (ExecuteSwitchImplAsm+5) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #38 pc 0000000000287780  /system/framework/framework.jar (offset 0x12c2000) (android.os.Looper.loop+0)
+      #39 pc 000000000060520e  /apex/com.android.art/lib64/libart.so (art::interpreter::Execute(art::Thread*, art::CodeItemDataAccessor const&, art::ShadowFrame&, art::JValue, bool, bool) (.__uniq.112435418011751916792819755956732575238)+478) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #40 pc 000000000060d276  /apex/com.android.art/lib64/libart.so (art::interpreter::ArtInterpreterToInterpreterBridge(art::Thread*, art::CodeItemDataAccessor const&, art::ShadowFrame*, art::JValue*)+102) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #41 pc 000000000060dff1  /apex/com.android.art/lib64/libart.so (bool art::interpreter::DoCall<false>(art::ArtMethod*, art::Thread*, art::ShadowFrame&, art::Instruction const*, unsigned short, bool, art::JValue*)+2369) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #42 pc 000000000023506f  /apex/com.android.art/lib64/libart.so (void art::interpreter::ExecuteSwitchImplCpp<false>(art::interpreter::SwitchImplContext*)+16383) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #43 pc 0000000000210c35  /apex/com.android.art/lib64/libart.so (ExecuteSwitchImplAsm+5) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #44 pc 00000000001f60ac  /system/framework/framework.jar (offset 0x6000) (android.app.ActivityThread.main+0)
+      #45 pc 000000000060520e  /apex/com.android.art/lib64/libart.so (art::interpreter::Execute(art::Thread*, art::CodeItemDataAccessor const&, art::ShadowFrame&, art::JValue, bool, bool) (.__uniq.112435418011751916792819755956732575238)+478) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #46 pc 00000000009d1834  /apex/com.android.art/lib64/libart.so (artQuickToInterpreterBridge+772) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #47 pc 000000000022cd7c  /apex/com.android.art/lib64/libart.so (art_quick_to_interpreter_bridge+140) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #48 pc 0000000000212516  /apex/com.android.art/lib64/libart.so (art_quick_invoke_static_stub+806) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #49 pc 0000000000466505  /apex/com.android.art/lib64/libart.so (art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*)+261) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #50 pc 00000000008bbaf9  /apex/com.android.art/lib64/libart.so (_jobject* art::InvokeMethod<(art::PointerSize)8>(art::ScopedObjectAccessAlreadyRunnable const&, _jobject*, _jobject*, _jobject*, unsigned long)+2121) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #51 pc 000000000080631a  /apex/com.android.art/lib64/libart.so (art::Method_invoke(_JNIEnv*, _jobject*, _jobject*, _jobjectArray*) (.__uniq.165753521025965369065708152063621506277)+42) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #52 pc 000000000022cbeb  /apex/com.android.art/lib64/libart.so (art_quick_generic_jni_trampoline+219) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #53 pc 00000000002121b4  /apex/com.android.art/lib64/libart.so (art_quick_invoke_stub+756) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #54 pc 00000000004664be  /apex/com.android.art/lib64/libart.so (art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*)+190) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #55 pc 000000000060e00c  /apex/com.android.art/lib64/libart.so (bool art::interpreter::DoCall<false>(art::ArtMethod*, art::Thread*, art::ShadowFrame&, art::Instruction const*, unsigned short, bool, art::JValue*)+2396) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #56 pc 0000000000233b49  /apex/com.android.art/lib64/libart.so (void art::interpreter::ExecuteSwitchImplCpp<false>(art::interpreter::SwitchImplContext*)+10969) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #57 pc 0000000000210c35  /apex/com.android.art/lib64/libart.so (ExecuteSwitchImplAsm+5) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #58 pc 00000000002f9734  /system/framework/framework.jar (offset 0x24a9000) (com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run+0)
+      #59 pc 000000000060520e  /apex/com.android.art/lib64/libart.so (art::interpreter::Execute(art::Thread*, art::CodeItemDataAccessor const&, art::ShadowFrame&, art::JValue, bool, bool) (.__uniq.112435418011751916792819755956732575238)+478) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #60 pc 00000000009d1834  /apex/com.android.art/lib64/libart.so (artQuickToInterpreterBridge+772) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #61 pc 000000000022cd7c  /apex/com.android.art/lib64/libart.so (art_quick_to_interpreter_bridge+140) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #62 pc 00000000007f8834  /system/framework/x86_64/boot-framework.oat (com.android.internal.os.ZygoteInit.main+2644) (BuildId: a03f7c2dcc9d0c6df6dbc71947588ad764ab0817)
+      #63 pc 0000000000212516  /apex/com.android.art/lib64/libart.so (art_quick_invoke_static_stub+806) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #64 pc 0000000000466505  /apex/com.android.art/lib64/libart.so (art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*)+261) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #65 pc 00000000008bc616  /apex/com.android.art/lib64/libart.so (art::JValue art::InvokeWithVarArgs<_jmethodID*>(art::ScopedObjectAccessAlreadyRunnable const&, _jobject*, _jmethodID*, __va_list_tag*)+518) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #66 pc 000000000074aa2a  /apex/com.android.art/lib64/libart.so (art::JNI<true>::CallStaticVoidMethodV(_JNIEnv*, _jclass*, _jmethodID*, __va_list_tag*)+602) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #67 pc 00000000000ff89e  /system/lib64/libandroid_runtime.so (_JNIEnv::CallStaticVoidMethod(_jclass*, _jmethodID*, ...)+126) (BuildId: 14e015f8c02f7488e89f9924409b56fb)
+      #68 pc 0000000000129c36  /system/lib64/libandroid_runtime.so (android::AndroidRuntime::start(char const*, android::Vector<android::String8> const&, bool)+966) (BuildId: 14e015f8c02f7488e89f9924409b56fb)
+      #69 pc 0000000000004718  /system/bin/app_process64 (main+1656) (BuildId: b1abef2e84bd27e96c7561f307bf0a42)
+      #70 pc 0000000000064415  /apex/com.android.runtime/lib64/bionic/libc.so (__libc_init+117) (BuildId: 3f8afd2a8485f380e843af6d787a9af4)
+
+memory near rbx ([anon:scudo:primary]):
+    00007c6b52c0ee30 0000000000000000 0000000000000000  ................
+    00007c6b52c0ee40 bca90000000e010b 0000000000000000  ................
+    00007c6b52c0ee50 00007c6ab1816198 00007c6b82c01010  .a..j|......k|..
+    00007c6b52c0ee60 00007c6ae2c08b50 0000000700000007  P...j|..........
+    00007c6b52c0ee70 0000001d00000200 0000000000000000  ................
+    00007c6b52c0ee80 00007c6bb2c0acd0 00007c6bb2c0ace8  ....k|......k|..
+    00007c6b52c0ee90 00007c6bb2c0acf0 0000000000000000  ....k|..........
+    00007c6b52c0eea0 0000000000000000 0000000000000000  ................
+    00007c6b52c0eeb0 00007c6b92c09570 00007c6b92c09570  p...k|..p...k|..
+    00007c6b52c0eec0 00007c6b92c09574 726f74696e6f6d10  t...k|...monitor
+    00007c6b52c0eed0 0000000000000073 0000000000000000  s...............
+    00007c6b52c0eee0 00007c6af2c1a840 00007c6af2c1a840  @...j|..@...j|..
+    00007c6b52c0eef0 00007c6af2c1a8c0 0000000000001000  ....j|..........
+    00007c6b52c0ef00 00007c6ab18170f0 0000000000000000  .p..j|..........
+    00007c6b52c0ef10 0000000000000000 0000000000000000  ................
+    00007c6b52c0ef20 000000000001d02a 0000000100000000  *...............
+
+memory near rcx (/apex/com.android.runtime/lib64/bionic/libc.so):
+    00007c6d549740f0 48050f00000070b8 f70972fffff0013d  .p.....H=....r..
+    00007c6d54974100 fffffd88e8c789d8 00000000801f0fc3  ................
+    00007c6d54974110 48050f0000003eb8 f70972fffff0013d  .>.....H=....r..
+    00007c6d54974120 fffffd68e8c789d8 00000000801f0fc3  ....h...........
+    00007c6d54974130 48050f000000eab8 f70972fffff0013d  .......H=....r..
+    00007c6d54974140 fffffd48e8c789d8 00000000801f0fc3  ....H...........
+    00007c6d54974150 48050f0000000cb8 f70972fffff0013d  .......H=....r..
+    00007c6d54974160 fffffd28e8c789d8 00000000801f0fc3  ....(...........
+    00007c6d54974170 48050f0000003bb8 f70972fffff0013d  .;.....H=....r..
+    00007c6d54974180 fffffd08e8c789d8 00000000801f0fc3  ................
+    00007c6d54974190 00000065b8ca8949 fffff0013d48050f  I...e.....H=....
+    00007c6d549741a0 e5e8c789d8f70972 00401f0fc3fffffc  r.............@.
+    00007c6d549741b0 48050f00000062b8 f70972fffff0013d  .b.....H=....r..
+    00007c6d549741c0 fffffcc8e8c789d8 00000000801f0fc3  ................
+    00007c6d549741d0 48050f0000008cb8 f70972fffff0013d  .......H=....r..
+    00007c6d549741e0 fffffca8e8c789d8 00000000801f0fc3  ................
+
+memory near r8 (/apex/com.android.art/lib64/libart.so):
+    00007c6ab1815870 00007c6ab1097520 00007c6ab17d9510   u..j|....}.j|..
+    00007c6ab1815880 0000000000000000 0000000000000000  ................
+    00007c6ab1815890 00007c6ab1072300 00007c6ab17e0cc0  .#..j|....~.j|..
+    00007c6ab18158a0 00007c6ab17d9540 0000000000000000  @.}.j|..........
+    00007c6ab18158b0 0000000000000000 00007c6ab1072300  .........#..j|..
+    00007c6ab18158c0 00007c6ab17e0da0 00007c6ab17e0db0  ..~.j|....~.j|..
+    00007c6ab18158d0 0000000000000000 0000000000000000  ................
+    00007c6ab18158e0 00007c6ab17d3280 00007c6ab17e0f60  .2}.j|..`.~.j|..
+    00007c6ab18158f0 00007c6ab17e0fa0 0000000000000000  ..~.j|..........
+    00007c6ab1815900 0000000000000000 00007c6ab1072300  .........#..j|..
+    00007c6ab1815910 00007c6ab1096890 0000000000000000  .h..j|..........
+    00007c6ab1815920 0000000000000000 00007c6ab1072300  .........#..j|..
+    00007c6ab1815930 00007c6ab13a2130 00007c6ab17e20b0  0!:.j|... ~.j|..
+    00007c6ab1815940 00007c6ab17e20c0 00007c6ab17e20d0  . ~.j|... ~.j|..
+    00007c6ab1815950 00007c6ab17e22a0 00007c6ab1072300  ."~.j|...#..j|..
+    00007c6ab1815960 0000000000000000 0000000000000000  ................
+
+memory near r13 ([stack]):
+    00007ffdf2223040 00007c6d6cd62f58 00007c6d6cd62f58  X/.lm|..X/.lm|..
+    00007ffdf2223050 00007ffdf2223078 70712998707129a8  x0"......)qp.)qp
+    00007ffdf2223060 0000000000000000 70712998707129a8  .........)qp.)qp
+    00007ffdf2223070 0000000b0000140d 0000000000000000  ................
+    00007ffdf2223080 0000000000000000 0000000000000000  ................
+    00007ffdf2223090 0000000000000000 0000000000000030  ........0.......
+    00007ffdf22230a0 00007c6d6cd9d321 00007c6d6cd62f58  !..lm|..X/.lm|..
+    00007ffdf22230b0 00007ffdf2223108 00007c6ab1000780  .1".........j|..
+    00007ffdf22230c0 00007ffdf22230f8 00007c6ab100a582  .0".........j|..
+    00007ffdf22230d0 0000000070740018 0000000000000030  ..tp....0.......
+    00007ffdf22230e0 00007c6d6cd48ecc 00007c6d6cd62f58  ...lm|..X/.lm|..
+    00007ffdf22230f0 00007ffdf2223118 020950d870712998  .1"......)qp.P..
+    00007ffdf2223100 0000000000000000 020950d870712998  .........)qp.P..
+    00007ffdf2223110 0000000b0000140d 0000000000000000  ................
+    00007ffdf2223120 0000000000000000 0000000000000000  ................
+    00007ffdf2223130 0000000000000000 0000000000000030  ........0.......
+
+memory near r14 (/apex/com.android.art/lib64/libart.so):
+    00007c6ab1000760 660000000000841f 00000000841f0f2e  .......f........
+    00007c6ab1000770 0000841f0f2e6600 0000441f0f000000  .f...........D..
+    00007c6ab1000780 b70f490224648d4d dfb60fcbb60f241c  M.d$.I...$......
+    00007c6ab1000790 e1fff1014c07e1c1 0000000000000000  ...L............
+    00007c6ab10007a0 0000000000000000 0000000000000000  ................
+    00007c6ab10007b0 0000000000000000 0000000000000000  ................
+    00007c6ab10007c0 0000000000000000 0000000000000000  ................
+    00007c6ab10007d0 0000000000000000 0000000000000000  ................
+    00007c6ab10007e0 0000000000000000 0000000000000000  ................
+    00007c6ab10007f0 0000000000000000 0000000000000000  ................
+    00007c6ab1000800 4104ebc10f24d889 85548941009d548b  ..$....A.T..A.T.
+    00007c6ab1000810 0000008704c74100 0f490224648d4d00  .A.......M.d$.I.
+    00007c6ab1000820 b60fcbb60f241cb7 fff1014c07e1c1df  ..$.........L...
+    00007c6ab1000830 00000000000000e1 0000000000000000  ................
+    00007c6ab1000840 0000000000000000 0000000000000000  ................
+    00007c6ab1000850 0000000000000000 0000000000000000  ................
+
+memory near rbp ([stack]):
+    00007ffdf2222f20 0000000000000030 00007c6d6cd62f58  0.......X/.lm|..
+    00007ffdf2222f30 00007c6ab1000780 00007ffdf2223058  ....j|..X0".....
+    00007ffdf2222f40 00007ffdf2222f60 00007c6ab102cbec  `/".........j|..
+    00007ffdf2222f50 0000000000000011 0000000700000028  ........(.......
+    00007ffdf2222f60 000000007074e9c8 00007c6c62c71110  ..tp.......bl|..
+    00007ffdf2222f70 0000000000000000 0000000000000000  ................
+    00007ffdf2222f80 00007f2400006d78 00007e8400006cb4  xm..$....l...~..
+    00007ffdf2222f90 0000000000000000 0000000000000000  ................
+    00007ffdf2222fa0 0000000000000000 0000000000000000  ................
+    00007ffdf2222fb0 0000000000000000 0000000000000000  ................
+    00007ffdf2222fc0 0000000000000000 0000000000000000  ................
+    00007ffdf2222fd0 000000000000000b 000000000000140d  ................
+    00007ffdf2222fe0 0000000000000030 0000000000000003  0...............
+    00007ffdf2222ff0 00000000707129a8 00007ffdf2223068  .)qp....h0".....
+    00007ffdf2223000 0000000000000030 00007c6d6cd62f58  0.......X/.lm|..
+    00007ffdf2223010 00007ffdf2223068 00007c6ab1000780  h0".........j|..
+
+memory near rsp ([stack]):
+    00007ffdf2222ef0 0000000000000000 0000000000000000  ................
+    00007ffdf2222f00 000000000000000d 00007c6d54993640  ........@6.Tm|..
+    00007ffdf2222f10 00007c6d54998890 00007c6a79fbc4ab  ...Tm|.....yj|..
+    00007ffdf2222f20 0000000000000030 00007c6d6cd62f58  0.......X/.lm|..
+    00007ffdf2222f30 00007c6ab1000780 00007ffdf2223058  ....j|..X0".....
+    00007ffdf2222f40 00007ffdf2222f60 00007c6ab102cbec  `/".........j|..
+    00007ffdf2222f50 0000000000000011 0000000700000028  ........(.......
+    00007ffdf2222f60 000000007074e9c8 00007c6c62c71110  ..tp.......bl|..
+    00007ffdf2222f70 0000000000000000 0000000000000000  ................
+    00007ffdf2222f80 00007f2400006d78 00007e8400006cb4  xm..$....l...~..
+    00007ffdf2222f90 0000000000000000 0000000000000000  ................
+    00007ffdf2222fa0 0000000000000000 0000000000000000  ................
+    00007ffdf2222fb0 0000000000000000 0000000000000000  ................
+    00007ffdf2222fc0 0000000000000000 0000000000000000  ................
+    00007ffdf2222fd0 000000000000000b 000000000000140d  ................
+    00007ffdf2222fe0 0000000000000030 0000000000000003  0...............
+
+memory near rip (/apex/com.android.runtime/lib64/bionic/libc.so):
+    00007c6d549740f0 48050f00000070b8 f70972fffff0013d  .p.....H=....r..
+    00007c6d54974100 fffffd88e8c789d8 00000000801f0fc3  ................
+    00007c6d54974110 48050f0000003eb8 f70972fffff0013d  .>.....H=....r..
+    00007c6d54974120 fffffd68e8c789d8 00000000801f0fc3  ....h...........
+    00007c6d54974130 48050f000000eab8 f70972fffff0013d  .......H=....r..
+    00007c6d54974140 fffffd48e8c789d8 00000000801f0fc3  ....H...........
+    00007c6d54974150 48050f0000000cb8 f70972fffff0013d  .......H=....r..
+    00007c6d54974160 fffffd28e8c789d8 00000000801f0fc3  ....(...........
+    00007c6d54974170 48050f0000003bb8 f70972fffff0013d  .;.....H=....r..
+    00007c6d54974180 fffffd08e8c789d8 00000000801f0fc3  ................
+    00007c6d54974190 00000065b8ca8949 fffff0013d48050f  I...e.....H=....
+    00007c6d549741a0 e5e8c789d8f70972 00401f0fc3fffffc  r.............@.
+    00007c6d549741b0 48050f00000062b8 f70972fffff0013d  .b.....H=....r..
+    00007c6d549741c0 fffffcc8e8c789d8 00000000801f0fc3  ................
+    00007c6d549741d0 48050f0000008cb8 f70972fffff0013d  .......H=....r..
+    00007c6d549741e0 fffffca8e8c789d8 00000000801f0fc3  ................
+
+No memory maps found
+--- --- --- --- --- --- --- --- --- --- --- --- --- --- --- ---
+Executable: /system/bin/app_process64
+Cmdline: dev.bombarda.crashlab
+pid: 5133, tid: 5134, name: Signal Catcher  >>> dev.bombarda.crashlab <<<
+uid: 10227
+    rax fffffffffffffffc  rbx 00007c6b82c02be0  rcx 00007c6d549750ba  rdx 0000000000000000
+    r8  0000000000000000  r9  0000000000000000  r10 0000000000000008  r11 0000000000000246
+    r12 00007c6ab1a09e00  r13 00007c6af2c1c460  r14 00007c6a75cc31a8  r15 00007c6a75cc3310
+    rdi 00007c6a75cc3130  rsi 00007c6a75cc3310
+    rbp 00007c6a75cc3140  rsp 00007c6a75cc3128  rip 00007c6d549750ba  err 0000000000000000
+
+5 total frames
+backtrace:
+      #00 pc 00000000000e00ba  /apex/com.android.runtime/lib64/bionic/libc.so (__rt_sigtimedwait+10) (BuildId: 3f8afd2a8485f380e843af6d787a9af4)
+      #01 pc 0000000000085f7e  /apex/com.android.runtime/lib64/bionic/libc.so (sigwaitinfo64+78) (BuildId: 3f8afd2a8485f380e843af6d787a9af4)
+      #02 pc 00000000008ff912  /apex/com.android.art/lib64/libart.so (art::SignalCatcher::Run(void*)+1026) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #03 pc 0000000000080daf  /apex/com.android.runtime/lib64/bionic/libc.so (__pthread_start(void*) (.__uniq.67847048707805468364044055584648682506)+63) (BuildId: 3f8afd2a8485f380e843af6d787a9af4)
+      #04 pc 00000000000734fd  /apex/com.android.runtime/lib64/bionic/libc.so (__start_thread+61) (BuildId: 3f8afd2a8485f380e843af6d787a9af4)
+--- --- --- --- --- --- --- --- --- --- --- --- --- --- --- ---
+Executable: /system/bin/app_process64
+Cmdline: dev.bombarda.crashlab
+pid: 5133, tid: 5135, name: perfetto_hprof_  >>> dev.bombarda.crashlab <<<
+uid: 10227
+    rax fffffffffffffe00  rbx 00007c6a84f12508  rcx 00007c6d54974397  rdx 0000000000000001
+    r8  000000000000d53a  r9  00007c6a75bbf2f0  r10 91f1000000008001  r11 0000000000000206
+    r12 00007c6a75bbf360  r13 00007c6a75bbf330  r14 00007c6b82c06380  r15 00007c6a75bbf32f
+    rdi 0000000000000046  rsi 00007c6a75bbf32f
+    rbp 00007c6a75bbf3c0  rsp 00007c6a75bbf318  rip 00007c6d54974397  err 0000000000000000
+
+4 total frames
+backtrace:
+      #00 pc 00000000000df397  /apex/com.android.runtime/lib64/bionic/libc.so (read+7) (BuildId: 3f8afd2a8485f380e843af6d787a9af4)
+      #01 pc 000000000002a0dd  /apex/com.android.art/lib64/libperfetto_hprof.so (void* std::__1::__thread_proxy[abi:nn210000]<std::__1::tuple<std::__1::unique_ptr<std::__1::__thread_struct, std::__1::default_delete<std::__1::__thread_struct>>, ArtPlugin_Initialize::$_7>>(void*)+333) (BuildId: 4f73c1b30de3cea81327004b2863590f)
+      #02 pc 0000000000080daf  /apex/com.android.runtime/lib64/bionic/libc.so (__pthread_start(void*) (.__uniq.67847048707805468364044055584648682506)+63) (BuildId: 3f8afd2a8485f380e843af6d787a9af4)
+      #03 pc 00000000000734fd  /apex/com.android.runtime/lib64/bionic/libc.so (__start_thread+61) (BuildId: 3f8afd2a8485f380e843af6d787a9af4)
+--- --- --- --- --- --- --- --- --- --- --- --- --- --- --- ---
+Executable: /system/bin/app_process64
+Cmdline: dev.bombarda.crashlab
+pid: 5133, tid: 5136, name: ADB-JDWP Connec  >>> dev.bombarda.crashlab <<<
+uid: 10227
+    rax fffffffffffffdfe  rbx 0000000000000000  rcx 00007c6d549757fa  rdx 0000000000000000
+    r8  0000000000000000  r9  00000000000065c3  r10 0000000000000000  r11 0000000000000246
+    r12 00007c6b82c09b20  r13 00007c6a75abb2e0  r14 00007c6a84f5e000  r15 0000000000002001
+    rdi 00007c6a75abb2e0  rsi 0000000000000004
+    rbp 00007c6a75abb170  rsp 00007c6a75abb138  rip 00007c6d549757fa  err 0000000000000000
+
+6 total frames
+backtrace:
+      #00 pc 00000000000e07fa  /apex/com.android.runtime/lib64/bionic/libc.so (__ppoll+10) (BuildId: 3f8afd2a8485f380e843af6d787a9af4)
+      #01 pc 000000000007e9cf  /apex/com.android.runtime/lib64/bionic/libc.so (poll+79) (BuildId: 3f8afd2a8485f380e843af6d787a9af4)
+      #02 pc 000000000000e421  /apex/com.android.art/lib64/libadbconnection.so (adbconnection::AdbConnectionState::RunPollLoop(art::Thread*)+961) (BuildId: 11bae20c98511d2cd037eb58dc5d3e03)
+      #03 pc 000000000000c6cb  /apex/com.android.art/lib64/libadbconnection.so (adbconnection::CallbackFunction(void*)+1499) (BuildId: 11bae20c98511d2cd037eb58dc5d3e03)
+      #04 pc 0000000000080daf  /apex/com.android.runtime/lib64/bionic/libc.so (__pthread_start(void*) (.__uniq.67847048707805468364044055584648682506)+63) (BuildId: 3f8afd2a8485f380e843af6d787a9af4)
+      #05 pc 00000000000734fd  /apex/com.android.runtime/lib64/bionic/libc.so (__start_thread+61) (BuildId: 3f8afd2a8485f380e843af6d787a9af4)
+--- --- --- --- --- --- --- --- --- --- --- --- --- --- --- ---
+Executable: /system/bin/app_process64
+Cmdline: dev.bombarda.crashlab
+pid: 5133, tid: 5137, name: Jit thread pool  >>> dev.bombarda.crashlab <<<
+uid: 10227
+    rax 000000007b75177b  rbx 00007c6bb2c31820  rcx 0000000000020102  rdx 6c0e000000020102
+    r8  0000000000000000  r9  0000000000020000  r10 00007c6c02c32fa8  r11 00007c6a283f7ea0
+    r12 0000000000000002  r13 00007c6d54999804  r14 00007c6bb2c31820  r15 00007c6bb2c31810
+    rdi 00007c6d54999804  rsi 00007c6d54993340
+    rbp 00007c6a283f7b50  rsp 00007c6a283f7af0  rip 00007c6d548efa4b  err 0000000000000000
+
+14 total frames
+backtrace:
+      #00 pc 000000000005aa4b  /apex/com.android.runtime/lib64/bionic/libc.so (scudo::Allocator<scudo::AndroidNormalConfig, &scudo_malloc_postinit>::allocate(unsigned long, scudo::Chunk::Origin, unsigned long, bool)+635) (BuildId: 3f8afd2a8485f380e843af6d787a9af4)
+      #01 pc 000000000005ae7e  /apex/com.android.runtime/lib64/bionic/libc.so (scudo_malloc+30) (BuildId: 3f8afd2a8485f380e843af6d787a9af4)
+      #02 pc 00000000000550cd  /apex/com.android.runtime/lib64/bionic/libc.so (malloc+29) (BuildId: 3f8afd2a8485f380e843af6d787a9af4)
+      #03 pc 00000000000fdee9  /apex/com.android.art/lib64/libc++.so (operator new(unsigned long)+25) (BuildId: c12cf3b742247f2e6b5aad0ac3fd30b54f62a2aa)
+      #04 pc 0000000000262070  /apex/com.android.art/lib64/libart.so (art::ElfBuilder<art::ElfTypes64>::ElfBuilder(art::InstructionSet, art::OutputStream*)+2240) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #05 pc 0000000000261401  /apex/com.android.art/lib64/libart.so (art::debug::MakeElfFileForJIT(art::InstructionSet, art::InstructionSetFeatures const*, bool, art::debug::MethodDebugInfo const&)+289) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #06 pc 000000000036c121  /apex/com.android.art/lib64/libart.so (art::OptimizingCompiler::JitCompile(art::Thread*, art::jit::JitCodeCache*, art::jit::JitMemoryRegion*, art::ArtMethod*, art::CompilationKind, art::jit::JitLogger*)+3841) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #07 pc 00000000002b0fde  /apex/com.android.art/lib64/libart.so (art::jit::JitCompiler::CompileMethod(art::Thread*, art::jit::JitMemoryRegion*, art::ArtMethod*, art::CompilationKind)+894) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #08 pc 000000000063a566  /apex/com.android.art/lib64/libart.so (art::jit::Jit::CompileMethodInternal(art::ArtMethod*, art::Thread*, art::CompilationKind, bool)+1030) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #09 pc 0000000000648b37  /apex/com.android.art/lib64/libart.so (art::jit::JitCompileTask::Run(art::Thread*)+615) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #10 pc 000000000094359a  /apex/com.android.art/lib64/libart.so (art::ThreadPoolWorker::Run()+362) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #11 pc 0000000000942f3c  /apex/com.android.art/lib64/libart.so (art::ThreadPoolWorker::Callback(void*)+172) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #12 pc 0000000000080daf  /apex/com.android.runtime/lib64/bionic/libc.so (__pthread_start(void*) (.__uniq.67847048707805468364044055584648682506)+63) (BuildId: 3f8afd2a8485f380e843af6d787a9af4)
+      #13 pc 00000000000734fd  /apex/com.android.runtime/lib64/bionic/libc.so (__start_thread+61) (BuildId: 3f8afd2a8485f380e843af6d787a9af4)
+--- --- --- --- --- --- --- --- --- --- --- --- --- --- --- ---
+Executable: /system/bin/app_process64
+Cmdline: dev.bombarda.crashlab
+pid: 5133, tid: 5138, name: HeapTaskDaemon  >>> dev.bombarda.crashlab <<<
+uid: 10227
+    rax fffffffffffffdfc  rbx 00007c6af2c19e50  rcx 00007c6d5492b478  rdx 000000000000000a
+    r8  0000000000000000  r9  00007c6a00000000  r10 00007c6a282eb1d0  r11 0000000000000246
+    r12 00007c6a282eb1d0  r13 00007c6af2c19e60  r14 00007c6b82c0d2c0  r15 000000000000000a
+    rdi 00007c6af2c19e60  rsi 0000000000000080
+    rbp 00007c6a282eb210  rsp 00007c6a282eb198  rip 00007c6d5492b478  err 0000000000000000
+
+31 total frames
+backtrace:
+      #00 pc 0000000000096478  /apex/com.android.runtime/lib64/bionic/libc.so (syscall+24) (BuildId: 3f8afd2a8485f380e843af6d787a9af4)
+      #01 pc 0000000000472787  /apex/com.android.art/lib64/libart.so (art::ConditionVariable::TimedWait(art::Thread*, long, int)+151) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #02 pc 00000000005e19ba  /apex/com.android.art/lib64/libart.so (art::gc::TaskProcessor::RunAllTasks(art::Thread*)+970) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #03 pc 000000000022cbeb  /apex/com.android.art/lib64/libart.so (art_quick_generic_jni_trampoline+219) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #04 pc 00000000002121b4  /apex/com.android.art/lib64/libart.so (art_quick_invoke_stub+756) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #05 pc 00000000004664be  /apex/com.android.art/lib64/libart.so (art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*)+190) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #06 pc 000000000060e00c  /apex/com.android.art/lib64/libart.so (bool art::interpreter::DoCall<false>(art::ArtMethod*, art::Thread*, art::ShadowFrame&, art::Instruction const*, unsigned short, bool, art::JValue*)+2396) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #07 pc 0000000000233b49  /apex/com.android.art/lib64/libart.so (void art::interpreter::ExecuteSwitchImplCpp<false>(art::interpreter::SwitchImplContext*)+10969) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #08 pc 0000000000210c35  /apex/com.android.art/lib64/libart.so (ExecuteSwitchImplAsm+5) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #09 pc 0000000000030bd8  /apex/com.android.art/javalib/core-libart.jar (java.lang.Daemons$HeapTaskDaemon.runInternal+0)
+      #10 pc 000000000060520e  /apex/com.android.art/lib64/libart.so (art::interpreter::Execute(art::Thread*, art::CodeItemDataAccessor const&, art::ShadowFrame&, art::JValue, bool, bool) (.__uniq.112435418011751916792819755956732575238)+478) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #11 pc 000000000060d276  /apex/com.android.art/lib64/libart.so (art::interpreter::ArtInterpreterToInterpreterBridge(art::Thread*, art::CodeItemDataAccessor const&, art::ShadowFrame*, art::JValue*)+102) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #12 pc 000000000060dff1  /apex/com.android.art/lib64/libart.so (bool art::interpreter::DoCall<false>(art::ArtMethod*, art::Thread*, art::ShadowFrame&, art::Instruction const*, unsigned short, bool, art::JValue*)+2369) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #13 pc 0000000000233b49  /apex/com.android.art/lib64/libart.so (void art::interpreter::ExecuteSwitchImplCpp<false>(art::interpreter::SwitchImplContext*)+10969) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #14 pc 0000000000210c35  /apex/com.android.art/lib64/libart.so (ExecuteSwitchImplAsm+5) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #15 pc 000000000002fdf8  /apex/com.android.art/javalib/core-libart.jar (java.lang.Daemons$Daemon.run+0)
+      #16 pc 000000000060520e  /apex/com.android.art/lib64/libart.so (art::interpreter::Execute(art::Thread*, art::CodeItemDataAccessor const&, art::ShadowFrame&, art::JValue, bool, bool) (.__uniq.112435418011751916792819755956732575238)+478) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #17 pc 000000000060d276  /apex/com.android.art/lib64/libart.so (art::interpreter::ArtInterpreterToInterpreterBridge(art::Thread*, art::CodeItemDataAccessor const&, art::ShadowFrame*, art::JValue*)+102) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #18 pc 000000000060dff1  /apex/com.android.art/lib64/libart.so (bool art::interpreter::DoCall<false>(art::ArtMethod*, art::Thread*, art::ShadowFrame&, art::Instruction const*, unsigned short, bool, art::JValue*)+2369) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #19 pc 0000000000234c36  /apex/com.android.art/lib64/libart.so (void art::interpreter::ExecuteSwitchImplCpp<false>(art::interpreter::SwitchImplContext*)+15302) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #20 pc 0000000000210c35  /apex/com.android.art/lib64/libart.so (ExecuteSwitchImplAsm+5) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #21 pc 000000000011c100  /apex/com.android.art/javalib/core-oj.jar (java.lang.Thread.run+0)
+      #22 pc 000000000060520e  /apex/com.android.art/lib64/libart.so (art::interpreter::Execute(art::Thread*, art::CodeItemDataAccessor const&, art::ShadowFrame&, art::JValue, bool, bool) (.__uniq.112435418011751916792819755956732575238)+478) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #23 pc 00000000009d1834  /apex/com.android.art/lib64/libart.so (artQuickToInterpreterBridge+772) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #24 pc 000000000022cd7c  /apex/com.android.art/lib64/libart.so (art_quick_to_interpreter_bridge+140) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #25 pc 00000000002121b4  /apex/com.android.art/lib64/libart.so (art_quick_invoke_stub+756) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #26 pc 00000000004664be  /apex/com.android.art/lib64/libart.so (art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*)+190) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #27 pc 0000000000914f63  /apex/com.android.art/lib64/libart.so (art::Thread::CreateCallback(void*)+1603) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #28 pc 0000000000914918  /apex/com.android.art/lib64/libart.so (art::Thread::CreateCallbackWithUffdGc(void*)+8) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #29 pc 0000000000080daf  /apex/com.android.runtime/lib64/bionic/libc.so (__pthread_start(void*) (.__uniq.67847048707805468364044055584648682506)+63) (BuildId: 3f8afd2a8485f380e843af6d787a9af4)
+      #30 pc 00000000000734fd  /apex/com.android.runtime/lib64/bionic/libc.so (__start_thread+61) (BuildId: 3f8afd2a8485f380e843af6d787a9af4)
+--- --- --- --- --- --- --- --- --- --- --- --- --- --- --- ---
+Executable: /system/bin/app_process64
+Cmdline: dev.bombarda.crashlab
+pid: 5133, tid: 5139, name: ReferenceQueueD  >>> dev.bombarda.crashlab <<<
+uid: 10227
+    rax fffffffffffffe00  rbx 00007c6bb2c1a3f0  rcx 00007c6d5492b478  rdx 0000000000000000
+    r8  0000000000000000  r9  0000000000000000  r10 0000000000000000  r11 0000000000000246
+    r12 0000000000000000  r13 0000000000000001  r14 00007c6b82c07f50  r15 00007c6bb2c1a400
+    rdi 00007c6bb2c1a400  rsi 0000000000000080
+    rbp 00007c6a281da600  rsp 00007c6a281da598  rip 00007c6d5492b478  err 0000000000000000
+
+43 total frames
+backtrace:
+      #00 pc 0000000000096478  /apex/com.android.runtime/lib64/bionic/libc.so (syscall+24) (BuildId: 3f8afd2a8485f380e843af6d787a9af4)
+      #01 pc 000000000047234f  /apex/com.android.art/lib64/libart.so (art::ConditionVariable::WaitHoldingLocks(art::Thread*)+111) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #02 pc 00000000007c4b9c  /apex/com.android.art/lib64/libart.so (art::Monitor::Wait(art::Thread*, art::ObjPtr<art::mirror::Object>, long, int, bool, art::ThreadState)+1644) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #03 pc 000000000022cbeb  /apex/com.android.art/lib64/libart.so (art_quick_generic_jni_trampoline+219) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #04 pc 00000000002121b4  /apex/com.android.art/lib64/libart.so (art_quick_invoke_stub+756) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #05 pc 00000000004664be  /apex/com.android.art/lib64/libart.so (art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*)+190) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #06 pc 000000000060e00c  /apex/com.android.art/lib64/libart.so (bool art::interpreter::DoCall<false>(art::ArtMethod*, art::Thread*, art::ShadowFrame&, art::Instruction const*, unsigned short, bool, art::JValue*)+2396) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #07 pc 0000000000233b49  /apex/com.android.art/lib64/libart.so (void art::interpreter::ExecuteSwitchImplCpp<false>(art::interpreter::SwitchImplContext*)+10969) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #08 pc 0000000000210c35  /apex/com.android.art/lib64/libart.so (ExecuteSwitchImplAsm+5) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #09 pc 0000000000108b44  /apex/com.android.art/javalib/core-oj.jar (java.lang.Object.wait+0)
+      #10 pc 000000000060520e  /apex/com.android.art/lib64/libart.so (art::interpreter::Execute(art::Thread*, art::CodeItemDataAccessor const&, art::ShadowFrame&, art::JValue, bool, bool) (.__uniq.112435418011751916792819755956732575238)+478) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #11 pc 000000000060d276  /apex/com.android.art/lib64/libart.so (art::interpreter::ArtInterpreterToInterpreterBridge(art::Thread*, art::CodeItemDataAccessor const&, art::ShadowFrame*, art::JValue*)+102) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #12 pc 000000000060dff1  /apex/com.android.art/lib64/libart.so (bool art::interpreter::DoCall<false>(art::ArtMethod*, art::Thread*, art::ShadowFrame&, art::Instruction const*, unsigned short, bool, art::JValue*)+2369) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #13 pc 0000000000233b49  /apex/com.android.art/lib64/libart.so (void art::interpreter::ExecuteSwitchImplCpp<false>(art::interpreter::SwitchImplContext*)+10969) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #14 pc 0000000000210c35  /apex/com.android.art/lib64/libart.so (ExecuteSwitchImplAsm+5) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #15 pc 0000000000108b28  /apex/com.android.art/javalib/core-oj.jar (java.lang.Object.wait+0)
+      #16 pc 000000000060520e  /apex/com.android.art/lib64/libart.so (art::interpreter::Execute(art::Thread*, art::CodeItemDataAccessor const&, art::ShadowFrame&, art::JValue, bool, bool) (.__uniq.112435418011751916792819755956732575238)+478) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #17 pc 000000000060d276  /apex/com.android.art/lib64/libart.so (art::interpreter::ArtInterpreterToInterpreterBridge(art::Thread*, art::CodeItemDataAccessor const&, art::ShadowFrame*, art::JValue*)+102) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #18 pc 000000000060dff1  /apex/com.android.art/lib64/libart.so (bool art::interpreter::DoCall<false>(art::ArtMethod*, art::Thread*, art::ShadowFrame&, art::Instruction const*, unsigned short, bool, art::JValue*)+2369) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #19 pc 0000000000233b49  /apex/com.android.art/lib64/libart.so (void art::interpreter::ExecuteSwitchImplCpp<false>(art::interpreter::SwitchImplContext*)+10969) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #20 pc 0000000000210c35  /apex/com.android.art/lib64/libart.so (ExecuteSwitchImplAsm+5) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #21 pc 0000000000030ccc  /apex/com.android.art/javalib/core-libart.jar (java.lang.Daemons$ReferenceQueueDaemon.runInternal+0)
+      #22 pc 000000000060520e  /apex/com.android.art/lib64/libart.so (art::interpreter::Execute(art::Thread*, art::CodeItemDataAccessor const&, art::ShadowFrame&, art::JValue, bool, bool) (.__uniq.112435418011751916792819755956732575238)+478) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #23 pc 000000000060d276  /apex/com.android.art/lib64/libart.so (art::interpreter::ArtInterpreterToInterpreterBridge(art::Thread*, art::CodeItemDataAccessor const&, art::ShadowFrame*, art::JValue*)+102) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #24 pc 000000000060dff1  /apex/com.android.art/lib64/libart.so (bool art::interpreter::DoCall<false>(art::ArtMethod*, art::Thread*, art::ShadowFrame&, art::Instruction const*, unsigned short, bool, art::JValue*)+2369) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #25 pc 0000000000233b49  /apex/com.android.art/lib64/libart.so (void art::interpreter::ExecuteSwitchImplCpp<false>(art::interpreter::SwitchImplContext*)+10969) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #26 pc 0000000000210c35  /apex/com.android.art/lib64/libart.so (ExecuteSwitchImplAsm+5) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #27 pc 000000000002fdf8  /apex/com.android.art/javalib/core-libart.jar (java.lang.Daemons$Daemon.run+0)
+      #28 pc 000000000060520e  /apex/com.android.art/lib64/libart.so (art::interpreter::Execute(art::Thread*, art::CodeItemDataAccessor const&, art::ShadowFrame&, art::JValue, bool, bool) (.__uniq.112435418011751916792819755956732575238)+478) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #29 pc 000000000060d276  /apex/com.android.art/lib64/libart.so (art::interpreter::ArtInterpreterToInterpreterBridge(art::Thread*, art::CodeItemDataAccessor const&, art::ShadowFrame*, art::JValue*)+102) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #30 pc 000000000060dff1  /apex/com.android.art/lib64/libart.so (bool art::interpreter::DoCall<false>(art::ArtMethod*, art::Thread*, art::ShadowFrame&, art::Instruction const*, unsigned short, bool, art::JValue*)+2369) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #31 pc 0000000000234c36  /apex/com.android.art/lib64/libart.so (void art::interpreter::ExecuteSwitchImplCpp<false>(art::interpreter::SwitchImplContext*)+15302) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #32 pc 0000000000210c35  /apex/com.android.art/lib64/libart.so (ExecuteSwitchImplAsm+5) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #33 pc 000000000011c100  /apex/com.android.art/javalib/core-oj.jar (java.lang.Thread.run+0)
+      #34 pc 000000000060520e  /apex/com.android.art/lib64/libart.so (art::interpreter::Execute(art::Thread*, art::CodeItemDataAccessor const&, art::ShadowFrame&, art::JValue, bool, bool) (.__uniq.112435418011751916792819755956732575238)+478) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #35 pc 00000000009d1834  /apex/com.android.art/lib64/libart.so (artQuickToInterpreterBridge+772) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #36 pc 000000000022cd7c  /apex/com.android.art/lib64/libart.so (art_quick_to_interpreter_bridge+140) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #37 pc 00000000002121b4  /apex/com.android.art/lib64/libart.so (art_quick_invoke_stub+756) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #38 pc 00000000004664be  /apex/com.android.art/lib64/libart.so (art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*)+190) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #39 pc 0000000000914f63  /apex/com.android.art/lib64/libart.so (art::Thread::CreateCallback(void*)+1603) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #40 pc 0000000000914918  /apex/com.android.art/lib64/libart.so (art::Thread::CreateCallbackWithUffdGc(void*)+8) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #41 pc 0000000000080daf  /apex/com.android.runtime/lib64/bionic/libc.so (__pthread_start(void*) (.__uniq.67847048707805468364044055584648682506)+63) (BuildId: 3f8afd2a8485f380e843af6d787a9af4)
+      #42 pc 00000000000734fd  /apex/com.android.runtime/lib64/bionic/libc.so (__start_thread+61) (BuildId: 3f8afd2a8485f380e843af6d787a9af4)
+--- --- --- --- --- --- --- --- --- --- --- --- --- --- --- ---
+Executable: /system/bin/app_process64
+Cmdline: dev.bombarda.crashlab
+pid: 5133, tid: 5140, name: FinalizerDaemon  >>> dev.bombarda.crashlab <<<
+uid: 10227
+    rax fffffffffffffe00  rbx 00007c6bb2c19e20  rcx 00007c6d5492b478  rdx 0000000000000000
+    r8  0000000000000000  r9  00007c6d00000000  r10 0000000000000000  r11 0000000000000246
+    r12 0000000000000000  r13 0000000000000001  r14 00007c6b82c23c50  r15 00007c6bb2c19e30
+    rdi 00007c6bb2c19e30  rsi 0000000000000080
+    rbp 00007c6a280ca1d0  rsp 00007c6a280ca168  rip 00007c6d5492b478  err 0000000000000000
+
+49 total frames
+backtrace:
+      #00 pc 0000000000096478  /apex/com.android.runtime/lib64/bionic/libc.so (syscall+24) (BuildId: 3f8afd2a8485f380e843af6d787a9af4)
+      #01 pc 000000000047234f  /apex/com.android.art/lib64/libart.so (art::ConditionVariable::WaitHoldingLocks(art::Thread*)+111) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #02 pc 00000000007c4b9c  /apex/com.android.art/lib64/libart.so (art::Monitor::Wait(art::Thread*, art::ObjPtr<art::mirror::Object>, long, int, bool, art::ThreadState)+1644) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #03 pc 000000000022cbeb  /apex/com.android.art/lib64/libart.so (art_quick_generic_jni_trampoline+219) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #04 pc 00000000002121b4  /apex/com.android.art/lib64/libart.so (art_quick_invoke_stub+756) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #05 pc 00000000004664be  /apex/com.android.art/lib64/libart.so (art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*)+190) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #06 pc 000000000060e00c  /apex/com.android.art/lib64/libart.so (bool art::interpreter::DoCall<false>(art::ArtMethod*, art::Thread*, art::ShadowFrame&, art::Instruction const*, unsigned short, bool, art::JValue*)+2396) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #07 pc 0000000000233b49  /apex/com.android.art/lib64/libart.so (void art::interpreter::ExecuteSwitchImplCpp<false>(art::interpreter::SwitchImplContext*)+10969) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #08 pc 0000000000210c35  /apex/com.android.art/lib64/libart.so (ExecuteSwitchImplAsm+5) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #09 pc 0000000000108b44  /apex/com.android.art/javalib/core-oj.jar (java.lang.Object.wait+0)
+      #10 pc 000000000060520e  /apex/com.android.art/lib64/libart.so (art::interpreter::Execute(art::Thread*, art::CodeItemDataAccessor const&, art::ShadowFrame&, art::JValue, bool, bool) (.__uniq.112435418011751916792819755956732575238)+478) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #11 pc 000000000060d276  /apex/com.android.art/lib64/libart.so (art::interpreter::ArtInterpreterToInterpreterBridge(art::Thread*, art::CodeItemDataAccessor const&, art::ShadowFrame*, art::JValue*)+102) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #12 pc 000000000060dff1  /apex/com.android.art/lib64/libart.so (bool art::interpreter::DoCall<false>(art::ArtMethod*, art::Thread*, art::ShadowFrame&, art::Instruction const*, unsigned short, bool, art::JValue*)+2369) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #13 pc 0000000000233b49  /apex/com.android.art/lib64/libart.so (void art::interpreter::ExecuteSwitchImplCpp<false>(art::interpreter::SwitchImplContext*)+10969) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #14 pc 0000000000210c35  /apex/com.android.art/lib64/libart.so (ExecuteSwitchImplAsm+5) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #15 pc 0000000000132a14  /apex/com.android.art/javalib/core-oj.jar (java.lang.ref.ReferenceQueue.remove+0)
+      #16 pc 000000000060520e  /apex/com.android.art/lib64/libart.so (art::interpreter::Execute(art::Thread*, art::CodeItemDataAccessor const&, art::ShadowFrame&, art::JValue, bool, bool) (.__uniq.112435418011751916792819755956732575238)+478) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #17 pc 000000000060d276  /apex/com.android.art/lib64/libart.so (art::interpreter::ArtInterpreterToInterpreterBridge(art::Thread*, art::CodeItemDataAccessor const&, art::ShadowFrame*, art::JValue*)+102) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #18 pc 000000000060dff1  /apex/com.android.art/lib64/libart.so (bool art::interpreter::DoCall<false>(art::ArtMethod*, art::Thread*, art::ShadowFrame&, art::Instruction const*, unsigned short, bool, art::JValue*)+2369) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #19 pc 0000000000233b49  /apex/com.android.art/lib64/libart.so (void art::interpreter::ExecuteSwitchImplCpp<false>(art::interpreter::SwitchImplContext*)+10969) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #20 pc 0000000000210c35  /apex/com.android.art/lib64/libart.so (ExecuteSwitchImplAsm+5) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #21 pc 00000000001329f4  /apex/com.android.art/javalib/core-oj.jar (java.lang.ref.ReferenceQueue.remove+0)
+      #22 pc 000000000060520e  /apex/com.android.art/lib64/libart.so (art::interpreter::Execute(art::Thread*, art::CodeItemDataAccessor const&, art::ShadowFrame&, art::JValue, bool, bool) (.__uniq.112435418011751916792819755956732575238)+478) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #23 pc 000000000060d276  /apex/com.android.art/lib64/libart.so (art::interpreter::ArtInterpreterToInterpreterBridge(art::Thread*, art::CodeItemDataAccessor const&, art::ShadowFrame*, art::JValue*)+102) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #24 pc 000000000060dff1  /apex/com.android.art/lib64/libart.so (bool art::interpreter::DoCall<false>(art::ArtMethod*, art::Thread*, art::ShadowFrame&, art::Instruction const*, unsigned short, bool, art::JValue*)+2369) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #25 pc 0000000000233b49  /apex/com.android.art/lib64/libart.so (void art::interpreter::ExecuteSwitchImplCpp<false>(art::interpreter::SwitchImplContext*)+10969) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #26 pc 0000000000210c35  /apex/com.android.art/lib64/libart.so (ExecuteSwitchImplAsm+5) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #27 pc 00000000000301cc  /apex/com.android.art/javalib/core-libart.jar (java.lang.Daemons$FinalizerDaemon.runInternal+0)
+      #28 pc 000000000060520e  /apex/com.android.art/lib64/libart.so (art::interpreter::Execute(art::Thread*, art::CodeItemDataAccessor const&, art::ShadowFrame&, art::JValue, bool, bool) (.__uniq.112435418011751916792819755956732575238)+478) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #29 pc 000000000060d276  /apex/com.android.art/lib64/libart.so (art::interpreter::ArtInterpreterToInterpreterBridge(art::Thread*, art::CodeItemDataAccessor const&, art::ShadowFrame*, art::JValue*)+102) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #30 pc 000000000060dff1  /apex/com.android.art/lib64/libart.so (bool art::interpreter::DoCall<false>(art::ArtMethod*, art::Thread*, art::ShadowFrame&, art::Instruction const*, unsigned short, bool, art::JValue*)+2369) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #31 pc 0000000000233b49  /apex/com.android.art/lib64/libart.so (void art::interpreter::ExecuteSwitchImplCpp<false>(art::interpreter::SwitchImplContext*)+10969) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #32 pc 0000000000210c35  /apex/com.android.art/lib64/libart.so (ExecuteSwitchImplAsm+5) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #33 pc 000000000002fdf8  /apex/com.android.art/javalib/core-libart.jar (java.lang.Daemons$Daemon.run+0)
+      #34 pc 000000000060520e  /apex/com.android.art/lib64/libart.so (art::interpreter::Execute(art::Thread*, art::CodeItemDataAccessor const&, art::ShadowFrame&, art::JValue, bool, bool) (.__uniq.112435418011751916792819755956732575238)+478) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #35 pc 000000000060d276  /apex/com.android.art/lib64/libart.so (art::interpreter::ArtInterpreterToInterpreterBridge(art::Thread*, art::CodeItemDataAccessor const&, art::ShadowFrame*, art::JValue*)+102) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #36 pc 000000000060dff1  /apex/com.android.art/lib64/libart.so (bool art::interpreter::DoCall<false>(art::ArtMethod*, art::Thread*, art::ShadowFrame&, art::Instruction const*, unsigned short, bool, art::JValue*)+2369) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #37 pc 0000000000234c36  /apex/com.android.art/lib64/libart.so (void art::interpreter::ExecuteSwitchImplCpp<false>(art::interpreter::SwitchImplContext*)+15302) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #38 pc 0000000000210c35  /apex/com.android.art/lib64/libart.so (ExecuteSwitchImplAsm+5) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #39 pc 000000000011c100  /apex/com.android.art/javalib/core-oj.jar (java.lang.Thread.run+0)
+      #40 pc 000000000060520e  /apex/com.android.art/lib64/libart.so (art::interpreter::Execute(art::Thread*, art::CodeItemDataAccessor const&, art::ShadowFrame&, art::JValue, bool, bool) (.__uniq.112435418011751916792819755956732575238)+478) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #41 pc 00000000009d1834  /apex/com.android.art/lib64/libart.so (artQuickToInterpreterBridge+772) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #42 pc 000000000022cd7c  /apex/com.android.art/lib64/libart.so (art_quick_to_interpreter_bridge+140) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #43 pc 00000000002121b4  /apex/com.android.art/lib64/libart.so (art_quick_invoke_stub+756) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #44 pc 00000000004664be  /apex/com.android.art/lib64/libart.so (art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*)+190) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #45 pc 0000000000914f63  /apex/com.android.art/lib64/libart.so (art::Thread::CreateCallback(void*)+1603) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #46 pc 0000000000914918  /apex/com.android.art/lib64/libart.so (art::Thread::CreateCallbackWithUffdGc(void*)+8) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #47 pc 0000000000080daf  /apex/com.android.runtime/lib64/bionic/libc.so (__pthread_start(void*) (.__uniq.67847048707805468364044055584648682506)+63) (BuildId: 3f8afd2a8485f380e843af6d787a9af4)
+      #48 pc 00000000000734fd  /apex/com.android.runtime/lib64/bionic/libc.so (__start_thread+61) (BuildId: 3f8afd2a8485f380e843af6d787a9af4)
+--- --- --- --- --- --- --- --- --- --- --- --- --- --- --- ---
+Executable: /system/bin/app_process64
+Cmdline: dev.bombarda.crashlab
+pid: 5133, tid: 5141, name: FinalizerWatchd  >>> dev.bombarda.crashlab <<<
+uid: 10227
+    rax fffffffffffffe00  rbx 00007c6bb2c1a540  rcx 00007c6d5492b478  rdx 0000000000000000
+    r8  0000000000000000  r9  0000000000000000  r10 0000000000000000  r11 0000000000000246
+    r12 0000000000000000  r13 0000000000000001  r14 00007c6b82c25820  r15 00007c6bb2c1a550
+    rdi 00007c6bb2c1a550  rsi 0000000000000080
+    rbp 00007c6a27fba240  rsp 00007c6a27fba1d8  rip 00007c6d5492b478  err 0000000000000000
+
+49 total frames
+backtrace:
+      #00 pc 0000000000096478  /apex/com.android.runtime/lib64/bionic/libc.so (syscall+24) (BuildId: 3f8afd2a8485f380e843af6d787a9af4)
+      #01 pc 000000000047234f  /apex/com.android.art/lib64/libart.so (art::ConditionVariable::WaitHoldingLocks(art::Thread*)+111) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #02 pc 00000000007c4b9c  /apex/com.android.art/lib64/libart.so (art::Monitor::Wait(art::Thread*, art::ObjPtr<art::mirror::Object>, long, int, bool, art::ThreadState)+1644) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #03 pc 000000000022cbeb  /apex/com.android.art/lib64/libart.so (art_quick_generic_jni_trampoline+219) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #04 pc 00000000002121b4  /apex/com.android.art/lib64/libart.so (art_quick_invoke_stub+756) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #05 pc 00000000004664be  /apex/com.android.art/lib64/libart.so (art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*)+190) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #06 pc 000000000060e00c  /apex/com.android.art/lib64/libart.so (bool art::interpreter::DoCall<false>(art::ArtMethod*, art::Thread*, art::ShadowFrame&, art::Instruction const*, unsigned short, bool, art::JValue*)+2396) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #07 pc 0000000000233b49  /apex/com.android.art/lib64/libart.so (void art::interpreter::ExecuteSwitchImplCpp<false>(art::interpreter::SwitchImplContext*)+10969) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #08 pc 0000000000210c35  /apex/com.android.art/lib64/libart.so (ExecuteSwitchImplAsm+5) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #09 pc 0000000000108b44  /apex/com.android.art/javalib/core-oj.jar (java.lang.Object.wait+0)
+      #10 pc 000000000060520e  /apex/com.android.art/lib64/libart.so (art::interpreter::Execute(art::Thread*, art::CodeItemDataAccessor const&, art::ShadowFrame&, art::JValue, bool, bool) (.__uniq.112435418011751916792819755956732575238)+478) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #11 pc 000000000060d276  /apex/com.android.art/lib64/libart.so (art::interpreter::ArtInterpreterToInterpreterBridge(art::Thread*, art::CodeItemDataAccessor const&, art::ShadowFrame*, art::JValue*)+102) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #12 pc 000000000060dff1  /apex/com.android.art/lib64/libart.so (bool art::interpreter::DoCall<false>(art::ArtMethod*, art::Thread*, art::ShadowFrame&, art::Instruction const*, unsigned short, bool, art::JValue*)+2369) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #13 pc 0000000000233b49  /apex/com.android.art/lib64/libart.so (void art::interpreter::ExecuteSwitchImplCpp<false>(art::interpreter::SwitchImplContext*)+10969) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #14 pc 0000000000210c35  /apex/com.android.art/lib64/libart.so (ExecuteSwitchImplAsm+5) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #15 pc 0000000000108b28  /apex/com.android.art/javalib/core-oj.jar (java.lang.Object.wait+0)
+      #16 pc 000000000060520e  /apex/com.android.art/lib64/libart.so (art::interpreter::Execute(art::Thread*, art::CodeItemDataAccessor const&, art::ShadowFrame&, art::JValue, bool, bool) (.__uniq.112435418011751916792819755956732575238)+478) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #17 pc 000000000060d276  /apex/com.android.art/lib64/libart.so (art::interpreter::ArtInterpreterToInterpreterBridge(art::Thread*, art::CodeItemDataAccessor const&, art::ShadowFrame*, art::JValue*)+102) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #18 pc 000000000060dff1  /apex/com.android.art/lib64/libart.so (bool art::interpreter::DoCall<false>(art::ArtMethod*, art::Thread*, art::ShadowFrame&, art::Instruction const*, unsigned short, bool, art::JValue*)+2369) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #19 pc 0000000000233b49  /apex/com.android.art/lib64/libart.so (void art::interpreter::ExecuteSwitchImplCpp<false>(art::interpreter::SwitchImplContext*)+10969) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #20 pc 0000000000210c35  /apex/com.android.art/lib64/libart.so (ExecuteSwitchImplAsm+5) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #21 pc 000000000003036c  /apex/com.android.art/javalib/core-libart.jar (java.lang.Daemons$FinalizerWatchdogDaemon.sleepUntilNeeded+0)
+      #22 pc 000000000060520e  /apex/com.android.art/lib64/libart.so (art::interpreter::Execute(art::Thread*, art::CodeItemDataAccessor const&, art::ShadowFrame&, art::JValue, bool, bool) (.__uniq.112435418011751916792819755956732575238)+478) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #23 pc 000000000060d276  /apex/com.android.art/lib64/libart.so (art::interpreter::ArtInterpreterToInterpreterBridge(art::Thread*, art::CodeItemDataAccessor const&, art::ShadowFrame*, art::JValue*)+102) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #24 pc 000000000060dff1  /apex/com.android.art/lib64/libart.so (bool art::interpreter::DoCall<false>(art::ArtMethod*, art::Thread*, art::ShadowFrame&, art::Instruction const*, unsigned short, bool, art::JValue*)+2369) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #25 pc 0000000000233b49  /apex/com.android.art/lib64/libart.so (void art::interpreter::ExecuteSwitchImplCpp<false>(art::interpreter::SwitchImplContext*)+10969) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #26 pc 0000000000210c35  /apex/com.android.art/lib64/libart.so (ExecuteSwitchImplAsm+5) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #27 pc 0000000000030a64  /apex/com.android.art/javalib/core-libart.jar (java.lang.Daemons$FinalizerWatchdogDaemon.runInternal+0)
+      #28 pc 000000000060520e  /apex/com.android.art/lib64/libart.so (art::interpreter::Execute(art::Thread*, art::CodeItemDataAccessor const&, art::ShadowFrame&, art::JValue, bool, bool) (.__uniq.112435418011751916792819755956732575238)+478) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #29 pc 000000000060d276  /apex/com.android.art/lib64/libart.so (art::interpreter::ArtInterpreterToInterpreterBridge(art::Thread*, art::CodeItemDataAccessor const&, art::ShadowFrame*, art::JValue*)+102) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #30 pc 000000000060dff1  /apex/com.android.art/lib64/libart.so (bool art::interpreter::DoCall<false>(art::ArtMethod*, art::Thread*, art::ShadowFrame&, art::Instruction const*, unsigned short, bool, art::JValue*)+2369) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #31 pc 0000000000233b49  /apex/com.android.art/lib64/libart.so (void art::interpreter::ExecuteSwitchImplCpp<false>(art::interpreter::SwitchImplContext*)+10969) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #32 pc 0000000000210c35  /apex/com.android.art/lib64/libart.so (ExecuteSwitchImplAsm+5) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #33 pc 000000000002fdf8  /apex/com.android.art/javalib/core-libart.jar (java.lang.Daemons$Daemon.run+0)
+      #34 pc 000000000060520e  /apex/com.android.art/lib64/libart.so (art::interpreter::Execute(art::Thread*, art::CodeItemDataAccessor const&, art::ShadowFrame&, art::JValue, bool, bool) (.__uniq.112435418011751916792819755956732575238)+478) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+      #35 pc 000000000060d276  /apex/com.android.art/lib64/libart.so (art::interpreter::ArtInterpreterToInterpreterBridge(art::Thread*, art::CodeItemDataAccessor const&, art::ShadowFrame*, art::JValu[[TRUNCATED]]
+

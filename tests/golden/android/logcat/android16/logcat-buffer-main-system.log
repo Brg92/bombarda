@@ -1,0 +1,307 @@
+--------- beginning of main
+--------- beginning of system
+12-08 18:59:45.976  4950  4950 I Zygote  : Process 4950 created for dev.bombarda.crashlab
+12-08 18:59:45.976  4950  4950 I mbarda.crashlab: Late-enabling -Xcheck:jni
+12-08 18:59:45.997  4950  4950 I mbarda.crashlab: Using CollectorTypeCMC GC.
+12-08 18:59:45.999  4950  4950 W mbarda.crashlab: Unexpected CPU variant for x86: x86_64.
+12-08 18:59:45.999  4950  4950 W mbarda.crashlab: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, alderlake, default
+12-08 18:59:46.018  4950  4950 D nativeloader: Load libframework-connectivity-tiramisu-jni.so using APEX ns com_android_tethering for caller /apex/com.android.tethering/javalib/framework-connectivity-t.jar: ok
+12-08 18:59:46.092  4950  4950 D nativeloader: Configuring clns-9 for other apk /data/app/~~wCT49UZwlSMgSFfW0vTatQ==/dev.bombarda.crashlab-jCBVLkOXxRzQT7LNtQv00w==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~wCT49UZwlSMgSFfW0vTatQ==/dev.bombarda.crashlab-jCBVLkOXxRzQT7LNtQv00w==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/dev.bombarda.crashlab
+12-08 18:59:46.105  4950  4950 V GraphicsEnvironment: Currently set values for:
+12-08 18:59:46.105  4950  4950 V GraphicsEnvironment:   angle_gl_driver_selection_pkgs=[]
+12-08 18:59:46.105  4950  4950 V GraphicsEnvironment:   angle_gl_driver_selection_values=[]
+12-08 18:59:46.105  4950  4950 V GraphicsEnvironment: dev.bombarda.crashlab is not listed in per-application setting
+12-08 18:59:46.105  4950  4950 V GraphicsEnvironment: ANGLE allowlist from config: com.dreamgames.royalmatch com.dts.freefiremax com.dxx.firenow com.gramgames.mergedragons com.ludo.king com.mojang.minecraftpe com.my.defense com.nintendo.zaka com.os.airforce com.playrix.fishdomdd.gplay io.teslatech.callbreak jp.konami.prospia net.peakgames.toonblast
+12-08 18:59:46.105  4950  4950 V GraphicsEnvironment: No special selections for ANGLE, returning default driver choice
+12-08 18:59:46.105  4950  4950 V GraphicsEnvironment: Neither updatable production driver nor prerelease driver is supported.
+12-08 18:59:46.114  4950  4966 I DisplayManager: Choreographer implicitly registered for the refresh rate.
+12-08 18:59:46.122  4950  4950 E ashmem  : Pinning is deprecated since Android Q. Please use trim or other methods.
+12-08 18:59:46.124  4950  4950 I CrashLab: trigger mode=java seq=1 pid=4950
+12-08 18:59:46.140  4950  4950 D CompatChangeReporter: Compat change id reported: 377864165; UID 10227; state: ENABLED
+12-08 18:59:46.141  4950  4950 D DesktopExperienceFlags: Toggle override initialized to: false
+12-08 18:59:46.141  4950  4950 D DesktopModeFlags: Toggle override initialized to: OVERRIDE_UNSET
+12-08 18:59:46.161  4950  4966 I GFXSTREAM: [eglDisplay.cpp(297)] Opening libGLESv1_CM_emulation.so
+12-08 18:59:46.161  4950  4966 I GFXSTREAM: [eglDisplay.cpp(297)] Opening libGLESv2_emulation.so
+12-08 18:59:46.220  4950  4966 W HWUI    : Failed to choose config with EGL_SWAP_BEHAVIOR_PRESERVED, retrying without...
+12-08 18:59:46.220  4950  4966 W HWUI    : Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-08 18:59:46.366  4950  4950 W HWUI    : Unknown dataspace 0
+12-08 18:59:46.433  4950  4950 D AndroidRuntime: Shutting down VM
+12-08 18:59:46.480  4950  4950 I Process : Sending signal. PID: 4950 SIG: 9
+12-08 18:59:52.408  5133  5133 I Zygote  : Process 5133 created for dev.bombarda.crashlab
+12-08 18:59:52.408  5133  5133 I mbarda.crashlab: Late-enabling -Xcheck:jni
+12-08 18:59:52.452  5133  5133 I mbarda.crashlab: Using CollectorTypeCMC GC.
+12-08 18:59:52.453  5133  5133 W mbarda.crashlab: Unexpected CPU variant for x86: x86_64.
+12-08 18:59:52.453  5133  5133 W mbarda.crashlab: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, alderlake, default
+12-08 18:59:52.543  5133  5133 D nativeloader: Load libframework-connectivity-tiramisu-jni.so using APEX ns com_android_tethering for caller /apex/com.android.tethering/javalib/framework-connectivity-t.jar: ok
+12-08 18:59:52.744  5133  5133 D nativeloader: Configuring clns-9 for other apk /data/app/~~wCT49UZwlSMgSFfW0vTatQ==/dev.bombarda.crashlab-jCBVLkOXxRzQT7LNtQv00w==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~wCT49UZwlSMgSFfW0vTatQ==/dev.bombarda.crashlab-jCBVLkOXxRzQT7LNtQv00w==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/dev.bombarda.crashlab
+12-08 18:59:52.796  5133  5133 V GraphicsEnvironment: Currently set values for:
+12-08 18:59:52.796  5133  5133 V GraphicsEnvironment:   angle_gl_driver_selection_pkgs=[]
+12-08 18:59:52.796  5133  5133 V GraphicsEnvironment:   angle_gl_driver_selection_values=[]
+12-08 18:59:52.796  5133  5133 V GraphicsEnvironment: dev.bombarda.crashlab is not listed in per-application setting
+12-08 18:59:52.796  5133  5133 V GraphicsEnvironment: ANGLE allowlist from config: com.dreamgames.royalmatch com.dts.freefiremax com.dxx.firenow com.gramgames.mergedragons com.ludo.king com.mojang.minecraftpe com.my.defense com.nintendo.zaka com.os.airforce com.playrix.fishdomdd.gplay io.teslatech.callbreak jp.konami.prospia net.peakgames.toonblast
+12-08 18:59:52.796  5133  5133 V GraphicsEnvironment: No special selections for ANGLE, returning default driver choice
+12-08 18:59:52.796  5133  5133 V GraphicsEnvironment: Neither updatable production driver nor prerelease driver is supported.
+12-08 18:59:52.832  5133  5156 I DisplayManager: Choreographer implicitly registered for the refresh rate.
+12-08 18:59:52.837  5133  5133 E ashmem  : Pinning is deprecated since Android Q. Please use trim or other methods.
+12-08 18:59:52.840  5133  5133 I CrashLab: trigger mode=native seq=1 pid=5133
+12-08 18:59:52.859  5133  5133 D CompatChangeReporter: Compat change id reported: 377864165; UID 10227; state: ENABLED
+12-08 18:59:52.859  5133  5133 D DesktopExperienceFlags: Toggle override initialized to: false
+12-08 18:59:52.859  5133  5133 D DesktopModeFlags: Toggle override initialized to: OVERRIDE_UNSET
+12-08 18:59:52.996  5133  5156 I GFXSTREAM: [eglDisplay.cpp(297)] Opening libGLESv1_CM_emulation.so
+12-08 18:59:52.997  5133  5156 I GFXSTREAM: [eglDisplay.cpp(297)] Opening libGLESv2_emulation.so
+12-08 18:59:53.016  5133  5156 W HWUI    : Failed to choose config with EGL_SWAP_BEHAVIOR_PRESERVED, retrying without...
+12-08 18:59:53.017  5133  5156 W HWUI    : Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-08 18:59:53.144  5133  5133 W HWUI    : Unknown dataspace 0
+12-08 18:59:53.255   320   320 I tombstoned: received crash request for pid 5133
+12-08 18:59:53.256  5164  5164 I crash_dump64: performing dump of process 5133 (target tid = 5133)
+12-08 18:59:58.722  5506  5506 I Zygote  : Process 5506 created for dev.bombarda.crashlab
+12-08 18:59:58.724  5506  5506 I mbarda.crashlab: Late-enabling -Xcheck:jni
+12-08 18:59:58.748  5506  5506 I mbarda.crashlab: Using CollectorTypeCMC GC.
+12-08 18:59:58.749  5506  5506 W mbarda.crashlab: Unexpected CPU variant for x86: x86_64.
+12-08 18:59:58.749  5506  5506 W mbarda.crashlab: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, alderlake, default
+12-08 18:59:58.768  5506  5506 D nativeloader: Load libframework-connectivity-tiramisu-jni.so using APEX ns com_android_tethering for caller /apex/com.android.tethering/javalib/framework-connectivity-t.jar: ok
+12-08 18:59:58.847  5506  5506 D nativeloader: Configuring clns-9 for other apk /data/app/~~wCT49UZwlSMgSFfW0vTatQ==/dev.bombarda.crashlab-jCBVLkOXxRzQT7LNtQv00w==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~wCT49UZwlSMgSFfW0vTatQ==/dev.bombarda.crashlab-jCBVLkOXxRzQT7LNtQv00w==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/dev.bombarda.crashlab
+12-08 18:59:58.855  5506  5506 V GraphicsEnvironment: Currently set values for:
+12-08 18:59:58.856  5506  5506 V GraphicsEnvironment:   angle_gl_driver_selection_pkgs=[]
+12-08 18:59:58.859  5506  5506 V GraphicsEnvironment:   angle_gl_driver_selection_values=[]
+12-08 18:59:58.859  5506  5506 V GraphicsEnvironment: dev.bombarda.crashlab is not listed in per-application setting
+12-08 18:59:58.859  5506  5506 V GraphicsEnvironment: ANGLE allowlist from config: com.dreamgames.royalmatch com.dts.freefiremax com.dxx.firenow com.gramgames.mergedragons com.ludo.king com.mojang.minecraftpe com.my.defense com.nintendo.zaka com.os.airforce com.playrix.fishdomdd.gplay io.teslatech.callbreak jp.konami.prospia net.peakgames.toonblast
+12-08 18:59:58.859  5506  5506 V GraphicsEnvironment: No special selections for ANGLE, returning default driver choice
+12-08 18:59:58.859  5506  5506 V GraphicsEnvironment: Neither updatable production driver nor prerelease driver is supported.
+12-08 18:59:58.873  5506  5528 I DisplayManager: Choreographer implicitly registered for the refresh rate.
+12-08 18:59:58.886  5506  5506 E ashmem  : Pinning is deprecated since Android Q. Please use trim or other methods.
+12-08 18:59:58.901  5506  5506 D CompatChangeReporter: Compat change id reported: 377864165; UID 10227; state: ENABLED
+12-08 18:59:58.901  5506  5506 D DesktopExperienceFlags: Toggle override initialized to: false
+12-08 18:59:58.902  5506  5506 D DesktopModeFlags: Toggle override initialized to: OVERRIDE_UNSET
+12-08 18:59:59.025  5506  5528 I GFXSTREAM: [eglDisplay.cpp(297)] Opening libGLESv1_CM_emulation.so
+12-08 18:59:59.025  5506  5528 I GFXSTREAM: [eglDisplay.cpp(297)] Opening libGLESv2_emulation.so
+12-08 18:59:59.075  5506  5528 W HWUI    : Failed to choose config with EGL_SWAP_BEHAVIOR_PRESERVED, retrying without...
+12-08 18:59:59.077  5506  5528 W HWUI    : Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-08 18:59:59.172  5506  5506 W HWUI    : Unknown dataspace 0
+12-08 18:59:59.323  5506  5506 D WindowOnBackDispatcher: setTopOnBackInvokedCallback (unwrapped): android.app.Activity$$ExternalSyntheticLambda0@1ddc1a2
+12-08 18:59:59.325  5506  5506 D VRI[MainActivity]: WindowInsets changed: 1080x2400 statusBars:[0,63,0,0] navigationBars:[0,0,0,63] mandatorySystemGestures:[0,63,0,84] 
+12-08 18:59:59.326  5506  5506 I HWUI    : Using FreeType backend (prop=Auto)
+12-08 18:59:59.521  5506  5506 D InsetsController: hide(ime())
+12-08 18:59:59.521  5506  5506 I ImeTracker: dev.bombarda.crashlab:c848ab89: onCancelled at PHASE_CLIENT_ALREADY_HIDDEN
+12-08 18:59:59.819  5506  5514 I mbarda.crashlab: Compiler allocated 5087KB to compile void android.view.ViewRootImpl.performTraversals()
+12-08 19:00:01.706  5506  5506 I CrashLab: trigger mode=anr pid=5506
+12-08 19:00:11.721   320   320 I tombstoned: registered intercept for pid 5506 and type kDebuggerdJavaBacktrace
+12-08 19:00:11.721  5506  5511 I mbarda.crashlab: Thread[2,tid=5511,WaitingInMainSignalCatcherLoop,Thread*=0x7c6b82c02be0,peer=0x20b0020,"Signal Catcher"]: reacting to signal 3
+12-08 19:00:11.721  5506  5511 I mbarda.crashlab: 
+12-08 19:00:11.819   320   320 I tombstoned: received crash request for pid 5506
+12-08 19:00:11.819   320   320 I tombstoned: found intercept fd 512 for pid 5506 and type kDebuggerdJavaBacktrace
+12-08 19:00:11.819  5506  5511 I mbarda.crashlab: Wrote stack traces to tombstoned
+12-08 19:00:11.969   766  5725 E ActivityManager: ANR in dev.bombarda.crashlab
+12-08 19:00:11.969   766  5725 E ActivityManager: PID: 5506
+12-08 19:00:11.969   766  5725 E ActivityManager: Reason: Broadcast of Intent { flg=0x10400010 cmp=dev.bombarda.crashlab/.HangReceiver }
+12-08 19:00:11.969   766  5725 E ActivityManager: ErrorId: 7c85d85c-1410-4677-bd60-8c62bb6bd0d0
+12-08 19:00:11.969   766  5725 E ActivityManager: Frozen: false
+12-08 19:00:11.969   766  5725 E ActivityManager: Load: 9.95 / 3.57 / 1.27
+12-08 19:00:11.969   766  5725 E ActivityManager: ----- Output from /proc/pressure/memory -----
+12-08 19:00:11.969   766  5725 E ActivityManager: some avg10=2.57 avg60=2.58 avg300=0.84 total=3092952
+12-08 19:00:11.969   766  5725 E ActivityManager: full avg10=1.46 avg60=1.43 avg300=0.46 total=1834399
+12-08 19:00:11.969   766  5725 E ActivityManager: ----- End output from /proc/pressure/memory -----
+12-08 19:00:11.969   766  5725 E ActivityManager: ----- Output from /proc/pressure/cpu -----
+12-08 19:00:11.969   766  5725 E ActivityManager: some avg10=17.54 avg60=22.37 avg300=7.39 total=25056793
+12-08 19:00:11.969   766  5725 E ActivityManager: full avg10=0.00 avg60=0.00 avg300=0.00 total=0
+12-08 19:00:11.969   766  5725 E ActivityManager: ----- End output from /proc/pressure/cpu -----
+12-08 19:00:11.969   766  5725 E ActivityManager: ----- Output from /proc/pressure/io -----
+12-08 19:00:11.969   766  5725 E ActivityManager: some avg10=6.09 avg60=7.25 avg300=2.43 total=8514559
+12-08 19:00:11.969   766  5725 E ActivityManager: full avg10=2.65 avg60=2.39 avg300=0.80 total=3041582
+12-08 19:00:11.969   766  5725 E ActivityManager: ----- End output from /proc/pressure/io -----
+12-08 19:00:11.969   766  5725 E ActivityManager: 
+12-08 19:00:11.969   766  5725 E ActivityManager: CPU usage from 39839ms to 0ms ago (2026-12-08 18:59:31.876 to 2026-12-08 19:00:11.715):
+12-08 19:00:11.969   766  5725 E ActivityManager:   33% 1745/com.google.android.gms: 24% user + 8.9% kernel / faults: 325266 minor 15432 major
+12-08 19:00:11.969   766  5725 E ActivityManager:   25% 766/system_server: 17% user + 7.1% kernel / faults: 115042 minor 8506 major
+12-08 19:00:11.969   766  5725 E ActivityManager:   17% 1567/com.google.android.gms.persistent: 13% user + 4.4% kernel / faults: 164424 minor 6941 major
+12-08 19:00:11.969   766  5725 E ActivityManager:   10% 80/kswapd0: 0% user + 10% kernel
+12-08 19:00:11.969   766  5725 E ActivityManager:   10% 1553/com.google.android.apps.nexuslauncher: 1.6% user + 8.6% kernel / faults: 14350 minor 6033 major
+12-08 19:00:11.969   766  5725 E ActivityManager:   8.1% 1878/com.google.android.inputmethod.latin: 6.6% user + 1.5% kernel / faults: 28213 minor 8022 major
+12-08 19:00:11.969   766  5725 E ActivityManager:   6.6% 2465/com.google.android.as.oss: 4.3% user + 2.2% kernel / faults: 55866 minor 554 major
+12-08 19:00:11.969   766  5725 E ActivityManager:   6.3% 622/surfaceflinger: 0.7% user + 5.6% kernel / faults: 515 minor 1025 major
+12-08 19:00:11.969   766  5725 E ActivityManager:   6.2% 17/ksoftirqd/0: 0% user + 6.2% kernel
+12-08 19:00:11.969   766  5725 E ActivityManager:   6% 2022/com.google.android.as: 4.5% user + 1.5% kernel / faults: 10875 minor 5441 major
+12-08 19:00:11.969   766  5725 E ActivityManager: 61% TOTAL: 36% user + 19% kernel + 3.6% iowait + 0.6% irq + 1.3% softirq
+12-08 19:00:11.969   766  5725 E ActivityManager: CPU usage from 15ms to 245ms later (2026-12-08 19:00:11.730 to 2026-12-08 19:00:11.960):
+12-08 19:00:11.969   766  5725 E ActivityManager:   154% 5705/dex2oat64: 130% user + 24% kernel / faults: 4507 minor
+12-08 19:00:11.969   766  5725 E ActivityManager:     57% 5705/dex2oat: 38% user + 19% kernel
+12-08 19:00:11.969   766  5725 E ActivityManager:    +0% 5727/Mini-debug-info: 0% user + 0% kernel
+12-08 19:00:11.969   766  5725 E ActivityManager:   17% 80/kswapd0: 0% user + 17% kernel
+12-08 19:00:11.969   766  5725 E ActivityManager:   19% 5506/dev.bombarda.crashlab: 14% user + 4.8% kernel / faults: 1054 minor 482 major
+12-08 19:00:11.969   766  5725 E ActivityManager:     14% 5511/Signal Catcher: 14% user + 0% kernel
+12-08 19:00:11.969   766  5725 E ActivityManager:   13% 12/kworker/u24:0-ext4-rsv-conversion: 0% user + 13% kernel
+12-08 19:00:11.969   766  5725 E ActivityManager:   13% 766/system_server: 4.4% user + 8.8% kernel / faults: 641 minor 26 major
+12-08 19:00:11.969   766  5725 E ActivityManager:     8.8% 5726/AnrAuxiliaryTas: 4.4% user + 4.4% kernel
+12-08 19:00:11.969   766  5725 E ActivityManager:   14% 4319/com.google.android.apps.messaging: 9.5% user + 4.7% kernel / faults: 401 minor
+12-08 19:00:11.969   766  5725 E ActivityManager:     4.7% 4427/Blocking Thread: 4.7% user + 0% kernel
+12-08 19:00:11.969   766  5725 E ActivityManager:     4.7% 4476/Blocking Thread: 4.7% user + 0% kernel
+12-08 19:00:11.969   766  5725 E ActivityManager:     4.7% 4544/Blocking Thread: 4.7% user + 0% kernel
+12-08 19:00:11.969   766  5725 E ActivityManager:     4.7% 5526/gstatic.com/...: 4.7% user + 0% kernel
+12-08 19:00:11.969   766  5725 E ActivityManager:   9.6% 4795/kworker/5:5H-kverityd: 0% user + 9.6% kernel
+12-08 19:00:11.969   766  5725 E ActivityManager:   4.4% 571/android.hardware.sensors-service.multihal: 0% user + 4.4% kernel
+12-08 19:00:11.969   766  5725 E ActivityManager:     4.4% 580/android.hardwar: 0% user + 4.4% kernel
+12-08 19:00:11.969   766  5725 E ActivityManager: 49% TOTAL: 28% user + 15% kernel + 5% iowait + 0.7% irq
+12-08 19:00:17.069   766   882 I WindowManager: ANR in Window{6d65933 u0 dev.bombarda.crashlab/dev.bombarda.crashlab.MainActivity}. Reason:Input dispatching timed out (6d65933 dev.bombarda.crashlab/dev.bombarda.crashlab.MainActivity is not responding. Waited 5001ms for FocusEvent(hasFocus=false)).
+12-08 19:00:17.075   320   320 I tombstoned: registered intercept for pid 5506 and type kDebuggerdJavaBacktrace
+12-08 19:00:17.075  5506  5511 I mbarda.crashlab: Thread[2,tid=5511,WaitingInMainSignalCatcherLoop,Thread*=0x7c6b82c02be0,peer=0x20b0020,"Signal Catcher"]: reacting to signal 3
+12-08 19:00:17.075  5506  5511 I mbarda.crashlab: 
+12-08 19:00:17.154   320   320 I tombstoned: received crash request for pid 5506
+12-08 19:00:17.154   320   320 I tombstoned: found intercept fd 512 for pid 5506 and type kDebuggerdJavaBacktrace
+12-08 19:00:17.154  5506  5511 I mbarda.crashlab: Wrote stack traces to tombstoned
+12-08 19:00:21.708  5506  5506 D ActivityThread: Package [com.google.android.gms] reported as REPLACED, but missing application info. Assuming REMOVED.
+12-08 19:00:21.708  5506  5506 D ActivityThread: Package [com.google.android.gms] reported as REPLACED, but missing application info. Assuming REMOVED.
+12-08 19:00:21.758  5506  5506 D InsetsController: hide(ime())
+12-08 19:00:21.758  5506  5506 I ImeTracker: dev.bombarda.crashlab:d41321a5: onCancelled at PHASE_CLIENT_ALREADY_HIDDEN
+12-08 19:00:25.165  6381  6381 I Zygote  : Process 6381 created for dev.bombarda.crashlab
+12-08 19:00:25.166  6381  6381 I mbarda.crashlab: Late-enabling -Xcheck:jni
+12-08 19:00:25.182  6381  6381 I mbarda.crashlab: Using CollectorTypeCMC GC.
+12-08 19:00:25.183  6381  6381 W mbarda.crashlab: Unexpected CPU variant for x86: x86_64.
+12-08 19:00:25.183  6381  6381 W mbarda.crashlab: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, alderlake, default
+12-08 19:00:25.203  6381  6381 D nativeloader: Load libframework-connectivity-tiramisu-jni.so using APEX ns com_android_tethering for caller /apex/com.android.tethering/javalib/framework-connectivity-t.jar: ok
+12-08 19:00:25.287  6381  6381 D nativeloader: Configuring clns-9 for other apk /data/app/~~wCT49UZwlSMgSFfW0vTatQ==/dev.bombarda.crashlab-jCBVLkOXxRzQT7LNtQv00w==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~wCT49UZwlSMgSFfW0vTatQ==/dev.bombarda.crashlab-jCBVLkOXxRzQT7LNtQv00w==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/dev.bombarda.crashlab
+12-08 19:00:25.503  6381  6381 V GraphicsEnvironment: Currently set values for:
+12-08 19:00:25.503  6381  6381 V GraphicsEnvironment:   angle_gl_driver_selection_pkgs=[]
+12-08 19:00:25.503  6381  6381 V GraphicsEnvironment:   angle_gl_driver_selection_values=[]
+12-08 19:00:25.503  6381  6381 V GraphicsEnvironment: dev.bombarda.crashlab is not listed in per-application setting
+12-08 19:00:25.503  6381  6381 V GraphicsEnvironment: ANGLE allowlist from config: com.dreamgames.royalmatch com.dts.freefiremax com.dxx.firenow com.gramgames.mergedragons com.ludo.king com.mojang.minecraftpe com.my.defense com.nintendo.zaka com.os.airforce com.playrix.fishdomdd.gplay io.teslatech.callbreak jp.konami.prospia net.peakgames.toonblast
+12-08 19:00:25.503  6381  6381 V GraphicsEnvironment: No special selections for ANGLE, returning default driver choice
+12-08 19:00:25.503  6381  6381 V GraphicsEnvironment: Neither updatable production driver nor prerelease driver is supported.
+12-08 19:00:25.568  6381  6398 I DisplayManager: Choreographer implicitly registered for the refresh rate.
+12-08 19:00:25.574  6381  6381 E ashmem  : Pinning is deprecated since Android Q. Please use trim or other methods.
+12-08 19:00:25.582  6381  6381 D CompatChangeReporter: Compat change id reported: 377864165; UID 10227; state: ENABLED
+12-08 19:00:25.582  6381  6381 D DesktopExperienceFlags: Toggle override initialized to: false
+12-08 19:00:25.582  6381  6381 D DesktopModeFlags: Toggle override initialized to: OVERRIDE_UNSET
+12-08 19:00:25.636  6381  6398 I GFXSTREAM: [eglDisplay.cpp(297)] Opening libGLESv1_CM_emulation.so
+12-08 19:00:25.637  6381  6398 I GFXSTREAM: [eglDisplay.cpp(297)] Opening libGLESv2_emulation.so
+12-08 19:00:25.653  6381  6398 W HWUI    : Failed to choose config with EGL_SWAP_BEHAVIOR_PRESERVED, retrying without...
+12-08 19:00:25.659  6381  6398 W HWUI    : Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-08 19:00:25.662  6381  6381 W HWUI    : Unknown dataspace 0
+12-08 19:00:25.731  6381  6381 D WindowOnBackDispatcher: setTopOnBackInvokedCallback (unwrapped): android.app.Activity$$ExternalSyntheticLambda0@1ddc1a2
+12-08 19:00:25.732  6381  6381 D VRI[MainActivity]: WindowInsets changed: 1080x2400 statusBars:[0,63,0,0] navigationBars:[0,0,0,63] mandatorySystemGestures:[0,63,0,84] 
+12-08 19:00:25.733  6381  6381 I HWUI    : Using FreeType backend (prop=Auto)
+12-08 19:00:25.856  6381  6381 D InsetsController: hide(ime())
+12-08 19:00:25.856  6381  6381 I ImeTracker: dev.bombarda.crashlab:44826986: onCancelled at PHASE_CLIENT_ALREADY_HIDDEN
+12-08 19:00:25.878  6381  6386 I mbarda.crashlab: Compiler allocated 5087KB to compile void android.view.ViewRootImpl.performTraversals()
+12-08 19:00:28.173  6381  6381 I CrashLab: trigger mode=anr pid=6381
+12-08 19:00:38.183   320   320 I tombstoned: registered intercept for pid 6381 and type kDebuggerdJavaBacktrace
+12-08 19:00:38.183  6381  6383 I mbarda.crashlab: Thread[2,tid=6383,WaitingInMainSignalCatcherLoop,Thread*=0x7c6b82c02be0,peer=0x20b0020,"Signal Catcher"]: reacting to signal 3
+12-08 19:00:38.183  6381  6383 I mbarda.crashlab: 
+12-08 19:00:38.261   320   320 I tombstoned: received crash request for pid 6381
+12-08 19:00:38.261   320   320 I tombstoned: found intercept fd 512 for pid 6381 and type kDebuggerdJavaBacktrace
+12-08 19:00:38.261  6381  6383 I mbarda.crashlab: Wrote stack traces to tombstoned
+12-08 19:00:38.415   766  6648 E ActivityManager: ANR in dev.bombarda.crashlab
+12-08 19:00:38.415   766  6648 E ActivityManager: PID: 6381
+12-08 19:00:38.415   766  6648 E ActivityManager: Reason: Broadcast of Intent { flg=0x10400010 cmp=dev.bombarda.crashlab/.HangReceiver }
+12-08 19:00:38.415   766  6648 E ActivityManager: ErrorId: 4168efdc-d5a4-41a8-8d0b-cb4264db1a36
+12-08 19:00:38.415   766  6648 E ActivityManager: Frozen: false
+12-08 19:00:38.415   766  6648 E ActivityManager: Load: 7.76 / 3.58 / 1.34
+12-08 19:00:38.415   766  6648 E ActivityManager: ----- Output from /proc/pressure/memory -----
+12-08 19:00:38.415   766  6648 E ActivityManager: some avg10=0.41 avg60=1.82 avg300=0.81 total=3306654
+12-08 19:00:38.415   766  6648 E ActivityManager: full avg10=0.21 avg60=0.98 avg300=0.43 total=1979979
+12-08 19:00:38.415   766  6648 E ActivityManager: ----- End output from /proc/pressure/memory -----
+12-08 19:00:38.415   766  6648 E ActivityManager: ----- Output from /proc/pressure/cpu -----
+12-08 19:00:38.415   766  6648 E ActivityManager: some avg10=5.31 avg60=16.93 avg300=7.38 total=27272919
+12-08 19:00:38.415   766  6648 E ActivityManager: full avg10=0.00 avg60=0.00 avg300=0.00 total=0
+12-08 19:00:38.415   766  6648 E ActivityManager: ----- End output from /proc/pressure/cpu -----
+12-08 19:00:38.415   766  6648 E ActivityManager: ----- Output from /proc/pressure/io -----
+12-08 19:00:38.415   766  6648 E ActivityManager: some avg10=2.34 avg60=5.82 avg300=2.50 total=9557131
+12-08 19:00:38.415   766  6648 E ActivityManager: full avg10=1.04 avg60=2.07 avg300=0.86 total=3607887
+12-08 19:00:38.415   766  6648 E ActivityManager: ----- End output from /proc/pressure/io -----
+12-08 19:00:38.415   766  6648 E ActivityManager: 
+12-08 19:00:38.415   766  6648 E ActivityManager: CPU usage from 21099ms to 0ms ago (2026-12-08 19:00:17.075 to 2026-12-08 19:00:38.173):
+12-08 19:00:38.415   766  6648 E ActivityManager:   32% 5832/com.google.android.gms: 26% user + 6.3% kernel / faults: 143390 minor 1011 major
+12-08 19:00:38.415   766  6648 E ActivityManager:   11% 766/system_server: 7% user + 4.3% kernel / faults: 34904 minor 934 major
+12-08 19:00:38.415   766  6648 E ActivityManager:   6.5% 1553/com.google.android.apps.nexuslauncher: 1.3% user + 5.2% kernel / faults: 10543 minor 3505 major
+12-08 19:00:38.415   766  6648 E ActivityManager:   3.9% 622/surfaceflinger: 1% user + 2.8% kernel / faults: 121 minor 145 major
+12-08 19:00:38.415   766  6648 E ActivityManager:   3% 1234/com.android.systemui: 0.4% user + 2.5% kernel / faults: 1309 minor 1962 major
+12-08 19:00:38.415   766  6648 E ActivityManager:   2.5% 80/kswapd0: 0% user + 2.5% kernel
+12-08 19:00:38.415   766  6648 E ActivityManager:   2.5% 575/android.hardware.graphics.composer3-service.ranchu: 0.3% user + 2.2% kernel / faults: 47 major
+12-08 19:00:38.415   766  6648 E ActivityManager:   2.4% 1989/com.google.android.providers.media.module: 1.9% user + 0.4% kernel / faults: 9300 minor 1246 major
+12-08 19:00:38.415   766  6648 E ActivityManager:   1.9% 6037/com.android.vending: 1.4% user + 0.5% kernel / faults: 8672 minor 6075 major
+12-08 19:00:38.415   766  6648 E ActivityManager:   1.6% 6151/com.google.android.inputmethod.latin: 1.3% user + 0.2% kernel / faults: 7525 minor 61 major
+12-08 19:00:38.415   766  6648 E ActivityManager: 20% TOTAL: 10% user + 6.8% kernel + 1.7% iowait + 0.2% irq + 0.2% softirq
+12-08 19:00:38.415   766  6648 E ActivityManager: CPU usage from 4ms to 232ms later (2026-12-08 19:00:38.178 to 2026-12-08 19:00:38.406):
+12-08 19:00:38.415   766  6648 E ActivityManager:   104% 766/system_server: 76% user + 27% kernel / faults: 2860 minor 139 major
+12-08 19:00:38.415   766  6648 E ActivityManager:     31% 776/HeapTaskDaemon: 27% user + 4.5% kernel
+12-08 19:00:38.415   766  6648 E ActivityManager:     4.5% 780/binder:766_1: 4.5% user + 0% kernel
+12-08 19:00:38.415   766  6648 E ActivityManager:     4.5% 781/binder:766_2: 4.5% user + 0% kernel
+12-08 19:00:38.415   766  6648 E ActivityManager:     4.5% 795/ActivityManager: 0% user + 4.5% kernel
+12-08 19:00:38.415   766  6648 E ActivityManager:     4.5% 846/binder:766_5: 4.5% user + 0% kernel
+12-08 19:00:38.415   766  6648 E ActivityManager:     4.5% 1278/binder:766_8: 4.5% user + 0% kernel
+12-08 19:00:38.415   766  6648 E ActivityManager:     4.5% 1623/binder:766_B: 4.5% user + 0% kernel
+12-08 19:00:38.415   766  6648 E ActivityManager:     4.5% 2112/binder:766_11: 4.5% user + 0% kernel
+12-08 19:00:38.415   766  6648 E ActivityManager:     4.5% 2443/binder:766_18: 4.5% user + 0% kernel
+12-08 19:00:38.415   766  6648 E ActivityManager:     4.5% 2532/binder:766_1D: 4.5% user + 0% kernel
+12-08 19:00:38.415   766  6648 E ActivityManager:     4.5% 2781/binder:766_1F: 4.5% user + 0% kernel
+12-08 19:00:38.415   766  6648 E ActivityManager:     4.5% 6649/AnrAuxiliaryTas: 0% user + 4.5% kernel
+12-08 19:00:38.415   766  6648 E ActivityManager:   107% 3337/com.android.settings: 70% user + 37% kernel / faults: 4986 minor 171 major
+12-08 19:00:38.415   766  6648 E ActivityManager:     23% 3341/HeapTaskDaemon: 14% user + 9.3% kernel
+12-08 19:00:38.415   766  6648 E ActivityManager:     14% 3345/binder:3337_1: 9.3% user + 4.6% kernel
+12-08 19:00:38.415   766  6648 E ActivityManager:     14% 4206/binder:3337_4: 9.3% user + 4.6% kernel
+12-08 19:00:38.415   766  6648 E ActivityManager:     14% 4222/binder:3337_6: 9.3% user + 4.6% kernel
+12-08 19:00:38.415   766  6648 E ActivityManager:     14% 4252/binder:3337_7: 9.3% user + 4.6% kernel
+12-08 19:00:38.415   766  6648 E ActivityManager:     9.3% 3337/ndroid.settings: 4.6% user + 4.6% kernel
+12-08 19:00:38.415   766  6648 E ActivityManager:     4.6% 3347/binder:3337_3: 4.6% user + 0% kernel
+12-08 19:00:38.415   766  6648 E ActivityManager:     4.6% 4207/binder:3337_5: 4.6% user + 0% kernel
+12-08 19:00:38.415   766  6648 E ActivityManager:    +0% 6657/WifiPickerTrack: 0% user + 0% kernel
+12-08 19:00:38.415   766  6648 E ActivityManager:    +0% 6662/MessengerServic: 0% user + 0% kernel
+12-08 19:00:38.415   766  6648 E ActivityManager:    +0% 6669/callbackHandler: 0% user + 0% kernel
+12-08 19:00:38.415   766  6648 E ActivityManager:    +0% 6677/NotifySliceChan: 0% user + 0% kernel
+12-08 19:00:38.415   766  6648 E ActivityManager:    +0% 6678/MessengerServic: 0% user + 0% kernel
+12-08 19:00:38.415   766  6648 E ActivityManager:    +0% 6680/binder:3337_9: 0% user + 0% kernel
+12-08 19:00:38.415   766  6648 E ActivityManager:    +0% 6681/binder:3337_A: 0% user + 0% kernel
+12-08 19:00:38.415   766  6648 E ActivityManager:    +0% 6683/binder:3337_B: 0% user + 0% kernel
+12-08 19:00:38.415   766  6648 E ActivityManager:    +0% 6684/binder:3337_C: 0% user + 0% kernel
+12-08 19:00:38.415   766  6648 E ActivityManager:    +0% 6686/pool-114-thread: 0% user + 0% kernel
+12-08 19:00:38.415   766  6648 E ActivityManager:    +0% 6687/callbackHandler: 0% user + 0% kernel
+12-08 19:00:38.415   766  6648 E ActivityManager:   66% 6285/com.google.android.apps.messaging: 47% user + 19% kernel / faults: 2326 minor 84 major
+12-08 19:00:38.415   766  6648 E ActivityManager:     23% 6291/HeapTaskDaemon: 14% user + 9.5% kernel
+12-08 19:00:38.415   766  6648 E ActivityManager:     4.7% 6285/.apps.messaging: 0% user + 4.7% kernel
+12-08 19:00:38.415   766  6648 E ActivityManager:     4.7% 6290/Jit thread pool: 4.7% user + 0% kernel
+12-08 19:00:38.415   766  6648 E ActivityManager:     4.7% 6307/Blocking Thread: 4.7% user + 0% kernel
+12-08 19:00:38.415   766  6648 E ActivityManager:     4.7% 6329/BG Thread #7: 0% user + 4.7% kernel
+12-08 19:00:38.415   766  6648 E ActivityManager:     4.7% 6336/Blocking Thread: 4.7% user + 0% kernel
+12-08 19:00:38.415   766  6648 E ActivityManager:     4.7% 6616/Blocking Thread: 4.7% user + 0% kernel
+12-08 19:00:38.415   766  6648 E ActivityManager:     4.7% 6618/Blocking Thread: 0% user + 4.7% kernel
+12-08 19:00:38.415   766  6648 E ActivityManager:    +0% 6655/ThreadPoolServi: 0% user + 0% kernel
+12-08 19:00:38.415   766  6648 E ActivityManager:    +0% 6656/ThreadPoolForeg: 0% user + 0% kernel
+12-08 19:00:38.415   766  6648 E ActivityManager:    +0% 6658/ChromiumNet: 0% user + 0% kernel
+12-08 19:00:38.415   766  6648 E ActivityManager:    +0% 6659/ThreadPoolForeg: 0% user + 0% kernel
+12-08 19:00:38.415   766  6648 E ActivityManager:    +0% 6660/ThreadPoolForeg: 0% user + 0% kernel
+12-08 19:00:38.415   766  6648 E ActivityManager:    +0% 6661/ThreadPoolForeg: 0% user + 0% kernel
+12-08 19:00:38.415   766  6648 E ActivityManager:    +0% 6665/Network File Th: 0% user + 0% kernel
+12-08 19:00:38.415   766  6648 E ActivityManager:   42% 5832/com.google.android.gms: 33% user + 9.5% kernel / faults: 1098 minor 5 major
+12-08 19:00:38.415   766  6648 E ActivityManager:     28% 5836/HeapTaskDaemon: 19% user + 9.5% kernel
+12-08 19:00:38.415   766  6648 E ActivityManager:     4.7% 5914/highpool[8]: 4.7% user + 0% kernel
+12-08 19:00:38.415   766  6648 E ActivityManager:     4.7% 5925/highpool[12]: 4.7% user + 0% kernel
+12-08 19:00:38.415   766  6648 E ActivityManager:    +0% 6663/lowpool[24]: 0% user + 0% kernel
+12-08 19:00:38.415   766  6648 E ActivityManager:    +0% 6664/lowpool[25]: 0% user + 0% kernel
+12-08 19:00:38.415   766  6648 E ActivityManager:    +0% 6688/-Executor] idle: 0% user + 0% kernel
+12-08 19:00:38.415   766  6648 E ActivityManager:    +0% 6689/-Executor] idle: 0% user + 0% kernel
+12-08 19:00:38.415   766  6648 E ActivityManager:    +0% 6690/-Executor] idle: 0% user + 0% kernel
+12-08 19:00:38.415   766  6648 E ActivityManager:    +0% 6691/-Executor] idle: 0% user + 0% kernel
+12-08 19:00:38.415   766  6648 E ActivityManager:   19% 6574/com.google.android.settings.intelligence: 14% user + 4.8% kernel / faults: 1210 minor 4 major
+12-08 19:00:38.415   766  6648 E ActivityManager:     4.8% 6574/gs.intelligence: 4.8% user + 0% kernel
+12-08 19:00:38.415   766  6648 E ActivityManager:    +0% 6670/IndexHandlerThr: 0% user + 0% kernel
+12-08 19:00:38.415   766  6648 E ActivityManager:    +0% 6671/android.bg: 0% user + 0% kernel
+12-08 19:00:38.415   766  6648 E ActivityManager:    +0% 6673/Blocking Thread: 0% user + 0% kernel
+12-08 19:00:38.415   766  6648 E ActivityManager:    +0% 6674/Lite Thread #0: 0% user + 0% kernel
+12-08 19:00:38.415   766  6648 E ActivityManager:    +0% 6675/BG Thread #2: 0% user + 0% kernel
+12-08 19:00:38.415   766  6648 E ActivityManager:    +0% 6676/BG Thread #3: 0% user + 0% kernel
+12-08 19:00:38.415   766  6648 E ActivityManager:   14% 6381/dev.bombarda.crashlab: 9.6% user + 4.8% kernel / faults: 1870 minor 146 major
+12-08 19:00:38.415   766  6648 E ActivityManager:     19% 6383/Signal Catcher: 14% user + 4.8% kernel
+12-08 19:00:38.415   766  6648 E ActivityManager:   8.8% 73/kworker/1:1-rcu_gp: 0% user + 8.8% kernel
+12-08 19:00:38.415   766  6648 E ActivityManager:   9% 682/installd: 0% user + 9% kernel / faults: 6 major
+12-08 19:00:38.415   766  6648 E ActivityManager:     13% 682/binder:682_2: 4.5% user + 9% kernel
+12-08 19:00:38.415   766  6648 E ActivityManager:   9% 1438/com.android.phone: 9% user + 0% kernel / faults: 562 minor 37 major
+12-08 19:00:38.415   766  6648 E ActivityManager:     4.5% 1442/HeapTaskDaemon: 4.5% user + 0% kernel
+12-08 19:00:38.415   766  6648 E ActivityManager:     4.5% 1853/binder:1438_10: 4.5% user + 0% kernel
+12-08 19:00:38.415   766  6648 E ActivityManager:   9.4% 4795/kworker/5:5H-kverityd: 0% user + 9.4% kernel
+12-08 19:00:38.415   766  6648 E ActivityManager:   9.5% 6037/com.android.vending: 0% user + 9.5% kernel / faults: 157 minor 25 major
+12-08 19:00:38.415   766  6648 E ActivityManager:   4.4% 80/kswapd0: 0% user + 4.4% kernel
+12-08 19:00:38.415   766  6648 E ActivityManager:   4.4% 99/kworker/2:1H-kblockd: 0% user + 4.4% kernel
+12-08 19:00:38.415   766  6648 E ActivityManager:   4.4% 257/logd: 0% user + 4.4% kernel / faults: 99 minor 1 major
+12-08 19:00:38.415   766  6648 E ActivityManager:     4.4% 267/logd.writer: 0% user + 4.4% kernel
+12-08 19:00:38.415   766  6648 E ActivityManager:   4.4% 571/android.hardware.sensors-service.multihal: 0% user + 4.4% kernel
+12-08 19:00:38.415   766  6648 E ActivityManager:   4.4% 622/surfaceflinger: 0% user + 4.4% kernel
+12-08 19:00:38.415   766  6648 E ActivityManager: 75% TOTAL: 44% user + 28% kernel + 3% iowait

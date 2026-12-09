@@ -1,0 +1,5 @@
+--------- beginning of events
+12-08 18:59:46.441   766  2532 I am_crash: [4950,0,dev.bombarda.crashlab,547995206,java.lang.RuntimeException,crashlab java crash seq=1,MainActivity.kt,36,0]
+12-08 18:59:53.710   766  5175 I am_crash: [766,0,dev.bombarda.crashlab,547995206,Native crash,Segmentation fault,unknown,0,0]
+12-08 19:00:11.716   766  5725 I am_anr  : [0,5506,dev.bombarda.crashlab,547995206,Broadcast of Intent { flg=0x10400010 cmp=dev.bombarda.crashlab/.HangReceiver }]
+12-08 19:00:38.174   766  6648 I am_anr  : [0,6381,dev.bombarda.crashlab,547995206,Broadcast of Intent { flg=0x10400010 cmp=dev.bombarda.crashlab/.HangReceiver }]
