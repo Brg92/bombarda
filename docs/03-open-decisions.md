@@ -31,6 +31,7 @@
 | D-24 | NB | UI tree rules | Closed → [ADR-0025](adr/0025-ui-tree-rules.md) |
 | D-25 | NB | Sessions with nothing to try | Closed → [ADR-0026](adr/0026-sessions-with-nothing-to-try.md) |
 | D-26 | NB | Licenses of development-only dependencies | Closed → [ADR-0027](adr/0027-development-only-dependency-licenses.md) |
+| D-27 | B | Fields of `SessionContext` before their types exist | Closed → [ADR-0029](adr/0029-session-context-grows-with-the-slices.md) |
 
 ---
 
@@ -171,3 +172,9 @@
 **Options:** (a) permissive licenses only; (b) weak copyleft accepted for development-only dependencies, after review, one entry per package and license; (c) weak copyleft accepted everywhere.
 **Proposal:** (b): nothing development-only is distributed with Bombarda, so its license puts no obligation on users; runtime dependencies keep the rules of ADR-0002.
 **Outcome:** accepted — see [ADR-0027](adr/0027-development-only-dependency-licenses.md).
+
+### D-27 — Fields of `SessionContext` before their types exist
+**Problem:** the domain model gives `SessionContext` fields of types that arrive in later milestones (`history` and `crashes` in M3, `graph` and `screen` in M4), but backlog task M1-5 introduces the context in M1.
+**Options:** (a) the context grows with the slices and holds only the fields whose types exist; (b) placeholder types for the missing fields; (c) define the missing types in M1; (d) postpone `SessionContext` to M3.
+**Proposal:** (a).
+**Outcome:** accepted — see [ADR-0029](adr/0029-session-context-grows-with-the-slices.md).
