@@ -146,12 +146,14 @@ Run the same commands locally before pushing. Everything runs from the repositor
 
 | Job | What it checks | Run it locally |
 |---|---|---|
-| `PR title` | Conventional Commits header (CONTRIBUTING §4), at most 72 characters | `PR_TITLE='ci: add a thing' uv run python scripts/check_pr_title.py` |
+| `PR title` | Conventional Commits header (CONTRIBUTING §4), at most 72 characters; Dependabot is exempt from the length limit only | `PR_TITLE='ci: add a thing' PR_AUTHOR=Brg92 uv run python scripts/check_pr_title.py` |
 | `no tool-generated attribution` | no co-author trailer or "generated with/by" footer in the PR title, the PR body, any commit message of the PR, or the branch name | `uv run python scripts/check_commit_msg.py --verbatim <file>` for a message, `BRANCH_NAME=$(git branch --show-current) uv run python scripts/check_branch_name.py` for the branch |
 | `no tracked local-only files` | none of the paths listed in `LOCAL_ONLY_PATHS` is tracked by git | `LOCAL_ONLY_PATHS=$'first/path\nsecond/path' uv run python scripts/check_local_only_files.py` |
 | `specification unchanged` | `docs/00-specification.md` is identical to the base branch | `git diff --exit-code origin/main...HEAD -- docs/00-specification.md` |
 
 The commit message check also runs locally as the `commit-msg` hook ([section 7](#7-local-development-setup)).
+
+The `PR title` job skips the 72-character limit, and only that rule, when the pull request author is exactly `dependabot[bot]`: when Dependabot edits a requirement in `pyproject.toml` it writes titles such as `update <package> requirement from <range> to <range> in the python group`, which no configuration can shorten. The title is still checked for type, scope, lowercase description and trailing period. The squash commit on `main` then carries the long header.
 
 #### The `LOCAL_ONLY_PATHS` variable
 

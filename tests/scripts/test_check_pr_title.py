@@ -4,7 +4,7 @@
 import pytest
 
 from scripts import check_pr_title
-from scripts.check_pr_title import MAX_LENGTH, TYPES, find_problems
+from scripts.check_pr_title import DEPENDABOT_LOGIN, MAX_LENGTH, TYPES, find_problems
 
 
 @pytest.mark.parametrize(
@@ -122,3 +122,50 @@ def test_main_requires_the_variable(capsys: pytest.CaptureFixture[str]) -> None:
 def test_main_reads_the_process_environment(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("PR_TITLE", "docs: explain the checks")
     assert check_pr_title.main() == 0
+
+
+LONG_DEPENDABOT_TITLE = (
+    "build(deps): update uv-build requirement from <0.12,>=0.11.0 to >=0.11.0,<0.14"
+    " in the python group"
+)
+
+
+def test_the_length_limit_applies_to_every_author_but_dependabot() -> None:
+    assert len(LONG_DEPENDABOT_TITLE) > MAX_LENGTH
+    too_long = [f"the title has {len(LONG_DEPENDABOT_TITLE)} characters; the maximum is 72"]
+    assert find_problems(LONG_DEPENDABOT_TITLE) == too_long
+    assert find_problems(LONG_DEPENDABOT_TITLE, "Brg92") == too_long
+    assert find_problems(LONG_DEPENDABOT_TITLE, DEPENDABOT_LOGIN) == []
+
+
+@pytest.mark.parametrize(
+    "author", ["dependabot", "Dependabot[bot]", "dependabot[bot] ", "app/dependabot"]
+)
+def test_only_the_exact_dependabot_login_is_exempt(author: str) -> None:
+    assert len(find_problems(LONG_DEPENDABOT_TITLE, author)) == 1
+
+
+@pytest.mark.parametrize(
+    ("title", "reason"),
+    [
+        ("deps(deps): bump the python group with 2 updates", "unknown type"),
+        ("build(deps): Bump the python group with 2 updates", "lowercase"),
+        ("build(deps): bump the python group with 2 updates.", "period"),
+        ("bump the python group with 2 updates", "must look like"),
+    ],
+)
+def test_dependabot_still_follows_every_other_rule(title: str, reason: str) -> None:
+    [problem] = find_problems(title, DEPENDABOT_LOGIN)
+    assert reason in problem
+
+
+def test_main_accepts_a_long_dependabot_title(capsys: pytest.CaptureFixture[str]) -> None:
+    environ = {"PR_TITLE": LONG_DEPENDABOT_TITLE, "PR_AUTHOR": DEPENDABOT_LOGIN}
+    assert check_pr_title.main(environ) == 0
+    assert "valid" in capsys.readouterr().out
+
+
+def test_main_rejects_the_same_title_from_anyone_else(capsys: pytest.CaptureFixture[str]) -> None:
+    assert check_pr_title.main({"PR_TITLE": LONG_DEPENDABOT_TITLE, "PR_AUTHOR": "Brg92"}) == 1
+    assert check_pr_title.main({"PR_TITLE": LONG_DEPENDABOT_TITLE}) == 1
+    assert "the maximum is 72" in capsys.readouterr().err
