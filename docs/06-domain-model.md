@@ -1016,7 +1016,7 @@ classDiagram
 | Catalog "Expected" | `CrashKind` | Facts that decide | `Severity` (rule) | Entries |
 |---|---|---|---|---|
 | Java exception, reached by Intent or deep link | `JAVA` | external intent | MEDIUM (5) | INT-01, INT-02, INT-04, INT-05, DL-01, DL-02, R8-01 |
-| Java exception, reached by interaction or environment | `JAVA` | user flow | HIGH (6) | FORM-01, FORM-02, RACE-01, RACE-02, WIN-01, LIFE-01, LIFE-02, PERM-01, NET-01, SER-01, COMP-01, AUTH-01, WEB-01, OPQ-01 |
+| Java exception, reached by interaction or environment | `JAVA` | user flow | HIGH (6) | FLOOD-01, FORM-01, FORM-02, RACE-01, RACE-02, WIN-01, LIFE-01, LIFE-02, PERM-01, NET-01, SER-01, COMP-01, AUTH-01, WEB-01, OPQ-01 |
 | Crash loop | `JAVA` | in crash loop | CRITICAL (4) | BOOT-01 |
 | `SIGSEGV`, tombstone | `NATIVE` | none | CRITICAL (2) | NAT-01 |
 | ANR | `ANR` | none | MEDIUM (3) | ANR-01, FORM-03 |
