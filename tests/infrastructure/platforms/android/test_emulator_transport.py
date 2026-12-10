@@ -1,0 +1,112 @@
+# SPDX-License-Identifier: Apache-2.0
+"""`EmulatorTransport` against real sockets and small shell scripts, without an emulator."""
+
+import os
+import socket
+from pathlib import Path
+
+import pytest
+
+from bombarda.domain.errors import PortError
+from bombarda.infrastructure.platforms.android.host import parse_listeners, socket_inodes
+from bombarda.infrastructure.platforms.android.transport.emulator import EmulatorTransport
+
+
+def _script(path: Path, body: str) -> str:
+    path.write_text(f"#!/bin/sh\n{body}\n", encoding="utf-8")
+    path.chmod(0o755)
+    return str(path)
+
+
+def test_a_listening_port_is_busy_and_belongs_to_its_process() -> None:
+    transport = EmulatorTransport()
+    with socket.socket() as server:
+        server.bind(("127.0.0.1", 0))
+        server.listen()
+        port = server.getsockname()[1]
+
+        assert not transport.port_is_free(port)
+        mine = socket_inodes(transport.open_files(os.getpid()))
+        assert parse_listeners(transport.tcp_table())[port] & mine
+
+    assert transport.port_is_free(port)
+
+
+def test_a_process_that_is_gone_has_no_open_files() -> None:
+    assert EmulatorTransport().open_files(2**30) == []
+
+
+def test_runs_the_emulator_with_its_output_in_the_log(tmp_path: Path) -> None:
+    transport = EmulatorTransport()
+    emulator = _script(tmp_path / "emulator", 'echo "args $*"; echo broken >&2; exit 3')
+    directory = transport.new_log_directory()
+    log = directory / "emulator.log"
+
+    process = transport.launch([emulator, "-avd", "Pixel"], log)
+
+    assert process.wait(10) == 3
+    assert process.poll() == 3
+    assert transport.read_tail(log, 4096) == "args -avd Pixel\nbroken\n"
+    assert transport.read_tail(log, 7) == "broken\n"
+    transport.remove_directory(directory)
+    assert not directory.exists()
+    assert transport.read_tail(log, 4096) == ""
+
+
+@pytest.mark.parametrize("end", ["terminate", "kill"])
+def test_ends_a_running_process(tmp_path: Path, end: str) -> None:
+    transport = EmulatorTransport()
+    emulator = _script(tmp_path / "emulator", "exec sleep 60")
+    process = transport.launch([emulator], tmp_path / "log")
+    try:
+        assert process.wait(0) is None
+        assert os.getpgid(process.pid) == process.pid  # out of reach of the terminal's Ctrl+C
+        getattr(process, end)()
+        assert process.wait(10) is not None
+    finally:
+        process.kill()
+        process.wait(10)
+
+
+def test_lists_avds_and_finds_the_binary(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    transport = EmulatorTransport()
+    emulator = _script(tmp_path / "emulator", "echo Pixel")
+    monkeypatch.setenv("PATH", str(tmp_path))
+
+    assert transport.list_avds(emulator) == "Pixel\n"
+    assert transport.which_emulator() == os.path.realpath(emulator)
+    assert transport.is_executable(emulator)
+    assert not transport.is_executable(str(tmp_path))
+    monkeypatch.setenv("PATH", str(tmp_path / "nowhere"))
+    assert transport.which_emulator() is None
+
+
+@pytest.mark.parametrize("body", ["exit 1", "kill -9 $$"])
+def test_a_command_that_fails_is_a_port_error(tmp_path: Path, body: str) -> None:
+    transport = EmulatorTransport()
+    broken = _script(tmp_path / "broken", body)
+
+    with pytest.raises(PortError, match="AVDs could not be listed"):
+        transport.list_avds(broken)
+    with pytest.raises(PortError, match="emu kill failed"):
+        transport.kill_emulator(broken, 5037, "emulator-5554")
+    with pytest.raises(PortError, match="could not be started"):
+        transport.launch([str(tmp_path / "missing")], tmp_path / "log")
+
+
+def test_sends_emu_kill_to_the_chosen_server_and_serial(tmp_path: Path) -> None:
+    arguments = tmp_path / "arguments"
+    adb = _script(tmp_path / "adb", f'echo "$*" > "{arguments}"')
+
+    EmulatorTransport().kill_emulator(adb, 5038, "emulator-5556")
+
+    assert arguments.read_text(encoding="utf-8") == "-P 5038 -s emulator-5556 emu kill\n"
+
+
+def test_tells_a_missing_kvm_from_one_it_cannot_use(tmp_path: Path) -> None:
+    device = tmp_path / "kvm"
+
+    assert not EmulatorTransport(device).kvm_exists()
+    device.touch()
+    assert EmulatorTransport(device).kvm_exists()
+    assert EmulatorTransport(device).kvm_accessible()
