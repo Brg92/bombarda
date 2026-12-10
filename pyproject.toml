@@ -19,6 +19,7 @@ classifiers = [
 ]
 dependencies = [
     "adbutils>=2.12,<3",
+    "pydantic>=2.14,<3",
     "typer>=0.29.3",
 ]
 
