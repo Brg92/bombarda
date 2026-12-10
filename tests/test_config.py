@@ -2,6 +2,8 @@
 """The configuration file: where it is, how it is read and what it refuses (ADR-0034)."""
 
 import os
+import re
+from dataclasses import asdict, fields
 from pathlib import Path
 
 import pytest
@@ -15,6 +17,7 @@ from bombarda.config import (
     one_line,
 )
 
+_EXAMPLE = Path(__file__).resolve().parents[1] / "config.example.toml"
 _SECRET = "hunter2"
 _EXPLICIT = pytest.mark.parametrize("explicit", [True, False], ids=["explicit", "default"])
 
@@ -192,6 +195,23 @@ def test_a_refused_key_is_named_and_no_value_is_repeated(
     assert refusal == message
     assert _SECRET not in refusal
     assert "31337" not in refusal
+
+
+# --- The example file --------------------------------------------------------------------------
+
+
+def test_the_example_file_sets_nothing_as_it_is() -> None:
+    assert load_config(_EXAMPLE, explicit=True) == FileConfig()
+
+
+def test_the_example_file_lists_every_key(tmp_path: Path) -> None:
+    text = _EXAMPLE.read_text(encoding="utf-8")
+    uncommented, count = re.subn(r"(?m)^# (\w+ = )", r"\1", text)
+
+    config = load_config(_write(tmp_path, uncommented), explicit=True)
+
+    assert count == len(fields(FileConfig))
+    assert all(value is not None for value in asdict(config).values())
 
 
 # --- Endpoints ---------------------------------------------------------------------------------

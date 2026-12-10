@@ -1,0 +1,17 @@
+# Configuration of Bombarda.
+#
+# Copy this file to ~/.config/bombarda/config.toml (under XDG_CONFIG_HOME when it is set), or
+# pass it with --config, then uncomment what you need. Every key is optional, and a key that is
+# not listed here is refused.
+#
+# Never write real credentials in this file, and none in a copy that is shared or committed. API
+# keys are not read from here: set them in the environment variables of your LLM provider.
+
+[llm]
+# LLM model in LiteLLM format. --model and BOMBARDA_MODEL take precedence.
+# model = "ollama/qwen2.5:7b"
+
+# Endpoint of the model above, an http or https URL. --api-base takes precedence. It goes with
+# that model only: when the model comes from --model or BOMBARDA_MODEL, it is ignored, so that no
+# provider key is sent to an endpoint it was not written for. Pass --api-base then.
+# api_base = "http://localhost:11434"
