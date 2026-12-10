@@ -195,6 +195,46 @@ async def test_lists_the_third_party_apps_by_name_with_their_versions() -> None:
     ]
 
 
+@pytest.mark.parametrize(
+    "dump",
+    ["", app_entry("com.example.system", "16", 36)],
+    ids=["empty", "only other packages"],
+)
+async def test_warns_when_the_dump_has_no_entry_for_any_listed_app(
+    dump: str, caplog: pytest.LogCaptureFixture
+) -> None:
+    phone = FakeAdbDevice("SERIAL1", packages="package:com.example.app\n", versions=dump)
+
+    with caplog.at_level(logging.WARNING):
+        apps = await AndroidDriver(FakeAdbTransport(phone)).list_apps(DeviceId("SERIAL1"))
+
+    assert apps == [InstalledApp(PackageName("com.example.app"), None, None)]
+    assert "SERIAL1" in caplog.text
+    assert "no entry for any listed app" in caplog.text
+
+
+@pytest.mark.parametrize(
+    ("packages", "dump"),
+    [
+        ("", ""),
+        (
+            "package:com.example.app\npackage:com.example.new\n",
+            app_entry("com.example.app", "1.0", 1),
+        ),
+    ],
+    ids=["no app", "one app of two"],
+)
+async def test_does_not_warn_when_there_is_nothing_wrong_with_the_whole_dump(
+    packages: str, dump: str, caplog: pytest.LogCaptureFixture
+) -> None:
+    phone = FakeAdbDevice("SERIAL1", packages=packages, versions=dump)
+
+    with caplog.at_level(logging.WARNING):
+        await AndroidDriver(FakeAdbTransport(phone)).list_apps(DeviceId("SERIAL1"))
+
+    assert not caplog.records
+
+
 async def test_lists_no_app_on_a_device_without_third_party_apps() -> None:
     transport = FakeAdbTransport(FakeAdbDevice("emulator-5554"))
 

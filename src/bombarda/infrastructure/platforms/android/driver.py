@@ -74,6 +74,13 @@ class AndroidDriver(DeviceDriver):
         packages = parse_package_list(listed)
         dumped = await asyncio.to_thread(self._transport.package_versions, device.value)
         versions = parse_package_versions(dumped)
+        if packages and versions.keys().isdisjoint(packages):
+            _logger.warning(
+                "device %s: the package dump has no entry for any listed app (%d), "
+                "so no version is known",
+                device.value,
+                len(packages),
+            )
         return [
             InstalledApp(package, *versions.get(package, (None, None)))
             for package in sorted(packages, key=lambda package: package.value)

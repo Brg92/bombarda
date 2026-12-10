@@ -66,6 +66,6 @@ The emulator had no third-party app when these were taken. With one installed af
 - The signature of a port changes before it has a consumer outside the tests; the fake driver and the contract change with it.
 - An app that is listed can lack its versions, so every consumer handles `None`.
 - The version name is text chosen by the app: whoever prints it must treat it as untrusted. A version name with line breaks can spoil the version shown for another app, never the list of packages, which comes from `pm` alone.
-- The reading of the dump depends on the layout of `dumpsys`, which is not a stable interface. A changed layout shows as unknown versions, not as an error.
+- The reading of the dump depends on the layout of `dumpsys`, which is not a stable interface. A changed layout or a failed dump shows as unknown versions, not as an error. A dump with no entry for any listed app is logged as a warning; a layout that keeps the entry headers and changes only the version lines stays silent.
 - API levels below 36 are not verified.
 - Labels, installer, install time, debuggable flag, target SDK and other users are left to later tasks.
