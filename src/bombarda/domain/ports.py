@@ -2,9 +2,9 @@
 """Ports: what the core asks of a platform (domain model §5.1).
 
 Adapters implement these abstract classes. A port is stateless (ADR-0012): the device is a
-parameter, and a running capture lives in a handle. Failures are raised as `PortError`
-subclasses, and a device that cannot be reached raises `DeviceUnavailable` from any port. A
-crash of the target app is data, never an exception.
+parameter, and a running capture or a started emulator lives in a handle. Failures are raised as
+`PortError` subclasses, and a device that cannot be reached raises `DeviceUnavailable` from any
+port. A crash of the target app is data, never an exception.
 
 Each port has a contract test suite in `tests/contracts/` that every implementation passes
 (ADR-0003, ADR-0019).
@@ -110,4 +110,29 @@ class CrashSentinel(ABC):
 
         No crash caused after the call returns can be missed, and no crash that happened before
         the call is yielded (state machine §2.3). `secrets` are masked in all captured text.
+        """
+
+
+class RunningEmulator(ABC):
+    """One virtual device that Bombarda started and therefore owns."""
+
+    @property
+    @abstractmethod
+    def device(self) -> DeviceId:
+        """The id under which `DeviceDriver.list_devices` reports it."""
+
+    @abstractmethod
+    async def stop(self) -> None:
+        """Shut it down; calling it again does nothing. No other device is touched."""
+
+
+class EmulatorLauncher(ABC):
+    """Start virtual devices."""
+
+    @abstractmethod
+    async def start(self) -> RunningEmulator:
+        """Start a virtual device and return once it has booted and accepts commands.
+
+        Raises `PortError` when none can be started and `DeviceUnavailable` when the started one
+        does not become ready in time. Nothing is left running when it raises or is cancelled.
         """

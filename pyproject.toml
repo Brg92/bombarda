@@ -169,3 +169,15 @@ forbidden_modules = ["adbutils"]
 ignore_imports = ["bombarda.infrastructure.platforms.android.transport.** -> adbutils"]
 unmatched_ignore_imports_alerting = "none"
 allow_indirect_imports = true
+
+# Processes are started in transport only (ADR-0035): the emulator and `adb` are raw calls like
+# any other, and the rules around them stay testable without a process.
+[[tool.importlinter.contracts]]
+id = "subprocess-in-transport"
+name = "subprocess is imported by the Android transport only"
+type = "forbidden"
+source_modules = ["bombarda"]
+forbidden_modules = ["subprocess"]
+ignore_imports = ["bombarda.infrastructure.platforms.android.transport.** -> subprocess"]
+unmatched_ignore_imports_alerting = "none"
+allow_indirect_imports = true

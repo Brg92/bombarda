@@ -95,6 +95,7 @@ All repository content is written in **English**: documentation, ADRs, code, com
 | `pure-domain` | `domain` imports only the standard library and itself ([ADR-0005](docs/adr/0005-pure-domain-pydantic-in-adapters.md)): no third-party package and nothing else from `bombarda`. |
 | `thin-transport` | `infrastructure/platforms/android/transport/` imports nothing from `bombarda` but `domain` and itself, so neither the application layer nor parsers and logic ([ADR-0019](docs/adr/0019-testing-strategy.md)). Third-party packages are allowed. |
 | `adbutils-in-transport` | Only `infrastructure/platforms/android/transport/` imports `adbutils` ([ADR-0019](docs/adr/0019-testing-strategy.md)). Direct imports only: modules that use transport reach it indirectly. |
+| `subprocess-in-transport` | Only `infrastructure/platforms/android/transport/` imports `subprocess` ([ADR-0035](docs/adr/0035-emulator-autostart.md)). Direct imports only. |
 
 ```bash
 uv run lint-imports                           # every contract
@@ -144,6 +145,16 @@ BOMBARDA_TEST_DEVICE=<serial> uv run pytest tests/contracts/test_android_device_
 ```
 
 For now it only reads from the device (`getprop`, `id -u`, `command -v su`). A test that needs an operation of a later backlog task is expected to fail, and names that task.
+
+### Tests that start an emulator
+
+The `EmulatorLauncher` contract also runs against a real AVD ([ADR-0035](docs/adr/0035-emulator-autostart.md)). The module is skipped unless `BOMBARDA_TEST_AVD` holds a name listed by `emulator -list-avds`:
+
+```bash
+BOMBARDA_TEST_AVD=<name> uv run pytest tests/contracts/test_android_emulator_launcher.py --no-cov
+```
+
+It needs the Android Emulator, an `adb` on `PATH` and a usable `/dev/kvm`. It boots the AVD four times, headless and with `-read-only`, which leaves the disk images of the AVD unchanged, and stops each instance it started. Devices and emulators already connected are not touched.
 
 ## 8. Continuous integration
 
