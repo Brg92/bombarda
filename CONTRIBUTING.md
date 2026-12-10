@@ -91,7 +91,7 @@ All repository content is written in **English**: documentation, ADRs, code, com
 
 | Contract (`id`) | Enforces |
 |---|---|
-| `layers` | The Dependency Rule: `infrastructure` may import `application` and `domain`, `application` may import `domain`, `domain` imports neither. Indirect imports count. |
+| `layers` | The Dependency Rule: `cli` may import every layer, `infrastructure` may import `application` and `domain`, `application` may import `domain`, `domain` imports none of them. No layer imports `cli` ([ADR-0036](docs/adr/0036-composition-root-and-platform-factory.md)). Indirect imports count. |
 | `pure-domain` | `domain` imports only the standard library and itself ([ADR-0005](docs/adr/0005-pure-domain-pydantic-in-adapters.md)): no third-party package and nothing else from `bombarda`. |
 | `thin-transport` | `infrastructure/platforms/android/transport/` imports nothing from `bombarda` but `domain` and itself, so neither the application layer nor parsers and logic ([ADR-0019](docs/adr/0019-testing-strategy.md)). Third-party packages are allowed. |
 | `adbutils-in-transport` | Only `infrastructure/platforms/android/transport/` imports `adbutils` ([ADR-0019](docs/adr/0019-testing-strategy.md)). Direct imports only: modules that use transport reach it indirectly. |

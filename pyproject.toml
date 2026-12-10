@@ -135,9 +135,9 @@ contract_types = ["allow_only: scripts.import_contracts.AllowOnlyContract"]
 
 [[tool.importlinter.contracts]]
 id = "layers"
-name = "Dependency Rule: infrastructure, application, domain"
+name = "Dependency Rule: cli, infrastructure, application, domain"
 type = "layers"
-layers = ["bombarda.infrastructure", "bombarda.application", "bombarda.domain"]
+layers = ["bombarda.cli", "bombarda.infrastructure", "bombarda.application", "bombarda.domain"]
 
 [[tool.importlinter.contracts]]
 id = "pure-domain"
