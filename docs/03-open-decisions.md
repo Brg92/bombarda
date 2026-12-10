@@ -57,7 +57,7 @@
 ### D-04 — `.apks` / split APK support
 **Problem:** `.apks` is `bundletool` output; moreover in `-p` mode, apps installed from the Play Store are often split APKs (`pm path` returns several files).
 **Questions:** do we require `bundletool` (Java) as a dependency? Do we also support `.xapk`/`.apkm`?
-**Proposal:** v0.1 supports single `.apk` and splits via `adb install-multiple`; `.apks` via zip extraction of only the compatible splits. To be verified in spike S-02.
+**Proposal:** v0.1 supports single `.apk` and splits via `adb install-multiple`; `.apks` via zip extraction of only the compatible splits. Verified in spike [S-02](05-spikes.md#s-02--split-apks).
 **Outcome:** accepted — see [ADR-0009](adr/0009-package-formats.md).
 
 ### D-05 — `--blind` + `--maxima`
