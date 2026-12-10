@@ -8,6 +8,7 @@
 #   device     device type
 #   tool       command that produced the file
 #   scenario   UI dumps only: form, login, variants, canvas, sparse, busy or page
+#   source     unfiltered logcat only: raw run file of the spike, and the part of it taken
 #   redaction  how the file differs from what the device produced, capture-script filtering included
 #
 # Package names are the ones of the stock emulator images and are kept.
@@ -189,6 +190,33 @@ tool = "logcat"
 redaction = "pre-filtered by the capture script, not a raw unfiltered stream: only lines of the target app, its native dumps and ANR reports, and system records of its crashes"
 
 [[file]]
+path = "logcat/android10/logcat-unfiltered-caught-and-strictmode.log"
+spike = "S-01"
+android = "10"
+device = "x86_64 emulator, google_apis image, userdebug build"
+tool = "logcat"
+source = "nonfatal-all.log: S-01 caught-exception and StrictMode run"
+redaction = "none"
+
+[[file]]
+path = "logcat/android10/logcat-unfiltered-events-12crash-1anr.log"
+spike = "S-01"
+android = "10"
+device = "x86_64 emulator, google_apis image, userdebug build"
+tool = "logcat"
+source = "s01api29-events.log: S-01 run, lines 2331-2930 of 3145"
+redaction = "contiguous slice, lines 2331-2930 of 3145, otherwise unfiltered"
+
+[[file]]
+path = "logcat/android10/logcat-unfiltered-stream-2java-10native-1anr.log"
+spike = "S-01"
+android = "10"
+device = "x86_64 emulator, google_apis image, userdebug build"
+tool = "logcat"
+source = "s01api29-all.log: S-01 run, lines 4374-6384 of 8246"
+redaction = "contiguous slice, lines 4374-6384 of 8246, otherwise unfiltered"
+
+[[file]]
 path = "logcat/android16/logcat-buffer-crash.log"
 spike = "S-03"
 android = "16"
@@ -235,6 +263,33 @@ android = "16"
 device = "x86_64 emulator, Google Play image, user build"
 tool = "logcat"
 redaction = "pre-filtered by the capture script, not a raw unfiltered stream: only lines of the target app, its native dumps and ANR reports, and system records of its crashes"
+
+[[file]]
+path = "logcat/android16/logcat-unfiltered-caught-and-strictmode.log"
+spike = "S-01"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "logcat"
+source = "nonfatal-all.log.api36: S-01 caught-exception and StrictMode run"
+redaction = "none"
+
+[[file]]
+path = "logcat/android16/logcat-unfiltered-events-8crash-2anr.log"
+spike = "S-01"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "logcat"
+source = "smoke2-events.log: trial run of the S-01 harness, outside the golden sample candidate lists; read from boot, so 2 am_crash and 1 am_anr precede the stream sample"
+redaction = "the addresses of two Google servers are replaced with 192.0.2.1 and 192.0.2.2"
+
+[[file]]
+path = "logcat/android16/logcat-unfiltered-stream-4java-2native-1anr.log"
+spike = "S-01"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "logcat"
+source = "smoke2-all.log: trial run of the S-01 harness, outside the golden sample candidate lists"
+redaction = "none"
 
 [[file]]
 path = "tombstone/android10/tombstone_00.txt"
