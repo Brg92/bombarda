@@ -81,7 +81,7 @@
 - ☐ **M6-4** Severity classifier (0.5)
 - ☐ **M6-5** Forensic screenshots and logs at crash time (1)
 - ☐ **M6-6** `file_reporter` + HTML/MD templates (`--save`, `--out`) (1.5)
-- ☐ **M6-7** `--ci`: non-interactive mode and exit codes `0`, `1`, `2`, `3` and `128 + signal` ([ADR-0024](adr/0024-session-end-rules-and-exit-codes.md)). An `EXHAUSTED` session with zero executed commands is inconclusive and exits `3`, any other `EXHAUSTED` session exits `0` or `1` ([ADR-0026](adr/0026-sessions-with-nothing-to-try.md)) (0.5)
+- ☐ **M6-7** `--ci`: non-interactive mode and exit codes `0`, `1`, `2`, `3` and `128 + signal` ([ADR-0024](adr/0024-session-end-rules-and-exit-codes.md)). An `EXHAUSTED` session with zero executed commands is inconclusive and exits `3`, any other `EXHAUSTED` session exits `0` or `1` ([ADR-0026](adr/0026-sessions-with-nothing-to-try.md)). An unexpected exception must exit `2`, not Python's default `1`, which ADR-0024 reads as findings: the console script points to an entry point that maps it (0.5)
 - ☐ **M6-9** Add the obfuscated `release` variant with `mapping.txt` for R8-01 to `fixtures/dummy-app/` (0.5)
 
 ## M7 — Hardening & Release
