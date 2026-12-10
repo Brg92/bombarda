@@ -1,0 +1,220 @@
+# SPDX-License-Identifier: Apache-2.0
+"""The transport against a fake adb server: no device and no `adb` needed.
+
+Every test fails if `adbutils` looks for an `adb` binary of its own (ADR-0031, ADR-0033).
+"""
+
+import gc
+import socket
+import socketserver
+import threading
+from collections.abc import Iterator
+from pathlib import Path
+
+import pytest
+
+from bombarda.domain.errors import DeviceUnavailable, PortError
+from bombarda.infrastructure.platforms.android.transport.adb import (
+    ROOT_PROBE,
+    AdbTransport,
+    ListedDevice,
+)
+from tests.fakes.embedded_adb import forbid_embedded_adb
+
+pytestmark = [
+    # `adbutils` leaves the socket of a refused connection or request to the garbage collector.
+    pytest.mark.filterwarnings("ignore::ResourceWarning"),
+    pytest.mark.filterwarnings("ignore::pytest.PytestUnraisableExceptionWarning"),
+]
+
+
+@pytest.fixture(autouse=True)
+def no_embedded_adb(monkeypatch: pytest.MonkeyPatch) -> None:
+    forbid_embedded_adb(monkeypatch)
+
+
+@pytest.fixture(autouse=True)
+def collect_leaked_sockets() -> Iterator[None]:
+    """Collect them while the filters above apply, not at the end of the run."""
+    yield
+    gc.collect()
+
+
+class FakeAdbServer(socketserver.ThreadingTCPServer):
+    """Speaks the little of the server protocol that the transport uses."""
+
+    daemon_threads = True
+
+    def __init__(self) -> None:
+        super().__init__(("127.0.0.1", 0), _Handler)
+        self.devices = "SERIAL1\tdevice\nSERIAL2\tunauthorized\n"
+        self.outputs = {"getprop": "[ro.build.version.sdk]: [29]\n", ROOT_PROBE: "2000\n"}
+        self.commands: list[str] = []
+        self.refuse_listing = False
+        self.silent = threading.Event()  # set: requests are read and never answered
+        self.release = threading.Event()  # set: silent handlers return
+
+    @property
+    def port(self) -> int:
+        return self.server_address[1]
+
+
+class _Handler(socketserver.BaseRequestHandler):
+    server: FakeAdbServer  # pyright: ignore[reportIncompatibleVariableOverride]
+
+    def handle(self) -> None:
+        command = self._read()
+        if not command:
+            return
+        if self.server.silent.is_set():
+            self.server.release.wait(timeout=5)
+        elif command == "host:version":
+            self._okay(_block("0029"))
+        elif command == "host:devices":
+            if self.server.refuse_listing:
+                self._fail("not today")
+            else:
+                self._okay(_block(self.server.devices))
+        elif command == "host:tport:serial:SERIAL1":
+            self._okay(bytes(8))
+            shell = self._read().removeprefix("shell:")
+            self.server.commands.append(shell)
+            self._okay(self.server.outputs[shell].encode())
+        else:
+            self._fail("device 'GONE' not found")
+
+    def _read(self) -> str:
+        length = self.request.recv(4)
+        return self.request.recv(int(length, 16)).decode() if length else ""
+
+    def _okay(self, payload: bytes) -> None:
+        self.request.sendall(b"OKAY" + payload)
+
+    def _fail(self, message: str) -> None:
+        self.request.sendall(b"FAIL" + _block(message))
+
+
+def _block(text: str) -> bytes:
+    data = text.encode()
+    return f"{len(data):04x}".encode() + data
+
+
+@pytest.fixture
+def server() -> Iterator[FakeAdbServer]:
+    with FakeAdbServer() as fake:
+        thread = threading.Thread(target=fake.serve_forever, args=(0.01,))
+        thread.start()
+        try:
+            yield fake
+        finally:
+            fake.release.set()
+            fake.shutdown()
+            thread.join()
+
+
+def _transport(server: FakeAdbServer, timeout: float = 5.0) -> AdbTransport:
+    return AdbTransport("127.0.0.1", server.port, timeout)
+
+
+def _closed_port() -> int:
+    with socket.socket() as probe:
+        probe.bind(("127.0.0.1", 0))
+        return probe.getsockname()[1]
+
+
+def test_reads_the_server_address_of_the_environment(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("ANDROID_ADB_SERVER_HOST", "192.0.2.1")
+    monkeypatch.setenv("ANDROID_ADB_SERVER_PORT", "5555")
+
+    transport = AdbTransport()
+
+    assert (transport.server_host, transport.server_port) == ("192.0.2.1", 5555)
+
+
+def test_lists_every_device_with_its_state(server: FakeAdbServer) -> None:
+    assert _transport(server).list_devices() == [
+        ListedDevice("SERIAL1", "device"),
+        ListedDevice("SERIAL2", "unauthorized"),
+    ]
+
+
+def test_returns_the_output_of_getprop_and_of_the_root_probe(server: FakeAdbServer) -> None:
+    transport = _transport(server)
+
+    assert transport.getprop("SERIAL1") == "[ro.build.version.sdk]: [29]"
+    assert transport.root_probe("SERIAL1") == "2000"
+    assert server.commands == ["getprop", "id -u; command -v su"]
+
+
+def test_an_unknown_device_is_unavailable(server: FakeAdbServer) -> None:
+    with pytest.raises(DeviceUnavailable, match="not found"):
+        _transport(server).getprop("GONE")
+
+
+def test_a_refused_listing_is_a_port_error(server: FakeAdbServer) -> None:
+    server.refuse_listing = True
+
+    with pytest.raises(PortError, match="not today") as refused:
+        _transport(server).list_devices()
+
+    assert not isinstance(refused.value, DeviceUnavailable)
+
+
+def test_a_server_that_does_not_reply_in_time_makes_the_device_unavailable(
+    server: FakeAdbServer,
+) -> None:
+    server.silent.set()
+    transport = _transport(server, timeout=0.1)
+
+    with pytest.raises(DeviceUnavailable):
+        transport.list_devices()
+    with pytest.raises(DeviceUnavailable):
+        transport.getprop("SERIAL1")
+
+
+def test_knows_whether_the_server_answers(server: FakeAdbServer) -> None:
+    assert _transport(server).server_answers()
+    assert not AdbTransport("127.0.0.1", _closed_port()).server_answers()
+
+
+def test_never_starts_a_server_when_none_answers() -> None:
+    transport = AdbTransport("127.0.0.1", _closed_port())
+
+    with pytest.raises(PortError):
+        transport.list_devices()
+    with pytest.raises(PortError) as unreachable:
+        transport.getprop("SERIAL1")
+
+    assert not isinstance(unreachable.value, DeviceUnavailable)
+
+
+def _script(path: Path, body: str) -> str:
+    path.write_text(f"#!/bin/sh\n{body}\n", encoding="utf-8")
+    path.chmod(0o755)
+    return str(path)
+
+
+def test_starts_the_server_with_the_given_adb(tmp_path: Path) -> None:
+    arguments = tmp_path / "arguments"
+    adb = _script(tmp_path / "adb", f'echo "$@" > "{arguments}"')
+
+    AdbTransport("127.0.0.1", 5999).start_server(adb)
+
+    assert arguments.read_text(encoding="utf-8") == "-P 5999 start-server\n"
+
+
+@pytest.mark.parametrize("body", ["exit 1", None])
+def test_an_adb_that_does_not_work_is_a_port_error(tmp_path: Path, body: str | None) -> None:
+    adb = str(tmp_path / "absent") if body is None else _script(tmp_path / "adb", body)
+
+    with pytest.raises(PortError, match="could not be started"):
+        AdbTransport().start_server(adb)
+
+
+def test_finds_the_adb_of_the_path(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("PATH", str(tmp_path))
+    assert AdbTransport().system_adb() is None
+
+    adb = _script(tmp_path / "adb", "exit 0")
+
+    assert AdbTransport().system_adb() == adb
