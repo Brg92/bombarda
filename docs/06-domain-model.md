@@ -830,15 +830,18 @@ class EmulatorLauncher(ABC):
     async def start(self) -> RunningEmulator: ...  # returns once booted; leaves nothing on failure
 ```
 
+#### Added in M2: `PlatformFactory`
+
+```python
+class PlatformFactory(ABC):                        # used by the Composition Root
+    def device_driver(self) -> DeviceDriver: ...   # the same driver at every call
+```
+
+The factory makes the adapters of one platform and grows with the slices: it exposes only the adapters that exist, and each of the others adds its method with the change that introduces it ([ADR-0036](adr/0036-composition-root-and-platform-factory.md)): `static_analyzer()` and `crash_sentinel()` in M3, `ui_adapter()` in M4. Building a factory or an adapter contacts no device and starts no process.
+
 ### 5.2 Arriving later
 
 ```python
-class PlatformFactory(ABC):                        # M2, used by the Composition Root
-    def device_driver(self) -> DeviceDriver: ...
-    def static_analyzer(self) -> StaticAnalyzer: ...
-    def crash_sentinel(self) -> CrashSentinel: ...
-    def ui_adapter(self) -> UIAdapter: ...         # added in M4
-
 class UIAdapter(ABC):                              # M4
     async def capture(
         self, device: DeviceId, secrets: Mapping[Placeholder, Secret]
@@ -1019,6 +1022,7 @@ classDiagram
     }
     class PlatformFactory {
         <<interface>>
+        +device_driver()
     }
 
     PlatformFactory ..> DeviceDriver
