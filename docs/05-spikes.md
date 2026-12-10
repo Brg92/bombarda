@@ -17,7 +17,7 @@ Spikes assigned to **M0** can change the architecture and must be completed to c
 | ID | Question | Timebox | Milestone | Outcome |
 |---|---|---|---|---|
 | S-01 | Reliable asynchronous logcat stream? | 0.5 d | M0 | **Criterion met** (50 of 50 Java crashes, Android 16 and 10), but logcat alone loses crashes when the app floods the log: `events` is a second signal ([S-01](#s-01--asynchronous-logcat)) |
-| S-02 | Extracting and reinstalling split APKs | 0.5 d | M2 | Pending (M2) |
+| S-02 | Extracting and reinstalling split APKs | 0.5 d | M2 | **Done**: split APKs can be pulled (Android 17) and reinstalled (Android 10 and 16) without root; ADR-0009 stands, but `Success` does not prove a complete set ([S-02](#s-02--split-apks)) |
 | S-03 | Crash detection on **non-root** devices | 1 d | M0 | **Done**: Java, native and ANR are detectable without root on Android 10 and 16; no single source is complete, dropbox is enrichment only ([S-03](#s-03--crashes-on-non-root)) |
 | S-04 | App pinning via adb without user interaction | 0.5 d | M7 | Pending (M7) |
 | S-05 | Cutting the network without losing the adb connection | 0.5 d | M4 | Pending (M4) |
@@ -93,6 +93,66 @@ Golden sample candidates, in `~/bombarda-spikes/s01-s03/samples/{android16,andro
 ### S-02 — Split APKs
 - `pm path <pkg>` on Play Store apps → how many files? Does `adb pull` work without root?
 - `adb install-multiple` with the extracted files; handling bundletool `.apks`.
+
+**Outcome** (2026-12-10; physical Pixel phone, Android 17 / API 37, arm64, 420 dpi, user build; x86_64 emulators, Android 16 `BE4B.251210.005` user and Android 10 `QSR1.211112.011` userdebug; bundletool 1.18.3)
+
+**Split APKs can be pulled and reinstalled without root, and `.apks` can be unpacked without bundletool, provided the selection reads `toc.pb` and refuses what it does not know.** A successful `install-multiple` does not prove that the set is complete.
+
+**Pull from the device.** `pm path` returns `base.apk` first, followed by the splits (`split_config.<abi|density|language>`, `split_<feature>`, `split_<feature>.config.*`). Close to half of the packages on the phone were split; the largest had 53 files. `adb pull` as the shell user copied four split apps (5 to 53 files, up to 955 MB in 26 s) with SHA-256 identical to the files on the device. All files of one app had the same signer and `versionCode`. The set is specific to the device: it holds one ABI, one density and the device languages. Two arm64 sets installed on the Android 16 emulator (which translates arm64) and failed on Android 10 x86_64 with `INSTALL_FAILED_NO_MATCHING_ABIS`.
+
+**`adb install-multiple`.** Tested on the emulators with a throwaway app bundle (ABI, density and language splits, one install-time and one on-demand feature).
+
+| Case | Android 10 | Android 16 |
+|---|---|---|
+| complete set; reinstall of the same version, with or without `-r`; upgrade | Success | Success |
+| only the base | **Success**, crash at launch | `INSTALL_FAILED_MISSING_SPLIT` |
+| density split missing | **Success**, crash at launch | `INSTALL_FAILED_MISSING_SPLIT` |
+| ABI split of the base or of a feature missing | **Success** | `INSTALL_FAILED_MISSING_SPLIT` |
+| install-time feature or asset pack missing | **Success** | **Success** |
+| base missing | `INSTALL_FAILED_INVALID_APK: Full install must include a base package` | same |
+| base ABI split for arm64 instead of x86_64, the feature split still x86_64 | Success | Success |
+| both ABI splits, or extra language and density splits | Success | Success |
+| every file of the `.apks` (all variants) | `INSTALL_FAILED_INVALID_APK: Split config.arm64_v8a was defined multiple times` | same |
+| two different files with the same name | the last one silently replaces the first | same |
+| one split from another version | `INSTALL_FAILED_INVALID_APK: … version code 2 inconsistent with 1` | same |
+| one split signed with another key | `INSTALL_FAILED_INVALID_APK: … signatures are inconsistent` | same |
+| other signing key over the installed app | `INSTALL_FAILED_UPDATE_INCOMPATIBLE` | same |
+| downgrade with `-r` | `INSTALL_FAILED_VERSION_DOWNGRADE` | same |
+| downgrade with `-r -d` | Success (userdebug build) | `INSTALL_FAILED_VERSION_DOWNGRADE` (user build, app not debuggable) |
+| set built for a higher SDK | `INSTALL_FAILED_OLDER_SDK` | not tested |
+| truncated file | `INSTALL_PARSE_FAILED_NOT_APK` | same |
+
+The launch crashes were `Resources$NotFoundException` on a drawable that the test app has only in density folders; other apps may fail later or not at all. The test app loads no native library, so a missing ABI split did not show at launch.
+
+**`.apks` without bundletool.** A throwaway selector (standard library only, about 140 lines, reading the protobuf wire format of `toc.pb`) was compared with `bundletool extract-apks`:
+
+- 193 device profiles (SDK 24 to 37, six ABI lists, 120 to 700 dpi, five locale lists): 168 identical selections, 25 refused by both, none different.
+- Install-time asset pack, universal archive and an archive built for one device then used on others: same result as bundletool. `install-apks` and the selector left the same files installed on both emulators.
+- Texture compression targeting and a conditional module: the selector refuses them; bundletool selects them.
+- The first version of the selector had five defects: it silently dropped install-time asset packs, ignored the `alternatives` of the SDK and density targeting (accepting archives built for another device), could pick the wrong density depending on input order and refused universal archives. Only the comparison with bundletool showed this.
+
+File names alone are not enough: install-time and on-demand features are named alike, each module has one file per SDK range (`_2`, `_3`) and asset packs sit in `asset-slices/`.
+
+**Verdict:** ADR-0009 stands; no bundletool fallback in v0.1. This holds under these conditions for M2-6:
+
+- Select from `toc.pb`, including its asset slice sets and the `alternatives` of each targeting.
+- Fail with a clear message on an unknown targeting dimension, a conditional module, a targeted asset pack or an archive without `toc.pb`.
+- Check the selection against bundletool in tests, with fixtures built by bundletool.
+- In `-p` mode reinstall every file that `pm path` returns, never a subset, and keep the file names.
+- Check that the set is complete before installing it, and do not take `Success` as proof: on Android 10 an incomplete set installs and can crash at launch, which would be reported as a crash of the app. The set must hold every file that `pm path` returns, or every file the `.apks` selection yields. As a second check, each name in a `requiredSplitTypes` must appear in the `splitTypes` of a file of the set; this covers ABI and density, not language splits, whole features or asset packs.
+
+**Unsupported in v0.1**, to be rejected with a clear message:
+
+- `.apks` with a targeting dimension other than ABI, density, language and SDK version (texture compression was tested; device tier and country set were not);
+- `.apks` with a conditional module or a targeted asset pack;
+- `.apks` without `toc.pb`;
+- `.xapk` and `.apkm` ([ADR-0009](adr/0009-package-formats.md)).
+
+**For M3.** Native libraries of a split app are in the ABI splits, not in the base, so stack detection (M3-2) must look there.
+
+**Limit of the physical phone run.** The phone was used only to read: `pm path` and `adb pull`. Nothing was installed on it, so the behaviour of `install-multiple` on Android 17, including whether it rejects an incomplete set, is not verified.
+
+**Not covered:** Android 11 to 15, standalone APKs (`minSdk` below 21), work profiles.
 
 ### S-03 — Crashes on non-root
 - Tombstones (`/data/tombstones`) are unreadable without root: alternatives → `dumpsys dropbox --print data_app_crash`, `dumpsys activity exit-info <pkg>` (Android 11+), logcat `crash` buffer.
