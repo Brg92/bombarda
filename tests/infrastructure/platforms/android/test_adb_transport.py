@@ -15,7 +15,9 @@ import pytest
 
 from bombarda.domain.errors import DeviceUnavailable, PortError
 from bombarda.infrastructure.platforms.android.transport.adb import (
+    PACKAGE_VERSIONS,
     ROOT_PROBE,
+    THIRD_PARTY_PACKAGES,
     AdbTransport,
     ListedDevice,
 )
@@ -48,7 +50,12 @@ class FakeAdbServer(socketserver.ThreadingTCPServer):
     def __init__(self) -> None:
         super().__init__(("127.0.0.1", 0), _Handler)
         self.devices = "SERIAL1\tdevice\nSERIAL2\tunauthorized\n"
-        self.outputs = {"getprop": "[ro.build.version.sdk]: [29]\n", ROOT_PROBE: "2000\n"}
+        self.outputs = {
+            "getprop": "[ro.build.version.sdk]: [29]\n",
+            ROOT_PROBE: "2000\n",
+            THIRD_PARTY_PACKAGES: "package:com.example.app\n",
+            PACKAGE_VERSIONS: "  Package [com.example.app] (1a2b3c):\n",
+        }
         self.commands: list[str] = []
         self.refuse_listing = False
         self.silent = threading.Event()  # set: requests are read and never answered
@@ -144,6 +151,18 @@ def test_returns_the_output_of_getprop_and_of_the_root_probe(server: FakeAdbServ
     assert transport.getprop("SERIAL1") == "[ro.build.version.sdk]: [29]"
     assert transport.root_probe("SERIAL1") == "2000"
     assert server.commands == ["getprop", "id -u; command -v su"]
+
+
+def test_returns_the_output_of_the_package_listing_commands(server: FakeAdbServer) -> None:
+    transport = _transport(server)
+
+    assert transport.third_party_packages("SERIAL1") == "package:com.example.app"
+    assert transport.package_versions("SERIAL1") == "  Package [com.example.app] (1a2b3c):"
+    assert server.commands == [
+        "pm list packages -3 --user current",
+        r"dumpsys package packages | grep -E "
+        r"'^  Package \[|^    versionCode=|^    versionName=|^Hidden system packages:'",
+    ]
 
 
 def test_an_unknown_device_is_unavailable(server: FakeAdbServer) -> None:

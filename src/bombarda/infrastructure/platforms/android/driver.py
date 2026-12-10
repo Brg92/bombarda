@@ -39,6 +39,10 @@ class Transport(AdbServer, Protocol):
 
     def root_probe(self, serial: str) -> str: ...
 
+    def third_party_packages(self, serial: str) -> str: ...
+
+    def package_versions(self, serial: str) -> str: ...
+
 
 class AndroidDriver(DeviceDriver):
     def __init__(self, transport: Transport) -> None:
