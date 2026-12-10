@@ -11,6 +11,7 @@ from bombarda.domain.commands import LaunchAppCommand
 from bombarda.domain.device import DeviceInfo, DeviceKind, DeviceLink
 from bombarda.domain.errors import DeviceUnavailable, PortError
 from bombarda.domain.identity import DeviceId, PackageName
+from bombarda.domain.installed_app import InstalledApp
 from bombarda.infrastructure.platforms.android.driver import AndroidDriver
 from tests.fakes.adb_transport import FakeAdbDevice, FakeAdbTransport, getprop
 
@@ -167,12 +168,77 @@ async def test_says_what_to_do_when_there_is_no_server(transport: FakeAdbTranspo
     assert transport.started_with == []
 
 
+def app_entry(name: str, version_name: str, version_code: int) -> str:
+    """One package as it is left in the cut dump."""
+    return (
+        f"  Package [{name}] (1a2b3c):\n"
+        f"    versionCode={version_code} minSdk=26 targetSdk=36\n"
+        f"    versionName={version_name}\n"
+    )
+
+
+async def test_lists_the_third_party_apps_by_name_with_their_versions() -> None:
+    phone = FakeAdbDevice(
+        "SERIAL1",
+        packages="package:org.example.other\npackage:com.example.app\npackage:com.example.new\n",
+        versions=app_entry("com.example.app", "1.4.2", 42)
+        + app_entry("com.example.system", "16", 36)
+        + app_entry("org.example.other", "2.0", 7),
+    )
+
+    apps = await AndroidDriver(FakeAdbTransport(phone)).list_apps(DeviceId("SERIAL1"))
+
+    assert apps == [
+        InstalledApp(PackageName("com.example.app"), "1.4.2", 42),
+        InstalledApp(PackageName("com.example.new"), None, None),
+        InstalledApp(PackageName("org.example.other"), "2.0", 7),
+    ]
+
+
+async def test_lists_no_app_on_a_device_without_third_party_apps() -> None:
+    transport = FakeAdbTransport(FakeAdbDevice("emulator-5554"))
+
+    assert await AndroidDriver(transport).list_apps(DeviceId("emulator-5554")) == []
+
+
+async def test_does_not_take_an_error_of_the_device_for_an_empty_list() -> None:
+    phone = FakeAdbDevice("SERIAL1", packages="cmd: Can't find service: package")
+
+    with pytest.raises(PortError, match="find service"):
+        await AndroidDriver(FakeAdbTransport(phone)).list_apps(DeviceId("SERIAL1"))
+
+
+@pytest.mark.parametrize(
+    "devices",
+    [(), (FakeAdbDevice("SERIAL1", failure=DeviceUnavailable("gone")),)],
+    ids=["unknown", "vanished"],
+)
+async def test_cannot_list_the_apps_of_a_device_out_of_reach(
+    devices: tuple[FakeAdbDevice, ...],
+) -> None:
+    with pytest.raises(DeviceUnavailable):
+        await AndroidDriver(FakeAdbTransport(*devices)).list_apps(DeviceId("SERIAL1"))
+
+
+async def test_starts_the_server_before_it_lists_the_apps() -> None:
+    transport = FakeAdbTransport(FakeAdbDevice("SERIAL1"), answers=False)
+
+    await AndroidDriver(transport).list_apps(DeviceId("SERIAL1"))
+
+    assert transport.started_with == ["/usr/bin/adb"]
+
+
+async def test_cannot_list_the_apps_without_a_server() -> None:
+    transport = FakeAdbTransport(answers=False, adb=None)
+
+    with pytest.raises(PortError, match="bombarda doctor"):
+        await AndroidDriver(transport).list_apps(DeviceId("SERIAL1"))
+
+
 async def test_names_the_task_of_each_operation_still_missing() -> None:
     driver = AndroidDriver(FakeAdbTransport())
     device, app = DeviceId("SERIAL1"), PackageName("com.example.app")
 
-    with pytest.raises(NotImplementedError, match="M2-2"):
-        await driver.list_apps(device)
     with pytest.raises(NotImplementedError, match="M2-6"):
         await driver.install(device, AppArtifact(Path("app.apk")))
     with pytest.raises(NotImplementedError, match="M2-6"):

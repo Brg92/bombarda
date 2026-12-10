@@ -1,5 +1,8 @@
 # SPDX-License-Identifier: Apache-2.0
-"""The `DeviceDriver` of Android (spec §7). Detection rules and the adb server: ADR-0033."""
+"""The `DeviceDriver` of Android (spec §7).
+
+Detection rules and the adb server: ADR-0033. Third-party apps: ADR-0037.
+"""
 
 import asyncio
 import logging
@@ -20,6 +23,10 @@ from bombarda.infrastructure.platforms.android.detection import (
     device_info,
     is_rooted,
     parse_getprop,
+)
+from bombarda.infrastructure.platforms.android.packages import (
+    parse_package_list,
+    parse_package_versions,
 )
 from bombarda.infrastructure.platforms.android.server import AdbServer, ensure_server
 from bombarda.infrastructure.platforms.android.transport.adb import ListedDevice
@@ -62,7 +69,15 @@ class AndroidDriver(DeviceDriver):
         return devices
 
     async def list_apps(self, device: DeviceId) -> Sequence[InstalledApp]:
-        raise NotImplementedError("M2-2")
+        await self._ensure_server()
+        listed = await asyncio.to_thread(self._transport.third_party_packages, device.value)
+        packages = parse_package_list(listed)
+        dumped = await asyncio.to_thread(self._transport.package_versions, device.value)
+        versions = parse_package_versions(dumped)
+        return [
+            InstalledApp(package, *versions.get(package, (None, None)))
+            for package in sorted(packages, key=lambda package: package.value)
+        ]
 
     async def install(self, device: DeviceId, artifact: AppArtifact) -> PackageName:
         raise NotImplementedError("M2-6")
