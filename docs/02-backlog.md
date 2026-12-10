@@ -25,7 +25,7 @@
 
 ## M2 — Device reconnaissance
 - ☑ **M2-1** `AndroidDriver`: device enumeration, physical vs emulator, SDK, root; never run the `adb` binary bundled with `adbutils` ([ADR-0031](adr/0031-runtime-dependency-licenses.md)) (1)
-- ☐ **M2-2** Third-party app list and basic metadata (0.5)
+- ☑ **M2-2** Third-party app list and basic metadata ([ADR-0037](adr/0037-third-party-app-listing.md)) (0.5)
 - ☑ **M2-3** Typer CLI: `run` / `doctor` / `list` command structure, all flags with validation (1)
 - ☐ **M2-4** `doctor`: binary checks (`adb`, `aapt2`, `retrace`, Java 17 or later and where to find `retrace` per spike S-10), udev, configured LLM model and endpoint ([ADR-0018](adr/0018-no-default-llm.md)); the emulator binary, `/dev/kvm` and emulators left running by an earlier session ([ADR-0035](adr/0035-emulator-autostart.md)) (1)
 - ☐ **M2-5** Interactive target selection (0.5)
