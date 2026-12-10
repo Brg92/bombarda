@@ -31,7 +31,7 @@
 - ☐ **M2-5** Interactive target selection (0.5)
 - ☐ **M2-6** Install from `--apk`, device splits and `.apks` ([ADR-0009](adr/0009-package-formats.md)), app start and stop; select `.apks` splits from `toc.pb` (asset packs and targeting `alternatives` included) and test the selection against bundletool-built fixtures; reject unknown targeting, conditional modules, targeted asset packs and archives without `toc.pb`; in `-p` mode reinstall every file of `pm path` under its own name; check completeness before installing and never trust `Success`; behaviour on Android 17 is not verified ([S-02](05-spikes.md#s-02--split-apks)) (1)
 - ☑ **M2-7** Automatic headless emulator start if no device ([ADR-0035](adr/0035-emulator-autostart.md)) (1)
-- ◐ **M2-8** Composition Root: dependency assembly based on flags; add the CLI (composition root) as the top layer of the import-linter `layers` contract in `pyproject.toml` (0.5)
+- ☑ **M2-8** Composition Root: dependency assembly based on flags; add the CLI (composition root) as the top layer of the import-linter `layers` contract in `pyproject.toml` (0.5)
 - ☑ **M2-9** Spike S-02: split APK extraction and reinstall (0.5)
 - ☑ **M2-10** Spike S-10: R8 retrace and Java prerequisites, before `doctor` (M2-4) (0.5)
 - ☑ **M2-11** Fail the license check when a package reviewed under [ADR-0027](adr/0027-development-only-dependency-licenses.md) is in the runtime dependency tree; due with the first runtime dependency (0.5)
