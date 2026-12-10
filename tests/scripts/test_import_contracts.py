@@ -20,6 +20,7 @@ LINT_IMPORTS = Path(sysconfig.get_path("scripts")) / "lint-imports"
 LAYERS = "Dependency Rule: infrastructure, application, domain"
 DOMAIN = "Pure domain: standard library only (ADR-0005)"
 TRANSPORT = "Android transport: no application or logic (ADR-0019)"
+ADBUTILS = "adbutils is imported by the Android transport only"
 
 TRANSPORT_DIR = "infrastructure/platforms/android/transport"
 TRANSPORT_PACKAGE = "bombarda.infrastructure.platforms.android.transport"
@@ -65,12 +66,12 @@ def _lint(project: Path) -> subprocess.CompletedProcess[str]:
 
 
 def _broken(output: str) -> set[str]:
-    return {name for name in (LAYERS, DOMAIN, TRANSPORT) if f"{name} BROKEN" in output}
+    return {name for name in (LAYERS, DOMAIN, TRANSPORT, ADBUTILS) if f"{name} BROKEN" in output}
 
 
 def _assert_kept(result: subprocess.CompletedProcess[str]) -> None:
     assert result.returncode == 0, result.stdout + result.stderr
-    assert "Contracts: 3 kept, 0 broken." in result.stdout
+    assert "Contracts: 4 kept, 0 broken." in result.stdout
 
 
 def test_the_repository_keeps_every_contract(project: Path) -> None:
@@ -229,6 +230,17 @@ def test_transport_violations(project: Path, source: str, imported: str) -> None
     assert result.returncode == 1, result.stdout + result.stderr
     assert _broken(result.stdout) == {TRANSPORT}
     assert f"{TRANSPORT_PACKAGE}.bad is not allowed to import {imported} (l.2)" in result.stdout
+
+
+@pytest.mark.parametrize(
+    "module", ["application/bad.py", "infrastructure/platforms/android/bad.py"]
+)
+def test_adbutils_outside_the_transport(project: Path, module: str) -> None:
+    _add(project, module, "import adbutils")
+    result = _lint(project)
+    assert result.returncode == 1, result.stdout + result.stderr
+    assert _broken(result.stdout) == {ADBUTILS}
+    assert "is not allowed to import adbutils" in result.stdout
 
 
 @pytest.mark.parametrize(
