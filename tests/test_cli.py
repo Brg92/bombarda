@@ -1,0 +1,72 @@
+# SPDX-License-Identifier: Apache-2.0
+"""The command structure: `run` as the default command, `doctor`, `list` and their help."""
+
+import re
+from importlib import metadata
+
+import pytest
+from typer.testing import CliRunner, Result
+
+from bombarda.cli import app
+
+# Typer styles its help when it runs under GitHub Actions: drop the escape codes, and keep the
+# lines wide enough that no phrase is wrapped.
+_ANSI = re.compile(r"\x1b\[[0-9;]*m")
+_RUNNER = CliRunner(env={"COLUMNS": "200", "NO_COLOR": "1"})
+
+
+def _invoke(*args: str) -> Result:
+    return _RUNNER.invoke(app, list(args))
+
+
+def _plain(text: str) -> str:
+    return " ".join(_ANSI.sub("", text).split())
+
+
+def test_the_console_script_is_the_typer_app() -> None:
+    (script,) = metadata.entry_points(group="console_scripts", name="bombarda")
+
+    assert script.load() is app
+
+
+@pytest.mark.parametrize("args", [[], ["run"]])
+def test_run_is_not_implemented_yet(args: list[str]) -> None:
+    result = _invoke(*args)
+
+    assert result.exit_code == 2
+    assert "`bombarda run` is not implemented yet (backlog M2-8)." in result.stderr
+
+
+@pytest.mark.parametrize(("command", "backlog"), [("doctor", "M2-4"), ("list", "M2-1 and M2-2")])
+def test_service_commands_are_not_implemented_yet(command: str, backlog: str) -> None:
+    result = _invoke(command)
+
+    assert result.exit_code == 2
+    assert f"`bombarda {command}` is not implemented yet (backlog {backlog})." in result.stderr
+
+
+@pytest.mark.parametrize("help_option", ["--help", "-h"])
+def test_program_help_lists_the_commands_and_both_axes(help_option: str) -> None:
+    result = _invoke(help_option)
+
+    text = _plain(result.output)
+    assert result.exit_code == 0
+    for phrase in ("run", "doctor", "list", "two independent axes", "Intensity", "Navigation"):
+        assert phrase in text
+    assert "--maxima" in text
+    assert "--blind" in text
+
+
+@pytest.mark.parametrize("command", ["run", "doctor", "list"])
+def test_each_command_has_its_own_help(command: str) -> None:
+    result = _invoke(command, "--help")
+
+    assert result.exit_code == 0
+    assert f"{command} [OPTIONS]" in _plain(result.output)
+
+
+def test_an_unknown_command_is_refused() -> None:
+    result = _invoke("docter")
+
+    assert result.exit_code == 2
+    assert "No such command" in _plain(result.stderr)
