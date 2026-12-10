@@ -25,7 +25,7 @@ Spikes assigned to **M0** can change the architecture and must be completed to c
 | S-07 | UI tree quality: Views, Compose, Flutter, WebView | 1 d | M0 | **Done**: usable trees for Views, Compose, Flutter with semantics and WebView (from the second dump); canvas screens give nothing; rules in [ADR-0025](adr/0025-ui-tree-rules.md) ([S-07](#s-07--ui-tree)) |
 | S-08 | Post-login emulator snapshots | 0.5 d | M5 | Pending (M5) |
 | S-09 | Local LLM: can a small model navigate? | 1 d | M0 | **Yes, on a simple login**: `qwen2.5:7b` passed 5 of 5 runs at about 2 s per step; the screenshot fallback is usable but weak ([S-09](#s-09--local-llm)) |
-| S-10 | R8 retrace from CLI and Java prerequisites | 0.5 d | M2 | Pending (M2) |
+| S-10 | R8 retrace from CLI and Java prerequisites | 0.5 d | M2 | **Done**: `retrace` ships with cmdline-tools 4.0 and later; require Java 17; about 0.5 s per trace; a mapping of another build is applied silently, and only the map id reveals it ([S-10](#s-10--retrace)) |
 
 ---
 
@@ -464,3 +464,128 @@ Throwaway scripts and per-step logs are in `~/bombarda-spikes/s09/` (not committ
 
 ### S-10 — Retrace
 - Availability of `retrace` in cmdline-tools / R8, required Java version, input/output format, time per stacktrace.
+
+**Outcome** (2026-12-10, Pop!_OS 22.04, Ryzen 7 8745HS, 27 GiB RAM; no device)
+
+**`retrace` works from the command line and is fast enough to run once per crash.** The cmdline-tools launcher requires Java 17 (the R8 jar alone requires 11). The exit code does not say whether a trace was deobfuscated: a mapping of another build gives plausible, wrong frames with exit code 0, and only the R8 map id reveals it.
+
+| Component | Versions tried |
+|---|---|
+| cmdline-tools | 24.0 (R8 9.6.0-alpha15), unpacked outside the SDK; this host has none installed |
+| R8 jar from Google Maven | 9.6.1 |
+| `build-tools/<version>/lib/d8.jar` | 34.0.0, 35.0.0, 36.0.0, 36.1.0 (R8 8.2.2, 8.6.2, 8.10.9, 9.0.3) |
+| `r8.jar` of two Android Studio installs | R8 9.0.14, 9.5.29 |
+| JDK | 8u514 (Ubuntu), 11.0.29 (Zulu), 17.0.21.1 (Ubuntu), 21.0.8 (JBR), 25.0.4.1 (JBR) |
+| bundletool | 1.18.3 |
+
+*Method*
+- Throwaway classes compiled with `javac --release 11` and processed with R8 9.6.1 `--release`. The stack traces were produced by running the `--classfile` output on the JVM, with an inlined call chain, a `Caused by` chain and an obfuscated exception class. DEX output (`--min-api` 24 and 26) was used to inspect what an APK carries; frames for its mapping were written by hand.
+- A second build with the same classes, shifted line numbers and one renamed method stood for "the mapping of another build".
+- Older cmdline-tools releases were inspected only through the file listing of their zips (HTTP range requests).
+- bundletool was run on a tiny resource-only module (`build-bundle`, `build-apks`, `extract-apks`, `install-apks` with a device id that does not exist).
+
+*Availability*
+- `cmdline-tools/<version>/bin/retrace` is in every stable release from 4.0 to 24.0 and in none of 1.0 to 3.0. It is a shell script that runs `com.android.tools.r8.retrace.Retrace` from `lib/retrace-classpath.jar`.
+- The `bin/` of build-tools has no `retrace`, but `lib/d8.jar` contains the same class and gave the same output (34.0.0 to 36.1.0). It is not a documented entry point.
+- The R8 jar from Google Maven (`com/android/tools/r8/<version>/r8-<version>.jar`, about 21 MB) works with `java -cp <jar> com.android.tools.r8.retrace.Retrace`.
+
+*Java* (`Retrace` is Java 11 bytecode, class version 55, in every build above)
+
+| Java | cmdline-tools 24.0 launcher | R8 jar or `d8.jar` | bundletool 1.18.3 |
+|---|---|---|---|
+| none | exit 1, on **stdout**: `ERROR: JAVA_HOME is not set and no 'java' command could be found in your PATH.` | no `java` to start | no `java` to start |
+| 8 | exit 1, on stdout: `This tool requires JDK 17 or later. Your version was detected as 1.8.0_514.` | exit 1, on stderr: `UnsupportedClassVersionError` | `version`, `build-bundle` and `extract-apks` work; `build-apks` and `install-apks` fail with `UnsupportedClassVersionError` |
+| 11 | exit 1, same message; works with `SKIP_JDK_VERSION_CHECK=1` | works | works |
+| 17, 21, 25 | works | works | works |
+
+- The launcher uses `$JAVA_HOME/bin/java` when `JAVA_HOME` is not empty, even if `PATH` has another one, and does not fall back when it is invalid (exit 1, `JAVA_HOME is set to an invalid directory`). Otherwise it uses `java` on `PATH`.
+- bundletool's own classes are Java 8 bytecode, but libraries inside `bundletool-all` are Java 11. Its README and release notes state no minimum.
+- `install-apks` was run only up to `Unable to find the requested device`.
+
+*Command line*
+- `retrace [options] <mapping> [stack-trace-file]`; without a file it reads stdin until it ends, and prints `Waiting for stack-trace input...` on **stdout** unless `--quiet` is given.
+- `--version` prints one line on stdout, `Retrace <version> (build …)`, exit 0. `--help` prints that line and the options.
+- `--quiet` does not suppress the result. `--verbose` writes signatures (`demo.Worker.void parse(int)`). `--regex <regexp>` replaces the line parser. `--verify-mapping-file-hash <mapping>` only checks the file: exit 1 if its content no longer matches its `pg_map_hash`, exit 0 with a warning if it has none; with a trace file as well it fails with `Too many arguments`.
+- An unknown option prints `Error: Unknown option: …` on stderr and the trace is retraced anyway, with **exit code 0**.
+
+*Stack trace input* (mapping of the same build)
+
+| Input | Output | Exit |
+|---|---|---|
+| `at demo.b.b(SourceFile:1)` | `at demo.Worker.parse(Worker.java:10)`, then `at demo.Worker.load(Worker.java:5)` | 0 |
+| `at demo.Main.main(SourceFile:5)` | four frames: `Math1.inner`, `Math1.middle`, `Math1.outer`, `Main.main`, with file and line | 0 |
+| `demo.a: run failed`, `Caused by: …`, `... 1 more` | exception classes renamed, both chains retraced, `... 1 more` kept | 0 |
+| `Suppressed: demo.a: s` | header **unchanged**, its frames retraced | 0 |
+| logcat threadtime (`… E AndroidRuntime: `, `… W MyTag  : `) and brief (`E/AndroidRuntime( 4242): `) prefixes | prefix kept, and repeated on every added line | 0 |
+| thread dump lines (`  at a.b.c(SourceFile:1)`) | retraced; `- waiting to lock <0x0> (a demo.a)` unchanged | 0 |
+| an `am_crash` line of the `events` buffer | **unchanged**; a `--regex` with `%c` renames the exception class | 0 |
+| `(Unknown Source)`, `(SourceFile)`, `(Native Method)`, `(Unknown Source:0)` | file without a line, and one candidate only: `at demo.Worker.load(Worker.java)` | 0 |
+| ambiguous overloads (hand-written mapping) | `at …first(Foo.java)` followed by `<OR> at …second(Foo.java)` | 0 |
+| class not in the mapping, framework frames, text that is not a trace, empty input | unchanged | 0 |
+| unknown method or line in a mapped class | class renamed, the rest kept: `demo.Worker.zz(Worker.java:1)`, `demo.Worker.b(Worker.java:999)` | 0 |
+| CRLF line ends | LF in the output | 0 |
+| non-ASCII UTF-8, also with `LC_ALL=C` (Java 11, 17, 21) | preserved | 0 |
+| a byte that is not UTF-8, trace given as a **file** | nothing, `MalformedInputException` | 1 |
+| the same trace on **stdin** | the byte replaced by U+FFFD | 0 |
+
+Several traces in one input gave the same output as one call each.
+
+*Mapping input*
+
+| Mapping | Result | Exit |
+|---|---|---|
+| missing path | `Error: Could not find mapping file '…'.` | 1 |
+| random text, binary data, a directory, no read permission, cut in the middle of a member line | `InvalidMappingFileException: Unable to parse mapping file` | 1 |
+| empty file, comment header only, unrelated mapping | input unchanged, **nothing on stderr** | 0 |
+| cut after a class header, or with a broken member line added | retraced in part or in full, no warning | 0 |
+| a class header with `=>` for `->` | retraced in part, warning on stderr | 0 |
+| map version `99.0` | retraced, warning `Map version '99.0' is unknown or introduced later than …` | 0 |
+| map version `1.0`, or no comment header | retraced, no warning | 0 |
+
+A mapping written by R8 9.6.1 (map version 2.2) gave identical output with every R8 version in the table above, 8.2.2 included.
+
+*Mapping of another build.* The two builds produced identical obfuscated traces. With the second mapping, the first build's `at demo.b.b(SourceFile:1)` became `at demo.Worker.decode(Worker.java:50)` and `at demo.Worker.load(Worker.java:45)` instead of `parse`, line 10, and `load`, line 5: exit 0, nothing on stderr, also with `--verbose`. Nothing in the exit code or the output shows it. The map id does:
+
+| R8 that built the app | `# pg_map_id:` in the mapping | `"pg-map-id"` in the `~~R8{…}` marker of `classes.dex` | Source file in the DEX when the rules neither keep nor rename `SourceFile` |
+|---|---|---|---|
+| 8.2.2, 8.6.2, 8.10.9 | 7 hex characters | equal | `SourceFile` |
+| 9.0.3, 9.6.1 | 64 hex characters | equal | `r8-map-id-<map id>` |
+
+`retrace` 9.6.0-alpha15 ignores an `r8-map-id-` source file that does not match the mapping.
+
+*Cost* (Java 21, launcher, a new JVM per call, warm page cache, median of 15 runs after a discarded one; synthetic mappings, plus a 31 MB one that R8 wrote for a large public jar)
+
+| Mapping | One trace of about 25 frames | Same, limited to 2 CPUs | Same, 1 CPU | Peak RSS |
+|---|---|---|---|---|
+| 100 KB, synthetic | 0.23 s | 0.27 s | 0.41 s | 85 MiB |
+| 5 MB, synthetic | 0.29 s | 0.37 s | 0.58 s | 109 MiB |
+| 31 MB, written by R8 | 0.40 s | 0.51 s | 0.86 s | 160 MiB |
+| 50 MB, synthetic | 0.48 s | 0.67 s | 1.12 s | 236 MiB |
+
+- 100 traces in one call took 0.73 s, 0.46 s and 0.64 s with the 100 KB, 5 MB and 50 MB mappings; a 1,024-frame trace took 0.58 s with the 50 MB one.
+- `--version` takes 0.10 s. The 50 MB case also ran with `-Xmx128m`. Java 17 and a direct `java -cp` call gave times of the same order.
+- Nothing is printed before stdin ends, so a process cannot be kept warm between crashes.
+- Two emulators of other work were running (load average 5 to 12): read the figures as indicative.
+
+**Impact on M2-4 (`doctor`) and M6-2 (retrace handler)**
+- M6-2 can run **one process per crash**, after deduplication, with a 30 s timeout (no run of a single trace took more than 1.3 s).
+- Pass the trace on stdin with `--quiet` and no other option, decoded and re-encoded as UTF-8 with replacement.
+- Exit code 0 is not proof of deobfuscation. Keep the original trace next to the retraced one and record what `retrace` wrote on stderr.
+- Before the session, check the mapping with `--verify-mapping-file-hash`, and compare its `pg_map_id` with the `pg-map-id` of the APK's `classes.dex`; warn or refuse when they differ, and say "not verified" when either is missing.
+- A crash known only from `am_crash` keeps an obfuscated exception class unless it is retraced with a `--regex`. Whatever parses the output has to accept added lines, `<OR>` alternatives and frames without a line.
+- If `bundletool` is ever added ([ADR-0009](adr/0009-package-formats.md)), the same Java check covers it; `bundletool version` is no check, since it passes on Java 8.
+
+*Not tested:* traces of a device or emulator, an APK and mapping built by the Android Gradle Plugin (and what its default rules do with `SourceFile`), multidex, ProGuard mappings, outlined or synthesized frames, partition mappings (`--partition-map`), the launchers of cmdline-tools before 24.0 (their Java requirement and R8 version), an installed `cmdline-tools/latest`, JDK 12 to 16, `build-apks` output installed on a device, cold disk cache, other operating systems.
+
+Throwaway scripts, mappings, traces and raw outputs are in `~/bombarda-spikes/s-10/` (not committed).
+
+**Minimum Java version: 17.** It is what the official launcher enforces; the R8 jar and bundletool alone would run on 11.
+
+**Check command for `doctor`:** `<retrace> --version`, with the environment inherited and a 30 s timeout.
+- `<retrace>` is the first of: `$ANDROID_HOME/cmdline-tools/latest/bin/retrace` (`$ANDROID_SDK_ROOT` if `ANDROID_HOME` is not set), the same path under the highest `cmdline-tools/<version>/`, then `retrace` on `PATH`.
+- It passes when the exit code is 0 and the first line of stdout matches `^Retrace (\S+)`; the group is the version. On failure, show stdout and stderr together.
+
+**Recommendation for M2-4**
+- Check Java first, once for every tool that needs it, resolving it as the launcher does: `$JAVA_HOME/bin/java` if `JAVA_HOME` is not empty, otherwise `java` on `PATH`. Run `<java> -version`, read stderr with `version "(\d+)(?:\.(\d+))?` (the major version is the second number when the first is 1) and require 17 or later.
+- Then run the check command above. Without a launcher, try `<java> -cp <sdk>/build-tools/<highest version>/lib/d8.jar com.android.tools.r8.retrace.Retrace --version` and report a warning that names the fallback.
+- If both fail, tell the user to install "Android SDK Command-line Tools (latest)" from the SDK Manager. Only `--mapping` needs it, so a missing `retrace` need not fail the other checks.
