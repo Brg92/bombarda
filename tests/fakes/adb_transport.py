@@ -1,0 +1,77 @@
+# SPDX-License-Identifier: Apache-2.0
+"""The transport of `AndroidDriver` over devices described by their answers."""
+
+from collections.abc import Sequence
+from dataclasses import dataclass
+
+from bombarda.domain.errors import DeviceUnavailable, PortError
+from bombarda.infrastructure.platforms.android.transport.adb import ListedDevice
+
+
+def getprop(**properties: str) -> str:
+    """The output of `getprop`; `__` in a name stands for a dot."""
+    return "".join(
+        f"[{name.replace('__', '.')}]: [{value}]\n" for name, value in properties.items()
+    )
+
+
+@dataclass
+class FakeAdbDevice:
+    serial: str
+    properties: str = ""
+    probe: str = "2000"
+    state: str = "device"
+    # Raised instead of answering `getprop`, as a device that vanished after being listed does.
+    failure: PortError | None = None
+
+
+class FakeAdbTransport:
+    def __init__(
+        self,
+        *devices: FakeAdbDevice,
+        answers: bool = True,
+        adb: str | None = "/usr/bin/adb",
+        start_failure: PortError | None = None,
+        host: str = "127.0.0.1",
+    ) -> None:
+        self.server_host = host
+        self.server_port = 5037
+        self.started_with: list[str] = []
+        self.read: list[str] = []
+        self._devices = devices
+        self._answers = answers
+        self._adb = adb
+        self._start_failure = start_failure
+
+    def server_answers(self) -> bool:
+        return self._answers
+
+    def system_adb(self) -> str | None:
+        return self._adb
+
+    def start_server(self, adb: str) -> None:
+        if self._start_failure is not None:
+            raise self._start_failure
+        self.started_with.append(adb)
+        self._answers = True
+
+    def list_devices(self) -> Sequence[ListedDevice]:
+        if not self._answers:
+            raise PortError("connect to adb server failed")
+        return [ListedDevice(device.serial, device.state) for device in self._devices]
+
+    def getprop(self, serial: str) -> str:
+        self.read.append(serial)
+        device = self._find(serial)
+        if device.failure is not None:
+            raise device.failure
+        return device.properties
+
+    def root_probe(self, serial: str) -> str:
+        return self._find(serial).probe
+
+    def _find(self, serial: str) -> FakeAdbDevice:
+        for device in self._devices:
+            if device.serial == serial:
+                return device
+        raise DeviceUnavailable(f"device '{serial}' not found")
