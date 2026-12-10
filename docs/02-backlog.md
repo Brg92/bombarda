@@ -24,7 +24,7 @@
 - ☑ **M1-9** Review by hand and commit the golden samples of S-01, S-03 and S-07 from `~/bombarda-spikes/*/samples/` (no personal data, [05-spikes.md](05-spikes.md)); keep S-09's scripts and logs out of the repository (0.5)
 
 ## M2 — Device reconnaissance
-- ☐ **M2-1** `AndroidDriver`: device enumeration, physical vs emulator, SDK, root; never run the `adb` binary bundled with `adbutils` ([ADR-0031](adr/0031-runtime-dependency-licenses.md)) (1)
+- ☑ **M2-1** `AndroidDriver`: device enumeration, physical vs emulator, SDK, root; never run the `adb` binary bundled with `adbutils` ([ADR-0031](adr/0031-runtime-dependency-licenses.md)) (1)
 - ☐ **M2-2** Third-party app list and basic metadata (0.5)
 - ☑ **M2-3** Typer CLI: `run` / `doctor` / `list` command structure, all flags with validation (1)
 - ☐ **M2-4** `doctor`: binary checks (`adb`, `aapt2`, `retrace`, Java 17 or later and where to find `retrace` per spike S-10), udev, configured LLM model and endpoint ([ADR-0018](adr/0018-no-default-llm.md)) (1)
