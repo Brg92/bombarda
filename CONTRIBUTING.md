@@ -135,6 +135,16 @@ The hooks run ruff, ruff-format and pyright on staged files, check the [architec
 - `fixtures/` is excluded from every Python check ([ADR-0017](docs/adr/0017-ci-pipeline.md)).
 - Every source file starts with the header `# SPDX-License-Identifier: Apache-2.0`.
 
+### Tests on a real device
+
+The `DeviceDriver` contract also runs against a connected device or emulator. CI has none, so the module is skipped unless `BOMBARDA_TEST_DEVICE` holds a serial listed by `adb devices`:
+
+```bash
+BOMBARDA_TEST_DEVICE=<serial> uv run pytest tests/contracts/test_android_device_driver.py --no-cov -rxX
+```
+
+For now it only reads from the device (`getprop`, `id -u`, `command -v su`). A test that needs an operation of a later backlog task is expected to fail, and names that task.
+
 ## 8. Continuous integration
 
 Two GitHub Actions workflows run on every pull request ([ADR-0017](docs/adr/0017-ci-pipeline.md)). Their results are summarized by two final jobs, and **those two are the required status checks of `main`**:
