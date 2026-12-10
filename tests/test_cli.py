@@ -12,7 +12,7 @@ from bombarda.cli import app
 # Typer styles its help when it runs under GitHub Actions: drop the escape codes, and keep the
 # lines wide enough that no phrase is wrapped.
 _ANSI = re.compile(r"\x1b\[[0-9;]*m")
-_RUNNER = CliRunner(env={"COLUMNS": "200", "NO_COLOR": "1"})
+_RUNNER = CliRunner(env={"COLUMNS": "200", "NO_COLOR": "1", "BOMBARDA_MODEL": None})
 
 
 def _invoke(*args: str) -> Result:
@@ -29,7 +29,7 @@ def test_the_console_script_is_the_typer_app() -> None:
     assert script.load() is app
 
 
-@pytest.mark.parametrize("args", [[], ["run"]])
+@pytest.mark.parametrize("args", [["--blind"], ["run", "--blind"]])
 def test_run_is_not_implemented_yet(args: list[str]) -> None:
     result = _invoke(*args)
 
