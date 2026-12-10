@@ -8,6 +8,7 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta
 from enum import Enum
 
+from bombarda.domain._durations import require_not_negative
 from bombarda.domain.app_metadata import AppMetadata
 from bombarda.domain.crash import CrashEvent
 from bombarda.domain.device import DeviceInfo
@@ -127,6 +128,10 @@ class SessionTimeout(DomainEvent):
 
     active_elapsed: timedelta
 
+    def __post_init__(self) -> None:
+        super().__post_init__()
+        require_not_negative(self.active_elapsed)
+
 
 @dataclass(frozen=True)
 class SessionEnded(DomainEvent):
@@ -142,6 +147,9 @@ class SessionEnded(DomainEvent):
 
     def __post_init__(self) -> None:
         super().__post_init__()
+        require_not_negative(self.setup_time)
+        require_not_negative(self.active_time)
+        require_not_negative(self.total_time)
         if self.total_time < self.setup_time + self.active_time:
             raise InvariantViolation(
                 f"the total time {self.total_time} is shorter than setup {self.setup_time} "
