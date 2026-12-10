@@ -5,6 +5,7 @@ Opt-in: set `BOMBARDA_TEST_DEVICE` to the serial of a connected device or emulat
 (CONTRIBUTING.md, section 7). Without it the module is skipped, as in CI.
 """
 
+import gc
 import os
 from pathlib import Path
 
@@ -58,6 +59,18 @@ class AndroidDeviceDriverHarness(DeviceDriverHarness):
 
 
 class TestAndroidDeviceDriver(DeviceDriverContract):
+    # `adbutils` leaves the socket of a refused request to the garbage collector, and this test
+    # asks for a device the server does not know.
+    @pytest.mark.filterwarnings("ignore::ResourceWarning")
+    @pytest.mark.filterwarnings("ignore::pytest.PytestUnraisableExceptionWarning")
+    async def test_every_operation_needs_a_reachable_device(
+        self, harness: DeviceDriverHarness, tmp_path: Path
+    ) -> None:
+        try:
+            await super().test_every_operation_needs_a_reachable_device(harness, tmp_path)
+        finally:
+            gc.collect()  # while the filters above still apply
+
     @pytest.fixture
     def harness(self, tmp_path: Path) -> DeviceDriverHarness:
         return AndroidDeviceDriverHarness(tmp_path, SERIAL)
