@@ -56,6 +56,15 @@ class DeviceDriverContract(ABC):
         assert ids.count(harness.device) == 1
         assert len(set(ids)) == len(ids)
 
+    async def test_lists_no_system_app(self, harness: DeviceDriverHarness) -> None:
+        # `android` is the package of the system itself. It has no dot, so it is no `PackageName`.
+        assert "android" not in [app.value for app in await _packages(harness)]
+
+    async def test_lists_each_app_once_in_order(self, harness: DeviceDriverHarness) -> None:
+        names = [app.value for app in await _packages(harness)]
+
+        assert names == sorted(set(names))
+
     async def test_installs_an_app_and_lists_it(self, harness: DeviceDriverHarness) -> None:
         assert harness.app not in await _packages(harness)
 
