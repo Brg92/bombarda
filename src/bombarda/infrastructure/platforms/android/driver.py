@@ -11,16 +11,16 @@ from bombarda.domain.artifact import AppArtifact
 from bombarda.domain.command_result import CommandResult
 from bombarda.domain.commands import ActionCommand
 from bombarda.domain.device import DeviceInfo
-from bombarda.domain.errors import DeviceUnavailable, InvariantViolation, PortError
+from bombarda.domain.errors import DeviceUnavailable, InvariantViolation
 from bombarda.domain.identity import DeviceId, PackageName
 from bombarda.domain.ports import DeviceDriver
 from bombarda.domain.secret import Placeholder, Secret
 from bombarda.infrastructure.platforms.android.detection import (
     device_info,
-    is_loopback,
     is_rooted,
     parse_getprop,
 )
+from bombarda.infrastructure.platforms.android.server import AdbServer, ensure_server
 from bombarda.infrastructure.platforms.android.transport.adb import ListedDevice
 
 _logger = logging.getLogger(__name__)
@@ -29,20 +29,8 @@ _logger = logging.getLogger(__name__)
 _READY = "device"
 
 
-class Transport(Protocol):
+class Transport(AdbServer, Protocol):
     """The blocking calls the driver needs. `AdbTransport` makes them."""
-
-    @property
-    def server_host(self) -> str: ...
-
-    @property
-    def server_port(self) -> int: ...
-
-    def server_answers(self) -> bool: ...
-
-    def system_adb(self) -> str | None: ...
-
-    def start_server(self, adb: str) -> None: ...
 
     def list_devices(self) -> Sequence[ListedDevice]: ...
 
@@ -90,21 +78,7 @@ class AndroidDriver(DeviceDriver):
         raise NotImplementedError("M3")
 
     async def _ensure_server(self) -> None:
-        """Make sure the adb server answers, starting it only with the `adb` of the system."""
-        if await asyncio.to_thread(self._transport.server_answers):
-            return
-        host, port = self._transport.server_host, self._transport.server_port
-        failure = f"no adb server answers at {host}:{port}"
-        advice = "install the Android platform-tools or run `bombarda doctor`"
-        adb = None
-        if is_loopback(host):
-            adb = await asyncio.to_thread(self._transport.system_adb)
-        if adb is None:
-            raise PortError(f"{failure}: {advice}")
-        try:
-            await asyncio.to_thread(self._transport.start_server, adb)
-        except PortError as error:
-            raise PortError(f"{failure}: {advice} ({error})") from error
+        await ensure_server(self._transport)
 
     async def _describe(self, serial: str) -> DeviceInfo | None:
         """Read one device; `None` when it vanished or its answers are unusable."""
