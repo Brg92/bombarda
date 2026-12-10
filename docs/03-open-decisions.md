@@ -37,6 +37,7 @@
 | D-30 | NB | Validation rules of the `run` flags | Closed → [ADR-0032](adr/0032-cli-flag-validation.md) |
 | D-31 | NB | Android device detection rules | Closed → [ADR-0033](adr/0033-android-device-detection.md) |
 | D-32 | NB | Configuration file loading | Closed → [ADR-0034](adr/0034-configuration-file-loading.md) |
+| D-33 | NB | Automatic start of an emulator | Closed → [ADR-0035](adr/0035-emulator-autostart.md) |
 
 ---
 
@@ -213,3 +214,9 @@
 **Options:** for the library: (a) `tomllib` and `pydantic`; (b) `pydantic-settings`. For the endpoint of the file: (a) a source of its own for each setting; (b) use it only with the model of the file.
 **Proposal:** (a) for the library, (b) for the endpoint.
 **Outcome:** accepted — see [ADR-0034](adr/0034-configuration-file-loading.md).
+
+### D-33 — Automatic start of an emulator
+**Problem:** specification §2.B asks for a headless emulator "if no physical device is present" and says nothing about which AVD, which options, when it is ready or who stops it; the backlog says "if no device". An emulator whose ports are taken keeps running without an error, so the serial chosen for it can be another emulator's.
+**Options:** start when no physical device is present or when no device at all is ready; choose the AVD with a flag, a configuration key or an environment variable; trust the chosen port or check which process listens on it.
+**Proposal:** start only when no device is ready; `BOMBARDA_AVD`, else the only AVD; trust and shut down only an emulator whose own process listens on its ports.
+**Outcome:** accepted — see [ADR-0035](adr/0035-emulator-autostart.md).
