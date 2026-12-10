@@ -22,6 +22,7 @@ from bombarda.domain.commands import ActionCommand
 from bombarda.domain.crash import CrashEvent
 from bombarda.domain.device import DeviceInfo
 from bombarda.domain.identity import DeviceId, PackageName
+from bombarda.domain.installed_app import InstalledApp
 from bombarda.domain.secret import Placeholder, Secret
 
 
@@ -33,8 +34,11 @@ class DeviceDriver(ABC):
         """Return the connected devices."""
 
     @abstractmethod
-    async def list_apps(self, device: DeviceId) -> Sequence[PackageName]:
-        """Return the third-party apps installed on the device."""
+    async def list_apps(self, device: DeviceId) -> Sequence[InstalledApp]:
+        """Return the third-party apps installed on the device.
+
+        Each package is listed once, and the list is sorted by package name.
+        """
 
     @abstractmethod
     async def install(self, device: DeviceId, artifact: AppArtifact) -> PackageName:

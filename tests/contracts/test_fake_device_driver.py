@@ -14,7 +14,10 @@ from tests.fakes.device_driver import FakeDeviceDriver
 
 class FakeDeviceDriverHarness(DeviceDriverHarness):
     def __init__(self, directory: Path) -> None:
-        self._fake = FakeDevice()
+        # Apps that are there before `app` is installed, so that the list has an order to keep.
+        self._fake = FakeDevice(
+            apps=[PackageName("org.example.other"), PackageName("com.example.other")]
+        )
         self.driver = FakeDeviceDriver(self._fake)
         self.device = self._fake.info.id
         self.app = PackageName("com.example.app")

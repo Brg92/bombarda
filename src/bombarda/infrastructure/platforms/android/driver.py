@@ -1,5 +1,8 @@
 # SPDX-License-Identifier: Apache-2.0
-"""The `DeviceDriver` of Android (spec §7). Detection rules and the adb server: ADR-0033."""
+"""The `DeviceDriver` of Android (spec §7).
+
+Detection rules and the adb server: ADR-0033. Third-party apps: ADR-0037.
+"""
 
 import asyncio
 import logging
@@ -13,12 +16,17 @@ from bombarda.domain.commands import ActionCommand
 from bombarda.domain.device import DeviceInfo
 from bombarda.domain.errors import DeviceUnavailable, InvariantViolation
 from bombarda.domain.identity import DeviceId, PackageName
+from bombarda.domain.installed_app import InstalledApp
 from bombarda.domain.ports import DeviceDriver
 from bombarda.domain.secret import Placeholder, Secret
 from bombarda.infrastructure.platforms.android.detection import (
     device_info,
     is_rooted,
     parse_getprop,
+)
+from bombarda.infrastructure.platforms.android.packages import (
+    parse_package_list,
+    parse_package_versions,
 )
 from bombarda.infrastructure.platforms.android.server import AdbServer, ensure_server
 from bombarda.infrastructure.platforms.android.transport.adb import ListedDevice
@@ -38,6 +46,10 @@ class Transport(AdbServer, Protocol):
 
     def root_probe(self, serial: str) -> str: ...
 
+    def third_party_packages(self, serial: str) -> str: ...
+
+    def package_versions(self, serial: str) -> str: ...
+
 
 class AndroidDriver(DeviceDriver):
     def __init__(self, transport: Transport) -> None:
@@ -56,8 +68,23 @@ class AndroidDriver(DeviceDriver):
                 devices.append(device)
         return devices
 
-    async def list_apps(self, device: DeviceId) -> Sequence[PackageName]:
-        raise NotImplementedError("M2-2")
+    async def list_apps(self, device: DeviceId) -> Sequence[InstalledApp]:
+        await self._ensure_server()
+        listed = await asyncio.to_thread(self._transport.third_party_packages, device.value)
+        packages = parse_package_list(listed)
+        dumped = await asyncio.to_thread(self._transport.package_versions, device.value)
+        versions = parse_package_versions(dumped)
+        if packages and versions.keys().isdisjoint(packages):
+            _logger.warning(
+                "device %s: the package dump has no entry for any listed app (%d), "
+                "so no version is known",
+                device.value,
+                len(packages),
+            )
+        return [
+            InstalledApp(package, *versions.get(package, (None, None)))
+            for package in sorted(packages, key=lambda package: package.value)
+        ]
 
     async def install(self, device: DeviceId, artifact: AppArtifact) -> PackageName:
         raise NotImplementedError("M2-6")

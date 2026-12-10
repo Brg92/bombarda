@@ -23,6 +23,13 @@ from bombarda.domain.errors import DeviceUnavailable, PortError
 
 # Read-only: it prints the uid of the shell and where `su` is, and never runs `su`.
 ROOT_PROBE = "id -u; command -v su"
+# Read-only: the apps without the system flag, for the current user (ADR-0037).
+THIRD_PARTY_PACKAGES = "pm list packages -3 --user current"
+# Read-only: one dump of every package, cut on the device to the lines that are read.
+PACKAGE_VERSIONS = (
+    "dumpsys package packages | grep -E "
+    r"'^  Package \[|^    versionCode=|^    versionName=|^Hidden system packages:'"
+)
 
 _TIMEOUT_SECONDS = 10.0
 _START_TIMEOUT_SECONDS = 20.0
@@ -116,6 +123,12 @@ class AdbTransport:
 
     def root_probe(self, serial: str) -> str:
         return self._shell(serial, ROOT_PROBE)
+
+    def third_party_packages(self, serial: str) -> str:
+        return self._shell(serial, THIRD_PARTY_PACKAGES)
+
+    def package_versions(self, serial: str) -> str:
+        return self._shell(serial, PACKAGE_VERSIONS)
 
     def _shell(self, serial: str, command: str) -> str:
         try:

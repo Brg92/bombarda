@@ -316,6 +316,12 @@ class DeviceInfo:
     abis: tuple[str, ...]          # for split selection (ADR-0009)
 
 @dataclass(frozen=True)
+class InstalledApp:                # what the device reports, not a static analysis (ADR-0037)
+    package: PackageName
+    version_name: str | None
+    version_code: int | None       # >= 0 when known
+
+@dataclass(frozen=True)
 class AppArtifact:
     base: Path
     splits: tuple[Path, ...] = ()
@@ -776,7 +782,7 @@ Ports are stateless ([ADR-0012](adr/0012-single-device-per-session.md)): the dev
 ```python
 class DeviceDriver(ABC):
     async def list_devices(self) -> Sequence[DeviceInfo]: ...
-    async def list_apps(self, device: DeviceId) -> Sequence[PackageName]: ...
+    async def list_apps(self, device: DeviceId) -> Sequence[InstalledApp]: ...   # ADR-0037
     async def install(self, device: DeviceId, artifact: AppArtifact) -> PackageName: ...
     async def fetch_artifact(
         self, device: DeviceId, app: PackageName, destination: Path

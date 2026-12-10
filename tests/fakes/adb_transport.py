@@ -21,7 +21,9 @@ class FakeAdbDevice:
     properties: str = ""
     probe: str = "2000"
     state: str = "device"
-    # Raised instead of answering `getprop`, as a device that vanished after being listed does.
+    packages: str = ""  # what `pm` lists
+    versions: str = ""  # what is left of the package dump
+    # Raised instead of answering, as a device that vanished after being listed does.
     failure: PortError | None = None
 
 
@@ -62,13 +64,22 @@ class FakeAdbTransport:
 
     def getprop(self, serial: str) -> str:
         self.read.append(serial)
-        device = self._find(serial)
-        if device.failure is not None:
-            raise device.failure
-        return device.properties
+        return self._answering(serial).properties
 
     def root_probe(self, serial: str) -> str:
         return self._find(serial).probe
+
+    def third_party_packages(self, serial: str) -> str:
+        return self._answering(serial).packages
+
+    def package_versions(self, serial: str) -> str:
+        return self._answering(serial).versions
+
+    def _answering(self, serial: str) -> FakeAdbDevice:
+        device = self._find(serial)
+        if device.failure is not None:
+            raise device.failure
+        return device
 
     def _find(self, serial: str) -> FakeAdbDevice:
         for device in self._devices:

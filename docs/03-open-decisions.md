@@ -39,6 +39,7 @@
 | D-32 | NB | Configuration file loading | Closed → [ADR-0034](adr/0034-configuration-file-loading.md) |
 | D-33 | NB | Automatic start of an emulator | Closed → [ADR-0035](adr/0035-emulator-autostart.md) |
 | D-34 | NB | Composition root and platform factory | Closed → [ADR-0036](adr/0036-composition-root-and-platform-factory.md) |
+| D-35 | NB | Third-party app listing and basic metadata | Closed → [ADR-0037](adr/0037-third-party-app-listing.md) |
 
 ---
 
@@ -227,3 +228,9 @@
 **Options:** (a) a synchronous composition root in `cli.py` that does no I/O, a factory that exposes only existing adapters, the platform named by `--platform`, the Android adapter imported when first built, and `config.py` as a sibling layer of `infrastructure`; (b) a factory with every method of the domain model, the missing ones failing, and a platform detected from the device.
 **Proposal:** (a).
 **Outcome:** accepted — see [ADR-0036](adr/0036-composition-root-and-platform-factory.md).
+
+### D-35 — Third-party app listing and basic metadata
+**Problem:** backlog task M2-2 asks for the list of third-party apps with basic metadata, while `DeviceDriver.list_apps` returns package names only and the specification asks for no more. Neither says which apps are third-party or what the metadata are.
+**Options:** (a) a domain value `InstalledApp` with version name and code, returned by `list_apps`; (b) keep `list_apps` and add a second port method for the metadata; (c) package names only, and amend the backlog.
+**Proposal:** (a), for the apps that `pm list packages -3` shows for the current user.
+**Outcome:** accepted — see [ADR-0037](adr/0037-third-party-app-listing.md).

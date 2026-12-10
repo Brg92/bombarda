@@ -1,6 +1,6 @@
 # Work Plan — Bombarda v0.1
 
-> Status: **active**. Milestone 0 was closed by the maintainer on 2026-12-09 and Milestone 1 on 2026-12-10. Decisions are recorded as ADRs ([adr/](adr/), ADR-0001 … ADR-0036); the architecture spikes S-01, S-03, S-06, S-07 and S-09 are done ([05-spikes.md](05-spikes.md)); the crash catalog, domain model, state machine and disclaimer are written. Milestone 1 delivered the toolchain, required CI, the pure domain, the minimal ports, the event bus, the architecture contracts and the golden samples. Milestone 2 (device reconnaissance) is next.
+> Status: **active**. Milestone 0 was closed by the maintainer on 2026-12-09 and Milestone 1 on 2026-12-10. Decisions are recorded as ADRs ([adr/](adr/), ADR-0001 … ADR-0037); the architecture spikes S-01, S-03, S-06, S-07 and S-09 are done ([05-spikes.md](05-spikes.md)); the crash catalog, domain model, state machine and disclaimer are written. Milestone 1 delivered the toolchain, required CI, the pure domain, the minimal ports, the event bus, the architecture contracts and the golden samples. Milestone 2 (device reconnaissance) is next.
 
 References: [Specification](00-specification.md) · [Backlog](02-backlog.md) · [Open decisions](03-open-decisions.md) · [Risks](04-risks.md) · [Spikes](05-spikes.md) · [ADR](adr/)
 

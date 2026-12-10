@@ -144,7 +144,7 @@ The `DeviceDriver` contract also runs against a connected device or emulator. CI
 BOMBARDA_TEST_DEVICE=<serial> uv run pytest tests/contracts/test_android_device_driver.py --no-cov -rxX
 ```
 
-For now it only reads from the device (`getprop`, `id -u`, `command -v su`). A test that needs an operation of a later backlog task is expected to fail, and names that task.
+For now it only reads from the device (`getprop`, `id -u`, `command -v su`, `pm list packages`, `dumpsys package`). A test that needs an operation of a later backlog task is expected to fail, and names that task.
 
 ### Tests that start an emulator
 
