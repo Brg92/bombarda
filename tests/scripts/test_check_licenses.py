@@ -8,10 +8,14 @@ from scripts.check_licenses import (
     ALLOWED,
     ExpressionError,
     Package,
+    ProjectNotInstalledError,
     check_package,
     check_packages,
+    check_runtime_dependencies,
     evaluate_expression,
+    installed_requirements,
     normalize_name,
+    runtime_chains,
 )
 
 
@@ -174,3 +178,165 @@ def test_main_rejects_bad_arguments(
 ) -> None:
     assert check_licenses.main(["prog", *arguments]) == 2
     assert "usage: prog" in capsys.readouterr().err
+
+
+def test_runtime_chains_follows_requirements_transitively() -> None:
+    graph = {
+        "bombarda": ["Direct_Dep>=1.0"],
+        "direct-dep": ["middle"],
+        "middle": ["deep (>=2)"],
+        "deep": [],
+        "unrelated": [],
+    }
+    assert runtime_chains(graph.get) == {
+        "direct-dep": ("bombarda", "direct-dep"),
+        "middle": ("bombarda", "direct-dep", "middle"),
+        "deep": ("bombarda", "direct-dep", "middle", "deep"),
+    }
+
+
+def test_runtime_chains_reports_a_shortest_chain() -> None:
+    graph = {"bombarda": ["a", "b"], "a": ["c"], "c": ["target"], "b": ["target"], "target": []}
+    assert runtime_chains(graph.get)["target"] == ("bombarda", "b", "target")
+
+
+@pytest.mark.parametrize(
+    ("requirement", "followed"),
+    [
+        ('dep; python_version >= "3"', True),
+        ('dep; python_version < "3"', False),
+        ('dep; sys_platform == "no-such-platform"', False),
+        ('dep; extra == "cli"', False),
+        ('dep; extra == "cli" or python_version >= "3"', True),
+    ],
+)
+def test_runtime_chains_evaluates_markers(requirement: str, followed: bool) -> None:
+    graph = {"bombarda": [requirement], "dep": []}
+    assert ("dep" in runtime_chains(graph.get)) is followed
+
+
+@pytest.mark.parametrize(
+    ("requirement", "followed"),
+    [
+        ("library", False),
+        ("library[other]", False),
+        ("library[fast-io]", True),
+        ("library[Fast_IO]", True),
+    ],
+)
+def test_runtime_chains_follows_only_requested_extras(requirement: str, followed: bool) -> None:
+    graph = {"bombarda": [requirement], "library": ['dep; extra == "fast-io"'], "dep": []}
+    assert ("dep" in runtime_chains(graph.get)) is followed
+
+
+def test_runtime_chains_reads_a_package_again_for_a_new_extra() -> None:
+    graph = {
+        "bombarda": ["library", "wrapper"],
+        "wrapper": ["library[cli]"],
+        "library": ['dep; extra == "cli"'],
+        "dep": [],
+    }
+    assert runtime_chains(graph.get)["dep"] == ("bombarda", "wrapper", "library", "dep")
+
+
+def test_runtime_chains_ends_on_a_cycle() -> None:
+    graph = {"bombarda": ["a"], "a": ["b[x]"], "b": ["a[y]", "bombarda"]}
+    assert sorted(runtime_chains(graph.get)) == ["a", "b"]
+
+
+def test_runtime_chains_skips_requirements_that_are_not_installed() -> None:
+    graph = {"bombarda": ["absent", "present"], "present": []}
+    assert list(runtime_chains(graph.get)) == ["present"]
+
+
+def test_runtime_chains_needs_the_project_to_be_installed() -> None:
+    with pytest.raises(ProjectNotInstalledError, match="bombarda is not installed"):
+        runtime_chains(lambda _: None)
+
+
+def test_installed_requirements_reads_this_environment() -> None:
+    requirements = installed_requirements("pytest")
+    assert requirements is not None
+    assert any(line.startswith("pluggy") for line in requirements)
+    assert installed_requirements("no-such-distribution") is None
+
+
+@pytest.mark.parametrize(
+    ("graph", "chain"),
+    [
+        ({"bombarda": ["hypothesis"], "hypothesis": []}, "bombarda -> hypothesis"),
+        (
+            {
+                "bombarda": ["first"],
+                "first": ["second"],
+                "second": ["Hypothesis"],
+                "hypothesis": [],
+            },
+            "bombarda -> first -> second -> hypothesis",
+        ),
+    ],
+)
+def test_a_reviewed_runtime_dependency_is_rejected(graph: dict[str, list[str]], chain: str) -> None:
+    [(name, reason)] = check_runtime_dependencies(runtime_chains(graph.get))
+    assert name == "hypothesis"
+    assert "mpl-2.0" in reason
+    assert chain in reason
+    assert "ADR-0027" in reason
+
+
+@pytest.mark.parametrize(
+    "requirements",
+    [
+        [],
+        ['hypothesis; extra == "testing"'],
+        ['hypothesis; python_version < "3"'],
+    ],
+)
+def test_a_reviewed_package_outside_the_runtime_tree_is_accepted(requirements: list[str]) -> None:
+    graph = {"bombarda": requirements, "hypothesis": []}
+    assert check_runtime_dependencies(runtime_chains(graph.get)) == []
+
+
+@pytest.mark.parametrize("arguments", [[], ["--ignore", "hypothesis"], ["--ignore", "middle"]])
+def test_main_fails_on_a_reviewed_runtime_dependency(
+    arguments: list[str], monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    graph = {"bombarda": ["middle"], "middle": ["hypothesis"], "hypothesis": []}
+    monkeypatch.setattr(check_licenses, "installed_requirements", graph.get)
+    monkeypatch.setattr(
+        check_licenses,
+        "installed_packages",
+        lambda: [
+            Package("hypothesis", expression="MPL-2.0"),
+            Package("middle", expression="MIT"),
+        ],
+    )
+    assert check_licenses.main(["prog", *arguments]) == 1
+    output = capsys.readouterr()
+    assert "hypothesis: reviewed license mpl-2.0" in output.err
+    assert "bombarda -> middle -> hypothesis" in output.err
+    assert "Reviewed packages in the runtime dependency tree: 1" in output.err
+    assert "dependencies rejected" not in output.err
+    assert output.out == ""
+
+
+def test_main_accepts_a_reviewed_development_dependency(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    graph: dict[str, list[str]] = {"bombarda": [], "hypothesis": []}
+    monkeypatch.setattr(check_licenses, "installed_requirements", graph.get)
+    monkeypatch.setattr(
+        check_licenses,
+        "installed_packages",
+        lambda: [Package("hypothesis", expression="MPL-2.0")],
+    )
+    assert check_licenses.main(["prog"]) == 0
+
+
+def test_main_fails_when_the_project_is_not_installed(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    graph: dict[str, list[str]] = {}
+    monkeypatch.setattr(check_licenses, "installed_requirements", graph.get)
+    assert check_licenses.main(["prog"]) == 1
+    assert "bombarda is not installed" in capsys.readouterr().err

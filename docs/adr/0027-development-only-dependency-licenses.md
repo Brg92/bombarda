@@ -28,5 +28,5 @@ Weak (file-level) copyleft licenses such as MPL-2.0 are accepted for development
 ## Consequences
 - Refines ADR-0002 for development-only dependencies; its rules for runtime dependencies and for LGPL/GPL stand.
 - The CI license check ([ADR-0017](0017-ci-pipeline.md)) accepts the reviewed entries and rejects every other license that is not on its allowlist.
-- The check reads the installed environment, which contains the development group, so it does not tell by itself whether a reviewed package is development-only. That is verified by the reviewer. If a reviewed package ever becomes a runtime dependency, its entry must be removed in the same change.
+- The check reads the installed environment, which contains the development group, and walks the requirements of Bombarda: it fails when a reviewed package is in the runtime dependency tree. The reviewer still checks that a reviewed package is not imported by the code under `src/`. If a reviewed package ever becomes a runtime dependency, its entry must be removed in the same change.
 - Moving a package from the development group to the runtime dependencies is a license decision, not only a packaging change.

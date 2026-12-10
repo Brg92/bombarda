@@ -161,7 +161,7 @@ Run the same commands locally before pushing. Everything runs from the repositor
 | `SPDX headers` | every `.py` file under `src/`, `tests/` and `scripts/` has the header | `uv run python scripts/check_spdx_headers.py src tests scripts` |
 | `dependency licenses` | installed dependencies use a license allowed by [ADR-0002](docs/adr/0002-apache-2-0-license.md) | `uv run python scripts/check_licenses.py` |
 
-- A dependency whose license is not on the allowlist fails `dependency licenses`. Replace it, or review it: a weak copyleft license on a development-only dependency can be added to `REVIEWED` in `scripts/check_licenses.py` as [ADR-0027](docs/adr/0027-development-only-dependency-licenses.md) describes; any other case follows [ADR-0002](docs/adr/0002-apache-2-0-license.md).
+- A dependency whose license is not on the allowlist fails `dependency licenses`. Replace it, or review it: a weak copyleft license on a development-only dependency can be added to `REVIEWED` in `scripts/check_licenses.py` as [ADR-0027](docs/adr/0027-development-only-dependency-licenses.md) describes; any other case follows [ADR-0002](docs/adr/0002-apache-2-0-license.md). A reviewed package in the runtime dependency tree fails the check.
 - The workflow files themselves can be linted with `uvx --from actionlint-py actionlint`.
 
 ### Governance checks (`governance.yml`)
