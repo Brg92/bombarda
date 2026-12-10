@@ -115,7 +115,7 @@ def test_an_event_is_immutable() -> None:
     event = DomainEvent(SESSION, NOW)
 
     with pytest.raises(dataclasses.FrozenInstanceError):
-        event.at = NOW  # pyright: ignore[reportAttributeAccessIssue]
+        event.at = NOW  # pyright: ignore[reportAttributeAccessIssue] - the point of the test
 
 
 def test_a_started_session_carries_its_config_device_and_app() -> None:
