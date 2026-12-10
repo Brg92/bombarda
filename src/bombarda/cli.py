@@ -261,7 +261,7 @@ def summarize(options: RunOptions) -> str:
         else f"LLM, model {session.model}"
     )
     minutes = session.active_duration // timedelta(minutes=1)
-    return "\n".join(
+    summary = "\n".join(
         (
             f"Target:     {target}",
             f"Device:     {options.device.value if options.device else 'detected automatically'}",
@@ -271,6 +271,8 @@ def summarize(options: RunOptions) -> str:
             f"Seed:       {session.seed.value}",
         )
     )
+    # A path or an argument that is not valid UTF-8 cannot be printed as it is.
+    return summary.encode(errors="backslashreplace").decode()
 
 
 class _RunByDefault(TyperGroup):

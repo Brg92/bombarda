@@ -436,6 +436,15 @@ def test_the_model_variable_reaches_the_options(resolved: list[RunOptions]) -> N
     assert [options.session.model for options in resolved] == ["ollama/llama3.1"]
 
 
+def test_a_name_that_is_not_utf8_is_escaped_in_the_summary(tmp_path: Path) -> None:
+    apk = _file(tmp_path, "a\udcff.apk")  # the byte 0xff, as Python reads it from the file system
+
+    result = _invoke("-a", str(apk), "--blind")
+
+    assert result.exit_code == 2
+    assert "a\\udcff.apk" in result.stdout
+
+
 @_ENTRY_PATHS
 def test_a_valid_run_prints_the_session_then_stops(entry: list[str]) -> None:
     result = _invoke(*entry, "-p", "com.example.app", "--blind", "--seed", "42")
