@@ -1,0 +1,522 @@
+# SPDX-License-Identifier: Apache-2.0
+"""Command line of Bombarda: `run`, which is the default, `doctor` and `list`."""
+
+import os
+import secrets
+from collections.abc import Callable
+from dataclasses import dataclass, field
+from datetime import timedelta
+from pathlib import Path
+from typing import Annotated, Any, NoReturn
+from urllib.parse import urlsplit
+
+import typer
+from typer.core import TyperGroup
+
+from bombarda.domain.errors import InvariantViolation
+from bombarda.domain.identity import DeviceId, PackageName
+from bombarda.domain.seed import Seed
+from bombarda.domain.session_config import IntensityProfile, NavigationMode, SessionConfig
+
+# Exit code of a tool or configuration error (ADR-0024). The commands that are not implemented
+# yet use it too, so that a CI job never passes on one of them (ADR-0032).
+_EXIT_ERROR = 2
+
+_HELP_OPTIONS = ("-h", "--help")
+
+_MODEL_VARIABLE = "BOMBARDA_MODEL"
+_PLATFORM = "android"
+_APK_SUFFIXES = (".apk", ".apks")
+_MAX_DURATION_MINUTES = 24 * 60
+
+# Panels of `bombarda run --help`. Intensity and navigation are the two axes of ADR-0004.
+_TARGET = "Target"
+_INTENSITY = "Intensity: how hard the session pushes"
+_NAVIGATION = "Navigation: how the app is explored"
+_CONTEXT = "Context"
+_BEHAVIOR = "Behavior"
+
+# One line for each paragraph: Typer keeps the line breaks of the source.
+_HELP = "\n\n".join(
+    (
+        "Crash testing for Android apps.",
+        "A session has two independent axes. Intensity: light (default, 3 minutes) or maxima "
+        "(--maxima, 30 minutes). Navigation: an LLM (default, set its model with --model or "
+        "BOMBARDA_MODEL) or blind (--blind, no LLM calls). All four combinations are valid.",
+        "bombarda followed by flags, or by nothing, is bombarda run. "
+        "See bombarda run --help for every flag.",
+    )
+)
+
+
+class FlagError(ValueError):
+    """A `run` flag, or a combination of flags, is refused (ADR-0032)."""
+
+
+@dataclass(frozen=True)
+class RunFlags:
+    """The flags of `run` as typed, before validation."""
+
+    apk: Path | None = None
+    package: str | None = None
+    device: str | None = None
+    platform: str = _PLATFORM
+    maxima: bool = False
+    blind: bool = False
+    duration: int | None = None
+    seed: int | None = None
+    model: str | None = None
+    api_base: str | None = field(default=None, repr=False)  # may hold credentials
+    config: Path | None = None
+    mapping: Path | None = None
+    source: Path | None = None
+    save: bool = False
+    out: Path | None = None
+    polite: bool = False
+    wipe: bool = False
+    no_pin: bool = False
+    ci: bool = False
+    no_redact: bool = False
+
+
+@dataclass(frozen=True)
+class RunOptions:
+    """The validated settings of one `run`.
+
+    With neither `apk` nor `package`, the app is chosen interactively.
+    """
+
+    apk: Path | None
+    package: PackageName | None
+    device: DeviceId | None
+    platform: str
+    session: SessionConfig
+    api_base: str | None = field(repr=False)  # may hold credentials
+    config_file: Path | None
+    mapping: Path | None
+    source: Path | None
+    save: bool
+    out: Path | None
+    polite: bool
+    wipe: bool
+    no_pin: bool
+    ci: bool
+    no_redact: bool
+
+
+def _draw_seed() -> int:
+    return secrets.randbits(63)
+
+
+def validate_run_flags(
+    flags: RunFlags,
+    *,
+    environment_model: str | None = None,
+    draw_seed: Callable[[], int] = _draw_seed,
+) -> RunOptions:
+    """Check the flags of `run` and turn them into the settings of a session (ADR-0032).
+
+    `environment_model` is the value of BOMBARDA_MODEL, and `draw_seed` provides the seed when
+    none is given. Raise `FlagError` or `InvariantViolation` on the first input refused.
+    """
+    if flags.apk is not None and flags.package is not None:
+        raise FlagError("--apk and --package cannot be used together")
+    if flags.ci and flags.apk is None and flags.package is None:
+        raise FlagError("--ci needs --apk or --package: the app cannot be chosen interactively")
+    if flags.apk is not None:
+        _check_apk(flags.apk)
+    package = None if flags.package is None else PackageName(flags.package)
+    device = None if flags.device is None else DeviceId(flags.device)
+    if flags.platform != _PLATFORM:
+        raise FlagError(f"--platform {flags.platform!r} is not supported yet, only {_PLATFORM}")
+
+    intensity = IntensityProfile.MAXIMA if flags.maxima else IntensityProfile.LIGHT
+    session = SessionConfig(
+        intensity=intensity,
+        navigation=NavigationMode.BLIND if flags.blind else NavigationMode.LLM,
+        active_duration=_active_duration(flags.duration, intensity),
+        seed=Seed(draw_seed() if flags.seed is None else flags.seed),
+        model=_model(flags, environment_model),
+    )
+    if flags.api_base is not None:
+        _check_api_base(flags.api_base)
+
+    if flags.config is not None:
+        if not flags.config.name.endswith(".toml"):
+            raise FlagError(f"--config must be a .toml file, got {str(flags.config)!r}")
+        _check_file("--config", flags.config)
+    if flags.mapping is not None:
+        _check_file("--mapping", flags.mapping)
+    if flags.source is not None and not _is_directory(flags.source):
+        raise FlagError(f"--source: no such directory: {str(flags.source)!r}")
+    if flags.out is not None:
+        if not flags.save:
+            raise FlagError("--out has no effect without --save")
+        _check_out(flags.out)
+
+    return RunOptions(
+        apk=flags.apk,
+        package=package,
+        device=device,
+        platform=flags.platform,
+        session=session,
+        api_base=flags.api_base,
+        config_file=flags.config,
+        mapping=flags.mapping,
+        source=flags.source,
+        save=flags.save,
+        out=flags.out,
+        polite=flags.polite,
+        wipe=flags.wipe,
+        no_pin=flags.no_pin,
+        ci=flags.ci,
+        no_redact=flags.no_redact,
+    )
+
+
+def _check_apk(apk: Path) -> None:
+    # The format is checked first, so that an unsupported one is named even if the path is wrong.
+    suffix = apk.suffix.lower()
+    if suffix not in _APK_SUFFIXES:
+        raise FlagError(f"--apk accepts only .apk and .apks files, got {str(apk)!r}")
+    _check_file("--apk", apk)
+
+
+def _check_file(flag: str, path: Path) -> None:
+    try:
+        found = path.is_file()
+    except OSError:  # for example a name too long for the file system
+        found = False
+    if not found:
+        raise FlagError(f"{flag}: no such file: {str(path)!r}")
+
+
+def _is_directory(path: Path) -> bool:
+    try:
+        return path.is_dir()
+    except OSError:
+        return False
+
+
+def _check_out(out: Path) -> None:
+    try:
+        in_the_way = out.exists() and not out.is_dir()
+    except OSError as error:
+        raise FlagError(f"--out cannot be used: {error.strerror}: {str(out)!r}") from error
+    if in_the_way:
+        raise FlagError(f"--out must be a directory, got the file {str(out)!r}")
+
+
+def _active_duration(minutes: int | None, intensity: IntensityProfile) -> timedelta:
+    if minutes is None:
+        return intensity.default_duration
+    if not 1 <= minutes <= _MAX_DURATION_MINUTES:
+        raise FlagError(f"--duration is from 1 to {_MAX_DURATION_MINUTES} minutes, got {minutes}")
+    return timedelta(minutes=minutes)
+
+
+def _model(flags: RunFlags, environment_model: str | None) -> str | None:
+    """The model of the session: `--model`, else BOMBARDA_MODEL, and none with `--blind`."""
+    if flags.blind:
+        # Only what was typed is refused: an exported variable must not stop `--blind`.
+        for flag, value in (("--model", flags.model), ("--api-base", flags.api_base)):
+            if value is not None:
+                raise FlagError(f"{flag} cannot be used with --blind, which makes no LLM calls")
+        return None
+    model = environment_model if flags.model is None else flags.model
+    if model is None or not model.strip():
+        raise FlagError(
+            f"LLM navigation needs a model: pass --model, set {_MODEL_VARIABLE}, or use "
+            "--blind to test without an LLM; see `bombarda --help`"
+        )
+    return model
+
+
+def _check_api_base(url: str) -> None:
+    # No message repeats the URL: it may hold credentials.
+    refused = FlagError("--api-base must be an http or https URL with a host")
+    if any(character.isspace() or not character.isprintable() for character in url):
+        raise refused
+    try:
+        parts = urlsplit(url)
+        _ = parts.port  # raises on a port that is not a number from 0 to 65535
+    except ValueError:
+        raise refused from None
+    if parts.scheme not in ("http", "https") or not parts.hostname:
+        raise refused
+
+
+def summarize(options: RunOptions) -> str:
+    """Describe the session that the options resolve to, one setting on each line."""
+    if options.apk is not None:
+        target = f"APK file {options.apk}"
+    elif options.package is not None:
+        target = f"installed app {options.package.value}"
+    else:
+        target = "chosen interactively"
+    session = options.session
+    navigation = (
+        "blind, no LLM calls"
+        if session.navigation is NavigationMode.BLIND
+        else f"LLM, model {session.model}"
+    )
+    minutes = session.active_duration // timedelta(minutes=1)
+    summary = "\n".join(
+        (
+            f"Target:     {target}",
+            f"Device:     {options.device.value if options.device else 'detected automatically'}",
+            f"Intensity:  {session.intensity.value}",
+            f"Navigation: {navigation}",
+            f"Duration:   {minutes} min of active time",
+            f"Seed:       {session.seed.value}",
+        )
+    )
+    # A path or an argument that is not valid UTF-8 cannot be printed as it is.
+    return summary.encode(errors="backslashreplace").decode()
+
+
+class _RunByDefault(TyperGroup):
+    """Reads `bombarda`, alone or followed by flags, as `bombarda run`."""
+
+    # The context is typed `Any` because Typer exposes its class only in a private module.
+    def parse_args(self, ctx: Any, args: list[str]) -> list[str]:
+        if not args or (args[0].startswith("-") and args[0] not in _HELP_OPTIONS):
+            args = ["run", *args]
+        return super().parse_args(ctx, args)
+
+
+app = typer.Typer(
+    cls=_RunByDefault,
+    help=_HELP,
+    add_completion=False,
+    context_settings={"help_option_names": list(_HELP_OPTIONS)},
+    # Local variables in a traceback could hold API keys or credentials.
+    pretty_exceptions_show_locals=False,
+)
+
+
+def _fail(message: str) -> NoReturn:
+    typer.echo(f"Error: {message}", err=True)
+    raise typer.Exit(_EXIT_ERROR)
+
+
+def _not_implemented(command: str, backlog: str) -> NoReturn:
+    _fail(f"`bombarda {command}` is not implemented yet (backlog {backlog}).")
+
+
+@app.command()
+def run(
+    apk: Annotated[
+        Path | None,
+        typer.Option(
+            "--apk",
+            "-a",
+            help="Local .apk or .apks file to install and test. Not with --package.",
+            rich_help_panel=_TARGET,
+        ),
+    ] = None,
+    package: Annotated[
+        str | None,
+        typer.Option(
+            "--package",
+            "-p",
+            help="Package name of an app already on the device. Not with --apk.",
+            rich_help_panel=_TARGET,
+        ),
+    ] = None,
+    device: Annotated[
+        str | None,
+        typer.Option(
+            "--device",
+            "-d",
+            help="Serial of the target device or emulator.",
+            rich_help_panel=_TARGET,
+        ),
+    ] = None,
+    platform: Annotated[
+        str,
+        typer.Option(
+            "--platform",
+            help="Target platform. Only android is supported.",
+            rich_help_panel=_TARGET,
+        ),
+    ] = _PLATFORM,
+    maxima: Annotated[
+        bool,
+        typer.Option(
+            "--maxima",
+            "-m",
+            help="Intensity maxima instead of light: 30 minutes and every chaos vector.",
+            rich_help_panel=_INTENSITY,
+        ),
+    ] = False,
+    duration: Annotated[
+        int | None,
+        typer.Option(
+            "--duration",
+            "-t",
+            help="Minutes of active time, 1 to 1440. Default: 3 (light) or 30 (maxima).",
+            rich_help_panel=_INTENSITY,
+        ),
+    ] = None,
+    seed: Annotated[
+        int | None,
+        typer.Option(
+            "--seed",
+            help="Random seed, 0 to 2**63 - 1. Drawn at random when omitted.",
+            rich_help_panel=_INTENSITY,
+        ),
+    ] = None,
+    blind: Annotated[
+        bool,
+        typer.Option(
+            "--blind",
+            "-b",
+            help="No LLM calls, instead of LLM navigation. Combines with --maxima.",
+            rich_help_panel=_NAVIGATION,
+        ),
+    ] = False,
+    model: Annotated[
+        str | None,
+        typer.Option(
+            "--model",
+            help="LLM model in LiteLLM format. Default: BOMBARDA_MODEL. Not with --blind.",
+            rich_help_panel=_NAVIGATION,
+        ),
+    ] = None,
+    api_base: Annotated[
+        str | None,
+        typer.Option(
+            "--api-base",
+            help="Custom endpoint of the model, an http or https URL. Not with --blind.",
+            rich_help_panel=_NAVIGATION,
+        ),
+    ] = None,
+    config: Annotated[
+        Path | None,
+        typer.Option(
+            "--config",
+            "-c",
+            help="TOML configuration file. Its content is not read yet.",
+            rich_help_panel=_CONTEXT,
+        ),
+    ] = None,
+    mapping: Annotated[
+        Path | None,
+        typer.Option(
+            "--mapping",
+            help="R8/ProGuard mapping.txt to deobfuscate stack traces.",
+            rich_help_panel=_CONTEXT,
+        ),
+    ] = None,
+    source: Annotated[
+        Path | None,
+        typer.Option(
+            "--source",
+            help="Source code folder to link crashes to lines of code.",
+            rich_help_panel=_CONTEXT,
+        ),
+    ] = None,
+    save: Annotated[
+        bool,
+        typer.Option(
+            "--save",
+            "-s",
+            help="Save the report, screenshots and logs to disk.",
+            rich_help_panel=_BEHAVIOR,
+        ),
+    ] = False,
+    out: Annotated[
+        Path | None,
+        typer.Option(
+            "--out",
+            "-o",
+            help="Folder for the saved files. Needs --save.",
+            rich_help_panel=_BEHAVIOR,
+        ),
+    ] = None,
+    polite: Annotated[
+        bool,
+        typer.Option(
+            "--polite",
+            help="Pace outgoing network traffic, on a best-effort basis.",
+            rich_help_panel=_BEHAVIOR,
+        ),
+    ] = False,
+    wipe: Annotated[
+        bool,
+        typer.Option(
+            "--wipe",
+            help="Clear the app data after every severe crash.",
+            rich_help_panel=_BEHAVIOR,
+        ),
+    ] = False,
+    no_pin: Annotated[
+        bool,
+        typer.Option(
+            "--no-pin",
+            help="Do not pin the app to the screen.",
+            rich_help_panel=_BEHAVIOR,
+        ),
+    ] = False,
+    ci: Annotated[
+        bool,
+        typer.Option(
+            "--ci",
+            help="Non-interactive mode for CI. Needs --apk or --package.",
+            rich_help_panel=_BEHAVIOR,
+        ),
+    ] = False,
+    no_redact: Annotated[
+        bool,
+        typer.Option(
+            "--no-redact",
+            help="Do not redact personal data in what a cloud LLM receives.",
+            rich_help_panel=_BEHAVIOR,
+        ),
+    ] = False,
+) -> None:
+    """Start a test session (the default command).
+
+    For now the flags are checked and the session printed: running it is not implemented yet.
+    """
+    flags = RunFlags(
+        apk=apk,
+        package=package,
+        device=device,
+        platform=platform,
+        maxima=maxima,
+        blind=blind,
+        duration=duration,
+        seed=seed,
+        model=model,
+        api_base=api_base,
+        config=config,
+        mapping=mapping,
+        source=source,
+        save=save,
+        out=out,
+        polite=polite,
+        wipe=wipe,
+        no_pin=no_pin,
+        ci=ci,
+        no_redact=no_redact,
+    )
+    try:
+        options = validate_run_flags(flags, environment_model=os.environ.get(_MODEL_VARIABLE))
+    except (FlagError, InvariantViolation) as error:
+        _fail(str(error))
+    typer.echo(summarize(options))
+    _not_implemented("run", "M2-8")
+
+
+@app.command()
+def doctor() -> None:
+    """Check the tools, permissions and LLM endpoint Bombarda needs."""
+    _not_implemented("doctor", "M2-4")
+
+
+@app.command("list")
+def list_targets() -> None:
+    """List the connected devices and their third-party apps."""
+    _not_implemented("list", "M2-1 and M2-2")

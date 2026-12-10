@@ -26,7 +26,7 @@
 ## M2 — Device reconnaissance
 - ☐ **M2-1** `AndroidDriver`: device enumeration, physical vs emulator, SDK, root; never run the `adb` binary bundled with `adbutils` ([ADR-0031](adr/0031-runtime-dependency-licenses.md)) (1)
 - ☐ **M2-2** Third-party app list and basic metadata (0.5)
-- ☐ **M2-3** Typer CLI: `run` / `doctor` / `list` command structure, all flags with validation (1)
+- ☑ **M2-3** Typer CLI: `run` / `doctor` / `list` command structure, all flags with validation (1)
 - ☐ **M2-4** `doctor`: binary checks (`adb`, `aapt2`, `retrace`, Java 17 or later and where to find `retrace` per spike S-10), udev, configured LLM model and endpoint ([ADR-0018](adr/0018-no-default-llm.md)) (1)
 - ☐ **M2-5** Interactive target selection (0.5)
 - ☐ **M2-6** Install from `--apk`, device splits and `.apks` ([ADR-0009](adr/0009-package-formats.md)), app start and stop; select `.apks` splits from `toc.pb` (asset packs and targeting `alternatives` included) and test the selection against bundletool-built fixtures; reject unknown targeting, conditional modules, targeted asset packs and archives without `toc.pb`; in `-p` mode reinstall every file of `pm path` under its own name; check completeness before installing and never trust `Success`; behaviour on Android 17 is not verified ([S-02](05-spikes.md#s-02--split-apks)) (1)
@@ -35,6 +35,7 @@
 - ☑ **M2-9** Spike S-02: split APK extraction and reinstall (0.5)
 - ☑ **M2-10** Spike S-10: R8 retrace and Java prerequisites, before `doctor` (M2-4) (0.5)
 - ☑ **M2-11** Fail the license check when a package reviewed under [ADR-0027](adr/0027-development-only-dependency-licenses.md) is in the runtime dependency tree; due with the first runtime dependency (0.5)
+- ☐ **M2-12** Configuration loading, before `doctor` (M2-4): `config.py` reads the TOML file with `tomllib` and validates it with `pydantic-settings` ([ADR-0006](adr/0006-toml-configuration.md)); `--config` and the default path `~/.config/bombarda/config.toml`, which may be missing ([ADR-0032](adr/0032-cli-flag-validation.md)); the file as the last source of the model and API base ([ADR-0018](adr/0018-no-default-llm.md)); `config.example.toml`. `pydantic-settings` will be a new runtime dependency. Test credentials stay in M5-6 (1)
 
 ## M3 — Blind end-to-end
 - ☐ **M3-1** `static_mapper`: exported components, intent filters, deep links (1.5)
@@ -80,7 +81,7 @@
 - ☐ **M6-4** Severity classifier (0.5)
 - ☐ **M6-5** Forensic screenshots and logs at crash time (1)
 - ☐ **M6-6** `file_reporter` + HTML/MD templates (`--save`, `--out`) (1.5)
-- ☐ **M6-7** `--ci`: non-interactive mode and exit codes `0`, `1`, `2`, `3` and `128 + signal` ([ADR-0024](adr/0024-session-end-rules-and-exit-codes.md)). An `EXHAUSTED` session with zero executed commands is inconclusive and exits `3`, any other `EXHAUSTED` session exits `0` or `1` ([ADR-0026](adr/0026-sessions-with-nothing-to-try.md)) (0.5)
+- ☐ **M6-7** `--ci`: non-interactive mode and exit codes `0`, `1`, `2`, `3` and `128 + signal` ([ADR-0024](adr/0024-session-end-rules-and-exit-codes.md)). An `EXHAUSTED` session with zero executed commands is inconclusive and exits `3`, any other `EXHAUSTED` session exits `0` or `1` ([ADR-0026](adr/0026-sessions-with-nothing-to-try.md)). An unexpected exception must exit `2`, not Python's default `1`, which ADR-0024 reads as findings: the console script points to an entry point that maps it (0.5)
 - ☐ **M6-9** Add the obfuscated `release` variant with `mapping.txt` for R8-01 to `fixtures/dummy-app/` (0.5)
 
 ## M7 — Hardening & Release
