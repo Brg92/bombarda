@@ -4,10 +4,11 @@
 Reads the metadata of every distribution installed in the current environment (run it after
 `uv sync --locked`) and compares its license with an allowlist (ADR-0002). A package whose
 license is not on the list, or cannot be determined, fails the check: either replace the
-dependency, or review it and record the decision (ADR) and an entry in REVIEWED below.
+dependency, or review it and record the decision (ADR) and an entry in one of the lists below.
 
-A reviewed license is accepted for development-only dependencies, so the check also fails when
-a package listed in REVIEWED is in the runtime dependency tree of Bombarda (ADR-0027).
+REVIEWED holds the licenses accepted for development-only dependencies, so the check also fails
+when a package listed there is in the runtime dependency tree of Bombarda (ADR-0027).
+RUNTIME_REVIEWED holds the ones accepted for runtime dependencies too (ADR-0031).
 
 Usage: python scripts/check_licenses.py [--ignore <distribution>]...
 
@@ -31,21 +32,39 @@ from packaging.requirements import Requirement
 # The distribution built from this repository: the root of the runtime dependency tree.
 PROJECT = "bombarda"
 
-# Permissive licenses accepted by ADR-0002 (MIT, BSD, Apache-2.0, ISC, PSF) plus 0BSD, which is
-# strictly more permissive than ISC. Lowercase SPDX identifiers. "bsd" is the generic BSD label
-# used by legacy metadata that does not say how many clauses the license has.
+# Permissive licenses accepted by ADR-0002 (MIT, BSD, Apache-2.0, ISC, PSF), MIT-CMU (ADR-0031)
+# and 0BSD, which is strictly more permissive than ISC. Lowercase SPDX identifiers. "bsd" is the
+# generic BSD label used by legacy metadata that does not say how many clauses the license has.
 ALLOWED = frozenset(
-    {"mit", "bsd", "bsd-2-clause", "bsd-3-clause", "apache-2.0", "isc", "psf-2.0", "0bsd"}
+    {
+        "mit",
+        "mit-cmu",
+        "bsd",
+        "bsd-2-clause",
+        "bsd-3-clause",
+        "apache-2.0",
+        "isc",
+        "psf-2.0",
+        "0bsd",
+    }
 )
 
 # Case-by-case reviews: normalized distribution name -> the one license accepted for it. Keyed by
 # license too, so a later change of license fails the check again. Only weak (file-level)
 # copyleft licenses, only for development-only dependencies that are never distributed with
-# Bombarda, and only after review (ADR-0027). Runtime dependencies follow ADR-0002.
+# Bombarda, and only after review (ADR-0027).
 REVIEWED: dict[str, str] = {
     # Development dependency. MPL-2.0 applies per file and does not affect the license of the
     # code that uses the library.
     "hypothesis": "mpl-2.0",
+}
+
+# The same kind of entry for packages allowed in the runtime dependency tree (ADR-0031): used
+# unmodified, installed from PyPI as their own distribution, never vendored or bundled into
+# Bombarda. A name is never in both lists.
+RUNTIME_REVIEWED: dict[str, str] = {
+    # Required by requests. MPL-2.0 stays with the files of certifi.
+    "certifi": "mpl-2.0",
 }
 
 # Legacy `License` field values and trove classifiers mapped to SPDX identifiers.
@@ -62,6 +81,7 @@ ALIASES: dict[str, str] = {
     "apache software license": "apache-2.0",
     "isc": "isc",
     "isc license (iscl)": "isc",
+    "mozilla public license 2.0 (mpl 2.0)": "mpl-2.0",
     "psf-2.0": "psf-2.0",
     "python software foundation license": "psf-2.0",
 }
@@ -167,7 +187,8 @@ def declared_licenses(package: Package) -> list[str]:
 
 def check_package(package: Package) -> str | None:
     """Return the reason a package is rejected, or None when its license is accepted."""
-    reviewed = REVIEWED.get(normalize_name(package.name))
+    name = normalize_name(package.name)
+    reviewed = REVIEWED.get(name) or RUNTIME_REVIEWED.get(name)
     accepts = ALLOWED | frozenset([reviewed] if reviewed else [])
 
     if package.expression and package.expression.strip():

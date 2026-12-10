@@ -6,6 +6,8 @@ import pytest
 from scripts import check_licenses
 from scripts.check_licenses import (
     ALLOWED,
+    REVIEWED,
+    RUNTIME_REVIEWED,
     ExpressionError,
     Package,
     ProjectNotInstalledError,
@@ -68,6 +70,7 @@ def test_normalize_name_follows_pep_503() -> None:
         Package("a", expression="MIT"),
         Package("a", expression="Apache-2.0 OR BSD-2-Clause"),
         Package("a", expression="0BSD"),
+        Package("a", expression="MIT-CMU"),
         Package("a", classifiers=["License :: OSI Approved :: MIT License"]),
         Package("a", classifiers=["License :: OSI Approved :: BSD License"]),
         Package("a", classifiers=["License :: OSI Approved :: Apache Software License"]),
@@ -340,3 +343,59 @@ def test_main_fails_when_the_project_is_not_installed(
     monkeypatch.setattr(check_licenses, "installed_requirements", graph.get)
     assert check_licenses.main(["prog"]) == 1
     assert "bombarda is not installed" in capsys.readouterr().err
+
+
+# certifi declares its license with a classifier (and the legacy field), not an expression.
+CERTIFI = Package(
+    "certifi",
+    classifiers=["License :: OSI Approved :: Mozilla Public License 2.0 (MPL 2.0)"],
+    legacy="MPL-2.0",
+)
+
+
+@pytest.mark.parametrize("package", [CERTIFI, Package("Certifi", expression="MPL-2.0")])
+def test_a_runtime_reviewed_package_is_accepted_with_its_reviewed_license(
+    package: Package,
+) -> None:
+    assert check_package(package) is None
+
+
+@pytest.mark.parametrize(
+    "package",
+    [
+        Package("certifi", expression="GPL-3.0-only"),
+        Package("certifi", expression="MPL-2.0 AND GPL-3.0-only"),
+        Package(
+            "certifi",
+            classifiers=["License :: OSI Approved :: GNU General Public License v3 (GPLv3)"],
+        ),
+        Package("other-package", classifiers=CERTIFI.classifiers),
+    ],
+)
+def test_a_runtime_review_covers_one_package_and_one_license(package: Package) -> None:
+    assert check_package(package) is not None
+
+
+@pytest.mark.parametrize(
+    "graph",
+    [
+        {"bombarda": ["certifi"], "certifi": []},
+        {
+            "bombarda": ["adbutils"],
+            "adbutils": ["requests"],
+            "requests": ["certifi"],
+            "certifi": [],
+        },
+    ],
+)
+def test_main_accepts_a_runtime_reviewed_package_in_the_runtime_tree(
+    graph: dict[str, list[str]], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(check_licenses, "installed_requirements", graph.get)
+    monkeypatch.setattr(check_licenses, "installed_packages", lambda: [CERTIFI])
+    assert "certifi" in runtime_chains(graph.get)
+    assert check_licenses.main(["prog"]) == 0
+
+
+def test_no_package_is_reviewed_both_for_development_and_for_runtime() -> None:
+    assert not REVIEWED.keys() & RUNTIME_REVIEWED.keys()
