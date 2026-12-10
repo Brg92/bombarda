@@ -17,7 +17,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[2]
 LINT_IMPORTS = Path(sysconfig.get_path("scripts")) / "lint-imports"
 
-LAYERS = "Dependency Rule: cli, infrastructure, application, domain"
+LAYERS = "Dependency Rule: cli, config and infrastructure, application, domain"
 DOMAIN = "Pure domain: standard library only (ADR-0005)"
 TRANSPORT = "Android transport: no application or logic (ADR-0019)"
 ADBUTILS = "adbutils is imported by the Android transport only"
@@ -110,9 +110,11 @@ def test_the_allowed_imports_keep_every_contract(project: Path) -> None:
         "infrastructure/adapter.py",
         f"from bombarda.application import use_case\nfrom {TRANSPORT_PACKAGE} import device",
     )
+    _add(project, "config.py", "from bombarda.domain.model import values")
     _add(
         project,
         "cli.py",
+        "from bombarda import config\n"
         "from bombarda.domain.model import values\n"
         "from bombarda.application import use_case\n"
         "from bombarda.infrastructure import adapter",
@@ -165,6 +167,34 @@ def test_the_allowed_imports_keep_every_contract(project: Path) -> None:
             {LAYERS, DOMAIN},
             "bombarda.domain is not allowed to import bombarda.cli",
             id="domain-imports-cli",
+        ),
+        pytest.param(
+            "infrastructure/bad.py",
+            "from bombarda import config",
+            {LAYERS},
+            "bombarda.infrastructure is not allowed to import bombarda.config",
+            id="infrastructure-imports-config",
+        ),
+        pytest.param(
+            "application/bad.py",
+            "from bombarda import config",
+            {LAYERS},
+            "bombarda.application is not allowed to import bombarda.config",
+            id="application-imports-config",
+        ),
+        pytest.param(
+            "domain/bad.py",
+            "from bombarda import config",
+            {LAYERS, DOMAIN},
+            "bombarda.domain is not allowed to import bombarda.config",
+            id="domain-imports-config",
+        ),
+        pytest.param(
+            "config.py",
+            "from bombarda import infrastructure",
+            {LAYERS},
+            "bombarda.config is not allowed to import bombarda.infrastructure",
+            id="config-imports-infrastructure",
         ),
     ],
 )

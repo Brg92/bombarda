@@ -224,6 +224,6 @@
 
 ### D-34 — Composition root and platform factory
 **Problem:** the specification assembles the dependencies in `cli.py` through a `PlatformFactory` for the detected target, but only the `DeviceDriver` adapter exists, nothing says when the device is first contacted, and importing `adbutils` fails when `ANDROID_ADB_SERVER_PORT` is not a number.
-**Options:** (a) a synchronous composition root in `cli.py` that does no I/O, a factory that exposes only existing adapters, the platform named by `--platform` and the Android adapter imported when first built; (b) a factory with every method of the domain model, the missing ones failing, and a platform detected from the device.
+**Options:** (a) a synchronous composition root in `cli.py` that does no I/O, a factory that exposes only existing adapters, the platform named by `--platform`, the Android adapter imported when first built, and `config.py` as a sibling layer of `infrastructure`; (b) a factory with every method of the domain model, the missing ones failing, and a platform detected from the device.
 **Proposal:** (a).
 **Outcome:** accepted — see [ADR-0036](adr/0036-composition-root-and-platform-factory.md).
