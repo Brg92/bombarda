@@ -631,7 +631,7 @@ def test_a_valid_run_prints_the_session_then_stops(entry: list[str]) -> None:
         "Duration:   3 min of active time",
         "Seed:       42",
     ]
-    assert result.stderr == "Error: `bombarda run` is not implemented yet (backlog M2-8).\n"
+    assert result.stderr == "Error: `bombarda run` is not implemented yet (backlog M3-8).\n"
 
 
 @pytest.mark.parametrize(
