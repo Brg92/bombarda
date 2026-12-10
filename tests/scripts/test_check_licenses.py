@@ -11,6 +11,7 @@ from scripts.check_licenses import (
     ProjectNotInstalledError,
     check_package,
     check_packages,
+    check_runtime_dependencies,
     evaluate_expression,
     installed_requirements,
     normalize_name,
@@ -258,3 +259,84 @@ def test_installed_requirements_reads_this_environment() -> None:
     assert requirements is not None
     assert any(line.startswith("pluggy") for line in requirements)
     assert installed_requirements("no-such-distribution") is None
+
+
+@pytest.mark.parametrize(
+    ("graph", "chain"),
+    [
+        ({"bombarda": ["hypothesis"], "hypothesis": []}, "bombarda -> hypothesis"),
+        (
+            {
+                "bombarda": ["first"],
+                "first": ["second"],
+                "second": ["Hypothesis"],
+                "hypothesis": [],
+            },
+            "bombarda -> first -> second -> hypothesis",
+        ),
+    ],
+)
+def test_a_reviewed_runtime_dependency_is_rejected(graph: dict[str, list[str]], chain: str) -> None:
+    [(name, reason)] = check_runtime_dependencies(runtime_chains(graph.get))
+    assert name == "hypothesis"
+    assert "mpl-2.0" in reason
+    assert chain in reason
+    assert "ADR-0027" in reason
+
+
+@pytest.mark.parametrize(
+    "requirements",
+    [
+        [],
+        ['hypothesis; extra == "testing"'],
+        ['hypothesis; python_version < "3"'],
+    ],
+)
+def test_a_reviewed_package_outside_the_runtime_tree_is_accepted(requirements: list[str]) -> None:
+    graph = {"bombarda": requirements, "hypothesis": []}
+    assert check_runtime_dependencies(runtime_chains(graph.get)) == []
+
+
+@pytest.mark.parametrize("arguments", [[], ["--ignore", "hypothesis"], ["--ignore", "middle"]])
+def test_main_fails_on_a_reviewed_runtime_dependency(
+    arguments: list[str], monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    graph = {"bombarda": ["middle"], "middle": ["hypothesis"], "hypothesis": []}
+    monkeypatch.setattr(check_licenses, "installed_requirements", graph.get)
+    monkeypatch.setattr(
+        check_licenses,
+        "installed_packages",
+        lambda: [
+            Package("hypothesis", expression="MPL-2.0"),
+            Package("middle", expression="MIT"),
+        ],
+    )
+    assert check_licenses.main(["prog", *arguments]) == 1
+    output = capsys.readouterr()
+    assert "hypothesis: reviewed license mpl-2.0" in output.err
+    assert "bombarda -> middle -> hypothesis" in output.err
+    assert "Reviewed packages in the runtime dependency tree: 1" in output.err
+    assert "dependencies rejected" not in output.err
+    assert output.out == ""
+
+
+def test_main_accepts_a_reviewed_development_dependency(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    graph: dict[str, list[str]] = {"bombarda": [], "hypothesis": []}
+    monkeypatch.setattr(check_licenses, "installed_requirements", graph.get)
+    monkeypatch.setattr(
+        check_licenses,
+        "installed_packages",
+        lambda: [Package("hypothesis", expression="MPL-2.0")],
+    )
+    assert check_licenses.main(["prog"]) == 0
+
+
+def test_main_fails_when_the_project_is_not_installed(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    graph: dict[str, list[str]] = {}
+    monkeypatch.setattr(check_licenses, "installed_requirements", graph.get)
+    assert check_licenses.main(["prog"]) == 1
+    assert "bombarda is not installed" in capsys.readouterr().err

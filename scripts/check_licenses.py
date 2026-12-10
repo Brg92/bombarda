@@ -6,7 +6,13 @@ Reads the metadata of every distribution installed in the current environment (r
 license is not on the list, or cannot be determined, fails the check: either replace the
 dependency, or review it and record the decision (ADR) and an entry in REVIEWED below.
 
+A reviewed license is accepted for development-only dependencies, so the check also fails when
+a package listed in REVIEWED is in the runtime dependency tree of Bombarda (ADR-0027).
+
 Usage: python scripts/check_licenses.py [--ignore <distribution>]...
+
+`--ignore` skips the license check of that distribution only. It does not stop its requirements
+from being followed, and it never silences a reviewed package in the runtime dependency tree.
 """
 
 from __future__ import annotations
@@ -14,7 +20,7 @@ from __future__ import annotations
 import re
 import sys
 from collections import deque
-from collections.abc import Callable, Collection, Iterable, Sequence
+from collections.abc import Callable, Collection, Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from importlib import metadata
 
@@ -258,6 +264,20 @@ def installed_requirements(name: str) -> list[str] | None:
         return None
 
 
+def check_runtime_dependencies(
+    chains: Mapping[str, Sequence[str]],
+) -> list[tuple[str, str]]:
+    """Return (package name, reason) for every reviewed package among the runtime chains."""
+    return [
+        (
+            name,
+            f"reviewed license {REVIEWED[name]} is for development-only dependencies, but this "
+            f"is a runtime dependency: {' -> '.join(chains[name])} (ADR-0027)",
+        )
+        for name in sorted(chains.keys() & REVIEWED.keys())
+    ]
+
+
 def _first(meta: metadata.PackageMetadata, field: str) -> str | None:
     values = meta.get_all(field)
     return values[0] if values else None
@@ -291,7 +311,12 @@ def main(argv: list[str]) -> int:
             return 2
     packages = installed_packages()
     problems = check_packages(packages, ignore)
-    for name, reason in problems:
+    try:
+        misplaced = check_runtime_dependencies(runtime_chains(installed_requirements))
+    except ProjectNotInstalledError as error:
+        print(error, file=sys.stderr)
+        return 1
+    for name, reason in [*problems, *misplaced]:
         print(f"{name}: {reason}", file=sys.stderr)
     ignored = {normalize_name(name) for name in ignore}
     checked = sum(normalize_name(package.name) not in ignored for package in packages)
@@ -299,6 +324,12 @@ def main(argv: list[str]) -> int:
         print(
             f"{len(problems)} of {checked} dependencies rejected (see ADR-0002).", file=sys.stderr
         )
+    if misplaced:
+        print(
+            f"Reviewed packages in the runtime dependency tree: {len(misplaced)} (see ADR-0027).",
+            file=sys.stderr,
+        )
+    if problems or misplaced:
         return 1
     print(f"{checked} dependencies checked: all licenses are allowed.")
     return 0
