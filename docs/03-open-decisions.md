@@ -35,6 +35,7 @@
 | D-28 | NB | Negative durations | Closed → [ADR-0030](adr/0030-negative-durations.md) |
 | D-29 | NB | Licenses of runtime dependencies | Closed → [ADR-0031](adr/0031-runtime-dependency-licenses.md) |
 | D-30 | NB | Validation rules of the `run` flags | Closed → [ADR-0032](adr/0032-cli-flag-validation.md) |
+| D-31 | NB | Android device detection rules | Closed → [ADR-0033](adr/0033-android-device-detection.md) |
 
 ---
 
@@ -199,3 +200,9 @@
 **Options:** (a) refuse every contradictory or unusable input before the session starts; (b) warn and ignore; (c) check only what the domain objects enforce.
 **Proposal:** (a).
 **Outcome:** accepted — see [ADR-0032](adr/0032-cli-flag-validation.md).
+
+### D-31 — Android device detection rules
+**Problem:** the domain model gives `DeviceInfo` a `kind`, a `link` and a `rooted` flag without saying how the Android adapter finds them out, and ADR-0031 leaves to M2-1 how `adbutils` is kept away from its embedded `adb` binary, which it runs whenever the adb server cannot be reached and there is no working `adb` on `PATH`.
+**Options:** for the binary: (a) check the server before using `adbutils`; (b) set `ADBUTILS_ADB_PATH`; (c) connections that never start a server, started by Bombarda with the system `adb`. For root: (a) uid 0 or an `su` binary on the shell `PATH`; (b) run `su`.
+**Proposal:** (c), and (a) for root.
+**Outcome:** accepted — see [ADR-0033](adr/0033-android-device-detection.md).

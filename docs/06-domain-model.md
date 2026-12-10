@@ -308,11 +308,11 @@ class DeviceLink(Enum):
 @dataclass(frozen=True)
 class DeviceInfo:
     id: DeviceId
-    kind: DeviceKind
-    link: DeviceLink
+    kind: DeviceKind               # how Android decides it: ADR-0033
+    link: DeviceLink               # how Android decides it: ADR-0033
     model: str
     os_api_level: int              # >= 1
-    rooted: bool
+    rooted: bool                   # what it means on Android: ADR-0033
     abis: tuple[str, ...]          # for split selection (ADR-0009)
 
 @dataclass(frozen=True)
