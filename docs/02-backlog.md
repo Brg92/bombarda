@@ -34,7 +34,7 @@
 - ☐ **M2-8** Composition Root: dependency assembly based on flags; add the CLI (composition root) as the top layer of the import-linter `layers` contract in `pyproject.toml` (0.5)
 - ☐ **M2-9** Spike S-02: split APK extraction and reinstall (0.5)
 - ☐ **M2-10** Spike S-10: R8 retrace and Java prerequisites, before `doctor` (M2-4) (0.5)
-- ◐ **M2-11** Fail the license check when a package reviewed under [ADR-0027](adr/0027-development-only-dependency-licenses.md) is in the runtime dependency tree; due with the first runtime dependency (0.5)
+- ☑ **M2-11** Fail the license check when a package reviewed under [ADR-0027](adr/0027-development-only-dependency-licenses.md) is in the runtime dependency tree; due with the first runtime dependency (0.5)
 
 ## M3 — Blind end-to-end
 - ☐ **M3-1** `static_mapper`: exported components, intent filters, deep links (1.5)
