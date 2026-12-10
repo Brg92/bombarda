@@ -33,6 +33,7 @@
 | D-26 | NB | Licenses of development-only dependencies | Closed → [ADR-0027](adr/0027-development-only-dependency-licenses.md) |
 | D-27 | B | Fields of `SessionContext` before their types exist | Closed → [ADR-0029](adr/0029-session-context-grows-with-the-slices.md) |
 | D-28 | NB | Negative durations | Closed → [ADR-0030](adr/0030-negative-durations.md) |
+| D-29 | NB | Licenses of runtime dependencies | Closed → [ADR-0031](adr/0031-runtime-dependency-licenses.md) |
 
 ---
 
@@ -185,3 +186,9 @@
 **Options:** (a) keep as is; (b) reject negative values on all duration fields, with §4 and a single shared test updated. `SessionContext` is mutable, so under (b) a check made when it is built does not cover later assignments.
 **Proposal:** (b), in a small follow-up domain PR, recorded in an ADR.
 **Outcome:** accepted — see [ADR-0030](adr/0030-negative-durations.md).
+
+### D-29 — Licenses of runtime dependencies
+**Problem:** the runtime tree of `adbutils`, the first runtime dependency (M2-1), holds two packages the license check rejects: `certifi` (MPL-2.0, required by `requests`), because ADR-0027 accepts MPL-2.0 for development-only dependencies alone, and `pillow` (MIT-CMU), a permissive license ADR-0002 does not list. The `adbutils` wheel also embeds an `adb` binary the check cannot see.
+**Options:** (a) allow MIT-CMU and accept MPL-2.0 for runtime packages reviewed one by one, never executing the embedded `adb`; (b) drop `adbutils` and call the system `adb` through `subprocess`; (c) allow MPL-2.0 for every runtime dependency without review.
+**Proposal:** (a).
+**Outcome:** accepted — see [ADR-0031](adr/0031-runtime-dependency-licenses.md).

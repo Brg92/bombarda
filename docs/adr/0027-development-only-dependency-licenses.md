@@ -1,6 +1,6 @@
 # ADR-0027 — Licenses of development-only dependencies
 
-- **Status:** Accepted
+- **Status:** Accepted, amended by [ADR-0031](0031-runtime-dependency-licenses.md)
 - **Date:** 2026-12-09
 - **Originating open decision:** D-26
 
@@ -30,3 +30,4 @@ Weak (file-level) copyleft licenses such as MPL-2.0 are accepted for development
 - The CI license check ([ADR-0017](0017-ci-pipeline.md)) accepts the reviewed entries and rejects every other license that is not on its allowlist.
 - The check reads the installed environment, which contains the development group, and walks the requirements of Bombarda: it fails when a reviewed package is in the runtime dependency tree. The reviewer still checks that a reviewed package is not imported by the code under `src/`. If a reviewed package ever becomes a runtime dependency, its entry must be removed in the same change.
 - Moving a package from the development group to the runtime dependencies is a license decision, not only a packaging change.
+- [ADR-0031](0031-runtime-dependency-licenses.md) amends this one: it allows MIT-CMU and accepts MPL-2.0 for runtime packages reviewed one by one; the development-only rule stays for `REVIEWED`.
