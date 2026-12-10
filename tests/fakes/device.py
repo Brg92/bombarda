@@ -60,6 +60,8 @@ class FakeDevice:
     def __init__(self, info: DeviceInfo | None = None, apps: Iterable[PackageName] = ()) -> None:
         self.info = info or device_info()
         self.apps = set(apps)
+        # Name and code of the apps whose version the device reports.
+        self.versions: dict[PackageName, tuple[str | None, int | None]] = {}
         self.processes: dict[PackageName, ProcessState] = {}
         self.focused_text = ""
         self.connected = True

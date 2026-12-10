@@ -7,6 +7,7 @@ from bombarda.domain.command_result import CommandResult, CommandStatus
 from bombarda.domain.commands import BackCommand, LaunchAppCommand, StopAppCommand
 from bombarda.domain.errors import DeviceUnavailable
 from bombarda.domain.identity import PackageName
+from bombarda.domain.installed_app import InstalledApp
 from tests.fakes.device import FakeDevice
 from tests.fakes.device_driver import FakeDeviceDriver
 
@@ -57,3 +58,14 @@ async def test_a_disconnected_device_is_not_listed_and_cannot_be_reached() -> No
     assert await driver.list_devices() == []
     with pytest.raises(DeviceUnavailable):
         await driver.list_apps(fake.info.id)
+
+
+async def test_lists_the_apps_with_the_versions_the_device_reports() -> None:
+    other = PackageName("org.example.other")
+    fake = FakeDevice(apps=[other, APP])
+    fake.versions[APP] = ("1.0", 1)
+
+    assert await FakeDeviceDriver(fake).list_apps(fake.info.id) == [
+        InstalledApp(APP, "1.0", 1),
+        InstalledApp(other, None, None),
+    ]

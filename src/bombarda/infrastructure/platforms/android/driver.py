@@ -13,6 +13,7 @@ from bombarda.domain.commands import ActionCommand
 from bombarda.domain.device import DeviceInfo
 from bombarda.domain.errors import DeviceUnavailable, InvariantViolation
 from bombarda.domain.identity import DeviceId, PackageName
+from bombarda.domain.installed_app import InstalledApp
 from bombarda.domain.ports import DeviceDriver
 from bombarda.domain.secret import Placeholder, Secret
 from bombarda.infrastructure.platforms.android.detection import (
@@ -56,7 +57,7 @@ class AndroidDriver(DeviceDriver):
                 devices.append(device)
         return devices
 
-    async def list_apps(self, device: DeviceId) -> Sequence[PackageName]:
+    async def list_apps(self, device: DeviceId) -> Sequence[InstalledApp]:
         raise NotImplementedError("M2-2")
 
     async def install(self, device: DeviceId, artifact: AppArtifact) -> PackageName:

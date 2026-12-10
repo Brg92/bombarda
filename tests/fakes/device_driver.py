@@ -23,6 +23,7 @@ from bombarda.domain.errors import (
     PortError,
 )
 from bombarda.domain.identity import DeviceId, PackageName
+from bombarda.domain.installed_app import InstalledApp
 from bombarda.domain.ports import DeviceDriver
 from bombarda.domain.secret import Placeholder, Secret, TextTemplate, mask_secrets
 from tests.fakes.device import FakeDevice, ProcessState, find_device, write_package
@@ -43,8 +44,12 @@ class FakeDeviceDriver(DeviceDriver):
     async def list_devices(self) -> Sequence[DeviceInfo]:
         return [device.info for device in self._devices if device.connected]
 
-    async def list_apps(self, device: DeviceId) -> Sequence[PackageName]:
-        return sorted(find_device(self._devices, device).apps, key=lambda app: app.value)
+    async def list_apps(self, device: DeviceId) -> Sequence[InstalledApp]:
+        target = find_device(self._devices, device)
+        return [
+            InstalledApp(app, *target.versions.get(app, (None, None)))
+            for app in sorted(target.apps, key=lambda app: app.value)
+        ]
 
     async def install(self, device: DeviceId, artifact: AppArtifact) -> PackageName:
         target = find_device(self._devices, device)

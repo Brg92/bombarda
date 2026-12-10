@@ -57,10 +57,10 @@ class DeviceDriverContract(ABC):
         assert len(set(ids)) == len(ids)
 
     async def test_installs_an_app_and_lists_it(self, harness: DeviceDriverHarness) -> None:
-        assert harness.app not in await harness.driver.list_apps(harness.device)
+        assert harness.app not in await _packages(harness)
 
         assert await harness.driver.install(harness.device, harness.artifact) == harness.app
-        assert harness.app in await harness.driver.list_apps(harness.device)
+        assert harness.app in await _packages(harness)
 
     async def test_does_not_install_files_that_are_not_a_package(
         self, harness: DeviceDriverHarness
@@ -149,6 +149,10 @@ class DeviceDriverContract(ABC):
             await driver.execute(ABSENT, app, LaunchAppCommand(), SECRETS)
         with pytest.raises(DeviceUnavailable):
             await driver.is_running(ABSENT, app)
+
+
+async def _packages(harness: DeviceDriverHarness) -> list[PackageName]:
+    return [app.package for app in await harness.driver.list_apps(harness.device)]
 
 
 async def _install_and_launch(harness: DeviceDriverHarness) -> None:
