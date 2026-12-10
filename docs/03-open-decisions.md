@@ -34,6 +34,7 @@
 | D-27 | B | Fields of `SessionContext` before their types exist | Closed → [ADR-0029](adr/0029-session-context-grows-with-the-slices.md) |
 | D-28 | NB | Negative durations | Closed → [ADR-0030](adr/0030-negative-durations.md) |
 | D-29 | NB | Licenses of runtime dependencies | Closed → [ADR-0031](adr/0031-runtime-dependency-licenses.md) |
+| D-30 | NB | Validation rules of the `run` flags | Closed → [ADR-0032](adr/0032-cli-flag-validation.md) |
 
 ---
 
@@ -192,3 +193,9 @@
 **Options:** (a) allow MIT-CMU and accept MPL-2.0 for runtime packages reviewed one by one, never executing the embedded `adb`; (b) drop `adbutils` and call the system `adb` through `subprocess`; (c) allow MPL-2.0 for every runtime dependency without review.
 **Proposal:** (a).
 **Outcome:** accepted — see [ADR-0031](adr/0031-runtime-dependency-licenses.md).
+
+### D-30 — Validation rules of the `run` flags
+**Problem:** the specification and the ADRs restrict some values of the `run` flags, but not what happens when two flags contradict each other, when a flag has no effect, or when a path or a number cannot be used.
+**Options:** (a) refuse every contradictory or unusable input before the session starts; (b) warn and ignore; (c) check only what the domain objects enforce.
+**Proposal:** (a).
+**Outcome:** accepted — see [ADR-0032](adr/0032-cli-flag-validation.md).
