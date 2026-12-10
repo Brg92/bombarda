@@ -27,13 +27,13 @@
 - ☐ **M2-1** `AndroidDriver`: device enumeration, physical vs emulator, SDK, root (1)
 - ☐ **M2-2** Third-party app list and basic metadata (0.5)
 - ☐ **M2-3** Typer CLI: `run` / `doctor` / `list` command structure, all flags with validation (1)
-- ☐ **M2-4** `doctor`: binary checks (`adb`, `aapt2`, `retrace`, Java per spike S-10), udev, configured LLM model and endpoint ([ADR-0018](adr/0018-no-default-llm.md)) (1)
+- ☐ **M2-4** `doctor`: binary checks (`adb`, `aapt2`, `retrace`, Java 17 or later and where to find `retrace` per spike S-10), udev, configured LLM model and endpoint ([ADR-0018](adr/0018-no-default-llm.md)) (1)
 - ☐ **M2-5** Interactive target selection (0.5)
 - ☐ **M2-6** Install from `--apk`, device splits and `.apks` ([ADR-0009](adr/0009-package-formats.md)), app start and stop (1)
 - ☐ **M2-7** Automatic headless emulator start if no device (1)
 - ☐ **M2-8** Composition Root: dependency assembly based on flags; add the CLI (composition root) as the top layer of the import-linter `layers` contract in `pyproject.toml` (0.5)
 - ☐ **M2-9** Spike S-02: split APK extraction and reinstall (0.5)
-- ☐ **M2-10** Spike S-10: R8 retrace and Java prerequisites, before `doctor` (M2-4) (0.5)
+- ☑ **M2-10** Spike S-10: R8 retrace and Java prerequisites, before `doctor` (M2-4) (0.5)
 - ☑ **M2-11** Fail the license check when a package reviewed under [ADR-0027](adr/0027-development-only-dependency-licenses.md) is in the runtime dependency tree; due with the first runtime dependency (0.5)
 
 ## M3 — Blind end-to-end
@@ -75,7 +75,7 @@
 
 ## M6 — Forensics & Report
 - ☐ **M6-1** Chain of Responsibility pipeline (1)
-- ☐ **M6-2** R8 retrace handler (`--mapping`) (1)
+- ☐ **M6-2** R8 retrace handler (`--mapping`). `retrace` applies a mapping of another build without a warning, so compare the `pg_map_id` of the mapping header with the `pg-map-id` of the R8 marker in `classes.dex` (spike S-10) (1)
 - ☐ **M6-3** Source mapping handler (`--source`) (1)
 - ☐ **M6-4** Severity classifier (0.5)
 - ☐ **M6-5** Forensic screenshots and logs at crash time (1)
