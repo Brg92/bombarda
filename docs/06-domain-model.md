@@ -40,7 +40,7 @@ A crash of the target app is **data**, never an exception.
 | Milestone | Elements |
 |---|---|
 | M1 | value objects, `mask_secrets`, `AppMetadata`, `UINode`, `CrashEvent`, `ActionCommand`, events (including `SessionPhase` and `PhaseChanged`; all but `CommandExecuted` and `StateChanged`), `SessionContext` (without `history`, `crashes`, `graph` and `screen`), `DeviceDriver`, `CrashSentinel`, `StaticAnalyzer` |
-| M2 | `PlatformFactory` |
+| M2 | `PlatformFactory`, `EmulatorLauncher`, `RunningEmulator` |
 | M3 | `CrashSignature`, `CrashGroup`, `CommandRingBuffer`, `ExecutedCommand`, `CommandExecuted`, `SessionContext.history` and `SessionContext.crashes` |
 | M4 | `UIAdapter`, `ScreenState`, `StateHash`, `NavigationGraph`, `NavigatorPort` with random exploration, `StateChanged`, `SessionContext.graph` and `SessionContext.screen` |
 | M5 | LLM implementation of `NavigatorPort`, secret placeholders in text input |
@@ -818,6 +818,18 @@ What S-01 and S-03 fix for the Android sentinel (M3-4), without changing the por
 
 M1 declares these ports; the Android implementations arrive in M2 (driver) and M3 (analyzer, sentinel).
 
+M2 adds the start of a virtual device, used when none is connected ([ADR-0035](adr/0035-emulator-autostart.md)):
+
+```python
+class RunningEmulator(ABC):                           # one virtual device Bombarda started
+    @property
+    def device(self) -> DeviceId: ...
+    async def stop(self) -> None: ...              # safe to call twice; touches no other device
+
+class EmulatorLauncher(ABC):
+    async def start(self) -> RunningEmulator: ...  # returns once booted; leaves nothing on failure
+```
+
 ### 5.2 Arriving later
 
 ```python
@@ -879,7 +891,6 @@ Growing the port set during the slices:
 | `DeviceDriver.screenshot(device) -> bytes`, never requested for a sensitive screen | M5 (reused by M6) |
 | `DeviceDriver` snapshot and restore of rotation, network and permissions | M4 |
 | `DeviceDriver` proxy setting, save and restore for `--polite` ([ADR-0023](adr/0023-polite-best-effort.md)) | M7 |
-| start of a virtual device when none is connected | M2 |
 | foreground pinning, battery temperature | M7 |
 
 Not covered here, as they belong to M6 or to the application layer: stack deobfuscation, source mapping and report writing.
@@ -990,6 +1001,14 @@ classDiagram
         +events()
         +close()
     }
+    class EmulatorLauncher {
+        <<interface>>
+        +start()
+    }
+    class RunningEmulator {
+        <<interface>>
+        +stop()
+    }
     class UIAdapter {
         <<interface>>
         +capture(device, secrets)
@@ -1009,6 +1028,7 @@ classDiagram
     DeviceDriver ..> ActionCommand
     StaticAnalyzer ..> AppMetadata
     CrashSentinel ..> CrashWatch
+    EmulatorLauncher ..> RunningEmulator
     CrashWatch ..> CrashEvent
     UIAdapter ..> ScreenState
     NavigatorPort ..> ActionCommand
