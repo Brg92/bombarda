@@ -1,0 +1,126 @@
+# SPDX-License-Identifier: Apache-2.0
+"""Thin wrappers around the adb server: no parsing and no decisions (ADR-0019, ADR-0033).
+
+Everything speaks the server's socket protocol. `adbutils` would also run `adb start-server`
+whenever the server cannot be reached, with the binary embedded in its wheel as a last resort,
+which Bombarda never does (ADR-0031): its connections are replaced here by ones that only
+connect. Whoever uses this module starts the server, with the `adb` it names.
+"""
+
+# `adbutils` has no `py.typed`, and the type of `shell` holds unparameterized lists. Its untyped
+# surface ends here: nothing it returns leaves this file as it is.
+# pyright: reportMissingTypeStubs=false, reportUnknownMemberType=false
+
+import shutil
+import socket
+import subprocess
+from dataclasses import dataclass
+
+from adbutils import AdbClient, AdbConnection
+from adbutils.errors import AdbConnectionError, AdbError, AdbTimeout
+
+from bombarda.domain.errors import DeviceUnavailable, PortError
+
+# Read-only: it prints the uid of the shell and where `su` is, and never runs `su`.
+ROOT_PROBE = "id -u; command -v su"
+
+_TIMEOUT_SECONDS = 10.0
+_START_TIMEOUT_SECONDS = 20.0
+# What reading from the socket raises besides `AdbError`.
+_PROTOCOL_ERRORS = (AdbError, OSError, EOFError, ValueError)
+
+
+@dataclass(frozen=True)
+class ListedDevice:
+    """One device as the adb server knows it."""
+
+    serial: str
+    state: str
+
+
+class _ServerConnection(AdbConnection):
+    """A connection that does not start the server when it cannot connect."""
+
+    def _safe_connect(self) -> socket.socket:
+        return self._create_socket()
+
+
+class _ServerClient(AdbClient):
+    def __init__(self, host: str | None, port: int | None, timeout: float) -> None:
+        super().__init__(host=host, port=port)
+        self._timeout = timeout
+
+    def make_connection(self, timeout: float | None = None) -> AdbConnection:
+        # `adbutils` asks for ten minutes when it opens a device transport.
+        connection = _ServerConnection(self.host, self.port)
+        connection.conn.settimeout(self._timeout)
+        return connection
+
+
+class AdbTransport:
+    """The calls Bombarda makes to the adb server. Every method blocks.
+
+    Without arguments the server is the one `adbutils` would use: `ANDROID_ADB_SERVER_HOST` and
+    `ANDROID_ADB_SERVER_PORT`, else port 5037 of this host.
+    """
+
+    def __init__(
+        self, host: str | None = None, port: int | None = None, timeout: float = _TIMEOUT_SECONDS
+    ) -> None:
+        self._client = _ServerClient(host, port, timeout)
+        self._timeout = timeout
+
+    @property
+    def server_host(self) -> str:
+        return self._client.host
+
+    @property
+    def server_port(self) -> int:
+        return self._client.port
+
+    def server_answers(self) -> bool:
+        try:
+            self._client.make_connection().close()
+        except _PROTOCOL_ERRORS:
+            return False
+        return True
+
+    def system_adb(self) -> str | None:
+        """The `adb` on `PATH`."""
+        return shutil.which("adb")
+
+    def start_server(self, adb: str) -> None:
+        try:
+            # The output is discarded: a pipe could be kept open by the server left running.
+            subprocess.run(
+                [adb, "-P", str(self.server_port), "start-server"],
+                check=True,
+                timeout=_START_TIMEOUT_SECONDS,
+                stdin=subprocess.DEVNULL,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+            )
+        except (OSError, subprocess.SubprocessError) as error:
+            raise PortError(f"the adb server could not be started: {error}") from error
+
+    def list_devices(self) -> list[ListedDevice]:
+        try:
+            return [ListedDevice(info.serial, info.state) for info in self._client.list()]
+        except AdbTimeout as error:
+            raise DeviceUnavailable(f"listing the devices timed out: {error}") from error
+        except _PROTOCOL_ERRORS as error:
+            raise PortError(f"the devices could not be listed: {error}") from error
+
+    def getprop(self, serial: str) -> str:
+        return self._shell(serial, "getprop")
+
+    def root_probe(self, serial: str) -> str:
+        return self._shell(serial, ROOT_PROBE)
+
+    def _shell(self, serial: str, command: str) -> str:
+        try:
+            return self._client.device(serial).shell(command, timeout=self._timeout)
+        except AdbConnectionError as error:
+            raise PortError(f"the adb server cannot be reached: {error}") from error
+        except _PROTOCOL_ERRORS as error:
+            raise DeviceUnavailable(f"device {serial} cannot be reached: {error}") from error
