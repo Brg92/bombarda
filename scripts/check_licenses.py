@@ -13,9 +13,17 @@ from __future__ import annotations
 
 import re
 import sys
-from collections.abc import Iterable, Sequence
+from collections import deque
+from collections.abc import Callable, Collection, Iterable, Sequence
 from dataclasses import dataclass
 from importlib import metadata
+
+# Installed by the `dev` dependency group (pytest requires it): this script is development
+# tooling and runs after `uv sync`.
+from packaging.requirements import Requirement
+
+# The distribution built from this repository: the root of the runtime dependency tree.
+PROJECT = "bombarda"
 
 # Permissive licenses accepted by ADR-0002 (MIT, BSD, Apache-2.0, ISC, PSF) plus 0BSD, which is
 # strictly more permissive than ISC. Lowercase SPDX identifiers. "bsd" is the generic BSD label
@@ -190,6 +198,66 @@ def check_packages(
     return sorted(problems, key=lambda problem: normalize_name(problem[0]))
 
 
+# Returns the `Requires-Dist` lines of an installed distribution, or None when it is absent.
+RequirementsReader = Callable[[str], Sequence[str] | None]
+
+
+class ProjectNotInstalledError(LookupError):
+    """The root of the dependency tree is not installed, so the tree cannot be read."""
+
+
+def _applies(requirement: Requirement, extras: Collection[str]) -> bool:
+    """Whether a requirement holds here for a package that was asked for these extras."""
+    marker = requirement.marker
+    return marker is None or any(marker.evaluate({"extra": extra}) for extra in ("", *extras))
+
+
+def runtime_chains(
+    requires_of: RequirementsReader, root: str = PROJECT
+) -> dict[str, tuple[str, ...]]:
+    """Map every installed runtime dependency of `root` to a shortest chain that requires it.
+
+    The chain starts at `root` and ends at the dependency, with normalized names. Requirements
+    are followed transitively, skipping those whose environment marker is false for this
+    interpreter and those behind an extra that the requiring package did not ask for. A required
+    distribution that is not installed is skipped: the lock check covers it.
+    """
+    root = normalize_name(root)
+    if requires_of(root) is None:
+        raise ProjectNotInstalledError(f"{root} is not installed: run `uv sync --locked`")
+    chains: dict[str, tuple[str, ...]] = {}
+    # The extras already followed for each name: a package is read again only for new ones,
+    # so cycles end.
+    followed: dict[str, frozenset[str]] = {}
+    queue: deque[tuple[tuple[str, ...], frozenset[str]]] = deque([((root,), frozenset())])
+    while queue:
+        chain, extras = queue.popleft()
+        name = chain[-1]
+        done = followed.get(name)
+        if done is not None and extras <= done:
+            continue
+        requirements = requires_of(name)
+        if requirements is None:
+            continue
+        followed[name] = extras if done is None else done | extras
+        if name != root:
+            chains.setdefault(name, chain)
+        for line in requirements:
+            requirement = Requirement(line)
+            if _applies(requirement, extras):
+                requested = frozenset(normalize_name(extra) for extra in requirement.extras)
+                queue.append(((*chain, normalize_name(requirement.name)), requested))
+    return chains
+
+
+def installed_requirements(name: str) -> list[str] | None:
+    """Read the requirements of a distribution installed in this environment."""
+    try:
+        return metadata.distribution(name).requires or []
+    except metadata.PackageNotFoundError:
+        return None
+
+
 def _first(meta: metadata.PackageMetadata, field: str) -> str | None:
     values = meta.get_all(field)
     return values[0] if values else None
@@ -213,7 +281,7 @@ def installed_packages() -> list[Package]:
 
 def main(argv: list[str]) -> int:
     arguments = argv[1:]
-    ignore = ["bombarda"]
+    ignore = [PROJECT]
     while arguments:
         if arguments[0] == "--ignore" and len(arguments) >= 2:
             ignore.append(arguments[1])

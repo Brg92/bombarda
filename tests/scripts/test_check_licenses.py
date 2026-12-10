@@ -8,10 +8,13 @@ from scripts.check_licenses import (
     ALLOWED,
     ExpressionError,
     Package,
+    ProjectNotInstalledError,
     check_package,
     check_packages,
     evaluate_expression,
+    installed_requirements,
     normalize_name,
+    runtime_chains,
 )
 
 
@@ -174,3 +177,84 @@ def test_main_rejects_bad_arguments(
 ) -> None:
     assert check_licenses.main(["prog", *arguments]) == 2
     assert "usage: prog" in capsys.readouterr().err
+
+
+def test_runtime_chains_follows_requirements_transitively() -> None:
+    graph = {
+        "bombarda": ["Direct_Dep>=1.0"],
+        "direct-dep": ["middle"],
+        "middle": ["deep (>=2)"],
+        "deep": [],
+        "unrelated": [],
+    }
+    assert runtime_chains(graph.get) == {
+        "direct-dep": ("bombarda", "direct-dep"),
+        "middle": ("bombarda", "direct-dep", "middle"),
+        "deep": ("bombarda", "direct-dep", "middle", "deep"),
+    }
+
+
+def test_runtime_chains_reports_a_shortest_chain() -> None:
+    graph = {"bombarda": ["a", "b"], "a": ["c"], "c": ["target"], "b": ["target"], "target": []}
+    assert runtime_chains(graph.get)["target"] == ("bombarda", "b", "target")
+
+
+@pytest.mark.parametrize(
+    ("requirement", "followed"),
+    [
+        ('dep; python_version >= "3"', True),
+        ('dep; python_version < "3"', False),
+        ('dep; sys_platform == "no-such-platform"', False),
+        ('dep; extra == "cli"', False),
+        ('dep; extra == "cli" or python_version >= "3"', True),
+    ],
+)
+def test_runtime_chains_evaluates_markers(requirement: str, followed: bool) -> None:
+    graph = {"bombarda": [requirement], "dep": []}
+    assert ("dep" in runtime_chains(graph.get)) is followed
+
+
+@pytest.mark.parametrize(
+    ("requirement", "followed"),
+    [
+        ("library", False),
+        ("library[other]", False),
+        ("library[fast-io]", True),
+        ("library[Fast_IO]", True),
+    ],
+)
+def test_runtime_chains_follows_only_requested_extras(requirement: str, followed: bool) -> None:
+    graph = {"bombarda": [requirement], "library": ['dep; extra == "fast-io"'], "dep": []}
+    assert ("dep" in runtime_chains(graph.get)) is followed
+
+
+def test_runtime_chains_reads_a_package_again_for_a_new_extra() -> None:
+    graph = {
+        "bombarda": ["library", "wrapper"],
+        "wrapper": ["library[cli]"],
+        "library": ['dep; extra == "cli"'],
+        "dep": [],
+    }
+    assert runtime_chains(graph.get)["dep"] == ("bombarda", "wrapper", "library", "dep")
+
+
+def test_runtime_chains_ends_on_a_cycle() -> None:
+    graph = {"bombarda": ["a"], "a": ["b[x]"], "b": ["a[y]", "bombarda"]}
+    assert sorted(runtime_chains(graph.get)) == ["a", "b"]
+
+
+def test_runtime_chains_skips_requirements_that_are_not_installed() -> None:
+    graph = {"bombarda": ["absent", "present"], "present": []}
+    assert list(runtime_chains(graph.get)) == ["present"]
+
+
+def test_runtime_chains_needs_the_project_to_be_installed() -> None:
+    with pytest.raises(ProjectNotInstalledError, match="bombarda is not installed"):
+        runtime_chains(lambda _: None)
+
+
+def test_installed_requirements_reads_this_environment() -> None:
+    requirements = installed_requirements("pytest")
+    assert requirements is not None
+    assert any(line.startswith("pluggy") for line in requirements)
+    assert installed_requirements("no-such-distribution") is None
