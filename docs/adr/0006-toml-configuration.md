@@ -1,6 +1,7 @@
 # ADR-0006 — TOML as the only configuration format
 
 - **Status:** Accepted
+- **Amended by:** ADR-0034
 - **Date:** 2026-12-08
 - **Originating open decision:** D-01
 
