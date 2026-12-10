@@ -146,30 +146,6 @@ BOMBARDA_TEST_DEVICE=<serial> uv run pytest tests/contracts/test_android_device_
 
 For now it only reads from the device (`getprop`, `id -u`, `command -v su`). A test that needs an operation of a later backlog task is expected to fail, and names that task.
 
----|
-| Lint | `uv run ruff check` |
-| Format | `uv run ruff format` (`--check` to verify only) |
-| Type check (strict) | `uv run pyright` |
-| Architecture contracts | `uv run lint-imports` |
-| Tests with overall coverage (≥ 80%) | `uv run pytest` |
-| Domain coverage (≥ 90%), after `uv run pytest` | `uv run coverage report --include='src/bombarda/domain/*' --fail-under=90` |
-| Lockfile up to date | `uv lock --check` |
-| All hooks on every file | `uv run pre-commit run --all-files` |
-
-- `uv run pytest` measures coverage on every run and fails under the overall threshold; add `--no-cov` when running a subset of the tests.
-- `fixtures/` is excluded from every Python check ([ADR-0017](docs/adr/0017-ci-pipeline.md)).
-- Every source file starts with the header `# SPDX-License-Identifier: Apache-2.0`.
-
-### Tests on a real device
-
-The `DeviceDriver` contract also runs against a connected device or emulator. CI has none, so the module is skipped unless `BOMBARDA_TEST_DEVICE` holds a serial listed by `adb devices`:
-
-```bash
-BOMBARDA_TEST_DEVICE=<serial> uv run pytest tests/contracts/test_android_device_driver.py --no-cov -rxX
-```
-
-For now it only reads from the device (`getprop`, `id -u`, `command -v su`). A test that needs an operation of a later backlog task is expected to fail, and names that task.
-
 ### Tests that start an emulator
 
 The `EmulatorLauncher` contract also runs against a real AVD ([ADR-0035](docs/adr/0035-emulator-autostart.md)). The module is skipped unless `BOMBARDA_TEST_AVD` holds a name listed by `emulator -list-avds`:
