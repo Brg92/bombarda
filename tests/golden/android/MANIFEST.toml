@@ -1,4 +1,4 @@
-# Golden corpus of the Android adapters (ADR-0019): raw device output recorded by the spikes of
+# Golden corpus of the Android adapters (ADR-0019): device output recorded by the spikes of
 # docs/05-spikes.md, from throwaway apps with fake data on emulators with no accounts.
 #
 # One [[file]] entry per file in this directory, except this one:
@@ -8,7 +8,7 @@
 #   device     device type
 #   tool       command that produced the file
 #   scenario   UI dumps only: form, login, variants, canvas, sparse, busy or page
-#   redaction  changes made to the recorded file
+#   redaction  how the file differs from what the device produced, capture-script filtering included
 #
 # Package names are the ones of the stock emulator images and are kept.
 
@@ -146,7 +146,7 @@ spike = "S-03"
 android = "10"
 device = "x86_64 emulator, google_apis image, userdebug build"
 tool = "logcat"
-redaction = "none"
+redaction = "pre-filtered by the capture script, not a raw unfiltered stream: only lines of the target app, its native dumps and ANR reports, and system records of its crashes"
 
 [[file]]
 path = "logcat/android10/logcat-buffer-events.log"
@@ -154,7 +154,7 @@ spike = "S-03"
 android = "10"
 device = "x86_64 emulator, google_apis image, userdebug build"
 tool = "logcat"
-redaction = "none"
+redaction = "pre-filtered by the capture script, not a raw unfiltered stream: only lines of the target app, its native dumps and ANR reports, and system records of its crashes"
 
 [[file]]
 path = "logcat/android10/logcat-buffer-main-system.log"
@@ -162,7 +162,7 @@ spike = "S-03"
 android = "10"
 device = "x86_64 emulator, google_apis image, userdebug build"
 tool = "logcat"
-redaction = "none"
+redaction = "pre-filtered by the capture script, not a raw unfiltered stream: only lines of the target app, its native dumps and ANR reports, and system records of its crashes"
 
 [[file]]
 path = "logcat/android10/logcat-caught-and-strictmode.log"
@@ -170,7 +170,7 @@ spike = "S-01"
 android = "10"
 device = "x86_64 emulator, google_apis image, userdebug build"
 tool = "logcat"
-redaction = "none"
+redaction = "pre-filtered by the capture script, not a raw unfiltered stream: only lines of the target app, its native dumps and ANR reports, and system records of its crashes"
 
 [[file]]
 path = "logcat/android10/logcat-events-50java-10native-5anr.log"
@@ -178,7 +178,7 @@ spike = "S-01"
 android = "10"
 device = "x86_64 emulator, google_apis image, userdebug build"
 tool = "logcat"
-redaction = "none"
+redaction = "pre-filtered by the capture script, not a raw unfiltered stream: only lines of the target app, its native dumps and ANR reports, and system records of its crashes"
 
 [[file]]
 path = "logcat/android10/logcat-stream-50java-10native-5anr.log"
@@ -186,7 +186,7 @@ spike = "S-01"
 android = "10"
 device = "x86_64 emulator, google_apis image, userdebug build"
 tool = "logcat"
-redaction = "none"
+redaction = "pre-filtered by the capture script, not a raw unfiltered stream: only lines of the target app, its native dumps and ANR reports, and system records of its crashes"
 
 [[file]]
 path = "logcat/android16/logcat-buffer-crash.log"
@@ -194,7 +194,7 @@ spike = "S-03"
 android = "16"
 device = "x86_64 emulator, Google Play image, user build"
 tool = "logcat"
-redaction = "none"
+redaction = "pre-filtered by the capture script, not a raw unfiltered stream: only lines of the target app, its native dumps and ANR reports, and system records of its crashes"
 
 [[file]]
 path = "logcat/android16/logcat-buffer-events.log"
@@ -202,7 +202,7 @@ spike = "S-03"
 android = "16"
 device = "x86_64 emulator, Google Play image, user build"
 tool = "logcat"
-redaction = "none"
+redaction = "pre-filtered by the capture script, not a raw unfiltered stream: only lines of the target app, its native dumps and ANR reports, and system records of its crashes"
 
 [[file]]
 path = "logcat/android16/logcat-buffer-main-system.log"
@@ -210,7 +210,7 @@ spike = "S-03"
 android = "16"
 device = "x86_64 emulator, Google Play image, user build"
 tool = "logcat"
-redaction = "none"
+redaction = "pre-filtered by the capture script, not a raw unfiltered stream: only lines of the target app, its native dumps and ANR reports, and system records of its crashes"
 
 [[file]]
 path = "logcat/android16/logcat-caught-and-strictmode.log"
@@ -218,7 +218,7 @@ spike = "S-01"
 android = "16"
 device = "x86_64 emulator, Google Play image, user build"
 tool = "logcat"
-redaction = "none"
+redaction = "pre-filtered by the capture script, not a raw unfiltered stream: only lines of the target app, its native dumps and ANR reports, and system records of its crashes"
 
 [[file]]
 path = "logcat/android16/logcat-events-50java-10native-5anr.log"
@@ -226,7 +226,7 @@ spike = "S-01"
 android = "16"
 device = "x86_64 emulator, Google Play image, user build"
 tool = "logcat"
-redaction = "none"
+redaction = "pre-filtered by the capture script, not a raw unfiltered stream: only lines of the target app, its native dumps and ANR reports, and system records of its crashes"
 
 [[file]]
 path = "logcat/android16/logcat-stream-50java-10native-5anr.log"
@@ -234,7 +234,7 @@ spike = "S-01"
 android = "16"
 device = "x86_64 emulator, Google Play image, user build"
 tool = "logcat"
-redaction = "none"
+redaction = "pre-filtered by the capture script, not a raw unfiltered stream: only lines of the target app, its native dumps and ANR reports, and system records of its crashes"
 
 [[file]]
 path = "tombstone/android10/tombstone_00.txt"
