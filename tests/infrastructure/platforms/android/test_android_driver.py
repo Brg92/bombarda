@@ -181,3 +181,12 @@ async def test_names_the_task_of_each_operation_still_missing() -> None:
         await driver.execute(device, app, LaunchAppCommand(), {})
     with pytest.raises(NotImplementedError, match="M3"):
         await driver.is_running(device, app)
+
+
+@pytest.mark.asyncio
+async def test_says_which_devices_are_not_ready(caplog: pytest.LogCaptureFixture) -> None:
+    driver = AndroidDriver(FakeAdbTransport(FakeAdbDevice("R5CT000000", state="unauthorized")))
+
+    assert await driver.list_devices() == []
+
+    assert "not using device R5CT000000: it is unauthorized" in caplog.text

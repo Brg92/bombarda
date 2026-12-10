@@ -48,6 +48,8 @@ class AndroidDriver(DeviceDriver):
         devices: list[DeviceInfo] = []
         for listed in await asyncio.to_thread(self._transport.list_devices):
             if listed.state != _READY:
+                # Said out loud: an emulator may be started while this device waits (ADR-0035).
+                _logger.warning("not using device %s: it is %s", listed.serial, listed.state)
                 continue
             device = await self._describe(listed.serial)
             if device is not None:
