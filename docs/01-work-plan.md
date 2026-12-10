@@ -1,6 +1,6 @@
 # Work Plan — Bombarda v0.1
 
-> Status: **active**. Milestone 0 was closed by the maintainer on 2026-12-09: all Milestone 0 decisions are recorded as ADRs ([adr/](adr/), ADR-0001 … ADR-0025); the architecture spikes S-01, S-03, S-06, S-07 and S-09 are done ([05-spikes.md](05-spikes.md)); the crash catalog, domain model, state machine and disclaimer are written. Milestone 1 (skeleton and minimal domain) is in progress.
+> Status: **active**. Milestone 0 was closed by the maintainer on 2026-12-09 and Milestone 1 on 2026-12-10. Decisions are recorded as ADRs ([adr/](adr/), ADR-0001 … ADR-0029); the architecture spikes S-01, S-03, S-06, S-07 and S-09 are done ([05-spikes.md](05-spikes.md)); the crash catalog, domain model, state machine and disclaimer are written. Milestone 1 delivered the toolchain, required CI, the pure domain, the minimal ports, the event bus, the architecture contracts and the golden samples. Milestone 2 (device reconnaissance) is next.
 
 References: [Specification](00-specification.md) · [Backlog](02-backlog.md) · [Open decisions](03-open-decisions.md) · [Risks](04-risks.md) · [Spikes](05-spikes.md) · [ADR](adr/)
 
@@ -40,7 +40,7 @@ M0 ─► M1 ─► M2 ─► M3 ─┬─► M4 ─► M5 ─┐
                       └─► M6 ───────┴─► M7
 ```
 
-**Estimates.** The person-days in the [backlog](02-backlog.md) are a reference, not a commitment. The actual time spent on M0 and M1 is recorded when each closes, and the estimates of M2 and later are recalibrated from it before M2 starts. M0: 2026-12-07 → 2026-12-09, about 2 calendar days; executed largely by automated sessions; maintainer time went to decisions, reviews and merges.
+**Estimates.** The person-days in the [backlog](02-backlog.md) are a reference, not a commitment. The actual time spent on M0 and M1 is recorded when each closes, and the estimates of M2 and later are recalibrated from it before M2 starts. M0: 2026-12-07 → 2026-12-09, about 2 calendar days; executed largely by automated sessions; maintainer time went to decisions, reviews and merges. M1: 2026-12-09 → 2026-12-10, about 1 calendar day against 6.5 estimated person-days; same execution model as M0. Recalibration for M2 and later: the person-days stay as a measure of relative size and are not scaled, because the speed-up observed in M0 and M1 applies to code and documents, while M2 onwards add manual tests on a physical device and an emulator that automated sessions do not shorten.
 
 ---
 
@@ -61,7 +61,7 @@ M0 ─► M1 ─► M2 ─► M3 ─┬─► M4 ─► M5 ─┐
 - Minimal ports: `DeviceDriver`, `CrashSentinel`, `StaticAnalyzer` (the others arrive with the slices that use them).
 - Asynchronous event bus with tests.
 - Review by hand and commit the golden samples collected in spikes S-01, S-03 and S-07 (no personal data, see [05-spikes.md](05-spikes.md)); S-09's scripts and logs stay outside the repository.
-- **Exit:** coverage ≥ 90% on `domain`, ≥ 80% overall and on new code; import-linter contracts green; CI required on `main`.
+- **Exit:** coverage ≥ 90% on `domain`, ≥ 80% overall and on new code; import-linter contracts green; CI required on `main`. All are in place; the maintainer declared M1 closed on 2026-12-10.
 
 ### M2 — Device reconnaissance
 - `AndroidDriver` (adbutils): device enumeration, physical vs emulator, root info, SDK version; raw device calls isolated in `infrastructure/platforms/android/transport/` ([ADR-0019](adr/0019-testing-strategy.md)).
