@@ -1,0 +1,830 @@
+--------- beginning of system
+12-08 18:42:30.393   765  2201 I ActivityManager: Force stopping dev.bombarda.crashlab appid=10227 user=0: from pid 8552
+12-08 18:42:30.394   765  2201 I ActivityManager: Killing 8488:dev.bombarda.crashlab/u0a227 (adj 0): stop dev.bombarda.crashlab due to from pid 8552
+12-08 18:42:30.394   765  2201 W ActivityTaskManager: Force removing ActivityRecord{263180792 u0 dev.bombarda.crashlab/.MainActivity t83 f}}: app died, no saved state
+12-08 18:42:30.395  1242  1319 V WindowManagerShell: Transition requested (#168): android.os.BinderProxy@e4c3c17 TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=83 effectiveUid=10227 displayId=0 isRunning=false baseIntent=Intent { flg=0x10000000 cmp=dev.bombarda.crashlab/.MainActivity } baseActivity=null topActivity=null origActivity=null realActivity=ComponentInfo{dev.bombarda.crashlab/dev.bombarda.crashlab.MainActivity} numActivities=0 lastActiveTime=464847 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.os.BinderProxy@127a80} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 0 - 0, 0) topActivityInfo=null launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isTopActivityNoDisplay=false isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false isActivityStackTransparent=true lastNonFullscreenBounds=null capturedLink=null capturedLinkTimestamp=0 requestedVisibleTypes=503 topActivityRequestOpenInBrowserEducationTimestamp=0 appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false isLeafTask= true eligibleForLetterboxEducation= false isLetterboxEducationEnabled= false isLetterboxDoubleTapEnabled= false eligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 topActivityAppBounds=Rect(0, 0 - 0, 0) isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false hasMinAspectRatioOverride=false topActivityLetterboxBounds=null cameraCompatTaskInfo=CameraCompatTaskInfo { cameraCompatMode=undefinedundefined} topNonResizableActivityAspectRatio=-1.0} topActivityMainWindowFrame=null isAppBubble=false}, pipChange = null, remoteTransition = null, displayChange = null, requestedLocation = null, userChange = null, windowingLayerChange = null, flags = 0, debugId = 168 }
+12-08 18:42:30.395   765  1196 D BackgroundInstallControlService: Package event received: 0
+--------- beginning of main
+12-08 18:42:30.395   620   881 I libbinder.BpBinder: onLastStrongRef automatically unlinking death recipients for descriptor: '(not cached)'
+12-08 18:42:30.395  1242  1319 V ShellDesktopMode: DesktopTasksController: handleRequest request=TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=83 effectiveUid=10227 displayId=0 isRunning=false baseIntent=Intent { flg=0x10000000 cmp=dev.bombarda.crashlab/.MainActivity } baseActivity=null topActivity=null origActivity=null realActivity=ComponentInfo{dev.bombarda.crashlab/dev.bombarda.crashlab.MainActivity} numActivities=0 lastActiveTime=464847 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.os.BinderProxy@127a80} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 0 - 0, 0) topActivityInfo=null launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isTopActivityNoDisplay=false isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false isActivityStackTransparent=true lastNonFullscreenBounds=null capturedLink=null capturedLinkTimestamp=0 requestedVisibleTypes=503 topActivityRequestOpenInBrowserEducationTimestamp=0 appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false isLeafTask= true eligibleForLetterboxEducation= false isLetterboxEducationEnabled= false isLetterboxDoubleTapEnabled= false eligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 topActivityAppBounds=Rect(0, 0 - 0, 0) isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false hasMinAspectRatioOverride=false topActivityLetterboxBounds=null cameraCompatTaskInfo=CameraCompatTaskInfo { cameraCompatMode=undefinedundefined} topNonResizableActivityAspectRatio=-1.0} topActivityMainWindowFrame=null isAppBubble=false}, pipChange = null, remoteTransition = null, displayChange = null, requestedLocation = null, userChange = null, windowingLayerChange = null, flags = 0, debugId = 168 }
+12-08 18:42:30.395  1242  1319 V ShellDesktopMode: DesktopTasksController: skipping handleRequest reason=triggerTask's display doesn't support desktop mode
+12-08 18:42:30.396  1541  1541 D ViewRootImpl: Skipping stats log for color mode
+12-08 18:42:30.396  1541  1541 D BaseActivity: Launcher flags updated: [state_started] +[state_started]
+12-08 18:42:30.396   765  2201 V WindowManager: Defer transition id=168 for TaskFragmentTransaction=android.os.Binder@cbe2092
+12-08 18:42:30.396  1541  1541 D BaseActivity: Launcher flags updated: [state_started|state_resumed|state_user_active] +[state_resumed|state_user_active]
+12-08 18:42:30.396   765  2201 V WindowManager: deferTransitionReady deferReadyDepth=1 stack=com.android.server.wm.TransitionController.deferTransitionReady:1061 com.android.server.wm.TaskFragmentOrganizerController$TaskFragmentOrganizerState.dispatchTransaction:517 com.android.server.wm.TaskFragmentOrganizerController.dispatchPendingEvents:1259 com.android.server.wm.TaskFragmentOrganizerController.dispatchPendingEvents:1228 com.android.server.wm.RootWindowContainer.performSurfacePlacement:777 
+12-08 18:42:30.396  1541  1541 D BaseActivity: Launcher flags updated: [state_started|state_resumed|state_deferred_resumed|state_user_active] +[state_deferred_resumed]
+12-08 18:42:30.396  1541  1541 D StatsLog: LAUNCHER_ONRESUME
+12-08 18:42:30.396   765  2201 D OomAdjuster: Not killing cached processes
+12-08 18:42:30.397  1541  1600 D QuickstepModelDelegate: notifyAppTargetEvent action=1 launchLocation=workspace/0/[-1,-1]/[1,1]
+12-08 18:42:30.397  1242  1319 D WindowManagerShell: setLauncherKeepClearAreaHeight: visible=true, height=495
+12-08 18:42:30.397   765  2201 I AppsFilter: interaction: PackageSetting{9db5924 com.android.microdroid.empty_payload/10225} -> PackageSetting{dcc8a63 dev.bombarda.crashlab/10227} BLOCKED
+12-08 18:42:30.397   765  1196 D BackgroundInstallControlService: Package event received: 0
+12-08 18:42:30.397   765  1196 D BackgroundInstallControlService: Package event received: 0
+12-08 18:42:30.398  1902  2114 I AiAiEcho: Predicting[0]:  [CONTEXT sampling_count=5 ]
+12-08 18:42:30.398  1902  2114 I AiAiEcho: EchoTargets: 
+12-08 18:42:30.398  1902  2114 I AiAiEcho: Filtered by AiAi flag check: 
+12-08 18:42:30.398  1902  2114 I AiAiEcho: [CONTEXT ratelimit_period="10 SECONDS" ]
+12-08 18:42:30.398  1902  2114 I AiAiEcho: #remoteViewsTwiddler: feature disabled.
+12-08 18:42:30.398  1902  2114 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+12-08 18:42:30.398  1426  1426 D CarrierSvcBindHelper: onHandleForceStop: [dev.bombarda.crashlab]
+12-08 18:42:30.399  1426  1426 D CarrierSvcBindHelper: No carrier app for: 0
+12-08 18:42:30.399  1541  1541 D NexusLauncherModelDelegate: notifySmartspaceEvent: SmartspaceTargetEvent{mSmartspaceTarget=null, mSmartspaceActionId='null', mEventType=6}
+12-08 18:42:30.401  1541  1541 D BaseDepthController: setSurface:
+12-08 18:42:30.401  1541  1541 D BaseDepthController: 	mWaitingOnSurfaceValidity: false
+12-08 18:42:30.401  1541  1541 D BaseDepthController: 	mBaseSurface: Surface(name=com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity#1483)/@0x4a89f18
+12-08 18:42:30.401  1541  1541 V BaseDepthController: Applying blur: 0 to Surface(name=com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity#1483)/@0x4a89f18 applyImmediately: false
+12-08 18:42:30.401  1541  1541 D BaseDepthController: shouldBlurWorkspace: false targetState: Normal currentStableState: Normal mCurrentBlur: 0 mLauncher.getDepthBlurTargets(): [com.android.launcher3.Workspace{6f67302 V.ED..... .......D 0,0-1080,2400 #7f0a049d app:id/workspace}, com.android.launcher3.Hotseat{385c413 V.ED..... .......D 0,1905-1080,2400 #7f0a01ee app:id/hotseat}]
+12-08 18:42:30.402   765   885 W InputDispatcher: channel '99ddbd2 dev.bombarda.crashlab/dev.bombarda.crashlab.MainActivity' ~ Consumer closed input channel or an error occurred.  events=0x9
+12-08 18:42:30.402   765   885 E InputDispatcher: channel '99ddbd2 dev.bombarda.crashlab/dev.bombarda.crashlab.MainActivity' ~ Channel is unrecoverably broken and will be disposed!
+12-08 18:42:30.402   765   885 I WindowManager: WINDOW DIED Window{99ddbd2 u0 dev.bombarda.crashlab/dev.bombarda.crashlab.MainActivity}
+12-08 18:42:30.402  1561  1561 I adbd    : Remote process closed the socket (on MSG_PEEK)
+12-08 18:42:30.402  1242  1553 D WallpaperService: onVisibilityChanged(true): com.android.systemui.wallpapers.ImageWallpaper$CanvasEngine@7d13359
+12-08 18:42:30.402   765   849 V ActivityManager: Got obituary of 8488:dev.bombarda.crashlab
+12-08 18:42:30.402   552   552 I Zygote  : Process 8488 exited due to signal 9 (Killed)
+12-08 18:42:30.402   765   781 I WindowManager: WIN DEATH: Window{99ddbd2 u0 dev.bombarda.crashlab/dev.bombarda.crashlab.MainActivity EXITING}
+12-08 18:42:30.403   765   788 W ActivityManager: setHasOverlayUi called on unknown pid: 8488
+12-08 18:42:30.403   765  1528 I ImeTracker: dev.bombarda.crashlab:7506f580: onRequestHide at ORIGIN_SERVER reason HIDE_REMOVE_CLIENT fromUser false
+12-08 18:42:30.403   765  1528 I ImeTracker: dev.bombarda.crashlab:7506f580: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-08 18:42:30.406  1541  1541 D b/417220811: invalidateLoadedTasks - previous requestLoadId: -1
+12-08 18:42:30.406   765  1351 V WindowManager: Continue transition id=168 for TaskFragmentTransaction=android.os.Binder@cbe2092
+12-08 18:42:30.406   765  1351 V WindowManager: continueTransitionReady deferReadyDepth=0 stack=com.android.server.wm.TransitionController.continueTransitionReady:1071 com.android.server.wm.TaskFragmentOrganizerController$TaskFragmentOrganizerState.onTransactionFinished:546 com.android.server.wm.TaskFragmentOrganizerController.onTransactionHandled:740 android.window.ITaskFragmentOrganizerController$Stub.onTransact:225 android.os.Binder.execTransactInternal:1473 
+12-08 18:42:30.409  1242  2204 V WindowManagerShell: onTransitionReady(transaction=3285649990686)
+12-08 18:42:30.409  1242  1319 V WindowManagerShell: onTransitionReady (#168) android.os.BinderProxy@e4c3c17: {id=168 t=CLOSE f=0x0 trk=0 r=[0@Point(0, 0)] c=[
+12-08 18:42:30.409  1242  1319 V WindowManagerShell:         {m=TO_FRONT f=SHOW_WALLPAPER|MOVE_TO_TOP leash=Surface(name=Task=1#42)/@0x1d491ed sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) epz=Point(1080, 2400) d=0 taskParent=-1 winMode=1 userId=0},
+12-08 18:42:30.409  1242  1319 V WindowManagerShell:         {m=CLOSE f=NONE leash=Surface(name=Task=83#1457)/@0x6468822 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) epz=Point(1080, 2400) d=0 taskParent=-1 winMode=1 userId=0},
+12-08 18:42:30.409  1242  1319 V WindowManagerShell:         {m=TO_FRONT f=IS_WALLPAPER leash=Surface(name=WallpaperWindowToken{af446e9}#55)/@0x5ce82b3 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) epz=Point(1080, 2400) d=0}
+12-08 18:42:30.409  1242  1319 V WindowManagerShell:     ]}
+12-08 18:42:30.410  1242  1319 V WindowManagerShell: Playing animation for (#168) android.os.BinderProxy@e4c3c17@0
+12-08 18:42:30.410  1242  1319 V ShellRecents: RecentsTransitionHandler.startAnimation: no controller found
+12-08 18:42:30.410  1242  1319 V ShellDesktopMode: DesktopMixedTransitionHandler: No pending desktop transition
+12-08 18:42:30.410  1242  1319 V WindowManagerShell: Transition doesn't have explicit remote, search filters for match for {id=168 t=CLOSE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{m=TO_FRONT f=SHOW_WALLPAPER|MOVE_TO_TOP leash=Surface(name=Task=1#42)/@0x1d491ed sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) epz=Point(1080, 2400) d=0 taskParent=-1 winMode=1 userId=0},{m=CLOSE f=NONE leash=Surface(name=Task=83#1457)/@0x6468822 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) epz=Point(1080, 2400) d=0 taskParent=-1 winMode=1 userId=0},{m=TO_FRONT f=IS_WALLPAPER leash=Surface(name=WallpaperWindowToken{af446e9}#55)/@0x5ce82b3 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) epz=Point(1080, 2400) d=0}]}
+12-08 18:42:30.410  1242  1319 V WindowManagerShell:  Checking filter Pair{{types=[] flags=0x0] notFlags=0x0 checks=[{atype=undefined independent=true modes=[CLOSE,TO_BACK] flags=IN_TASK_WITH_EMBEDDED_ACTIVITY mustBeTask=false order=ANY topActivity=null launchCookie=null taskFragmentToken=android.os.BinderProxy@77dc22a windowingMode=undefined isCrossDisplayMove=false}]} RemoteTransition { remoteTransition = android.window.IRemoteTransition$Stub$Proxy@830a81b, appThread = android.app.IApplicationThread$Stub$Proxy@fd1fdb8, debugName = overlayBackTransition }}
+12-08 18:42:30.410  1242  1319 V WindowManagerShell:  Checking filter Pair{{types=[] flags=0x0] notFlags=0x0 checks=[{atype=dream independent=true modes=[OPEN,TO_FRONT] flags=NONE mustBeTask=false order=ANY topActivity=null launchCookie=null windowingMode=undefined isCrossDisplayMove=false},{atype=home independent=true modes=[CLOSE,TO_BACK] flags=NONE mustBeTask=false order=ANY topActivity=null launchCookie=null windowingMode=undefined isCrossDisplayMove=false}]} RemoteTransition { remoteTransition = android.window.IRemoteTransition$Stub$Proxy@c074791, appThread = android.app.IApplicationThread$Stub$Proxy@20dd6f6, debugName = LauncherToDream }}
+12-08 18:42:30.410  1242  1319 V WindowManagerShell:  Checking filter Pair{{types=[] flags=0x0] notFlags=0x100 checks=[{atype=home independent=true modes=[OPEN,TO_FRONT] flags=NONE mustBeTask=false order=TOP topActivity=ComponentInfo{com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity} launchCookie=null windowingMode=undefined isCrossDisplayMove=false},{atype=standard independent=true modes=[CLOSE,TO_BACK] flags=NONE mustBeTask=false order=ANY topActivity=null launchCookie=null windowingMode=undefined isCrossDisplayMove=false},{NOT atype=undefined independent=true modes=[] flags=NONE mustBeTask=true order=ANY topActivity=null launchCookie=null customAnim=true windowingMode=undefined isCrossDisplayMove=false}]} RemoteTransition { remoteTransition = android.window.IRemoteTransition$Stub$Proxy@fa7aaf7, appThread = android.app.IApplicationThread$Stub$Proxy@2853d64, debugName = QuickstepLaunchHome }}
+12-08 18:42:30.410  1242  1319 D RemoteTransitionHandler: Found filterPair{{types=[] flags=0x0] notFlags=0x100 checks=[{atype=home independent=true modes=[OPEN,TO_FRONT] flags=NONE mustBeTask=false order=TOP topActivity=ComponentInfo{com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity} launchCookie=null windowingMode=undefined isCrossDisplayMove=false},{atype=standard independent=true modes=[CLOSE,TO_BACK] flags=NONE mustBeTask=false order=ANY topActivity=null launchCookie=null windowingMode=undefined isCrossDisplayMove=false},{NOT atype=undefined independent=true modes=[] flags=NONE mustBeTask=true order=ANY topActivity=null launchCookie=null customAnim=true windowingMode=undefined isCrossDisplayMove=false}]} RemoteTransition { remoteTransition = android.window.IRemoteTransition$Stub$Proxy@fa7aaf7, appThread = android.app.IApplicationThread$Stub$Proxy@2853d64, debugName = QuickstepLaunchHome }}
+12-08 18:42:30.410  1242  1319 V WindowManagerShell:  Delegate animation for (#168) to RemoteTransition { remoteTransition = android.window.IRemoteTransition$Stub$Proxy@fa7aaf7, appThread = android.app.IApplicationThread$Stub$Proxy@2853d64, debugName = QuickstepLaunchHome }
+12-08 18:42:30.412  1541  1541 D LauncherStateManager: StateManager.cancelAnimation: animation ongoing: false, partial trace:
+12-08 18:42:30.412  1541  1541 D LauncherStateManager: 	at com.android.launcher3.statemanager.StateManager.setCurrentAnimation(go/retraceme f3a19d912c87c27267cfbc05ba0bc7b202ab72a6648bd76225f5f7e128d94583:18)
+12-08 18:42:30.412  1541  1541 D LauncherStateManager: 	at com.android.launcher3.QuickstepTransitionManager.createWallpaperOpenAnimations(go/retraceme f3a19d912c87c27267cfbc05ba0bc7b202ab72a6648bd76225f5f7e128d94583:646)
+12-08 18:42:30.412  1541  1541 D LauncherStateManager: 	at com.android.launcher3.QuickstepTransitionManager$WallpaperOpenLauncherAnimationRunner.onAnimationStart(go/retraceme f3a19d912c87c27267cfbc05ba0bc7b202ab72a6648bd76225f5f7e128d94583:96)
+12-08 18:42:30.413  1541  1541 D LauncherStateManager: StateManager.createAtomicAnimation: fromState: Normal, toState: Normal, partial trace:
+12-08 18:42:30.413  1541  1541 D LauncherStateManager: 	at com.android.quickstep.util.WorkspaceRevealAnim.prepareToAnimate(go/retraceme f3a19d912c87c27267cfbc05ba0bc7b202ab72a6648bd76225f5f7e128d94583:20)
+12-08 18:42:30.413  1541  1541 D LauncherStateManager: 	at com.android.quickstep.util.WorkspaceRevealAnim.<init>(go/retraceme f3a19d912c87c27267cfbc05ba0bc7b202ab72a6648bd76225f5f7e128d94583:11)
+12-08 18:42:30.413  1541  1541 D LauncherStateManager: 	at com.android.launcher3.QuickstepTransitionManager.createWallpaperOpenAnimations(go/retraceme f3a19d912c87c27267cfbc05ba0bc7b202ab72a6648bd76225f5f7e128d94583:683)
+12-08 18:42:30.413  1541  1541 D AllAppsTransitionController: shouldProtectHeader: false skipScrim: true state: Normal stateManager.getState(): Normal
+12-08 18:42:30.413  1541  1541 D KeyboardInsetsHandler: removePendingImeController: pendingImeController=null
+12-08 18:42:30.413  1541  1541 D b/311077782: LauncherAnimationRunner.setAnimation
+12-08 18:42:30.419   765   785 V WindowManager: Sent Transition (#168) createdAt=12-08 18:42:30.394 via request=TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=83 effectiveUid=10227 displayId=0 isRunning=false baseIntent=Intent { flg=0x10000000 cmp=dev.bombarda.crashlab/.MainActivity } baseActivity=null topActivity=null origActivity=null realActivity=ComponentInfo{dev.bombarda.crashlab/dev.bombarda.crashlab.MainActivity} numActivities=0 lastActiveTime=464847 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{5fc8735 Task{da626d1 #83 type=standard A=10227:dev.bombarda.crashlab}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 0 - 0, 0) topActivityInfo=null launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isTopActivityNoDisplay=false isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false isActivityStackTransparent=true lastNonFullscreenBounds=null capturedLink=null capturedLinkTimestamp=0 requestedVisibleTypes=503 topActivityRequestOpenInBrowserEducationTimestamp=0 appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false isLeafTask= true eligibleForLetterboxEducation= false isLetterboxEducationEnabled= false isLetterboxDoubleTapEnabled= false eligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 topActivityAppBounds=Rect(0, 0 - 0, 0) isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false hasMinAspectRatioOverride=false topActivityLetterboxBounds=null cameraCompatTaskInfo=CameraCompatTaskInfo { cameraCompatMode=undefinedundefined} topNonResizableActivityAspectRatio=-1.0} topActivityMainWindowFrame=null isAppBubble=false}, pipChange = null, remoteTransition = null, displayChange = null, requestedLocation = null, userChange = null, windowingLayerChange = null, flags = 0, debugId = 168 }
+12-08 18:42:30.419   765   785 V WindowManager:     startWCT=WindowContainerTransaction { changes= {} hops= [] errorCallbackToken=null taskFragmentOrganizer=null }
+12-08 18:42:30.419   765   785 V WindowManager:     info={id=168 t=CLOSE f=0x0 trk=0 r=[0@Point(0, 0)] c=[
+12-08 18:42:30.419   765   785 V WindowManager:         {WCT{RemoteToken{115078d Task{15d7948 #1 type=home}}} m=TO_FRONT f=SHOW_WALLPAPER|MOVE_TO_TOP leash=Surface(name=Task=1#42)/@0x70c3839 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) epz=Point(1080, 2400) d=0 taskParent=-1 winMode=1 userId=0},
+12-08 18:42:30.419   765   785 V WindowManager:         {WCT{RemoteToken{5fc8735 Task{da626d1 #83 type=standard A=10227:dev.bombarda.crashlab}}} m=CLOSE f=NONE leash=Surface(name=Task=83#1457)/@0x8a0adbe sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) epz=Point(1080, 2400) d=0 taskParent=-1 winMode=1 userId=0},
+12-08 18:42:30.419   765   785 V WindowManager:         {m=TO_FRONT f=IS_WALLPAPER leash=Surface(name=WallpaperWindowToken{af446e9}#55)/@0x6526e83 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) epz=Point(1080, 2400) d=0}
+12-08 18:42:30.419   765   785 V WindowManager:     ]}
+12-08 18:42:30.419  1242  1319 V WindowManagerShell:  animated by com.android.wm.shell.transition.RemoteTransitionHandler@4921045
+12-08 18:42:30.420   765   788 V WindowManager: Unknown focus tokens, dropping reportFocusChanged
+12-08 18:42:30.423   765   797 I libprocessgroup: Removed cgroup /sys/fs/cgroup/apps/uid_10227/pid_8488
+12-08 18:42:30.433  1541  1541 D SsBaseTemplateCard: Passed-in item info is null
+12-08 18:42:30.433  1541  1541 D SsBaseTemplateCard: Passed-in item info is null
+12-08 18:42:30.433  1541  1541 D SsBaseTemplateCard: Passed-in item info is null
+12-08 18:42:30.433  1541  1541 D SsBaseTemplateCard: Passed-in item info is null
+12-08 18:42:30.433  1541  1541 I SsBaseTemplateCard: Secondary card pane is null
+12-08 18:42:30.436  1541  1541 D BaseActivity: Launcher flags updated: [state_started|state_resumed|state_deferred_resumed|state_window_focused|state_user_active] +[state_window_focused]
+12-08 18:42:30.436   765   894 I ImeTracker: com.google.android.apps.nexuslauncher:1b633413: onRequestHide at ORIGIN_SERVER reason HIDE_UNSPECIFIED_WINDOW fromUser false
+12-08 18:42:30.437  1541  1541 D InsetsController: hide(ime())
+12-08 18:42:30.437  1541  1541 I ImeTracker: com.google.android.apps.nexuslauncher:1b633413: onCancelled at PHASE_CLIENT_ALREADY_HIDDEN
+12-08 18:42:30.450  1737  1737 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():2057 
+12-08 18:42:30.450  1737  1737 I Module  : DeviceLockedStatusModuleProvider$Module.updateDeviceLockedStatus():100 repeatCheckTimes = 0, locked = false
+12-08 18:42:30.450  1737  1737 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1318 onStartInput(EditorInfo{EditorInfo{packageName=com.google.android.apps.nexuslauncher, inputType=0, inputTypeString=NULL, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=0, privateImeOptions=null, actionName=UNSPECIFIED, actionLabel=null, initialSelStart=-1, initialSelEnd=-1, initialCapsMode=0, label=null, fieldId=0, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, false)
+12-08 18:42:30.451   765  1351 W PackageConfigPersister: App-specific configuration not found for packageName: com.google.android.apps.nexuslauncher and userId: 0
+12-08 18:42:30.451  1737  1737 I Module  : DeviceLockedStatusModuleProvider$Module.updateDeviceLockedStatus():100 repeatCheckTimes = 1, locked = false
+12-08 18:42:30.456   765  2201 I ImeTracker: system_server:b70167dd: onRequestHide at ORIGIN_SERVER reason IME_REQUESTED_CHANGED_LISTENER fromUser false
+12-08 18:42:30.456   765   788 I ImeTracker: system_server:b70167dd: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-08 18:42:30.768  1541  1541 D WorkspaceRevealAnim: onAnimationEnd: workspace alpha = 1.0
+12-08 18:42:30.768  1242  1542 V WindowManagerShell: Received remote transition finished callback for (#168)
+12-08 18:42:30.769  1242  1319 V WindowManagerShell: Transition animation finished (aborted=false), notifying core (#168) android.os.BinderProxy@e4c3c17@0
+12-08 18:42:30.770   765   785 V WindowManager: Finish Transition (#168): created at 12-08 18:42:30.394 collect-started=0.018ms request-sent=0.075ms started=2.037ms ready=12.219ms sent=13.45ms commit=10.86ms finished=375.309ms
+12-08 18:42:30.775   765  2201 E libbinder.IPCThreadState: Binder transaction failure. id: 589647, cmd: BR_DEAD_REPLY (29189), error: -22 (Invalid argument)
+12-08 18:42:30.775   765  2201 W ActivityManager: pid 765 system sent binder code 7 with flags 1 and got error -32
+12-08 18:42:30.775   765  2201 W WindowManager: Exception thrown during dispatchAppVisibility Window{99ddbd2 u0 dev.bombarda.crashlab/dev.bombarda.crashlab.MainActivity EXITING}
+12-08 18:42:30.775   765  2201 W WindowManager: android.os.DeadObjectException
+12-08 18:42:30.775   765  2201 W WindowManager: 	at android.os.BinderProxy.transactNative(Native Method)
+12-08 18:42:30.775   765  2201 W WindowManager: 	at android.os.BinderProxy.transact(BinderProxy.java:599)
+12-08 18:42:30.775   765  2201 W WindowManager: 	at android.view.IWindow$Stub$Proxy.dispatchAppVisibility(IWindow.java:535)
+12-08 18:42:30.775   765  2201 W WindowManager: 	at com.android.server.wm.WindowState.sendAppVisibilityToClients(WindowState.java:3266)
+12-08 18:42:30.775   765  2201 W WindowManager: 	at com.android.server.wm.WindowContainer.sendAppVisibilityToClients(WindowContainer.java:1218)
+12-08 18:42:30.775   765  2201 W WindowManager: 	at com.android.server.wm.WindowToken.setClientVisible(WindowToken.java:394)
+12-08 18:42:30.775   765  2201 W WindowManager: 	at com.android.server.wm.ActivityRecord.commitVisibility(ActivityRecord.java:5626)
+12-08 18:42:30.775   765  2201 W WindowManager: 	at com.android.server.wm.Transition.finishTransition(Transition.java:1500)
+12-08 18:42:30.775   765  2201 W WindowManager: 	at com.android.server.wm.TransitionController.finishTransition(TransitionController.java:1096)
+12-08 18:42:30.775   765  2201 W WindowManager: 	at com.android.server.wm.WindowOrganizerController.finishTransition(WindowOrganizerController.java:518)
+12-08 18:42:30.775   765  2201 W WindowManager: 	at android.window.IWindowOrganizerController$Stub.onTransact(IWindowOrganizerController.java:270)
+12-08 18:42:30.775   765  2201 W WindowManager: 	at com.android.server.wm.WindowOrganizerController.onTransact(WindowOrganizerController.java:233)
+12-08 18:42:30.775   765  2201 W WindowManager: 	at android.os.Binder.execTransactInternal(Binder.java:1478)
+12-08 18:42:30.775   765  2201 W WindowManager: 	at android.os.Binder.execTransact(Binder.java:1418)
+12-08 18:42:30.775   765  2201 W Process : Unable to open /proc/8488/status
+12-08 18:42:30.778  1242  1319 V WindowManagerShell: Track 0 became idle
+12-08 18:42:30.778  1242  1319 V WindowManagerShell: All active transition animations finished
+12-08 18:42:30.782   765  1218 W ImageReader_JNI: Unable to acquire a buffer item, very likely client tried to acquire more than maxImages buffers
+12-08 18:42:30.783  1242  1319 V ShellTaskOrganizer: Task vanished taskId=83
+12-08 18:42:30.783  1242  1319 V ShellTaskOrganizer: Fullscreen Task Vanished: #83
+12-08 18:42:30.783  1242  1319 V ShellDesktopMode: Task Vanished: #83 closed=true
+12-08 18:42:30.784  1242  1319 D ShellDesktopMode: AppToWebRepository: Task 83 is vanishing. Removing task data from repository
+12-08 18:42:30.784  1242  1319 V AppCompat: SingleSurfaceLetterboxController: []
+12-08 18:42:30.784  1242  1319 V AppCompat: MultiSurfaceLetterboxController: []
+12-08 18:42:30.784  1242  1319 V AppCompat: LetterboxInputController: []
+12-08 18:42:30.784  1242  1319 V AppCompat: RoundedCornersLetterboxController: {}
+12-08 18:42:30.794  1541  1541 D RecentsView: onTaskRemoved: 83, not handling task stack changes
+12-08 18:42:30.795  1541  1541 D RecentsView: onTaskRemoved: 83, not handling task stack changes
+12-08 18:42:30.795  1541  1541 D b/417220811: invalidateLoadedTasks - previous requestLoadId: -1
+12-08 18:42:30.800   765  2201 D HWUI    : --- Failed to create image decoder with message 'unimplemented'
+12-08 18:42:30.800   765  2201 W WindowManager: Failed to load bitmap: /data/system_ce/0/snapshots/c29ddda8-994e-4bff-a28c-04daa9c67c6e/83.jpg
+12-08 18:42:30.801   765  2201 W WindowManager: takeTaskSnapshot: taskId=83 not found or not visible
+12-08 18:42:30.850   620   620 E BpTransactionCompletedListener: Failed to transact (-32)
+12-08 18:42:31.307   765  1145 I HalDevMgr: bestIfaceCreationProposal is null, requestIface=STA, existingIface=[name=wlan0 type=STA]
+12-08 18:42:31.815   765   849 D WifiNl80211Manager: Scan result ready event
+12-08 18:42:31.815   765   849 D WifiNative: Scan result ready event
+12-08 18:42:31.816  1581  1984 I WifiScanner: onFullResults
+12-08 18:42:31.817   765  1145 I HalDevMgr: bestIfaceCreationProposal is null, requestIface=STA, existingIface=[name=wlan0 type=STA]
+12-08 18:42:33.418   765   849 W ActivityTaskManager: callingPackage for (uid=2000, pid=8562) has no WPC
+12-08 18:42:33.418   765   849 V WindowManager: DesktopModeLaunchParamsModifier: phase= 0 task=null activity=null display-area-from-current-params=null display-area-from-default-fallback=DefaultTaskDisplayArea@267380194 display-id=0 task-display-area-windowing-mode=1 suggested-display-area=DefaultTaskDisplayArea@267380194 task null, skipping
+12-08 18:42:33.418   765   849 V WindowManager: TaskLaunchParamsModifier:phase=0 task=null activity=null display-area-from-current-params=null display-area-from-default-fallback=DefaultTaskDisplayArea@267380194 display-id=0 task-display-area-windowing-mode=1 suggested-display-area=DefaultTaskDisplayArea@267380194
+12-08 18:42:33.419   765   849 V GrammaticalInflectionUtils: AttributionSource: android.content.AttributionSource@f6b87d06 does not have READ_SYSTEM_GRAMMATICAL_GENDER permission.
+12-08 18:42:33.419   765   849 V WindowManager: DesktopModeLaunchParamsModifier: phase= 0 task=null activity=ActivityRecord{128012917 u0 dev.bombarda.crashlab/.MainActivity display-area-from-current-params=null display-area-from-default-fallback=DefaultTaskDisplayArea@267380194 display-id=0 task-display-area-windowing-mode=1 suggested-display-area=DefaultTaskDisplayArea@267380194 task null, skipping
+12-08 18:42:33.419   765   849 V WindowManager: TaskLaunchParamsModifier:phase=0 task=null activity=ActivityRecord{128012917 u0 dev.bombarda.crashlab/.MainActivity t-1} display-area-from-current-params=null display-area-from-default-fallback=DefaultTaskDisplayArea@267380194 display-id=0 task-display-area-windowing-mode=1 suggested-display-area=DefaultTaskDisplayArea@267380194
+12-08 18:42:33.419   765   849 V WindowManager: DesktopModeLaunchParamsModifier: phase= 3 task=null activity=ActivityRecord{128012917 u0 dev.bombarda.crashlab/.MainActivity t-1} display-area-from-current-params=null display-area-from-default-fallback=DefaultTaskDisplayArea@267380194 display-id=0 task-display-area-windowing-mode=1 suggested-display-area=DefaultTaskDisplayArea@267380194 task null, skipping
+12-08 18:42:33.419   765   849 V WindowManager: TaskLaunchParamsModifier:phase=3 task=null activity=ActivityRecord{128012917 u0 dev.bombarda.crashlab/.MainActivity t-1} display-area-from-current-params=null display-area-from-default-fallback=DefaultTaskDisplayArea@267380194 display-id=0 task-display-area-windowing-mode=1 suggested-display-area=DefaultTaskDisplayArea@267380194 non-freeform-task-display-area display-area=DefaultTaskDisplayArea@267380194 skip-bounds-fullscreen
+12-08 18:42:33.420   765   849 V WindowManager: DesktopModeLaunchParamsModifier: phase= 3 task=Task{24df20a #84 type=standard A=10227:dev.bombarda.crashlab} activity=ActivityRecord{128012917 u0 dev.bombarda.crashlab/.MainActivity t-1} display-from-task=0 display-id=0 task-display-area-windowing-mode=1 suggested-display-area=DefaultTaskDisplayArea@267380194 not entering desktop mode, skipping
+12-08 18:42:33.420   765   849 V WindowManager: TaskLaunchParamsModifier:phase=3 task=Task{24df20a #84 type=standard A=10227:dev.bombarda.crashlab} activity=ActivityRecord{128012917 u0 dev.bombarda.crashlab/.MainActivity t-1} display-from-task=0 display-id=0 task-display-area-windowing-mode=1 suggested-display-area=DefaultTaskDisplayArea@267380194 inherit-from-task=fullscreen non-freeform-task-display-area display-area=DefaultTaskDisplayArea@267380194 skip-bounds-fullscreen
+12-08 18:42:33.420   620   881 I libbinder.BpBinder: onLastStrongRef automatically unlinking death recipients for descriptor: '(not cached)'
+12-08 18:42:33.421   765  2201 D CompatChangeReporter: Compat change id reported: 377864165; UID 10227; state: ENABLED
+12-08 18:42:33.422   765   849 I ActivityTaskManager: START u0 {flg=0x10000000 xflg=0x4 cmp=dev.bombarda.crashlab/.MainActivity (has extras)} with LAUNCH_SINGLE_TOP from uid 2000 (com.android.shell) (BAL_ALLOW_PERMISSION) result code=0
+12-08 18:42:33.422  1242  1319 V WindowManagerShell: Transition requested (#169): android.os.BinderProxy@24f97a TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=84 effectiveUid=10227 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=dev.bombarda.crashlab/.MainActivity } baseActivity=ComponentInfo{dev.bombarda.crashlab/dev.bombarda.crashlab.MainActivity} topActivity=ComponentInfo{dev.bombarda.crashlab/dev.bombarda.crashlab.MainActivity} origActivity=null realActivity=ComponentInfo{dev.bombarda.crashlab/dev.bombarda.crashlab.MainActivity} numActivities=1 lastActiveTime=501915 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.os.BinderProxy@21d952b} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 0 - 0, 0) topActivityInfo=ActivityInfo{44dcd88 dev.bombarda.crashlab.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isTopActivityNoDisplay=false isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false isActivityStackTransparent=false lastNonFullscreenBounds=null capturedLink=null capturedLinkTimestamp=0 requestedVisibleTypes=503 topActivityRequestOpenInBrowserEducationTimestamp=0 appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false isLeafTask= true eligibleForLetterboxEducation= false isLetterboxEducationEnabled= true isLetterboxDoubleTapEnabled= false eligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 topActivityAppBounds=Rect(0, 0 - 1080, 2400) isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false hasMinAspectRatioOverride=false topActivityLetterboxBounds=null cameraCompatTaskInfo=CameraCompatTaskInfo { cameraCompatMode=undefinedundefined} topNonResizableActivityAspectRatio=-1.0} topActivityMainWindowFrame=null isAppBubble=false}, pipChange = null, remoteTransition = null, displayChange = null, requestedLocation = null, userChange = null, windowingLayerChange = null, flags = 0, debugId = 169 }
+12-08 18:42:33.422  1541  1541 D BaseActivity: Launcher flags updated: [state_started|state_resumed|state_deferred_resumed|state_window_focused] -[state_user_active]
+12-08 18:42:33.422  1242  1319 D ShellSplitScreen: logExit: no-op, mLoggerSessionId is null
+12-08 18:42:33.422  1242  1319 V ShellDesktopMode: DesktopTasksController: handleRequest request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=84 effectiveUid=10227 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=dev.bombarda.crashlab/.MainActivity } baseActivity=ComponentInfo{dev.bombarda.crashlab/dev.bombarda.crashlab.MainActivity} topActivity=ComponentInfo{dev.bombarda.crashlab/dev.bombarda.crashlab.MainActivity} origActivity=null realActivity=ComponentInfo{dev.bombarda.crashlab/dev.bombarda.crashlab.MainActivity} numActivities=1 lastActiveTime=501915 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.os.BinderProxy@21d952b} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 0 - 0, 0) topActivityInfo=ActivityInfo{44dcd88 dev.bombarda.crashlab.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isTopActivityNoDisplay=false isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false isActivityStackTransparent=false lastNonFullscreenBounds=null capturedLink=null capturedLinkTimestamp=0 requestedVisibleTypes=503 topActivityRequestOpenInBrowserEducationTimestamp=0 appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false isLeafTask= true eligibleForLetterboxEducation= false isLetterboxEducationEnabled= true isLetterboxDoubleTapEnabled= false eligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 topActivityAppBounds=Rect(0, 0 - 1080, 2400) isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false hasMinAspectRatioOverride=false topActivityLetterboxBounds=null cameraCompatTaskInfo=CameraCompatTaskInfo { cameraCompatMode=undefinedundefined} topNonResizableActivityAspectRatio=-1.0} topActivityMainWindowFrame=null isAppBubble=false}, pipChange = null, remoteTransition = null, displayChange = null, requestedLocation = null, userChange = null, windowingLayerChange = null, flags = 0, debugId = 169 }
+12-08 18:42:33.422  1242  1319 V ShellDesktopMode: DesktopTasksController: skipping handleRequest reason=triggerTask's display doesn't support desktop mode
+12-08 18:42:33.422  1541  1541 D BaseActivity: Launcher flags updated: [state_started|state_window_focused] -[state_resumed|state_deferred_resumed]
+12-08 18:42:33.422  1541  1541 W SplitSelectStateCtor: Missing session instanceIds
+12-08 18:42:33.422  1541  1541 D StatsLog: LAUNCHER_SPLIT_SELECTION_EXIT_INTERRUPTED
+12-08 18:42:33.422  1242  1319 D WindowManagerShell: setLauncherKeepClearAreaHeight: visible=false, height=495
+12-08 18:42:33.423   765  1351 I AppsFilter: interaction: PackageSetting{9db5924 com.android.microdroid.empty_payload/10225} -> PackageSetting{e124d6 dev.bombarda.crashlab/10227} BLOCKED
+12-08 18:42:33.423   765  1351 V WindowManager: Defer transition id=169 for TaskFragmentTransaction=android.os.Binder@c9a1357
+12-08 18:42:33.423   765  1351 V WindowManager: deferTransitionReady deferReadyDepth=1 stack=com.android.server.wm.TransitionController.deferTransitionReady:1061 com.android.server.wm.TaskFragmentOrganizerController$TaskFragmentOrganizerState.dispatchTransaction:517 com.android.server.wm.TaskFragmentOrganizerController.dispatchPendingEvents:1259 com.android.server.wm.TaskFragmentOrganizerController.dispatchPendingEvents:1228 com.android.server.wm.RootWindowContainer.performSurfacePlacement:777 
+12-08 18:42:33.424  1541  1541 D RecentsView: onTaskDisplayChanged: 84, new displayId = 0
+12-08 18:42:33.424   765   788 V GrammaticalInflectionUtils: AttributionSource: android.content.AttributionSource@f6b87d06 does not have READ_SYSTEM_GRAMMATICAL_GENDER permission.
+12-08 18:42:33.424   765  1528 V WindowManager: Continue transition id=169 for TaskFragmentTransaction=android.os.Binder@c9a1357
+12-08 18:42:33.424   765  1528 V WindowManager: continueTransitionReady deferReadyDepth=0 stack=com.android.server.wm.TransitionController.continueTransitionReady:1071 com.android.server.wm.TaskFragmentOrganizerController$TaskFragmentOrganizerState.onTransactionFinished:546 com.android.server.wm.TaskFragmentOrganizerController.onTransactionHandled:740 android.window.ITaskFragmentOrganizerController$Stub.onTransact:225 android.os.Binder.execTransactInternal:1473 
+12-08 18:42:33.425   765  1196 D BackgroundInstallControlService: Package event received: 0
+12-08 18:42:33.426  1242  1319 D ShellDesktopMode: DesktopRepository: Removes freeform task: taskId=83
+12-08 18:42:33.426  1541  1541 D b/417220811: invalidateLoadedTasks - previous requestLoadId: -1
+12-08 18:42:33.426  1242  1319 W ShellDesktopMode: DesktopRepository: No display id found for task: taskId=83
+12-08 18:42:33.426  1541  1541 D b/417220811: invalidateLoadedTasks - previous requestLoadId: -1
+12-08 18:42:33.429   552   552 D Zygote  : Forked child process 8566
+12-08 18:42:33.430   765   796 I ActivityManager: Start proc 8566:dev.bombarda.crashlab/u0a227 for next-top-activity {dev.bombarda.crashlab/dev.bombarda.crashlab.MainActivity}
+12-08 18:42:33.432  8566  8566 I Zygote  : Process 8566 created for dev.bombarda.crashlab
+12-08 18:42:33.432  8566  8566 I mbarda.crashlab: Late-enabling -Xcheck:jni
+12-08 18:42:33.448  8566  8566 I mbarda.crashlab: Using CollectorTypeCMC GC.
+12-08 18:42:33.448  8566  8566 W mbarda.crashlab: Unexpected CPU variant for x86: x86_64.
+12-08 18:42:33.448  8566  8566 W mbarda.crashlab: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, alderlake, default
+12-08 18:42:33.451  1561  1574 I adbd    : jdwp connection from 8566
+12-08 18:42:33.455  8566  8566 D nativeloader: Load libframework-connectivity-tiramisu-jni.so using APEX ns com_android_tethering for caller /apex/com.android.tethering/javalib/framework-connectivity-t.jar: ok
+12-08 18:42:33.461   765   785 V WindowManager: Sent Transition (#169) createdAt=12-08 18:42:33.419 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=84 effectiveUid=10227 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=dev.bombarda.crashlab/.MainActivity } baseActivity=ComponentInfo{dev.bombarda.crashlab/dev.bombarda.crashlab.MainActivity} topActivity=ComponentInfo{dev.bombarda.crashlab/dev.bombarda.crashlab.MainActivity} origActivity=null realActivity=ComponentInfo{dev.bombarda.crashlab/dev.bombarda.crashlab.MainActivity} numActivities=1 lastActiveTime=501915 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{ee67074 Task{24df20a #84 type=standard A=10227:dev.bombarda.crashlab}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 0 - 0, 0) topActivityInfo=ActivityInfo{16dfe12 dev.bombarda.crashlab.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isTopActivityNoDisplay=false isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false isActivityStackTransparent=false lastNonFullscreenBounds=null capturedLink=null capturedLinkTimestamp=0 requestedVisibleTypes=503 topActivityRequestOpenInBrowserEducationTimestamp=0 appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false isLeafTask= true eligibleForLetterboxEducation= false isLetterboxEducationEnabled= true isLetterboxDoubleTapEnabled= false eligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 topActivityAppBounds=Rect(0, 0 - 1080, 2400) isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false hasMinAspectRatioOverride=false topActivityLetterboxBounds=null cameraCompatTaskInfo=CameraCompatTaskInfo { cameraCompatMode=undefinedundefined} topNonResizableActivityAspectRatio=-1.0} topActivityMainWindowFrame=null isAppBubble=false}, pipChange = null, remoteTransition = null, displayChange = null, requestedLocation = null, userChange = null, windowingLayerChange = null, flags = 0, debugId = 169 }
+12-08 18:42:33.462  1242  1257 V WindowManagerShell: onTransitionReady(transaction=3285649990731)
+12-08 18:42:33.462  1242  1319 V WindowManagerShell: onTransitionReady (#169) android.os.BinderProxy@24f97a: {id=169 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[
+12-08 18:42:33.462  1242  1319 V WindowManagerShell:         {m=OPEN f=NONE leash=Surface(name=Task=84#1492)/@0x66991f7 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) epz=Point(1080, 2400) d=0 taskParent=-1 winMode=1 userId=0},
+12-08 18:42:33.462  1242  1319 V WindowManagerShell:         {m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1#42)/@0x1769864 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) epz=Point(1080, 2400) d=0 taskParent=-1 winMode=1 userId=0},
+12-08 18:42:33.462  1242  1319 V WindowManagerShell:         {m=TO_BACK f=IS_WALLPAPER leash=Surface(name=WallpaperWindowToken{af446e9}#55)/@0x3458acd sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) epz=Point(1080, 2400) d=0}
+12-08 18:42:33.462  1242  1319 V WindowManagerShell:     ]}
+12-08 18:42:33.462  1242  1319 V WindowManagerShell: Playing animation for (#169) android.os.BinderProxy@24f97a@0
+12-08 18:42:33.462  1242  1319 V ShellRecents: RecentsTransitionHandler.startAnimation: no controller found
+12-08 18:42:33.462  1242  1319 V ShellDesktopMode: DesktopMixedTransitionHandler: No pending desktop transition
+12-08 18:42:33.462  1242  1319 V WindowManagerShell: Transition doesn't have explicit remote, search filters for match for {id=169 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{m=OPEN f=NONE leash=Surface(name=Task=84#1492)/@0x66991f7 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) epz=Point(1080, 2400) d=0 taskParent=-1 winMode=1 userId=0},{m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1#42)/@0x1769864 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) epz=Point(1080, 2400) d=0 taskParent=-1 winMode=1 userId=0},{m=TO_BACK f=IS_WALLPAPER leash=Surface(name=WallpaperWindowToken{af446e9}#55)/@0x3458acd sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) epz=Point(1080, 2400) d=0}]}
+12-08 18:42:33.462  1242  1319 V WindowManagerShell:  Checking filter Pair{{types=[] flags=0x0] notFlags=0x0 checks=[{atype=undefined independent=true modes=[CLOSE,TO_BACK] flags=IN_TASK_WITH_EMBEDDED_ACTIVITY mustBeTask=false order=ANY topActivity=null launchCookie=null taskFragmentToken=android.os.BinderProxy@77dc22a windowingMode=undefined isCrossDisplayMove=false}]} RemoteTransition { remoteTransition = android.window.IRemoteTransition$Stub$Proxy@830a81b, appThread = android.app.IApplicationThread$Stub$Proxy@fd1fdb8, debugName = overlayBackTransition }}
+12-08 18:42:33.462  1242  1319 V WindowManagerShell:  Checking filter Pair{{types=[] flags=0x0] notFlags=0x0 checks=[{atype=dream independent=true modes=[OPEN,TO_FRONT] flags=NONE mustBeTask=false order=ANY topActivity=null launchCookie=null windowingMode=undefined isCrossDisplayMove=false},{atype=home independent=true modes=[CLOSE,TO_BACK] flags=NONE mustBeTask=false order=ANY topActivity=null launchCookie=null windowingMode=undefined isCrossDisplayMove=false}]} RemoteTransition { remoteTransition = android.window.IRemoteTransition$Stub$Proxy@c074791, appThread = android.app.IApplicationThread$Stub$Proxy@20dd6f6, debugName = LauncherToDream }}
+12-08 18:42:33.462  1242  1319 V WindowManagerShell:  Checking filter Pair{{types=[] flags=0x0] notFlags=0x100 checks=[{atype=home independent=true modes=[OPEN,TO_FRONT] flags=NONE mustBeTask=false order=TOP topActivity=ComponentInfo{com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity} launchCookie=null windowingMode=undefined isCrossDisplayMove=false},{atype=standard independent=true modes=[CLOSE,TO_BACK] flags=NONE mustBeTask=false order=ANY topActivity=null launchCookie=null windowingMode=undefined isCrossDisplayMove=false},{NOT atype=undefined independent=true modes=[] flags=NONE mustBeTask=true order=ANY topActivity=null launchCookie=null customAnim=true windowingMode=undefined isCrossDisplayMove=false}]} RemoteTransition { remoteTransition = android.window.IRemoteTransition$Stub$Proxy@fa7aaf7, appThread = android.app.IApplicationThread$Stub$Proxy@2853d64, debugName = QuickstepLaunchHome }}
+12-08 18:42:33.462  1242  1319 V WindowManagerShell:  Checking filter Pair{{types=[OPEN,TO_FRONT] flags=0x0] notFlags=0x0 checks=[{atype=standard independent=true modes=[OPEN,TO_FRONT] flags=NONE mustBeTask=true order=ANY topActivity=null launchCookie=null windowingMode=freeform isCrossDisplayMove=false}]} RemoteTransition { remoteTransition = android.window.IRemoteTransition$Stub$Proxy@1978b53, appThread = null, debugName = DesktopWindowLimitUnminimize }}
+12-08 18:42:33.462  1242  1319 V WindowManagerShell:  Delegate animation for (#169) to null
+12-08 18:42:33.462  1242  1319 V WindowManagerShell: start default transition animation, info = {id=169 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{m=OPEN f=NONE leash=Surface(name=Task=84#1492)/@0x66991f7 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) epz=Point(1080, 2400) d=0 taskParent=-1 winMode=1 userId=0},{m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1#42)/@0x1769864 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) epz=Point(1080, 2400) d=0 taskParent=-1 winMode=1 userId=0},{m=TO_BACK f=IS_WALLPAPER leash=Surface(name=WallpaperWindowToken{af446e9}#55)/@0x3458acd sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) epz=Point(1080, 2400) d=0}]}
+12-08 18:42:33.462  1242  1319 V WindowManagerShell: loadAnimation: anim=android.view.animation.AnimationSet@f36d6d0 animAttr=0x13 type=OPEN isEntrance=false
+12-08 18:42:33.464   765   785 V WindowManager:     startWCT=WindowContainerTransaction { changes= {} hops= [] errorCallbackToken=null taskFragmentOrganizer=null }
+12-08 18:42:33.464  1242  1319 V WindowManagerShell: loadAnimation: anim=android.view.animation.AnimationSet@4ad06c9 animAttr=0x12 type=OPEN isEntrance=true
+12-08 18:42:33.465   765   785 V WindowManager:     info={id=169 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[
+12-08 18:42:33.465   765   785 V WindowManager:         {WCT{RemoteToken{ee67074 Task{24df20a #84 type=standard A=10227:dev.bombarda.crashlab}}} m=OPEN f=NONE leash=Surface(name=Task=84#1492)/@0xa2ba861 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) epz=Point(1080, 2400) d=0 taskParent=-1 winMode=1 userId=0},
+12-08 18:42:33.465   765   785 V WindowManager:         {WCT{RemoteToken{115078d Task{15d7948 #1 type=home}}} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1#42)/@0x70c3839 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) epz=Point(1080, 2400) d=0 taskParent=-1 winMode=1 userId=0},
+12-08 18:42:33.465   765   785 V WindowManager:         {m=TO_BACK f=IS_WALLPAPER leash=Surface(name=WallpaperWindowToken{af446e9}#55)/@0x6526e83 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) epz=Point(1080, 2400) d=0}
+12-08 18:42:33.465   765   785 V WindowManager:     ]}
+12-08 18:42:33.465   765  1196 D BackgroundInstallControlService: Package event received: 0
+12-08 18:42:33.466  1242  1319 V WindowManagerShell:  animated by com.android.wm.shell.transition.DefaultTransitionHandler@23c236c
+12-08 18:42:33.466  1242  1319 V ShellTaskOrganizer: Task appeared taskId=84 listener=FullscreenTaskListener
+12-08 18:42:33.466  1242  1319 V ShellTaskOrganizer: Fullscreen Task Appeared: #84
+12-08 18:42:33.474  1541  1541 D b/417220811: invalidateLoadedTasks - previous requestLoadId: -1
+12-08 18:42:33.474  1541  1541 D BaseActivity: Launcher flags updated: [state_started] -[state_window_focused]
+12-08 18:42:33.502  8566  8566 D nativeloader: Configuring clns-9 for other apk /data/app/~~rCaXHzXDTG9rJKSR0h8AOA==/dev.bombarda.crashlab-FkZLxuVK145RhyiRa5f4fQ==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~rCaXHzXDTG9rJKSR0h8AOA==/dev.bombarda.crashlab-FkZLxuVK145RhyiRa5f4fQ==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/dev.bombarda.crashlab
+12-08 18:42:33.517  8566  8566 V GraphicsEnvironment: Currently set values for:
+12-08 18:42:33.517  8566  8566 V GraphicsEnvironment:   angle_gl_driver_selection_pkgs=[]
+12-08 18:42:33.517  8566  8566 V GraphicsEnvironment:   angle_gl_driver_selection_values=[]
+12-08 18:42:33.517  8566  8566 V GraphicsEnvironment: dev.bombarda.crashlab is not listed in per-application setting
+12-08 18:42:33.517  8566  8566 V GraphicsEnvironment: ANGLE allowlist from config: com.dreamgames.royalmatch com.dts.freefiremax com.dxx.firenow com.gramgames.mergedragons com.ludo.king com.mojang.minecraftpe com.my.defense com.nintendo.zaka com.os.airforce com.playrix.fishdomdd.gplay io.teslatech.callbreak jp.konami.prospia net.peakgames.toonblast
+12-08 18:42:33.517  8566  8566 V GraphicsEnvironment: No special selections for ANGLE, returning default driver choice
+12-08 18:42:33.517  8566  8566 V GraphicsEnvironment: Neither updatable production driver nor prerelease driver is supported.
+12-08 18:42:33.528   765  1196 D BackgroundInstallControlService: Package event received: 0
+12-08 18:42:33.529   765  1196 D BackgroundInstallControlService: Package event received: 0
+12-08 18:42:33.532  8566  8582 I DisplayManager: Choreographer implicitly registered for the refresh rate.
+12-08 18:42:33.538  8566  8566 E ashmem  : Pinning is deprecated since Android Q. Please use trim or other methods.
+12-08 18:42:33.541  8566  8566 I CrashLab: trigger mode=caught seq=1 pid=8566
+12-08 18:42:33.547  8566  8566 D CompatChangeReporter: Compat change id reported: 377864165; UID 10227; state: ENABLED
+12-08 18:42:33.547  8566  8566 D DesktopExperienceFlags: Toggle override initialized to: false
+12-08 18:42:33.547  8566  8566 D DesktopModeFlags: Toggle override initialized to: OVERRIDE_UNSET
+12-08 18:42:33.569  8566  8582 I GFXSTREAM: [eglDisplay.cpp(297)] Opening libGLESv1_CM_emulation.so
+12-08 18:42:33.569  8566  8582 I GFXSTREAM: [eglDisplay.cpp(297)] Opening libGLESv2_emulation.so
+12-08 18:42:33.574  1541  1541 D b/417220811: invalidateLoadedTasks - previous requestLoadId: -1
+12-08 18:42:33.576  8566  8582 W HWUI    : Failed to choose config with EGL_SWAP_BEHAVIOR_PRESERVED, retrying without...
+12-08 18:42:33.576  8566  8582 W HWUI    : Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-08 18:42:33.592  8566  8566 W HWUI    : Unknown dataspace 0
+12-08 18:42:33.769  1242  1319 V WindowManagerShell: Transition animation finished (aborted=false), notifying core (#169) android.os.BinderProxy@24f97a@0
+12-08 18:42:33.779   765   785 V WindowManager: Finish Transition (#169): created at 12-08 18:42:33.419 collect-started=0.024ms request-sent=2.723ms started=3.453ms ready=40.802ms sent=41.852ms commit=6.159ms finished=359.862ms
+12-08 18:42:33.780  1242  1553 D WallpaperService: onVisibilityChanged(false): com.android.systemui.wallpapers.ImageWallpaper$CanvasEngine@7d13359
+12-08 18:42:33.780  1242  1319 V WindowManagerShell: Track 0 became idle
+12-08 18:42:33.780  1242  1319 V WindowManagerShell: All active transition animations finished
+12-08 18:42:33.788  1541  1541 D VRI[NexusLauncherActivity]: visibilityChanged oldVisibility=true newVisibility=false
+12-08 18:42:33.788  1541  1541 D NexusLauncherModelDelegate: notifySmartspaceEvent: SmartspaceTargetEvent{mSmartspaceTarget=null, mSmartspaceActionId='null', mEventType=7}
+12-08 18:42:33.811  8566  8566 E CrashLab: handled seq=1
+12-08 18:42:33.811  8566  8566 E CrashLab: java.lang.IllegalStateException: crashlab caught exception seq=1
+12-08 18:42:33.811  8566  8566 E CrashLab: 	at dev.bombarda.crashlab.MainActivity.handle$lambda$0(MainActivity.kt:39)
+12-08 18:42:33.811  8566  8566 E CrashLab: 	at dev.bombarda.crashlab.MainActivity$$ExternalSyntheticLambda0.run(D8$$SyntheticClass:0)
+12-08 18:42:33.811  8566  8566 E CrashLab: 	at android.os.Handler.handleCallback(Handler.java:1070)
+12-08 18:42:33.811  8566  8566 E CrashLab: 	at android.os.Handler.dispatchMessage(Handler.java:125)
+12-08 18:42:33.811  8566  8566 E CrashLab: 	at android.os.Looper.dispatchMessage(Looper.java:333)
+12-08 18:42:33.811  8566  8566 E CrashLab: 	at android.os.Looper.loopOnce(Looper.java:263)
+12-08 18:42:33.811  8566  8566 E CrashLab: 	at android.os.Looper.loop(Looper.java:367)
+12-08 18:42:33.811  8566  8566 E CrashLab: 	at android.app.ActivityThread.main(ActivityThread.java:9287)
+12-08 18:42:33.811  8566  8566 E CrashLab: 	at java.lang.reflect.Method.invoke(Native Method)
+12-08 18:42:33.811  8566  8566 E CrashLab: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:566)
+12-08 18:42:33.811  8566  8566 E CrashLab: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:929)
+12-08 18:42:33.817  8566  8566 D WindowOnBackDispatcher: setTopOnBackInvokedCallback (unwrapped): android.app.Activity$$ExternalSyntheticLambda0@7efb8e7
+12-08 18:42:33.818  8566  8566 D VRI[MainActivity]: WindowInsets changed: 1080x2400 statusBars:[0,63,0,0] navigationBars:[0,0,0,63] mandatorySystemGestures:[0,63,0,84] 
+12-08 18:42:33.818  8566  8566 I HWUI    : Using FreeType backend (prop=Auto)
+12-08 18:42:33.822   765  2201 D CoreBackPreview: Window{ed997c5 u0 dev.bombarda.crashlab/dev.bombarda.crashlab.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@d822228, mPriority=-1, mIsAnimationCallback=false, mOverrideBehavior=0}
+12-08 18:42:33.851   765   785 I ActivityTaskManager: Displayed dev.bombarda.crashlab/.MainActivity for user 0: +432ms
+12-08 18:42:33.871  1541  1541 D BaseActivity: Launcher flags updated: [] -[state_started]
+12-08 18:42:33.871  1541  1541 D BaseDepthController: setSurface:
+12-08 18:42:33.871  1541  1541 D BaseDepthController: 	mWaitingOnSurfaceValidity: false
+12-08 18:42:33.871  1541  1541 D BaseDepthController: 	mBaseSurface: null
+12-08 18:42:33.872  1541  1541 D BaseDepthController: mSurface is null and mCurrentBlur is: 0
+12-08 18:42:33.872  1541  1541 D LauncherStateManager: StateManager.goToState: fromState: Normal, toState: Normal, partial trace:
+12-08 18:42:33.872  1541  1541 D LauncherStateManager: 	at com.android.launcher3.statemanager.StateManager.moveToRestState(go/retraceme f3a19d912c87c27267cfbc05ba0bc7b202ab72a6648bd76225f5f7e128d94583:6)
+12-08 18:42:33.872  1541  1541 D LauncherStateManager: 	at com.android.launcher3.statemanager.StateManager.moveToRestState(go/retraceme f3a19d912c87c27267cfbc05ba0bc7b202ab72a6648bd76225f5f7e128d94583:2)
+12-08 18:42:33.872  1541  1541 D LauncherStateManager: 	at com.android.launcher3.statemanager.StatefulActivity.onStop(go/retraceme f3a19d912c87c27267cfbc05ba0bc7b202ab72a6648bd76225f5f7e128d94583:32)
+12-08 18:42:33.872  1541  1541 D LauncherStateManager: StateManager.onRepeatStateSetAborted: state: Normal
+12-08 18:42:33.873  1541  1541 D ActivityContext: hideKeyboard
+12-08 18:42:33.873  1541  1541 D ActivityContext: isImeShown: false
+12-08 18:42:33.873  1541  1541 D StatsLog: LAUNCHER_ONSTOP
+12-08 18:42:33.873  1541  1541 D StatsLog: LAUNCHER_GOOGLE_SEARCH_RESTORE_LIST_SIZE_AFTER_ACTIVITY_RESTART
+12-08 18:42:33.878   765  1196 D BackgroundInstallControlService: Package event received: 0
+12-08 18:42:33.913   765   894 I ImeTracker: dev.bombarda.crashlab:991a2ec4: onRequestHide at ORIGIN_SERVER reason HIDE_UNSPECIFIED_WINDOW fromUser false
+12-08 18:42:33.913  8566  8566 D InsetsController: hide(ime())
+12-08 18:42:33.913  8566  8566 I ImeTracker: dev.bombarda.crashlab:991a2ec4: onCancelled at PHASE_CLIENT_ALREADY_HIDDEN
+12-08 18:42:33.914  1737  1737 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():2057 
+12-08 18:42:33.914  1737  1737 I Module  : DeviceLockedStatusModuleProvider$Module.updateDeviceLockedStatus():100 repeatCheckTimes = 0, locked = false
+12-08 18:42:33.914   765  1528 I ImeTracker: system_server:907107d6: onRequestHide at ORIGIN_SERVER reason IME_REQUESTED_CHANGED_LISTENER fromUser false
+12-08 18:42:33.914  1737  1737 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1318 onStartInput(EditorInfo{EditorInfo{packageName=dev.bombarda.crashlab, inputType=0, inputTypeString=NULL, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=0, privateImeOptions=null, actionName=UNSPECIFIED, actionLabel=null, initialSelStart=-1, initialSelEnd=-1, initialCapsMode=0, label=null, fieldId=0, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, false)
+12-08 18:42:33.914   765   788 I ImeTracker: system_server:907107d6: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-08 18:42:33.915   765  1528 W PackageConfigPersister: App-specific configuration not found for packageName: dev.bombarda.crashlab and userId: 0
+12-08 18:42:33.915  1737  1737 I Module  : DeviceLockedStatusModuleProvider$Module.updateDeviceLockedStatus():100 repeatCheckTimes = 1, locked = false
+12-08 18:42:34.028  8566  8570 I mbarda.crashlab: Compiler allocated 5087KB to compile void android.view.ViewRootImpl.performTraversals()
+12-08 18:42:34.317   765  1145 I HalDevMgr: bestIfaceCreationProposal is null, requestIface=STA, existingIface=[name=wlan0 type=STA]
+12-08 18:42:34.368  1242  1251 W System  : A resource failed to call release. 
+12-08 18:42:34.368  1242  1251 W System  : A resource failed to call release. 
+12-08 18:42:34.368  1242  1251 W System  : A resource failed to call release. 
+12-08 18:42:34.368  1242  1251 W System  : A resource failed to call release. 
+12-08 18:42:34.368  1242  1251 W System  : A resource failed to call release. 
+12-08 18:42:34.368  1242  1251 W System  : A resource failed to call release. 
+12-08 18:42:34.368  1242  1251 W System  : A resource failed to call release. 
+12-08 18:42:34.368  1242  1251 W System  : A resource failed to call release. 
+12-08 18:42:34.368  1242  1251 W System  : A resource failed to call release. 
+12-08 18:42:34.368  1242  1251 W System  : A resource failed to call release. 
+12-08 18:42:34.368  1242  1251 W System  : A resource failed to call release. 
+12-08 18:42:34.368  1242  1251 W System  : A resource failed to call release. 
+12-08 18:42:34.368  1242  1251 W System  : A resource failed to call release. 
+12-08 18:42:34.368  1242  1251 W System  : A resource failed to call release. 
+12-08 18:42:34.368  1242  1251 W System  : A resource failed to call release. 
+12-08 18:42:34.369  1242  1251 W System  : A resource failed to call release. 
+12-08 18:42:34.369  1242  1251 W System  : A resource failed to call release. 
+12-08 18:42:34.369  1242  1251 W System  : A resource failed to call release. 
+12-08 18:42:34.369  1242  1251 W System  : A resource failed to call release. 
+12-08 18:42:34.369  1242  1251 W System  : A resource failed to call release. 
+12-08 18:42:34.369  1242  1251 W System  : A resource failed to call release. 
+12-08 18:42:34.369  1242  1251 W System  : A resource failed to call release. 
+12-08 18:42:34.369  1242  1251 W System  : A resource failed to call release. 
+12-08 18:42:34.369  1242  1251 W System  : A resource failed to call release. 
+12-08 18:42:34.369  1242  1251 W System  : A resource failed to call release. 
+12-08 18:42:34.369  1242  1251 W System  : A resource failed to call release. 
+12-08 18:42:34.369  1242  1251 W System  : A resource failed to call release. 
+12-08 18:42:34.369  1242  1251 W System  : A resource failed to call release. 
+12-08 18:42:34.450   765   781 W ActivityTaskManager: callingPackage for (uid=2000, pid=8594) has no WPC
+12-08 18:42:34.450   765   781 V WindowManager: DesktopModeLaunchParamsModifier: phase= 0 task=null activity=null display-area-from-current-params=null display-area-from-default-fallback=DefaultTaskDisplayArea@267380194 display-id=0 task-display-area-windowing-mode=1 suggested-display-area=DefaultTaskDisplayArea@267380194 task null, skipping
+12-08 18:42:34.450   765   781 V WindowManager: TaskLaunchParamsModifier:phase=0 task=null activity=null display-area-from-current-params=null display-area-from-default-fallback=DefaultTaskDisplayArea@267380194 display-id=0 task-display-area-windowing-mode=1 suggested-display-area=DefaultTaskDisplayArea@267380194
+12-08 18:42:34.450   765   781 V GrammaticalInflectionUtils: AttributionSource: android.content.AttributionSource@f6b87d06 does not have READ_SYSTEM_GRAMMATICAL_GENDER permission.
+12-08 18:42:34.451   765   781 V WindowManager: DesktopModeLaunchParamsModifier: phase= 0 task=null activity=ActivityRecord{148765417 u0 dev.bombarda.crashlab/.MainActivity display-area-from-current-params=null display-area-for-record=DefaultTaskDisplayArea@267380194 display-id=0 task-display-area-windowing-mode=1 suggested-display-area=DefaultTaskDisplayArea@267380194 task null, skipping
+12-08 18:42:34.451   765   781 V WindowManager: TaskLaunchParamsModifier:phase=0 task=null activity=ActivityRecord{148765417 u0 dev.bombarda.crashlab/.MainActivity t-1} display-area-from-current-params=null display-area-for-record=DefaultTaskDisplayArea@267380194 display-id=0 task-display-area-windowing-mode=1 suggested-display-area=DefaultTaskDisplayArea@267380194
+12-08 18:42:34.451   765   781 V WindowManager: DesktopModeLaunchParamsModifier: phase= 3 task=Task{24df20a #84 type=standard A=10227:dev.bombarda.crashlab} activity=ActivityRecord{148765417 u0 dev.bombarda.crashlab/.MainActivity t-1} display-from-task=0 display-id=0 task-display-area-windowing-mode=1 suggested-display-area=DefaultTaskDisplayArea@267380194 not entering desktop mode, skipping
+12-08 18:42:34.451   765   781 V WindowManager: TaskLaunchParamsModifier:phase=3 task=Task{24df20a #84 type=standard A=10227:dev.bombarda.crashlab} activity=ActivityRecord{148765417 u0 dev.bombarda.crashlab/.MainActivity t-1} display-from-task=0 display-id=0 task-display-area-windowing-mode=1 suggested-display-area=DefaultTaskDisplayArea@267380194 inherit-from-task=fullscreen non-freeform-task-display-area display-area=DefaultTaskDisplayArea@267380194 skip-bounds-fullscreen
+12-08 18:42:34.451   765   781 V WindowManager: DesktopModeLaunchParamsModifier: phase= 3 task=Task{24df20a #84 type=standard A=10227:dev.bombarda.crashlab} activity=ActivityRecord{148765417 u0 dev.bombarda.crashlab/.MainActivity t-1} display-from-task=0 display-id=0 task-display-area-windowing-mode=1 suggested-display-area=DefaultTaskDisplayArea@267380194 not entering desktop mode, skipping
+12-08 18:42:34.451   765   781 V WindowManager: TaskLaunchParamsModifier:phase=3 task=Task{24df20a #84 type=standard A=10227:dev.bombarda.crashlab} activity=ActivityRecord{148765417 u0 dev.bombarda.crashlab/.MainActivity t-1} display-from-task=0 display-id=0 task-display-area-windowing-mode=1 suggested-display-area=DefaultTaskDisplayArea@267380194 inherit-from-task=fullscreen non-freeform-task-display-area display-area=DefaultTaskDisplayArea@267380194 skip-bounds-fullscreen
+12-08 18:42:34.452   620  1643 I libbinder.BpBinder: onLastStrongRef automatically unlinking death recipients for descriptor: '(not cached)'
+12-08 18:42:34.452   765   781 I ActivityTaskManager: START u0 {flg=0x10000000 xflg=0x4 cmp=dev.bombarda.crashlab/.MainActivity (has extras)} with LAUNCH_SINGLE_TOP from uid 2000 (com.android.shell) (BAL_ALLOW_PERMISSION) result code=3
+12-08 18:42:34.452  1242  1396 D KeyguardService: setOccluded(false)
+12-08 18:42:34.452  1242  1396 D KeyguardViewMediator: setOccluded(false)
+12-08 18:42:34.452  1242  1242 D KeyguardViewMediator: handleSetOccluded(false)
+12-08 18:42:34.452  1242  1242 D KeyguardViewMediator: KeyguardViewMediator queue processing message: SET_OCCLUDED
+12-08 18:42:34.452  1242  1319 D WindowManagerShell: onActivityRestartAttempt: topActivity=ComponentInfo{dev.bombarda.crashlab/dev.bombarda.crashlab.MainActivity}, wasVisible=true, displayId=0, pipDisplayLayoutState#displayId=0
+12-08 18:42:34.452  8566  8566 I CrashLab: trigger mode=caught seq=2 pid=8566
+12-08 18:42:34.453  8566  8566 E CrashLab: handled seq=2
+12-08 18:42:34.453  8566  8566 E CrashLab: java.lang.IllegalStateException: crashlab caught exception seq=2
+12-08 18:42:34.453  8566  8566 E CrashLab: 	at dev.bombarda.crashlab.MainActivity.handle$lambda$0(MainActivity.kt:39)
+12-08 18:42:34.453  8566  8566 E CrashLab: 	at dev.bombarda.crashlab.MainActivity$$ExternalSyntheticLambda0.run(D8$$SyntheticClass:0)
+12-08 18:42:34.453  8566  8566 E CrashLab: 	at android.os.Handler.handleCallback(Handler.java:1070)
+12-08 18:42:34.453  8566  8566 E CrashLab: 	at android.os.Handler.dispatchMessage(Handler.java:125)
+12-08 18:42:34.453  8566  8566 E CrashLab: 	at android.os.Looper.dispatchMessage(Looper.java:333)
+12-08 18:42:34.453  8566  8566 E CrashLab: 	at android.os.Looper.loopOnce(Looper.java:263)
+12-08 18:42:34.453  8566  8566 E CrashLab: 	at android.os.Looper.loop(Looper.java:367)
+12-08 18:42:34.453  8566  8566 E CrashLab: 	at android.app.ActivityThread.main(ActivityThread.java:9287)
+12-08 18:42:34.453  8566  8566 E CrashLab: 	at java.lang.reflect.Method.invoke(Native Method)
+12-08 18:42:34.453  8566  8566 E CrashLab: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:566)
+12-08 18:42:34.453  8566  8566 E CrashLab: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:929)
+12-08 18:42:34.778   765  3504 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+12-08 18:42:35.475   765  2201 W ActivityTaskManager: callingPackage for (uid=2000, pid=8601) has no WPC
+12-08 18:42:35.475   765  2201 V WindowManager: DesktopModeLaunchParamsModifier: phase= 0 task=null activity=null display-area-from-current-params=null display-area-from-default-fallback=DefaultTaskDisplayArea@267380194 display-id=0 task-display-area-windowing-mode=1 suggested-display-area=DefaultTaskDisplayArea@267380194 task null, skipping
+12-08 18:42:35.475   765  2201 V WindowManager: TaskLaunchParamsModifier:phase=0 task=null activity=null display-area-from-current-params=null display-area-from-default-fallback=DefaultTaskDisplayArea@267380194 display-id=0 task-display-area-windowing-mode=1 suggested-display-area=DefaultTaskDisplayArea@267380194
+12-08 18:42:35.475   765  2201 V GrammaticalInflectionUtils: AttributionSource: android.content.AttributionSource@f6b87d06 does not have READ_SYSTEM_GRAMMATICAL_GENDER permission.
+12-08 18:42:35.476   765  2201 V WindowManager: DesktopModeLaunchParamsModifier: phase= 0 task=null activity=ActivityRecord{48108102 u0 dev.bombarda.crashlab/.MainActivity display-area-from-current-params=null display-area-for-record=DefaultTaskDisplayArea@267380194 display-id=0 task-display-area-windowing-mode=1 suggested-display-area=DefaultTaskDisplayArea@267380194 task null, skipping
+12-08 18:42:35.476   765  2201 V WindowManager: TaskLaunchParamsModifier:phase=0 task=null activity=ActivityRecord{48108102 u0 dev.bombarda.crashlab/.MainActivity t-1} display-area-from-current-params=null display-area-for-record=DefaultTaskDisplayArea@267380194 display-id=0 task-display-area-windowing-mode=1 suggested-display-area=DefaultTaskDisplayArea@267380194
+12-08 18:42:35.476   765  2201 V WindowManager: DesktopModeLaunchParamsModifier: phase= 3 task=Task{24df20a #84 type=standard A=10227:dev.bombarda.crashlab} activity=ActivityRecord{48108102 u0 dev.bombarda.crashlab/.MainActivity t-1} display-from-task=0 display-id=0 task-display-area-windowing-mode=1 suggested-display-area=DefaultTaskDisplayArea@267380194 not entering desktop mode, skipping
+12-08 18:42:35.476   765  2201 V WindowManager: TaskLaunchParamsModifier:phase=3 task=Task{24df20a #84 type=standard A=10227:dev.bombarda.crashlab} activity=ActivityRecord{48108102 u0 dev.bombarda.crashlab/.MainActivity t-1} display-from-task=0 display-id=0 task-display-area-windowing-mode=1 suggested-display-area=DefaultTaskDisplayArea@267380194 inherit-from-task=fullscreen non-freeform-task-display-area display-area=DefaultTaskDisplayArea@267380194 skip-bounds-fullscreen
+12-08 18:42:35.476   765  2201 V WindowManager: DesktopModeLaunchParamsModifier: phase= 3 task=Task{24df20a #84 type=standard A=10227:dev.bombarda.crashlab} activity=ActivityRecord{48108102 u0 dev.bombarda.crashlab/.MainActivity t-1} display-from-task=0 display-id=0 task-display-area-windowing-mode=1 suggested-display-area=DefaultTaskDisplayArea@267380194 not entering desktop mode, skipping
+12-08 18:42:35.476   765  2201 V WindowManager: TaskLaunchParamsModifier:phase=3 task=Task{24df20a #84 type=standard A=10227:dev.bombarda.crashlab} activity=ActivityRecord{48108102 u0 dev.bombarda.crashlab/.MainActivity t-1} display-from-task=0 display-id=0 task-display-area-windowing-mode=1 suggested-display-area=DefaultTaskDisplayArea@267380194 inherit-from-task=fullscreen non-freeform-task-display-area display-area=DefaultTaskDisplayArea@267380194 skip-bounds-fullscreen
+12-08 18:42:35.476   620  1643 I libbinder.BpBinder: onLastStrongRef automatically unlinking death recipients for descriptor: '(not cached)'
+12-08 18:42:35.476   765  2201 I ActivityTaskManager: START u0 {flg=0x10000000 xflg=0x4 cmp=dev.bombarda.crashlab/.MainActivity (has extras)} with LAUNCH_SINGLE_TOP from uid 2000 (com.android.shell) (BAL_ALLOW_PERMISSION) result code=3
+12-08 18:42:35.476  1242  1257 D KeyguardService: setOccluded(false)
+12-08 18:42:35.476  1242  1257 D KeyguardViewMediator: setOccluded(false)
+12-08 18:42:35.476  1242  1242 D KeyguardViewMediator: handleSetOccluded(false)
+12-08 18:42:35.476  8566  8566 I CrashLab: trigger mode=caught seq=3 pid=8566
+12-08 18:42:35.477  1242  1242 D KeyguardViewMediator: KeyguardViewMediator queue processing message: SET_OCCLUDED
+12-08 18:42:35.477  8566  8566 E CrashLab: handled seq=3
+12-08 18:42:35.477  8566  8566 E CrashLab: java.lang.IllegalStateException: crashlab caught exception seq=3
+12-08 18:42:35.477  8566  8566 E CrashLab: 	at dev.bombarda.crashlab.MainActivity.handle$lambda$0(MainActivity.kt:39)
+12-08 18:42:35.477  8566  8566 E CrashLab: 	at dev.bombarda.crashlab.MainActivity$$ExternalSyntheticLambda0.run(D8$$SyntheticClass:0)
+12-08 18:42:35.477  8566  8566 E CrashLab: 	at android.os.Handler.handleCallback(Handler.java:1070)
+12-08 18:42:35.477  8566  8566 E CrashLab: 	at android.os.Handler.dispatchMessage(Handler.java:125)
+12-08 18:42:35.477  8566  8566 E CrashLab: 	at android.os.Looper.dispatchMessage(Looper.java:333)
+12-08 18:42:35.477  8566  8566 E CrashLab: 	at android.os.Looper.loopOnce(Looper.java:263)
+12-08 18:42:35.477  8566  8566 E CrashLab: 	at android.os.Looper.loop(Looper.java:367)
+12-08 18:42:35.477  8566  8566 E CrashLab: 	at android.app.ActivityThread.main(ActivityThread.java:9287)
+12-08 18:42:35.477  8566  8566 E CrashLab: 	at java.lang.reflect.Method.invoke(Native Method)
+12-08 18:42:35.477  8566  8566 E CrashLab: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:566)
+12-08 18:42:35.477  8566  8566 E CrashLab: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:929)
+12-08 18:42:35.477  1242  1319 D WindowManagerShell: onActivityRestartAttempt: topActivity=ComponentInfo{dev.bombarda.crashlab/dev.bombarda.crashlab.MainActivity}, wasVisible=true, displayId=0, pipDisplayLayoutState#displayId=0
+12-08 18:42:35.477   765   788 D OomAdjuster: Not killing cached processes
+12-08 18:42:35.997  1426  1579 D SatelliteController: iisInCarrierRoamingNbIotNtn: satellite is disabled
+12-08 18:42:35.998  1426  1579 D SatelliteController: getCarrierRoamingNtnConnectType: Falling back to global carrier config connect type: 0
+12-08 18:42:36.497   765   781 W ActivityTaskManager: callingPackage for (uid=2000, pid=8608) has no WPC
+12-08 18:42:36.497   765   781 V WindowManager: DesktopModeLaunchParamsModifier: phase= 0 task=null activity=null display-area-from-current-params=null display-area-from-default-fallback=DefaultTaskDisplayArea@267380194 display-id=0 task-display-area-windowing-mode=1 suggested-display-area=DefaultTaskDisplayArea@267380194 task null, skipping
+12-08 18:42:36.497   765   781 V WindowManager: TaskLaunchParamsModifier:phase=0 task=null activity=null display-area-from-current-params=null display-area-from-default-fallback=DefaultTaskDisplayArea@267380194 display-id=0 task-display-area-windowing-mode=1 suggested-display-area=DefaultTaskDisplayArea@267380194
+12-08 18:42:36.497   765   781 V GrammaticalInflectionUtils: AttributionSource: android.content.AttributionSource@f6b87d06 does not have READ_SYSTEM_GRAMMATICAL_GENDER permission.
+12-08 18:42:36.497   765   781 V WindowManager: DesktopModeLaunchParamsModifier: phase= 0 task=null activity=ActivityRecord{175942816 u0 dev.bombarda.crashlab/.MainActivity display-area-from-current-params=null display-area-for-record=DefaultTaskDisplayArea@267380194 display-id=0 task-display-area-windowing-mode=1 suggested-display-area=DefaultTaskDisplayArea@267380194 task null, skipping
+12-08 18:42:36.497   765   781 V WindowManager: TaskLaunchParamsModifier:phase=0 task=null activity=ActivityRecord{175942816 u0 dev.bombarda.crashlab/.MainActivity t-1} display-area-from-current-params=null display-area-for-record=DefaultTaskDisplayArea@267380194 display-id=0 task-display-area-windowing-mode=1 suggested-display-area=DefaultTaskDisplayArea@267380194
+12-08 18:42:36.498   765   781 V WindowManager: DesktopModeLaunchParamsModifier: phase= 3 task=Task{24df20a #84 type=standard A=10227:dev.bombarda.crashlab} activity=ActivityRecord{175942816 u0 dev.bombarda.crashlab/.MainActivity t-1} display-from-task=0 display-id=0 task-display-area-windowing-mode=1 suggested-display-area=DefaultTaskDisplayArea@267380194 not entering desktop mode, skipping
+12-08 18:42:36.498   765   781 V WindowManager: TaskLaunchParamsModifier:phase=3 task=Task{24df20a #84 type=standard A=10227:dev.bombarda.crashlab} activity=ActivityRecord{175942816 u0 dev.bombarda.crashlab/.MainActivity t-1} display-from-task=0 display-id=0 task-display-area-windowing-mode=1 suggested-display-area=DefaultTaskDisplayArea@267380194 inherit-from-task=fullscreen non-freeform-task-display-area display-area=DefaultTaskDisplayArea@267380194 skip-bounds-fullscreen
+12-08 18:42:36.498   765   781 V WindowManager: DesktopModeLaunchParamsModifier: phase= 3 task=Task{24df20a #84 type=standard A=10227:dev.bombarda.crashlab} activity=ActivityRecord{175942816 u0 dev.bombarda.crashlab/.MainActivity t-1} display-from-task=0 display-id=0 task-display-area-windowing-mode=1 suggested-display-area=DefaultTaskDisplayArea@267380194 not entering desktop mode, skipping
+12-08 18:42:36.498   765   781 V WindowManager: TaskLaunchParamsModifier:phase=3 task=Task{24df20a #84 type=standard A=10227:dev.bombarda.crashlab} activity=ActivityRecord{175942816 u0 dev.bombarda.crashlab/.MainActivity t-1} display-from-task=0 display-id=0 task-display-area-windowing-mode=1 suggested-display-area=DefaultTaskDisplayArea@267380194 inherit-from-task=fullscreen non-freeform-task-display-area display-area=DefaultTaskDisplayArea@267380194 skip-bounds-fullscreen
+12-08 18:42:36.498   620   881 I libbinder.BpBinder: onLastStrongRef automatically unlinking death recipients for descriptor: '(not cached)'
+12-08 18:42:36.498  1242  1396 D KeyguardService: setOccluded(false)
+12-08 18:42:36.498  1242  1396 D KeyguardViewMediator: setOccluded(false)
+12-08 18:42:36.498  1242  1242 D KeyguardViewMediator: handleSetOccluded(false)
+12-08 18:42:36.498  1242  1242 D KeyguardViewMediator: KeyguardViewMediator queue processing message: SET_OCCLUDED
+12-08 18:42:36.498   765   781 I ActivityTaskManager: START u0 {flg=0x10000000 xflg=0x4 cmp=dev.bombarda.crashlab/.MainActivity (has extras)} with LAUNCH_SINGLE_TOP from uid 2000 (com.android.shell) (BAL_ALLOW_PERMISSION) result code=3
+12-08 18:42:36.499  1242  1319 D WindowManagerShell: onActivityRestartAttempt: topActivity=ComponentInfo{dev.bombarda.crashlab/dev.bombarda.crashlab.MainActivity}, wasVisible=true, displayId=0, pipDisplayLayoutState#displayId=0
+12-08 18:42:36.499  8566  8566 I CrashLab: trigger mode=caught seq=4 pid=8566
+12-08 18:42:36.499  8566  8566 E CrashLab: handled seq=4
+12-08 18:42:36.499  8566  8566 E CrashLab: java.lang.IllegalStateException: crashlab caught exception seq=4
+12-08 18:42:36.499  8566  8566 E CrashLab: 	at dev.bombarda.crashlab.MainActivity.handle$lambda$0(MainActivity.kt:39)
+12-08 18:42:36.499  8566  8566 E CrashLab: 	at dev.bombarda.crashlab.MainActivity$$ExternalSyntheticLambda0.run(D8$$SyntheticClass:0)
+12-08 18:42:36.499  8566  8566 E CrashLab: 	at android.os.Handler.handleCallback(Handler.java:1070)
+12-08 18:42:36.499  8566  8566 E CrashLab: 	at android.os.Handler.dispatchMessage(Handler.java:125)
+12-08 18:42:36.499  8566  8566 E CrashLab: 	at android.os.Looper.dispatchMessage(Looper.java:333)
+12-08 18:42:36.499  8566  8566 E CrashLab: 	at android.os.Looper.loopOnce(Looper.java:263)
+12-08 18:42:36.499  8566  8566 E CrashLab: 	at android.os.Looper.loop(Looper.java:367)
+12-08 18:42:36.499  8566  8566 E CrashLab: 	at android.app.ActivityThread.main(ActivityThread.java:9287)
+12-08 18:42:36.499  8566  8566 E CrashLab: 	at java.lang.reflect.Method.invoke(Native Method)
+12-08 18:42:36.499  8566  8566 E CrashLab: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:566)
+12-08 18:42:36.499  8566  8566 E CrashLab: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:929)
+12-08 18:42:37.321   765  1145 I HalDevMgr: bestIfaceCreationProposal is null, requestIface=STA, existingIface=[name=wlan0 type=STA]
+12-08 18:42:37.520   765   781 W ActivityTaskManager: callingPackage for (uid=2000, pid=8615) has no WPC
+12-08 18:42:37.520   765   781 V WindowManager: DesktopModeLaunchParamsModifier: phase= 0 task=null activity=null display-area-from-current-params=null display-area-from-default-fallback=DefaultTaskDisplayArea@267380194 display-id=0 task-display-area-windowing-mode=1 suggested-display-area=DefaultTaskDisplayArea@267380194 task null, skipping
+12-08 18:42:37.520   765   781 V WindowManager: TaskLaunchParamsModifier:phase=0 task=null activity=null display-area-from-current-params=null display-area-from-default-fallback=DefaultTaskDisplayArea@267380194 display-id=0 task-display-area-windowing-mode=1 suggested-display-area=DefaultTaskDisplayArea@267380194
+12-08 18:42:37.520   765   781 V GrammaticalInflectionUtils: AttributionSource: android.content.AttributionSource@f6b87d06 does not have READ_SYSTEM_GRAMMATICAL_GENDER permission.
+12-08 18:42:37.520   765   781 V WindowManager: DesktopModeLaunchParamsModifier: phase= 0 task=null activity=ActivityRecord{227370026 u0 dev.bombarda.crashlab/.MainActivity display-area-from-current-params=null display-area-for-record=DefaultTaskDisplayArea@267380194 display-id=0 task-display-area-windowing-mode=1 suggested-display-area=DefaultTaskDisplayArea@267380194 task null, skipping
+12-08 18:42:37.520   765   781 V WindowManager: TaskLaunchParamsModifier:phase=0 task=null activity=ActivityRecord{227370026 u0 dev.bombarda.crashlab/.MainActivity t-1} display-area-from-current-params=null display-area-for-record=DefaultTaskDisplayArea@267380194 display-id=0 task-display-area-windowing-mode=1 suggested-display-area=DefaultTaskDisplayArea@267380194
+12-08 18:42:37.520   765   781 V WindowManager: DesktopModeLaunchParamsModifier: phase= 3 task=Task{24df20a #84 type=standard A=10227:dev.bombarda.crashlab} activity=ActivityRecord{227370026 u0 dev.bombarda.crashlab/.MainActivity t-1} display-from-task=0 display-id=0 task-display-area-windowing-mode=1 suggested-display-area=DefaultTaskDisplayArea@267380194 not entering desktop mode, skipping
+12-08 18:42:37.521   765   781 V WindowManager: TaskLaunchParamsModifier:phase=3 task=Task{24df20a #84 type=standard A=10227:dev.bombarda.crashlab} activity=ActivityRecord{227370026 u0 dev.bombarda.crashlab/.MainActivity t-1} display-from-task=0 display-id=0 task-display-area-windowing-mode=1 suggested-display-area=DefaultTaskDisplayArea@267380194 inherit-from-task=fullscreen non-freeform-task-display-area display-area=DefaultTaskDisplayArea@267380194 skip-bounds-fullscreen
+12-08 18:42:37.521   765   781 V WindowManager: DesktopModeLaunchParamsModifier: phase= 3 task=Task{24df20a #84 type=standard A=10227:dev.bombarda.crashlab} activity=ActivityRecord{227370026 u0 dev.bombarda.crashlab/.MainActivity t-1} display-from-task=0 display-id=0 task-display-area-windowing-mode=1 suggested-display-area=DefaultTaskDisplayArea@267380194 not entering desktop mode, skipping
+12-08 18:42:37.521   765   781 V WindowManager: TaskLaunchParamsModifier:phase=3 task=Task{24df20a #84 type=standard A=10227:dev.bombarda.crashlab} activity=ActivityRecord{227370026 u0 dev.bombarda.crashlab/.MainActivity t-1} display-from-task=0 display-id=0 task-display-area-windowing-mode=1 suggested-display-area=DefaultTaskDisplayArea@267380194 inherit-from-task=fullscreen non-freeform-task-display-area display-area=DefaultTaskDisplayArea@267380194 skip-bounds-fullscreen
+12-08 18:42:37.521   620   881 I libbinder.BpBinder: onLastStrongRef automatically unlinking death recipients for descriptor: '(not cached)'
+12-08 18:42:37.521  1242  1257 D KeyguardService: setOccluded(false)
+12-08 18:42:37.521  1242  1257 D KeyguardViewMediator: setOccluded(false)
+12-08 18:42:37.521  1242  1242 D KeyguardViewMediator: handleSetOccluded(false)
+12-08 18:42:37.521  1242  1242 D KeyguardViewMediator: KeyguardViewMediator queue processing message: SET_OCCLUDED
+12-08 18:42:37.521   765   781 I ActivityTaskManager: START u0 {flg=0x10000000 xflg=0x4 cmp=dev.bombarda.crashlab/.MainActivity (has extras)} with LAUNCH_SINGLE_TOP from uid 2000 (com.android.shell) (BAL_ALLOW_PERMISSION) result code=3
+12-08 18:42:37.521  1242  1319 D WindowManagerShell: onActivityRestartAttempt: topActivity=ComponentInfo{dev.bombarda.crashlab/dev.bombarda.crashlab.MainActivity}, wasVisible=true, displayId=0, pipDisplayLayoutState#displayId=0
+12-08 18:42:37.522  8566  8566 I CrashLab: trigger mode=caught seq=5 pid=8566
+12-08 18:42:37.522  8566  8566 E CrashLab: handled seq=5
+12-08 18:42:37.522  8566  8566 E CrashLab: java.lang.IllegalStateException: crashlab caught exception seq=5
+12-08 18:42:37.522  8566  8566 E CrashLab: 	at dev.bombarda.crashlab.MainActivity.handle$lambda$0(MainActivity.kt:39)
+12-08 18:42:37.522  8566  8566 E CrashLab: 	at dev.bombarda.crashlab.MainActivity$$ExternalSyntheticLambda0.run(D8$$SyntheticClass:0)
+12-08 18:42:37.522  8566  8566 E CrashLab: 	at android.os.Handler.handleCallback(Handler.java:1070)
+12-08 18:42:37.522  8566  8566 E CrashLab: 	at android.os.Handler.dispatchMessage(Handler.java:125)
+12-08 18:42:37.522  8566  8566 E CrashLab: 	at android.os.Looper.dispatchMessage(Looper.java:333)
+12-08 18:42:37.522  8566  8566 E CrashLab: 	at android.os.Looper.loopOnce(Looper.java:263)
+12-08 18:42:37.522  8566  8566 E CrashLab: 	at android.os.Looper.loop(Looper.java:367)
+12-08 18:42:37.522  8566  8566 E CrashLab: 	at android.app.ActivityThread.main(ActivityThread.java:9287)
+12-08 18:42:37.522  8566  8566 E CrashLab: 	at java.lang.reflect.Method.invoke(Native Method)
+12-08 18:42:37.522  8566  8566 E CrashLab: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:566)
+12-08 18:42:37.522  8566  8566 E CrashLab: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:929)
+12-08 18:42:38.541   765  1528 W ActivityTaskManager: callingPackage for (uid=2000, pid=8622) has no WPC
+12-08 18:42:38.541   765  1528 V WindowManager: DesktopModeLaunchParamsModifier: phase= 0 task=null activity=null display-area-from-current-params=null display-area-from-default-fallback=DefaultTaskDisplayArea@267380194 display-id=0 task-display-area-windowing-mode=1 suggested-display-area=DefaultTaskDisplayArea@267380194 task null, skipping
+12-08 18:42:38.541   765  1528 V WindowManager: TaskLaunchParamsModifier:phase=0 task=null activity=null display-area-from-current-params=null display-area-from-default-fallback=DefaultTaskDisplayArea@267380194 display-id=0 task-display-area-windowing-mode=1 suggested-display-area=DefaultTaskDisplayArea@267380194
+12-08 18:42:38.541   765  1528 V GrammaticalInflectionUtils: AttributionSource: android.content.AttributionSource@f6b87d06 does not have READ_SYSTEM_GRAMMATICAL_GENDER permission.
+12-08 18:42:38.542   765  1528 V WindowManager: DesktopModeLaunchParamsModifier: phase= 0 task=null activity=ActivityRecord{264752996 u0 dev.bombarda.crashlab/.MainActivity display-area-from-current-params=null display-area-for-record=DefaultTaskDisplayArea@267380194 display-id=0 task-display-area-windowing-mode=1 suggested-display-area=DefaultTaskDisplayArea@267380194 task null, skipping
+12-08 18:42:38.542   765  1528 V WindowManager: TaskLaunchParamsModifier:phase=0 task=null activity=ActivityRecord{264752996 u0 dev.bombarda.crashlab/.MainActivity t-1} display-area-from-current-params=null display-area-for-record=DefaultTaskDisplayArea@267380194 display-id=0 task-display-area-windowing-mode=1 suggested-display-area=DefaultTaskDisplayArea@267380194
+12-08 18:42:38.542   765  1528 V WindowManager: DesktopModeLaunchParamsModifier: phase= 3 task=Task{24df20a #84 type=standard A=10227:dev.bombarda.crashlab} activity=ActivityRecord{264752996 u0 dev.bombarda.crashlab/.MainActivity t-1} display-from-task=0 display-id=0 task-display-area-windowing-mode=1 suggested-display-area=DefaultTaskDisplayArea@267380194 not entering desktop mode, skipping
+12-08 18:42:38.542   765  1528 V WindowManager: TaskLaunchParamsModifier:phase=3 task=Task{24df20a #84 type=standard A=10227:dev.bombarda.crashlab} activity=ActivityRecord{264752996 u0 dev.bombarda.crashlab/.MainActivity t-1} display-from-task=0 display-id=0 task-display-area-windowing-mode=1 suggested-display-area=DefaultTaskDisplayArea@267380194 inherit-from-task=fullscreen non-freeform-task-display-area display-area=DefaultTaskDisplayArea@267380194 skip-bounds-fullscreen
+12-08 18:42:38.542   765  1528 V WindowManager: DesktopModeLaunchParamsModifier: phase= 3 task=Task{24df20a #84 type=standard A=10227:dev.bombarda.crashlab} activity=ActivityRecord{264752996 u0 dev.bombarda.crashlab/.MainActivity t-1} display-from-task=0 display-id=0 task-display-area-windowing-mode=1 suggested-display-area=DefaultTaskDisplayArea@267380194 not entering desktop mode, skipping
+12-08 18:42:38.542   765  1528 V WindowManager: TaskLaunchParamsModifier:phase=3 task=Task{24df20a #84 type=standard A=10227:dev.bombarda.crashlab} activity=ActivityRecord{264752996 u0 dev.bombarda.crashlab/.MainActivity t-1} display-from-task=0 display-id=0 task-display-area-windowing-mode=1 suggested-display-area=DefaultTaskDisplayArea@267380194 inherit-from-task=fullscreen non-freeform-task-display-area display-area=DefaultTaskDisplayArea@267380194 skip-bounds-fullscreen
+12-08 18:42:38.542   620   881 I libbinder.BpBinder: onLastStrongRef automatically unlinking death recipients for descriptor: '(not cached)'
+12-08 18:42:38.543   765  1528 I ActivityTaskManager: START u0 {flg=0x10000000 xflg=0x4 cmp=dev.bombarda.crashlab/.MainActivity (has extras)} with LAUNCH_SINGLE_TOP from uid 2000 (com.android.shell) (BAL_ALLOW_PERMISSION) result code=3
+12-08 18:42:38.543  8566  8566 I CrashLab: trigger mode=strict seq=1 pid=8566
+12-08 18:42:38.543  1242  1542 D KeyguardService: setOccluded(false)
+12-08 18:42:38.543  1242  1542 D KeyguardViewMediator: setOccluded(false)
+12-08 18:42:38.543  1242  1319 D WindowManagerShell: onActivityRestartAttempt: topActivity=ComponentInfo{dev.bombarda.crashlab/dev.bombarda.crashlab.MainActivity}, wasVisible=true, displayId=0, pipDisplayLayoutState#displayId=0
+12-08 18:42:38.543  1242  1242 D KeyguardViewMediator: handleSetOccluded(false)
+12-08 18:42:38.543  1242  1242 D KeyguardViewMediator: KeyguardViewMediator queue processing message: SET_OCCLUDED
+12-08 18:42:38.545  8566  8566 D StrictMode: StrictMode policy violation; ~duration=0 ms: android.os.strictmode.DiskReadViolation
+12-08 18:42:38.545  8566  8566 D StrictMode: 	at android.os.StrictMode$AndroidBlockGuardPolicy.onReadFromDisk(StrictMode.java:1766)
+12-08 18:42:38.545  8566  8566 D StrictMode: 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:269)
+12-08 18:42:38.545  8566  8566 D StrictMode: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:574)
+12-08 18:42:38.545  8566  8566 D StrictMode: 	at android.app.AndroidForwardingOs.open(AndroidForwardingOs.java:120)
+12-08 18:42:38.545  8566  8566 D StrictMode: 	at libcore.io.IoBridge.open(IoBridge.java:560)
+12-08 18:42:38.545  8566  8566 D StrictMode: 	at java.io.FileInputStream.<init>(FileInputStream.java:179)
+12-08 18:42:38.545  8566  8566 D StrictMode: 	at dev.bombarda.crashlab.MainActivity.strictViolation(MainActivity.kt:60)
+12-08 18:42:38.545  8566  8566 D StrictMode: 	at dev.bombarda.crashlab.MainActivity.handle$lambda$0(MainActivity.kt:43)
+12-08 18:42:38.545  8566  8566 D StrictMode: 	at dev.bombarda.crashlab.MainActivity$$ExternalSyntheticLambda0.run(D8$$SyntheticClass:0)
+12-08 18:42:38.545  8566  8566 D StrictMode: 	at android.os.Handler.handleCallback(Handler.java:1070)
+12-08 18:42:38.545  8566  8566 D StrictMode: 	at android.os.Handler.dispatchMessage(Handler.java:125)
+12-08 18:42:38.545  8566  8566 D StrictMode: 	at android.os.Looper.dispatchMessage(Looper.java:333)
+12-08 18:42:38.545  8566  8566 D StrictMode: 	at android.os.Looper.loopOnce(Looper.java:263)
+12-08 18:42:38.545  8566  8566 D StrictMode: 	at android.os.Looper.loop(Looper.java:367)
+12-08 18:42:38.545  8566  8566 D StrictMode: 	at android.app.ActivityThread.main(ActivityThread.java:9287)
+12-08 18:42:38.545  8566  8566 D StrictMode: 	at java.lang.reflect.Method.invoke(Native Method)
+12-08 18:42:38.545  8566  8566 D StrictMode: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:566)
+12-08 18:42:38.545  8566  8566 D StrictMode: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:929)
+12-08 18:42:38.545  8566  8566 D StrictMode: StrictMode policy violation; ~duration=0 ms: android.os.strictmode.DiskReadViolation
+12-08 18:42:38.545  8566  8566 D StrictMode: 	at android.os.StrictMode$AndroidBlockGuardPolicy.onReadFromDisk(StrictMode.java:1766)
+12-08 18:42:38.545  8566  8566 D StrictMode: 	at libcore.io.BlockGuardOs.fstat(BlockGuardOs.java:194)
+12-08 18:42:38.545  8566  8566 D StrictMode: 	at libcore.io.ForwardingOs.fstat(ForwardingOs.java:267)
+12-08 18:42:38.545  8566  8566 D StrictMode: 	at libcore.io.IoBridge.open(IoBridge.java:563)
+12-08 18:42:38.545  8566  8566 D StrictMode: 	at java.io.FileInputStream.<init>(FileInputStream.java:179)
+12-08 18:42:38.545  8566  8566 D StrictMode: 	at dev.bombarda.crashlab.MainActivity.strictViolation(MainActivity.kt:60)
+12-08 18:42:38.545  8566  8566 D StrictMode: 	at dev.bombarda.crashlab.MainActivity.handle$lambda$0(MainActivity.kt:43)
+12-08 18:42:38.545  8566  8566 D StrictMode: 	at dev.bombarda.crashlab.MainActivity$$ExternalSyntheticLambda0.run(D8$$SyntheticClass:0)
+12-08 18:42:38.545  8566  8566 D StrictMode: 	at android.os.Handler.handleCallback(Handler.java:1070)
+12-08 18:42:38.545  8566  8566 D StrictMode: 	at android.os.Handler.dispatchMessage(Handler.java:125)
+12-08 18:42:38.545  8566  8566 D StrictMode: 	at android.os.Looper.dispatchMessage(Looper.java:333)
+12-08 18:42:38.545  8566  8566 D StrictMode: 	at android.os.Looper.loopOnce(Looper.java:263)
+12-08 18:42:38.545  8566  8566 D StrictMode: 	at android.os.Looper.loop(Looper.java:367)
+12-08 18:42:38.545  8566  8566 D StrictMode: 	at android.app.ActivityThread.main(ActivityThread.java:9287)
+12-08 18:42:38.545  8566  8566 D StrictMode: 	at java.lang.reflect.Method.invoke(Native Method)
+12-08 18:42:38.545  8566  8566 D StrictMode: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:566)
+12-08 18:42:38.545  8566  8566 D StrictMode: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:929)
+12-08 18:42:38.546  8566  8566 D StrictMode: StrictMode policy violation; ~duration=0 ms: android.os.strictmode.DiskReadViolation
+12-08 18:42:38.546  8566  8566 D StrictMode: 	at android.os.StrictMode$AndroidBlockGuardPolicy.onReadFromDisk(StrictMode.java:1766)
+12-08 18:42:38.546  8566  8566 D StrictMode: 	at libcore.io.BlockGuardOs.read(BlockGuardOs.java:324)
+12-08 18:42:38.546  8566  8566 D StrictMode: 	at libcore.io.ForwardingOs.read(ForwardingOs.java:624)
+12-08 18:42:38.546  8566  8566 D StrictMode: 	at libcore.io.IoBridge.read(IoBridge.java:604)
+12-08 18:42:38.546  8566  8566 D StrictMode: 	at java.io.FileInputStream.read(FileInputStream.java:353)
+12-08 18:42:38.546  8566  8566 D StrictMode: 	at java.io.FileInputStream.read(FileInputStream.java:291)
+12-08 18:42:38.546  8566  8566 D StrictMode: 	at dev.bombarda.crashlab.MainActivity.strictViolation(MainActivity.kt:60)
+12-08 18:42:38.546  8566  8566 D StrictMode: 	at dev.bombarda.crashlab.MainActivity.handle$lambda$0(MainActivity.kt:43)
+12-08 18:42:38.546  8566  8566 D StrictMode: 	at dev.bombarda.crashlab.MainActivity$$ExternalSyntheticLambda0.run(D8$$SyntheticClass:0)
+12-08 18:42:38.546  8566  8566 D StrictMode: 	at android.os.Handler.handleCallback(Handler.java:1070)
+12-08 18:42:38.546  8566  8566 D StrictMode: 	at android.os.Handler.dispatchMessage(Handler.java:125)
+12-08 18:42:38.546  8566  8566 D StrictMode: 	at android.os.Looper.dispatchMessage(Looper.java:333)
+12-08 18:42:38.546  8566  8566 D StrictMode: 	at android.os.Looper.loopOnce(Looper.java:263)
+12-08 18:42:38.546  8566  8566 D StrictMode: 	at android.os.Looper.loop(Looper.java:367)
+12-08 18:42:38.546  8566  8566 D StrictMode: 	at android.app.ActivityThread.main(ActivityThread.java:9287)
+12-08 18:42:38.546  8566  8566 D StrictMode: 	at java.lang.reflect.Method.invoke(Native Method)
+12-08 18:42:38.546  8566  8566 D StrictMode: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:566)
+12-08 18:42:38.546  8566  8566 D StrictMode: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:929)
+12-08 18:42:39.564   765  1528 W ActivityTaskManager: callingPackage for (uid=2000, pid=8629) has no WPC
+12-08 18:42:39.564   765  1528 V WindowManager: DesktopModeLaunchParamsModifier: phase= 0 task=null activity=null display-area-from-current-params=null display-area-from-default-fallback=DefaultTaskDisplayArea@267380194 display-id=0 task-display-area-windowing-mode=1 suggested-display-area=DefaultTaskDisplayArea@267380194 task null, skipping
+12-08 18:42:39.564   765  1528 V WindowManager: TaskLaunchParamsModifier:phase=0 task=null activity=null display-area-from-current-params=null display-area-from-default-fallback=DefaultTaskDisplayArea@267380194 display-id=0 task-display-area-windowing-mode=1 suggested-display-area=DefaultTaskDisplayArea@267380194
+12-08 18:42:39.564   765  1528 V GrammaticalInflectionUtils: AttributionSource: android.content.AttributionSource@f6b87d06 does not have READ_SYSTEM_GRAMMATICAL_GENDER permission.
+12-08 18:42:39.565   765  1528 V WindowManager: DesktopModeLaunchParamsModifier: phase= 0 task=null activity=ActivityRecord{149082318 u0 dev.bombarda.crashlab/.MainActivity display-area-from-current-params=null display-area-for-record=DefaultTaskDisplayArea@267380194 display-id=0 task-display-area-windowing-mode=1 suggested-display-area=DefaultTaskDisplayArea@267380194 task null, skipping
+12-08 18:42:39.565   765  1528 V WindowManager: TaskLaunchParamsModifier:phase=0 task=null activity=ActivityRecord{149082318 u0 dev.bombarda.crashlab/.MainActivity t-1} display-area-from-current-params=null display-area-for-record=DefaultTaskDisplayArea@267380194 display-id=0 task-display-area-windowing-mode=1 suggested-display-area=DefaultTaskDisplayArea@267380194
+12-08 18:42:39.565   765  1528 V WindowManager: DesktopModeLaunchParamsModifier: phase= 3 task=Task{24df20a #84 type=standard A=10227:dev.bombarda.crashlab} activity=ActivityRecord{149082318 u0 dev.bombarda.crashlab/.MainActivity t-1} display-from-task=0 display-id=0 task-display-area-windowing-mode=1 suggested-display-area=DefaultTaskDisplayArea@267380194 not entering desktop mode, skipping
+12-08 18:42:39.565   765  1528 V WindowManager: TaskLaunchParamsModifier:phase=3 task=Task{24df20a #84 type=standard A=10227:dev.bombarda.crashlab} activity=ActivityRecord{149082318 u0 dev.bombarda.crashlab/.MainActivity t-1} display-from-task=0 display-id=0 task-display-area-windowing-mode=1 suggested-display-area=DefaultTaskDisplayArea@267380194 inherit-from-task=fullscreen non-freeform-task-display-area display-area=DefaultTaskDisplayArea@267380194 skip-bounds-fullscreen
+12-08 18:42:39.565   765  1528 V WindowManager: DesktopModeLaunchParamsModifier: phase= 3 task=Task{24df20a #84 type=standard A=10227:dev.bombarda.crashlab} activity=ActivityRecord{149082318 u0 dev.bombarda.crashlab/.MainActivity t-1} display-from-task=0 display-id=0 task-display-area-windowing-mode=1 suggested-display-area=DefaultTaskDisplayArea@267380194 not entering desktop mode, skipping
+12-08 18:42:39.565   765  1528 V WindowManager: TaskLaunchParamsModifier:phase=3 task=Task{24df20a #84 type=standard A=10227:dev.bombarda.crashlab} activity=ActivityRecord{149082318 u0 dev.bombarda.crashlab/.MainActivity t-1} display-from-task=0 display-id=0 task-display-area-windowing-mode=1 suggested-display-area=DefaultTaskDisplayArea@267380194 inherit-from-task=fullscreen non-freeform-task-display-area display-area=DefaultTaskDisplayArea@267380194 skip-bounds-fullscreen
+12-08 18:42:39.566   620  1643 I libbinder.BpBinder: onLastStrongRef automatically unlinking death recipients for descriptor: '(not cached)'
+12-08 18:42:39.566  1242  1257 D KeyguardService: setOccluded(false)
+12-08 18:42:39.566  1242  1257 D KeyguardViewMediator: setOccluded(false)
+12-08 18:42:39.566  1242  1242 D KeyguardViewMediator: handleSetOccluded(false)
+12-08 18:42:39.566  1242  1242 D KeyguardViewMediator: KeyguardViewMediator queue processing message: SET_OCCLUDED
+12-08 18:42:39.566   765  1528 I ActivityTaskManager: START u0 {flg=0x10000000 xflg=0x4 cmp=dev.bombarda.crashlab/.MainActivity (has extras)} with LAUNCH_SINGLE_TOP from uid 2000 (com.android.shell) (BAL_ALLOW_PERMISSION) result code=3
+12-08 18:42:39.566  1242  1319 D WindowManagerShell: onActivityRestartAttempt: topActivity=ComponentInfo{dev.bombarda.crashlab/dev.bombarda.crashlab.MainActivity}, wasVisible=true, displayId=0, pipDisplayLayoutState#displayId=0
+12-08 18:42:39.566  8566  8566 I CrashLab: trigger mode=strict seq=2 pid=8566
+12-08 18:42:39.567  8566  8566 D StrictMode: StrictMode policy violation; ~duration=0 ms: android.os.strictmode.DiskReadViolation
+12-08 18:42:39.567  8566  8566 D StrictMode: 	at android.os.StrictMode$AndroidBlockGuardPolicy.onReadFromDisk(StrictMode.java:1766)
+12-08 18:42:39.567  8566  8566 D StrictMode: 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:269)
+12-08 18:42:39.567  8566  8566 D StrictMode: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:574)
+12-08 18:42:39.567  8566  8566 D StrictMode: 	at android.app.AndroidForwardingOs.open(AndroidForwardingOs.java:120)
+12-08 18:42:39.567  8566  8566 D StrictMode: 	at libcore.io.IoBridge.open(IoBridge.java:560)
+12-08 18:42:39.567  8566  8566 D StrictMode: 	at java.io.FileInputStream.<init>(FileInputStream.java:179)
+12-08 18:42:39.567  8566  8566 D StrictMode: 	at dev.bombarda.crashlab.MainActivity.strictViolation(MainActivity.kt:60)
+12-08 18:42:39.567  8566  8566 D StrictMode: 	at dev.bombarda.crashlab.MainActivity.handle$lambda$0(MainActivity.kt:43)
+12-08 18:42:39.567  8566  8566 D StrictMode: 	at dev.bombarda.crashlab.MainActivity$$ExternalSyntheticLambda0.run(D8$$SyntheticClass:0)
+12-08 18:42:39.567  8566  8566 D StrictMode: 	at android.os.Handler.handleCallback(Handler.java:1070)
+12-08 18:42:39.567  8566  8566 D StrictMode: 	at android.os.Handler.dispatchMessage(Handler.java:125)
+12-08 18:42:39.567  8566  8566 D StrictMode: 	at android.os.Looper.dispatchMessage(Looper.java:333)
+12-08 18:42:39.567  8566  8566 D StrictMode: 	at android.os.Looper.loopOnce(Looper.java:263)
+12-08 18:42:39.567  8566  8566 D StrictMode: 	at android.os.Looper.loop(Looper.java:367)
+12-08 18:42:39.567  8566  8566 D StrictMode: 	at android.app.ActivityThread.main(ActivityThread.java:9287)
+12-08 18:42:39.567  8566  8566 D StrictMode: 	at java.lang.reflect.Method.invoke(Native Method)
+12-08 18:42:39.567  8566  8566 D StrictMode: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:566)
+12-08 18:42:39.567  8566  8566 D StrictMode: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:929)
+12-08 18:42:39.567  8566  8566 D StrictMode: StrictMode policy violation; ~duration=0 ms: android.os.strictmode.DiskReadViolation
+12-08 18:42:39.567  8566  8566 D StrictMode: 	at android.os.StrictMode$AndroidBlockGuardPolicy.onReadFromDisk(StrictMode.java:1766)
+12-08 18:42:39.567  8566  8566 D StrictMode: 	at libcore.io.BlockGuardOs.fstat(BlockGuardOs.java:194)
+12-08 18:42:39.567  8566  8566 D StrictMode: 	at libcore.io.ForwardingOs.fstat(ForwardingOs.java:267)
+12-08 18:42:39.567  8566  8566 D StrictMode: 	at libcore.io.IoBridge.open(IoBridge.java:563)
+12-08 18:42:39.567  8566  8566 D StrictMode: 	at java.io.FileInputStream.<init>(FileInputStream.java:179)
+12-08 18:42:39.567  8566  8566 D StrictMode: 	at dev.bombarda.crashlab.MainActivity.strictViolation(MainActivity.kt:60)
+12-08 18:42:39.567  8566  8566 D StrictMode: 	at dev.bombarda.crashlab.MainActivity.handle$lambda$0(MainActivity.kt:43)
+12-08 18:42:39.567  8566  8566 D StrictMode: 	at dev.bombarda.crashlab.MainActivity$$ExternalSyntheticLambda0.run(D8$$SyntheticClass:0)
+12-08 18:42:39.567  8566  8566 D StrictMode: 	at android.os.Handler.handleCallback(Handler.java:1070)
+12-08 18:42:39.567  8566  8566 D StrictMode: 	at android.os.Handler.dispatchMessage(Handler.java:125)
+12-08 18:42:39.567  8566  8566 D StrictMode: 	at android.os.Looper.dispatchMessage(Looper.java:333)
+12-08 18:42:39.567  8566  8566 D StrictMode: 	at android.os.Looper.loopOnce(Looper.java:263)
+12-08 18:42:39.567  8566  8566 D StrictMode: 	at android.os.Looper.loop(Looper.java:367)
+12-08 18:42:39.567  8566  8566 D StrictMode: 	at android.app.ActivityThread.main(ActivityThread.java:9287)
+12-08 18:42:39.567  8566  8566 D StrictMode: 	at java.lang.reflect.Method.invoke(Native Method)
+12-08 18:42:39.567  8566  8566 D StrictMode: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:566)
+12-08 18:42:39.567  8566  8566 D StrictMode: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:929)
+12-08 18:42:39.567  8566  8566 D StrictMode: StrictMode policy violation; ~duration=0 ms: android.os.strictmode.DiskReadViolation
+12-08 18:42:39.567  8566  8566 D StrictMode: 	at android.os.StrictMode$AndroidBlockGuardPolicy.onReadFromDisk(StrictMode.java:1766)
+12-08 18:42:39.567  8566  8566 D StrictMode: 	at libcore.io.BlockGuardOs.read(BlockGuardOs.java:324)
+12-08 18:42:39.567  8566  8566 D StrictMode: 	at libcore.io.ForwardingOs.read(ForwardingOs.java:624)
+12-08 18:42:39.567  8566  8566 D StrictMode: 	at libcore.io.IoBridge.read(IoBridge.java:604)
+12-08 18:42:39.567  8566  8566 D StrictMode: 	at java.io.FileInputStream.read(FileInputStream.java:353)
+12-08 18:42:39.567  8566  8566 D StrictMode: 	at java.io.FileInputStream.read(FileInputStream.java:291)
+12-08 18:42:39.567  8566  8566 D StrictMode: 	at dev.bombarda.crashlab.MainActivity.strictViolation(MainActivity.kt:60)
+12-08 18:42:39.567  8566  8566 D StrictMode: 	at dev.bombarda.crashlab.MainActivity.handle$lambda$0(MainActivity.kt:43)
+12-08 18:42:39.567  8566  8566 D StrictMode: 	at dev.bombarda.crashlab.MainActivity$$ExternalSyntheticLambda0.run(D8$$SyntheticClass:0)
+12-08 18:42:39.567  8566  8566 D StrictMode: 	at android.os.Handler.handleCallback(Handler.java:1070)
+12-08 18:42:39.567  8566  8566 D StrictMode: 	at android.os.Handler.dispatchMessage(Handler.java:125)
+12-08 18:42:39.567  8566  8566 D StrictMode: 	at android.os.Looper.dispatchMessage(Looper.java:333)
+12-08 18:42:39.567  8566  8566 D StrictMode: 	at android.os.Looper.loopOnce(Looper.java:263)
+12-08 18:42:39.567  8566  8566 D StrictMode: 	at android.os.Looper.loop(Looper.java:367)
+12-08 18:42:39.567  8566  8566 D StrictMode: 	at android.app.ActivityThread.main(ActivityThread.java:9287)
+12-08 18:42:39.567  8566  8566 D StrictMode: 	at java.lang.reflect.Method.invoke(Native Method)
+12-08 18:42:39.567  8566  8566 D StrictMode: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:566)
+12-08 18:42:39.567  8566  8566 D StrictMode: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:929)
+12-08 18:42:40.326   765  1145 I HalDevMgr: bestIfaceCreationProposal is null, requestIface=STA, existingIface=[name=wlan0 type=STA]
+12-08 18:42:40.588   765   781 W ActivityTaskManager: callingPackage for (uid=2000, pid=8636) has no WPC
+12-08 18:42:40.588   765   781 V WindowManager: DesktopModeLaunchParamsModifier: phase= 0 task=null activity=null display-area-from-current-params=null display-area-from-default-fallback=DefaultTaskDisplayArea@267380194 display-id=0 task-display-area-windowing-mode=1 suggested-display-area=DefaultTaskDisplayArea@267380194 task null, skipping
+12-08 18:42:40.588   765   781 V WindowManager: TaskLaunchParamsModifier:phase=0 task=null activity=null display-area-from-current-params=null display-area-from-default-fallback=DefaultTaskDisplayArea@267380194 display-id=0 task-display-area-windowing-mode=1 suggested-display-area=DefaultTaskDisplayArea@267380194
+12-08 18:42:40.588   765   781 V GrammaticalInflectionUtils: AttributionSource: android.content.AttributionSource@f6b87d06 does not have READ_SYSTEM_GRAMMATICAL_GENDER permission.
+12-08 18:42:40.589   765   781 V WindowManager: DesktopModeLaunchParamsModifier: phase= 0 task=null activity=ActivityRecord{222780466 u0 dev.bombarda.crashlab/.MainActivity display-area-from-current-params=null display-area-for-record=DefaultTaskDisplayArea@267380194 display-id=0 task-display-area-windowing-mode=1 suggested-display-area=DefaultTaskDisplayArea@267380194 task null, skipping
+12-08 18:42:40.589   765   781 V WindowManager: TaskLaunchParamsModifier:phase=0 task=null activity=ActivityRecord{222780466 u0 dev.bombarda.crashlab/.MainActivity t-1} display-area-from-current-params=null display-area-for-record=DefaultTaskDisplayArea@267380194 display-id=0 task-display-area-windowing-mode=1 suggested-display-area=DefaultTaskDisplayArea@267380194
+12-08 18:42:40.589   765   781 V WindowManager: DesktopModeLaunchParamsModifier: phase= 3 task=Task{24df20a #84 type=standard A=10227:dev.bombarda.crashlab} activity=ActivityRecord{222780466 u0 dev.bombarda.crashlab/.MainActivity t-1} display-from-task=0 display-id=0 task-display-area-windowing-mode=1 suggested-display-area=DefaultTaskDisplayArea@267380194 not entering desktop mode, skipping
+12-08 18:42:40.589   765   781 V WindowManager: TaskLaunchParamsModifier:phase=3 task=Task{24df20a #84 type=standard A=10227:dev.bombarda.crashlab} activity=ActivityRecord{222780466 u0 dev.bombarda.crashlab/.MainActivity t-1} display-from-task=0 display-id=0 task-display-area-windowing-mode=1 suggested-display-area=DefaultTaskDisplayArea@267380194 inherit-from-task=fullscreen non-freeform-task-display-area display-area=DefaultTaskDisplayArea@267380194 skip-bounds-fullscreen
+12-08 18:42:40.589   765   781 V WindowManager: DesktopModeLaunchParamsModifier: phase= 3 task=Task{24df20a #84 type=standard A=10227:dev.bombarda.crashlab} activity=ActivityRecord{222780466 u0 dev.bombarda.crashlab/.MainActivity t-1} display-from-task=0 display-id=0 task-display-area-windowing-mode=1 suggested-display-area=DefaultTaskDisplayArea@267380194 not entering desktop mode, skipping
+12-08 18:42:40.589   765   781 V WindowManager: TaskLaunchParamsModifier:phase=3 task=Task{24df20a #84 type=standard A=10227:dev.bombarda.crashlab} activity=ActivityRecord{222780466 u0 dev.bombarda.crashlab/.MainActivity t-1} display-from-task=0 display-id=0 task-display-area-windowing-mode=1 suggested-display-area=DefaultTaskDisplayArea@267380194 inherit-from-task=fullscreen non-freeform-task-display-area display-area=DefaultTaskDisplayArea@267380194 skip-bounds-fullscreen
+12-08 18:42:40.589  1242  1257 D KeyguardService: setOccluded(false)
+12-08 18:42:40.589  1242  1257 D KeyguardViewMediator: setOccluded(false)
+12-08 18:42:40.589  1242  1242 D KeyguardViewMediator: handleSetOccluded(false)
+12-08 18:42:40.589  1242  1242 D KeyguardViewMediator: KeyguardViewMediator queue processing message: SET_OCCLUDED
+12-08 18:42:40.589   765   781 I ActivityTaskManager: START u0 {flg=0x10000000 xflg=0x4 cmp=dev.bombarda.crashlab/.MainActivity (has extras)} with LAUNCH_SINGLE_TOP from uid 2000 (com.android.shell) (BAL_ALLOW_PERMISSION) result code=3
+12-08 18:42:40.589   620   881 I libbinder.BpBinder: onLastStrongRef automatically unlinking death recipients for descriptor: '(not cached)'
+12-08 18:42:40.590  1242  1319 D WindowManagerShell: onActivityRestartAttempt: topActivity=ComponentInfo{dev.bombarda.crashlab/dev.bombarda.crashlab.MainActivity}, wasVisible=true, displayId=0, pipDisplayLayoutState#displayId=0
+12-08 18:42:40.590  8566  8566 I CrashLab: trigger mode=strict seq=3 pid=8566
+12-08 18:42:40.590  8566  8566 D StrictMode: StrictMode policy violation; ~duration=0 ms: android.os.strictmode.DiskReadViolation
+12-08 18:42:40.590  8566  8566 D StrictMode: 	at android.os.StrictMode$AndroidBlockGuardPolicy.onReadFromDisk(StrictMode.java:1766)
+12-08 18:42:40.590  8566  8566 D StrictMode: 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:269)
+12-08 18:42:40.590  8566  8566 D StrictMode: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:574)
+12-08 18:42:40.590  8566  8566 D StrictMode: 	at android.app.AndroidForwardingOs.open(AndroidForwardingOs.java:120)
+12-08 18:42:40.590  8566  8566 D StrictMode: 	at libcore.io.IoBridge.open(IoBridge.java:560)
+12-08 18:42:40.590  8566  8566 D StrictMode: 	at java.io.FileInputStream.<init>(FileInputStream.java:179)
+12-08 18:42:40.590  8566  8566 D StrictMode: 	at dev.bombarda.crashlab.MainActivity.strictViolation(MainActivity.kt:60)
+12-08 18:42:40.590  8566  8566 D StrictMode: 	at dev.bombarda.crashlab.MainActivity.handle$lambda$0(MainActivity.kt:43)
+12-08 18:42:40.590  8566  8566 D StrictMode: 	at dev.bombarda.crashlab.MainActivity$$ExternalSyntheticLambda0.run(D8$$SyntheticClass:0)
+12-08 18:42:40.590  8566  8566 D StrictMode: 	at android.os.Handler.handleCallback(Handler.java:1070)
+12-08 18:42:40.590  8566  8566 D StrictMode: 	at android.os.Handler.dispatchMessage(Handler.java:125)
+12-08 18:42:40.590  8566  8566 D StrictMode: 	at android.os.Looper.dispatchMessage(Looper.java:333)
+12-08 18:42:40.590  8566  8566 D StrictMode: 	at android.os.Looper.loopOnce(Looper.java:263)
+12-08 18:42:40.590  8566  8566 D StrictMode: 	at android.os.Looper.loop(Looper.java:367)
+12-08 18:42:40.590  8566  8566 D StrictMode: 	at android.app.ActivityThread.main(ActivityThread.java:9287)
+12-08 18:42:40.590  8566  8566 D StrictMode: 	at java.lang.reflect.Method.invoke(Native Method)
+12-08 18:42:40.590  8566  8566 D StrictMode: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:566)
+12-08 18:42:40.590  8566  8566 D StrictMode: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:929)
+12-08 18:42:40.590  8566  8566 D StrictMode: StrictMode policy violation; ~duration=0 ms: android.os.strictmode.DiskReadViolation
+12-08 18:42:40.590  8566  8566 D StrictMode: 	at android.os.StrictMode$AndroidBlockGuardPolicy.onReadFromDisk(StrictMode.java:1766)
+12-08 18:42:40.590  8566  8566 D StrictMode: 	at libcore.io.BlockGuardOs.fstat(BlockGuardOs.java:194)
+12-08 18:42:40.590  8566  8566 D StrictMode: 	at libcore.io.ForwardingOs.fstat(ForwardingOs.java:267)
+12-08 18:42:40.590  8566  8566 D StrictMode: 	at libcore.io.IoBridge.open(IoBridge.java:563)
+12-08 18:42:40.590  8566  8566 D StrictMode: 	at java.io.FileInputStream.<init>(FileInputStream.java:179)
+12-08 18:42:40.590  8566  8566 D StrictMode: 	at dev.bombarda.crashlab.MainActivity.strictViolation(MainActivity.kt:60)
+12-08 18:42:40.590  8566  8566 D StrictMode: 	at dev.bombarda.crashlab.MainActivity.handle$lambda$0(MainActivity.kt:43)
+12-08 18:42:40.590  8566  8566 D StrictMode: 	at dev.bombarda.crashlab.MainActivity$$ExternalSyntheticLambda0.run(D8$$SyntheticClass:0)
+12-08 18:42:40.590  8566  8566 D StrictMode: 	at android.os.Handler.handleCallback(Handler.java:1070)
+12-08 18:42:40.590  8566  8566 D StrictMode: 	at android.os.Handler.dispatchMessage(Handler.java:125)
+12-08 18:42:40.590  8566  8566 D StrictMode: 	at android.os.Looper.dispatchMessage(Looper.java:333)
+12-08 18:42:40.590  8566  8566 D StrictMode: 	at android.os.Looper.loopOnce(Looper.java:263)
+12-08 18:42:40.590  8566  8566 D StrictMode: 	at android.os.Looper.loop(Looper.java:367)
+12-08 18:42:40.590  8566  8566 D StrictMode: 	at android.app.ActivityThread.main(ActivityThread.java:9287)
+12-08 18:42:40.590  8566  8566 D StrictMode: 	at java.lang.reflect.Method.invoke(Native Method)
+12-08 18:42:40.590  8566  8566 D StrictMode: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:566)
+12-08 18:42:40.590  8566  8566 D StrictMode: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:929)
+12-08 18:42:40.590  8566  8566 D StrictMode: StrictMode policy violation; ~duration=0 ms: android.os.strictmode.DiskReadViolation
+12-08 18:42:40.590  8566  8566 D StrictMode: 	at android.os.StrictMode$AndroidBlockGuardPolicy.onReadFromDisk(StrictMode.java:1766)
+12-08 18:42:40.590  8566  8566 D StrictMode: 	at libcore.io.BlockGuardOs.read(BlockGuardOs.java:324)
+12-08 18:42:40.590  8566  8566 D StrictMode: 	at libcore.io.ForwardingOs.read(ForwardingOs.java:624)
+12-08 18:42:40.590  8566  8566 D StrictMode: 	at libcore.io.IoBridge.read(IoBridge.java:604)
+12-08 18:42:40.590  8566  8566 D StrictMode: 	at java.io.FileInputStream.read(FileInputStream.java:353)
+12-08 18:42:40.590  8566  8566 D StrictMode: 	at java.io.FileInputStream.read(FileInputStream.java:291)
+12-08 18:42:40.590  8566  8566 D StrictMode: 	at dev.bombarda.crashlab.MainActivity.strictViolation(MainActivity.kt:60)
+12-08 18:42:40.590  8566  8566 D StrictMode: 	at dev.bombarda.crashlab.MainActivity.handle$lambda$0(MainActivity.kt:43)
+12-08 18:42:40.590  8566  8566 D StrictMode: 	at dev.bombarda.crashlab.MainActivity$$ExternalSyntheticLambda0.run(D8$$SyntheticClass:0)
+12-08 18:42:40.590  8566  8566 D StrictMode: 	at android.os.Handler.handleCallback(Handler.java:1070)
+12-08 18:42:40.590  8566  8566 D StrictMode: 	at android.os.Handler.dispatchMessage(Handler.java:125)
+12-08 18:42:40.590  8566  8566 D StrictMode: 	at android.os.Looper.dispatchMessage(Looper.java:333)
+12-08 18:42:40.590  8566  8566 D StrictMode: 	at android.os.Looper.loopOnce(Looper.java:263)
+12-08 18:42:40.590  8566  8566 D StrictMode: 	at android.os.Looper.loop(Looper.java:367)
+12-08 18:42:40.590  8566  8566 D StrictMode: 	at android.app.ActivityThread.main(ActivityThread.java:9287)
+12-08 18:42:40.590  8566  8566 D StrictMode: 	at java.lang.reflect.Method.invoke(Native Method)
+12-08 18:42:40.590  8566  8566 D StrictMode: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:566)
+12-08 18:42:40.590  8566  8566 D StrictMode: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:929)
+12-08 18:42:40.591   765   788 D OomAdjuster: Not killing cached processes
+12-08 18:42:41.610   765   781 W ActivityTaskManager: callingPackage for (uid=2000, pid=8643) has no WPC
+12-08 18:42:41.611   765   781 V WindowManager: DesktopModeLaunchParamsModifier: phase= 0 task=null activity=null display-area-from-current-params=null display-area-from-default-fallback=DefaultTaskDisplayArea@267380194 display-id=0 task-display-area-windowing-mode=1 suggested-display-area=DefaultTaskDisplayArea@267380194 task null, skipping
+12-08 18:42:41.611   765   781 V WindowManager: TaskLaunchParamsModifier:phase=0 task=null activity=null display-area-from-current-params=null display-area-from-default-fallback=DefaultTaskDisplayArea@267380194 display-id=0 task-display-area-windowing-mode=1 suggested-display-area=DefaultTaskDisplayArea@267380194
+12-08 18:42:41.611   765   781 V GrammaticalInflectionUtils: AttributionSource: android.content.AttributionSource@f6b87d06 does not have READ_SYSTEM_GRAMMATICAL_GENDER permission.
+12-08 18:42:41.611   765   781 V WindowManager: DesktopModeLaunchParamsModifier: phase= 0 task=null activity=ActivityRecord{232048428 u0 dev.bombarda.crashlab/.MainActivity display-area-from-current-params=null display-area-for-record=DefaultTaskDisplayArea@267380194 display-id=0 task-display-area-windowing-mode=1 suggested-display-area=DefaultTaskDisplayArea@267380194 task null, skipping
+12-08 18:42:41.611   765   781 V WindowManager: TaskLaunchParamsModifier:phase=0 task=null activity=ActivityRecord{232048428 u0 dev.bombarda.crashlab/.MainActivity t-1} display-area-from-current-params=null display-area-for-record=DefaultTaskDisplayArea@267380194 display-id=0 task-display-area-windowing-mode=1 suggested-display-area=DefaultTaskDisplayArea@267380194
+12-08 18:42:41.611   765   781 V WindowManager: DesktopModeLaunchParamsModifier: phase= 3 task=Task{24df20a #84 type=standard A=10227:dev.bombarda.crashlab} activity=ActivityRecord{232048428 u0 dev.bombarda.crashlab/.MainActivity t-1} display-from-task=0 display-id=0 task-display-area-windowing-mode=1 suggested-display-area=DefaultTaskDisplayArea@267380194 not entering desktop mode, skipping
+12-08 18:42:41.611   765   781 V WindowManager: TaskLaunchParamsModifier:phase=3 task=Task{24df20a #84 type=standard A=10227:dev.bombarda.crashlab} activity=ActivityRecord{232048428 u0 dev.bombarda.crashlab/.MainActivity t-1} display-from-task=0 display-id=0 task-display-area-windowing-mode=1 suggested-display-area=DefaultTaskDisplayArea@267380194 inherit-from-task=fullscreen non-freeform-task-display-area display-area=DefaultTaskDisplayArea@267380194 skip-bounds-fullscreen
+12-08 18:42:41.611   765   781 V WindowManager: DesktopModeLaunchParamsModifier: phase= 3 task=Task{24df20a #84 type=standard A=10227:dev.bombarda.crashlab} activity=ActivityRecord{232048428 u0 dev.bombarda.crashlab/.MainActivity t-1} display-from-task=0 display-id=0 task-display-area-windowing-mode=1 suggested-display-area=DefaultTaskDisplayArea@267380194 not entering desktop mode, skipping
+12-08 18:42:41.611   765   781 V WindowManager: TaskLaunchParamsModifier:phase=3 task=Task{24df20a #84 type=standard A=10227:dev.bombarda.crashlab} activity=ActivityRecord{232048428 u0 dev.bombarda.crashlab/.MainActivity t-1} display-from-task=0 display-id=0 task-display-area-windowing-mode=1 suggested-display-area=DefaultTaskDisplayArea@267380194 inherit-from-task=fullscreen non-freeform-task-display-area display-area=DefaultTaskDisplayArea@267380194 skip-bounds-fullscreen
+12-08 18:42:41.612   620  1643 I libbinder.BpBinder: onLastStrongRef automatically unlinking death recipients for descriptor: '(not cached)'
+12-08 18:42:41.612  1242  1257 D KeyguardService: setOccluded(false)
+12-08 18:42:41.612  1242  1257 D KeyguardViewMediator: setOccluded(false)
+12-08 18:42:41.612  1242  1242 D KeyguardViewMediator: handleSetOccluded(false)
+12-08 18:42:41.612  1242  1242 D KeyguardViewMediator: KeyguardViewMediator queue processing message: SET_OCCLUDED
+12-08 18:42:41.612   765   781 I ActivityTaskManager: START u0 {flg=0x10000000 xflg=0x4 cmp=dev.bombarda.crashlab/.MainActivity (has extras)} with LAUNCH_SINGLE_TOP from uid 2000 (com.android.shell) (BAL_ALLOW_PERMISSION) result code=3
+12-08 18:42:41.612  8566  8566 I CrashLab: trigger mode=strict seq=4 pid=8566
+12-08 18:42:41.612  1242  1319 D WindowManagerShell: onActivityRestartAttempt: topActivity=ComponentInfo{dev.bombarda.crashlab/dev.bombarda.crashlab.MainActivity}, wasVisible=true, displayId=0, pipDisplayLayoutState#displayId=0
+12-08 18:42:41.613  8566  8566 D StrictMode: StrictMode policy violation; ~duration=0 ms: android.os.strictmode.DiskReadViolation
+12-08 18:42:41.613  8566  8566 D StrictMode: 	at android.os.StrictMode$AndroidBlockGuardPolicy.onReadFromDisk(StrictMode.java:1766)
+12-08 18:42:41.613  8566  8566 D StrictMode: 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:269)
+12-08 18:42:41.613  8566  8566 D StrictMode: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:574)
+12-08 18:42:41.613  8566  8566 D StrictMode: 	at android.app.AndroidForwardingOs.open(AndroidForwardingOs.java:120)
+12-08 18:42:41.613  8566  8566 D StrictMode: 	at libcore.io.IoBridge.open(IoBridge.java:560)
+12-08 18:42:41.613  8566  8566 D StrictMode: 	at java.io.FileInputStream.<init>(FileInputStream.java:179)
+12-08 18:42:41.613  8566  8566 D StrictMode: 	at dev.bombarda.crashlab.MainActivity.strictViolation(MainActivity.kt:60)
+12-08 18:42:41.613  8566  8566 D StrictMode: 	at dev.bombarda.crashlab.MainActivity.handle$lambda$0(MainActivity.kt:43)
+12-08 18:42:41.613  8566  8566 D StrictMode: 	at dev.bombarda.crashlab.MainActivity$$ExternalSyntheticLambda0.run(D8$$SyntheticClass:0)
+12-08 18:42:41.613  8566  8566 D StrictMode: 	at android.os.Handler.handleCallback(Handler.java:1070)
+12-08 18:42:41.613  8566  8566 D StrictMode: 	at android.os.Handler.dispatchMessage(Handler.java:125)
+12-08 18:42:41.613  8566  8566 D StrictMode: 	at android.os.Looper.dispatchMessage(Looper.java:333)
+12-08 18:42:41.613  8566  8566 D StrictMode: 	at android.os.Looper.loopOnce(Looper.java:263)
+12-08 18:42:41.613  8566  8566 D StrictMode: 	at android.os.Looper.loop(Looper.java:367)
+12-08 18:42:41.613  8566  8566 D StrictMode: 	at android.app.ActivityThread.main(ActivityThread.java:9287)
+12-08 18:42:41.613  8566  8566 D StrictMode: 	at java.lang.reflect.Method.invoke(Native Method)
+12-08 18:42:41.613  8566  8566 D StrictMode: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:566)
+12-08 18:42:41.613  8566  8566 D StrictMode: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:929)
+12-08 18:42:41.613  8566  8566 D StrictMode: StrictMode policy violation; ~duration=0 ms: android.os.strictmode.DiskReadViolation
+12-08 18:42:41.613  8566  8566 D StrictMode: 	at android.os.StrictMode$AndroidBlockGuardPolicy.onReadFromDisk(StrictMode.java:1766)
+12-08 18:42:41.613  8566  8566 D StrictMode: 	at libcore.io.BlockGuardOs.fstat(BlockGuardOs.java:194)
+12-08 18:42:41.613  8566  8566 D StrictMode: 	at libcore.io.ForwardingOs.fstat(ForwardingOs.java:267)
+12-08 18:42:41.613  8566  8566 D StrictMode: 	at libcore.io.IoBridge.open(IoBridge.java:563)
+12-08 18:42:41.613  8566  8566 D StrictMode: 	at java.io.FileInputStream.<init>(FileInputStream.java:179)
+12-08 18:42:41.613  8566  8566 D StrictMode: 	at dev.bombarda.crashlab.MainActivity.strictViolation(MainActivity.kt:60)
+12-08 18:42:41.613  8566  8566 D StrictMode: 	at dev.bombarda.crashlab.MainActivity.handle$lambda$0(MainActivity.kt:43)
+12-08 18:42:41.613  8566  8566 D StrictMode: 	at dev.bombarda.crashlab.MainActivity$$ExternalSyntheticLambda0.run(D8$$SyntheticClass:0)
+12-08 18:42:41.613  8566  8566 D StrictMode: 	at android.os.Handler.handleCallback(Handler.java:1070)
+12-08 18:42:41.613  8566  8566 D StrictMode: 	at android.os.Handler.dispatchMessage(Handler.java:125)
+12-08 18:42:41.613  8566  8566 D StrictMode: 	at android.os.Looper.dispatchMessage(Looper.java:333)
+12-08 18:42:41.613  8566  8566 D StrictMode: 	at android.os.Looper.loopOnce(Looper.java:263)
+12-08 18:42:41.613  8566  8566 D StrictMode: 	at android.os.Looper.loop(Looper.java:367)
+12-08 18:42:41.613  8566  8566 D StrictMode: 	at android.app.ActivityThread.main(ActivityThread.java:9287)
+12-08 18:42:41.613  8566  8566 D StrictMode: 	at java.lang.reflect.Method.invoke(Native Method)
+12-08 18:42:41.613  8566  8566 D StrictMode: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:566)
+12-08 18:42:41.613  8566  8566 D StrictMode: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:929)
+12-08 18:42:41.613  8566  8566 D StrictMode: StrictMode policy violation; ~duration=0 ms: android.os.strictmode.DiskReadViolation
+12-08 18:42:41.613  8566  8566 D StrictMode: 	at android.os.StrictMode$AndroidBlockGuardPolicy.onReadFromDisk(StrictMode.java:1766)
+12-08 18:42:41.613  8566  8566 D StrictMode: 	at libcore.io.BlockGuardOs.read(BlockGuardOs.java:324)
+12-08 18:42:41.613  8566  8566 D StrictMode: 	at libcore.io.ForwardingOs.read(ForwardingOs.java:624)
+12-08 18:42:41.613  8566  8566 D StrictMode: 	at libcore.io.IoBridge.read(IoBridge.java:604)
+12-08 18:42:41.613  8566  8566 D StrictMode: 	at java.io.FileInputStream.read(FileInputStream.java:353)
+12-08 18:42:41.613  8566  8566 D StrictMode: 	at java.io.FileInputStream.read(FileInputStream.java:291)
+12-08 18:42:41.613  8566  8566 D StrictMode: 	at dev.bombarda.crashlab.MainActivity.strictViolation(MainActivity.kt:60)
+12-08 18:42:41.613  8566  8566 D StrictMode: 	at dev.bombarda.crashlab.MainActivity.handle$lambda$0(MainActivity.kt:43)
+12-08 18:42:41.613  8566  8566 D StrictMode: 	at dev.bombarda.crashlab.MainActivity$$ExternalSyntheticLambda0.run(D8$$SyntheticClass:0)
+12-08 18:42:41.613  8566  8566 D StrictMode: 	at android.os.Handler.handleCallback(Handler.java:1070)
+12-08 18:42:41.613  8566  8566 D StrictMode: 	at android.os.Handler.dispatchMessage(Handler.java:125)
+12-08 18:42:41.613  8566  8566 D StrictMode: 	at android.os.Looper.dispatchMessage(Looper.java:333)
+12-08 18:42:41.613  8566  8566 D StrictMode: 	at android.os.Looper.loopOnce(Looper.java:263)
+12-08 18:42:41.613  8566  8566 D StrictMode: 	at android.os.Looper.loop(Looper.java:367)
+12-08 18:42:41.613  8566  8566 D StrictMode: 	at android.app.ActivityThread.main(ActivityThread.java:9287)
+12-08 18:42:41.613  8566  8566 D StrictMode: 	at java.lang.reflect.Method.invoke(Native Method)
+12-08 18:42:41.613  8566  8566 D StrictMode: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:566)
+12-08 18:42:41.613  8566  8566 D StrictMode: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:929)
+12-08 18:42:42.634   765  1528 W ActivityTaskManager: callingPackage for (uid=2000, pid=8650) has no WPC
+12-08 18:42:42.634   765  1528 V WindowManager: DesktopModeLaunchParamsModifier: phase= 0 task=null activity=null display-area-from-current-params=null display-area-from-default-fallback=DefaultTaskDisplayArea@267380194 display-id=0 task-display-area-windowing-mode=1 suggested-display-area=DefaultTaskDisplayArea@267380194 task null, skipping
+12-08 18:42:42.634   765  1528 V WindowManager: TaskLaunchParamsModifier:phase=0 task=null activity=null display-area-from-current-params=null display-area-from-default-fallback=DefaultTaskDisplayArea@267380194 display-id=0 task-display-area-windowing-mode=1 suggested-display-area=DefaultTaskDisplayArea@267380194
+12-08 18:42:42.634   765  1528 V GrammaticalInflectionUtils: AttributionSource: android.content.AttributionSource@f6b87d06 does not have READ_SYSTEM_GRAMMATICAL_GENDER permission.
+12-08 18:42:42.635   765  1528 V WindowManager: DesktopModeLaunchParamsModifier: phase= 0 task=null activity=ActivityRecord{60082774 u0 dev.bombarda.crashlab/.MainActivity display-area-from-current-params=null display-area-for-record=DefaultTaskDisplayArea@267380194 display-id=0 task-display-area-windowing-mode=1 suggested-display-area=DefaultTaskDisplayArea@267380194 task null, skipping
+12-08 18:42:42.635   765  1528 V WindowManager: TaskLaunchParamsModifier:phase=0 task=null activity=ActivityRecord{60082774 u0 dev.bombarda.crashlab/.MainActivity t-1} display-area-from-current-params=null display-area-for-record=DefaultTaskDisplayArea@267380194 display-id=0 task-display-area-windowing-mode=1 suggested-display-area=DefaultTaskDisplayArea@267380194
+12-08 18:42:42.635   765  1528 V WindowManager: DesktopModeLaunchParamsModifier: phase= 3 task=Task{24df20a #84 type=standard A=10227:dev.bombarda.crashlab} activity=ActivityRecord{60082774 u0 dev.bombarda.crashlab/.MainActivity t-1} display-from-task=0 display-id=0 task-display-area-windowing-mode=1 suggested-display-area=DefaultTaskDisplayArea@267380194 not entering desktop mode, skipping
+12-08 18:42:42.635   765  1528 V WindowManager: TaskLaunchParamsModifier:phase=3 task=Task{24df20a #84 type=standard A=10227:dev.bombarda.crashlab} activity=ActivityRecord{60082774 u0 dev.bombarda.crashlab/.MainActivity t-1} display-from-task=0 display-id=0 task-display-area-windowing-mode=1 suggested-display-area=DefaultTaskDisplayArea@267380194 inherit-from-task=fullscreen non-freeform-task-display-area display-area=DefaultTaskDisplayArea@267380194 skip-bounds-fullscreen
+12-08 18:42:42.635   765  1528 V WindowManager: DesktopModeLaunchParamsModifier: phase= 3 task=Task{24df20a #84 type=standard A=10227:dev.bombarda.crashlab} activity=ActivityRecord{60082774 u0 dev.bombarda.crashlab/.MainActivity t-1} display-from-task=0 display-id=0 task-display-area-windowing-mode=1 suggested-display-area=DefaultTaskDisplayArea@267380194 not entering desktop mode, skipping
+12-08 18:42:42.635   765  1528 V WindowManager: TaskLaunchParamsModifier:phase=3 task=Task{24df20a #84 type=standard A=10227:dev.bombarda.crashlab} activity=ActivityRecord{60082774 u0 dev.bombarda.crashlab/.MainActivity t-1} display-from-task=0 display-id=0 task-display-area-windowing-mode=1 suggested-display-area=DefaultTaskDisplayArea@267380194 inherit-from-task=fullscreen non-freeform-task-display-area display-area=DefaultTaskDisplayArea@267380194 skip-bounds-fullscreen
+12-08 18:42:42.636   620  1643 I libbinder.BpBinder: onLastStrongRef automatically unlinking death recipients for descriptor: '(not cached)'
+12-08 18:42:42.636  1242  1721 D KeyguardService: setOccluded(false)
+12-08 18:42:42.636  1242  1721 D KeyguardViewMediator: setOccluded(false)
+12-08 18:42:42.636  1242  1242 D KeyguardViewMediator: handleSetOccluded(false)
+12-08 18:42:42.636  1242  1242 D KeyguardViewMediator: KeyguardViewMediator queue processing message: SET_OCCLUDED
+12-08 18:42:42.636   765  1528 I ActivityTaskManager: START u0 {flg=0x10000000 xflg=0x4 cmp=dev.bombarda.crashlab/.MainActivity (has extras)} with LAUNCH_SINGLE_TOP from uid 2000 (com.android.shell) (BAL_ALLOW_PERMISSION) result code=3
+12-08 18:42:42.636  1242  1319 D WindowManagerShell: onActivityRestartAttempt: topActivity=ComponentInfo{dev.bombarda.crashlab/dev.bombarda.crashlab.MainActivity}, wasVisible=true, displayId=0, pipDisplayLayoutState#displayId=0
+12-08 18:42:42.636  8566  8566 I CrashLab: trigger mode=strict seq=5 pid=8566
+12-08 18:42:42.637  8566  8566 D StrictMode: StrictMode policy violation; ~duration=0 ms: android.os.strictmode.DiskReadViolation
+12-08 18:42:42.637  8566  8566 D StrictMode: 	at android.os.StrictMode$AndroidBlockGuardPolicy.onReadFromDisk(StrictMode.java:1766)
+12-08 18:42:42.637  8566  8566 D StrictMode: 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:269)
+12-08 18:42:42.637  8566  8566 D StrictMode: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:574)
+12-08 18:42:42.637  8566  8566 D StrictMode: 	at android.app.AndroidForwardingOs.open(AndroidForwardingOs.java:120)
+12-08 18:42:42.637  8566  8566 D StrictMode: 	at libcore.io.IoBridge.open(IoBridge.java:560)
+12-08 18:42:42.637  8566  8566 D StrictMode: 	at java.io.FileInputStream.<init>(FileInputStream.java:179)
+12-08 18:42:42.637  8566  8566 D StrictMode: 	at dev.bombarda.crashlab.MainActivity.strictViolation(MainActivity.kt:60)
+12-08 18:42:42.637  8566  8566 D StrictMode: 	at dev.bombarda.crashlab.MainActivity.handle$lambda$0(MainActivity.kt:43)
+12-08 18:42:42.637  8566  8566 D StrictMode: 	at dev.bombarda.crashlab.MainActivity$$ExternalSyntheticLambda0.run(D8$$SyntheticClass:0)
+12-08 18:42:42.637  8566  8566 D StrictMode: 	at android.os.Handler.handleCallback(Handler.java:1070)
+12-08 18:42:42.637  8566  8566 D StrictMode: 	at android.os.Handler.dispatchMessage(Handler.java:125)
+12-08 18:42:42.637  8566  8566 D StrictMode: 	at android.os.Looper.dispatchMessage(Looper.java:333)
+12-08 18:42:42.637  8566  8566 D StrictMode: 	at android.os.Looper.loopOnce(Looper.java:263)
+12-08 18:42:42.637  8566  8566 D StrictMode: 	at android.os.Looper.loop(Looper.java:367)
+12-08 18:42:42.637  8566  8566 D StrictMode: 	at android.app.ActivityThread.main(ActivityThread.java:9287)
+12-08 18:42:42.637  8566  8566 D StrictMode: 	at java.lang.reflect.Method.invoke(Native Method)
+12-08 18:42:42.637  8566  8566 D StrictMode: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:566)
+12-08 18:42:42.637  8566  8566 D StrictMode: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:929)
+12-08 18:42:42.637  8566  8566 D StrictMode: StrictMode policy violation; ~duration=0 ms: android.os.strictmode.DiskReadViolation
+12-08 18:42:42.637  8566  8566 D StrictMode: 	at android.os.StrictMode$AndroidBlockGuardPolicy.onReadFromDisk(StrictMode.java:1766)
+12-08 18:42:42.637  8566  8566 D StrictMode: 	at libcore.io.BlockGuardOs.fstat(BlockGuardOs.java:194)
+12-08 18:42:42.637  8566  8566 D StrictMode: 	at libcore.io.ForwardingOs.fstat(ForwardingOs.java:267)
+12-08 18:42:42.637  8566  8566 D StrictMode: 	at libcore.io.IoBridge.open(IoBridge.java:563)
+12-08 18:42:42.637  8566  8566 D StrictMode: 	at java.io.FileInputStream.<init>(FileInputStream.java:179)
+12-08 18:42:42.637  8566  8566 D StrictMode: 	at dev.bombarda.crashlab.MainActivity.strictViolation(MainActivity.kt:60)
+12-08 18:42:42.637  8566  8566 D StrictMode: 	at dev.bombarda.crashlab.MainActivity.handle$lambda$0(MainActivity.kt:43)
+12-08 18:42:42.637  8566  8566 D StrictMode: 	at dev.bombarda.crashlab.MainActivity$$ExternalSyntheticLambda0.run(D8$$SyntheticClass:0)
+12-08 18:42:42.637  8566  8566 D StrictMode: 	at android.os.Handler.handleCallback(Handler.java:1070)
+12-08 18:42:42.637  8566  8566 D StrictMode: 	at android.os.Handler.dispatchMessage(Handler.java:125)
+12-08 18:42:42.637  8566  8566 D StrictMode: 	at android.os.Looper.dispatchMessage(Looper.java:333)
+12-08 18:42:42.637  8566  8566 D StrictMode: 	at android.os.Looper.loopOnce(Looper.java:263)
+12-08 18:42:42.637  8566  8566 D StrictMode: 	at android.os.Looper.loop(Looper.java:367)
+12-08 18:42:42.637  8566  8566 D StrictMode: 	at android.app.ActivityThread.main(ActivityThread.java:9287)
+12-08 18:42:42.637  8566  8566 D StrictMode: 	at java.lang.reflect.Method.invoke(Native Method)
+12-08 18:42:42.637  8566  8566 D StrictMode: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:566)
+12-08 18:42:42.637  8566  8566 D StrictMode: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:929)
+12-08 18:42:42.637  8566  8566 D StrictMode: StrictMode policy violation; ~duration=0 ms: android.os.strictmode.DiskReadViolation
+12-08 18:42:42.637  8566  8566 D StrictMode: 	at android.os.StrictMode$AndroidBlockGuardPolicy.onReadFromDisk(StrictMode.java:1766)
+12-08 18:42:42.637  8566  8566 D StrictMode: 	at libcore.io.BlockGuardOs.read(BlockGuardOs.java:324)
+12-08 18:42:42.637  8566  8566 D StrictMode: 	at libcore.io.ForwardingOs.read(ForwardingOs.java:624)
+12-08 18:42:42.637  8566  8566 D StrictMode: 	at libcore.io.IoBridge.read(IoBridge.java:604)
+12-08 18:42:42.637  8566  8566 D StrictMode: 	at java.io.FileInputStream.read(FileInputStream.java:353)
+12-08 18:42:42.637  8566  8566 D StrictMode: 	at java.io.FileInputStream.read(FileInputStream.java:291)
+12-08 18:42:42.637  8566  8566 D StrictMode: 	at dev.bombarda.crashlab.MainActivity.strictViolation(MainActivity.kt:60)
+12-08 18:42:42.637  8566  8566 D StrictMode: 	at dev.bombarda.crashlab.MainActivity.handle$lambda$0(MainActivity.kt:43)
+12-08 18:42:42.637  8566  8566 D StrictMode: 	at dev.bombarda.crashlab.MainActivity$$ExternalSyntheticLambda0.run(D8$$SyntheticClass:0)
+12-08 18:42:42.637  8566  8566 D StrictMode: 	at android.os.Handler.handleCallback(Handler.java:1070)
+12-08 18:42:42.637  8566  8566 D StrictMode: 	at android.os.Handler.dispatchMessage(Handler.java:125)
+12-08 18:42:42.637  8566  8566 D StrictMode: 	at android.os.Looper.dispatchMessage(Looper.java:333)
+12-08 18:42:42.637  8566  8566 D StrictMode: 	at android.os.Looper.loopOnce(Looper.java:263)
+12-08 18:42:42.637  8566  8566 D StrictMode: 	at android.os.Looper.loop(Looper.java:367)
+12-08 18:42:42.637  8566  8566 D StrictMode: 	at android.app.ActivityThread.main(ActivityThread.java:9287)
+12-08 18:42:42.637  8566  8566 D StrictMode: 	at java.lang.reflect.Method.invoke(Native Method)
+12-08 18:42:42.637  8566  8566 D StrictMode: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:566)
+12-08 18:42:42.637  8566  8566 D StrictMode: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:929)
+12-08 18:42:43.330   765  1145 I HalDevMgr: bestIfaceCreationProposal is null, requestIface=STA, existingIface=[name=wlan0 type=STA]
+12-08 18:42:45.997  1426  1579 D SatelliteController: iisInCarrierRoamingNbIotNtn: satellite is disabled
+12-08 18:42:45.998  1426  1579 D SatelliteController: getCarrierRoamingNtnConnectType: Falling back to global carrier config connect type: 0
+12-08 18:42:46.333   765  1145 I HalDevMgr: bestIfaceCreationProposal is null, requestIface=STA, existingIface=[name=wlan0 type=STA]

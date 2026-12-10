@@ -1,0 +1,4 @@
+# Golden samples are recorded device output, stored byte for byte (ADR-0019).
+tests/golden/** -text
+# The manifest is edited by hand and uses the line endings of the repository.
+tests/golden/**/MANIFEST.toml text eol=lf

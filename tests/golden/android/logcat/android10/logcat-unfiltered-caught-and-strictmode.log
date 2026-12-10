@@ -1,0 +1,397 @@
+--------- beginning of system
+12-08 19:11:20.078  1996  2037 I ActivityManager: Force stopping dev.bombarda.crashlab appid=10146 user=0: from pid 17458
+12-08 19:11:20.078  1996  2037 I ActivityManager: Killing 17416:dev.bombarda.crashlab/u0a146 (adj 900): stop dev.bombarda.crashlab
+12-08 19:11:20.079  1996  2037 W ActivityTaskManager: Force removing ActivityRecord{d35ff62 u0 dev.bombarda.crashlab/.MainActivity t77 f}: app died, no saved state
+12-08 19:11:20.086  1996  3601 W ActivityManager: Ignoring remove of inactive process: ProcessRecord{59e630b 0:dev.bombarda.crashlab/u0a146}
+--------- beginning of main
+12-08 19:11:20.088  1996  7413 D EGL_emulation: eglMakeCurrent: 0x73f7c0056320: ver 3 1 (tinfo 0x73f7d64d0260)
+12-08 19:11:20.090  2586  2586 D CarrierSvcBindHelper: No carrier app for: 0
+12-08 19:11:20.091  1996  2038 E InputDispatcher: Window handle Window{92bfa5 u0 Application Error: dev.bombarda.crashlab} has no registered input channel
+12-08 19:11:20.099  1996  2056 W ActivityManager: setHasOverlayUi called on unknown pid: 17416
+12-08 19:11:20.137  1730  1730 I Zygote  : Process 17416 exited due to signal 9 (Killed)
+12-08 19:11:20.157  1996  2064 I libprocessgroup: Successfully killed process cgroup uid 10146 pid 17416 in 77ms
+12-08 19:11:23.106  1996  2263 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=dev.bombarda.crashlab/.MainActivity (has extras)} from uid 2000
+12-08 19:11:23.115  1996  2263 W InputReader: Device has associated, but no associated display id.
+12-08 19:11:23.115  1996  2263 I chatty  : uid=1000(system) Binder:1996_3 identical 8 lines
+12-08 19:11:23.115  1996  2263 W InputReader: Device has associated, but no associated display id.
+12-08 19:11:23.131  1730  1730 D Zygote  : Forked child process 17471
+12-08 19:11:23.132  1996  2063 I ActivityManager: Start proc 17471:dev.bombarda.crashlab/u0a146 for activity {dev.bombarda.crashlab/dev.bombarda.crashlab.MainActivity}
+12-08 19:11:23.141 17471 17471 I mbarda.crashla: Late-enabling -Xcheck:jni
+12-08 19:11:23.144  1749  1794 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 8298496
+12-08 19:11:23.151 17471 17471 E mbarda.crashla: Unknown bits set in runtime_flags: 0x8000
+12-08 19:11:23.151 17471 17471 W mbarda.crashla: Unexpected CPU variant for X86 using defaults: x86_64
+12-08 19:11:23.182  1996  2263 W InputReader: Device has associated, but no associated display id.
+12-08 19:11:23.191  1996  2263 I chatty  : uid=1000(system) Binder:1996_3 identical 28 lines
+12-08 19:11:23.191  1996  2263 W InputReader: Device has associated, but no associated display id.
+12-08 19:11:23.209  1996  2057 W InputReader: Device has associated, but no associated display id.
+12-08 19:11:23.209  1996  2057 I chatty  : uid=1000(system) android.anim identical 8 lines
+12-08 19:11:23.209  1996  2057 W InputReader: Device has associated, but no associated display id.
+12-08 19:11:23.213  1749  1794 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 8298496
+12-08 19:11:23.256  1763  1882 E SurfaceFlinger: ro.sf.lcd_density must be defined as a build property
+12-08 19:11:23.256  1763  1882 E SurfaceFlinger: ro.sf.lcd_density must be defined as a build property
+12-08 19:11:23.250 17471 17471 W RenderThread: type=1400 audit(0.0:135): avc: denied { write } for name="property_service" dev="tmpfs" ino=186 scontext=u:r:untrusted_app:s0:c146,c256,c512,c768 tcontext=u:object_r:property_socket:s0 tclass=sock_file permissive=0 app=dev.bombarda.crashlab
+12-08 19:11:23.257 17471 17503 D libEGL  : Emulator has host GPU support, qemu.gles is set to 1.
+12-08 19:11:23.257 17471 17503 W libc    : Unable to set property "qemu.gles" to "1": connection failed; errno=13 (Permission denied)
+12-08 19:11:23.263 17471 17503 D libEGL  : loaded /vendor/lib64/egl/libEGL_emulation.so
+12-08 19:11:23.271 17471 17503 D libEGL  : loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
+12-08 19:11:23.271 17471 17503 D libEGL  : loaded /vendor/lib64/egl/libGLESv2_emulation.so
+12-08 19:11:23.275 17471 17471 I CrashLab: trigger mode=caught seq=1 pid=17471
+12-08 19:11:23.297 17471 17471 E CrashLab: handled seq=1
+12-08 19:11:23.297 17471 17471 E CrashLab: java.lang.IllegalStateException: crashlab caught exception seq=1
+12-08 19:11:23.297 17471 17471 E CrashLab: 	at dev.bombarda.crashlab.MainActivity.handle$lambda$0(MainActivity.kt:39)
+12-08 19:11:23.297 17471 17471 E CrashLab: 	at dev.bombarda.crashlab.MainActivity$$ExternalSyntheticLambda0.run(D8$$SyntheticClass:0)
+12-08 19:11:23.297 17471 17471 E CrashLab: 	at android.os.Handler.handleCallback(Handler.java:883)
+12-08 19:11:23.297 17471 17471 E CrashLab: 	at android.os.Handler.dispatchMessage(Handler.java:100)
+12-08 19:11:23.297 17471 17471 E CrashLab: 	at android.os.Looper.loop(Looper.java:214)
+12-08 19:11:23.297 17471 17471 E CrashLab: 	at android.app.ActivityThread.main(ActivityThread.java:7356)
+12-08 19:11:23.297 17471 17471 E CrashLab: 	at java.lang.reflect.Method.invoke(Native Method)
+12-08 19:11:23.297 17471 17471 E CrashLab: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:492)
+12-08 19:11:23.297 17471 17471 E CrashLab: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:930)
+12-08 19:11:23.313 17471 17501 D HostConnection: HostConnection::get() New Host Connection established 0x73f82529f400, tid 17501
+12-08 19:11:23.314 17471 17501 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_1 
+12-08 19:11:23.315 17471 17501 W OpenGLRenderer: Failed to choose config with EGL_SWAP_BEHAVIOR_PRESERVED, retrying without...
+12-08 19:11:23.315 17471 17501 D EGL_emulation: eglCreateContext: 0x73f82529f5e0: maj 3 min 1 rcv 4
+12-08 19:11:23.316 17471 17501 D EGL_emulation: eglMakeCurrent: 0x73f82529f5e0: ver 3 1 (tinfo 0x73f825218f60)
+12-08 19:11:23.317 17471 17501 E eglCodecCommon: glUtilsParamSize: unknow param 0x000082da
+12-08 19:11:23.317 17471 17501 E eglCodecCommon: glUtilsParamSize: unknow param 0x000082da
+12-08 19:11:23.321  1749  1794 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 8298496
+12-08 19:11:23.321  1633  1633 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@3.0::IMapper/default in either framework or device manifest.
+12-08 19:11:23.322 17471 17501 W Gralloc3: mapper 3.x is not supported
+12-08 19:11:23.322 17471 17501 D HostConnection: createUnique: call
+12-08 19:11:23.322 17471 17501 D HostConnection: HostConnection::get() New Host Connection established 0x73f82529f7c0, tid 17501
+12-08 19:11:23.322 17471 17501 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_1 
+12-08 19:11:23.323 17471 17501 D eglCodecCommon: allocate: Ask for block of size 0x1000
+12-08 19:11:23.323 17471 17501 D eglCodecCommon: allocate: ioctl allocate returned offset 0x3ff807000 size 0x2000
+12-08 19:11:23.324  1749  1794 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 8298496
+12-08 19:11:23.324  1749  1794 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 8298496
+12-08 19:11:23.325 17471 17501 D EGL_emulation: eglMakeCurrent: 0x73f82529f5e0: ver 3 1 (tinfo 0x73f825218f60)
+12-08 19:11:23.505  1996  2061 I ActivityTaskManager: Displayed dev.bombarda.crashlab/.MainActivity: +396ms
+12-08 19:11:23.562 11420 11495 D EGL_emulation: eglMakeCurrent: 0x73f7d90146a0: ver 3 1 (tinfo 0x73f824bacbe0)
+12-08 19:11:23.563 11656 12007 D EGL_emulation: eglMakeCurrent: 0xe0a5b980: ver 3 1 (tinfo 0xd6654700)
+12-08 19:11:23.572 11656 12015 I PBSessionCacheImpl: Deleted sessionId[361564918266] from persistence.
+12-08 19:11:23.578 11656 12010 W SearchServiceCore: Abort, client detached.
+12-08 19:11:24.151  1996  2263 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=dev.bombarda.crashlab/.MainActivity (has extras)} from uid 2000
+12-08 19:11:24.152 17471 17471 I CrashLab: trigger mode=caught seq=2 pid=17471
+12-08 19:11:24.152 17471 17471 E CrashLab: handled seq=2
+12-08 19:11:24.152 17471 17471 E CrashLab: java.lang.IllegalStateException: crashlab caught exception seq=2
+12-08 19:11:24.152 17471 17471 E CrashLab: 	at dev.bombarda.crashlab.MainActivity.handle$lambda$0(MainActivity.kt:39)
+12-08 19:11:24.152 17471 17471 E CrashLab: 	at dev.bombarda.crashlab.MainActivity$$ExternalSyntheticLambda0.run(D8$$SyntheticClass:0)
+12-08 19:11:24.152 17471 17471 E CrashLab: 	at android.os.Handler.handleCallback(Handler.java:883)
+12-08 19:11:24.152 17471 17471 E CrashLab: 	at android.os.Handler.dispatchMessage(Handler.java:100)
+12-08 19:11:24.152 17471 17471 E CrashLab: 	at android.os.Looper.loop(Looper.java:214)
+12-08 19:11:24.152 17471 17471 E CrashLab: 	at android.app.ActivityThread.main(ActivityThread.java:7356)
+12-08 19:11:24.152 17471 17471 E CrashLab: 	at java.lang.reflect.Method.invoke(Native Method)
+12-08 19:11:24.152 17471 17471 E CrashLab: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:492)
+12-08 19:11:24.152 17471 17471 E CrashLab: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:930)
+12-08 19:11:25.172  1996  2360 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=dev.bombarda.crashlab/.MainActivity (has extras)} from uid 2000
+12-08 19:11:25.173 17471 17471 I CrashLab: trigger mode=caught seq=3 pid=17471
+12-08 19:11:25.173 17471 17471 E CrashLab: handled seq=3
+12-08 19:11:25.173 17471 17471 E CrashLab: java.lang.IllegalStateException: crashlab caught exception seq=3
+12-08 19:11:25.173 17471 17471 E CrashLab: 	at dev.bombarda.crashlab.MainActivity.handle$lambda$0(MainActivity.kt:39)
+12-08 19:11:25.173 17471 17471 E CrashLab: 	at dev.bombarda.crashlab.MainActivity$$ExternalSyntheticLambda0.run(D8$$SyntheticClass:0)
+12-08 19:11:25.173 17471 17471 E CrashLab: 	at android.os.Handler.handleCallback(Handler.java:883)
+12-08 19:11:25.173 17471 17471 E CrashLab: 	at android.os.Handler.dispatchMessage(Handler.java:100)
+12-08 19:11:25.173 17471 17471 E CrashLab: 	at android.os.Looper.loop(Looper.java:214)
+12-08 19:11:25.173 17471 17471 E CrashLab: 	at android.app.ActivityThread.main(ActivityThread.java:7356)
+12-08 19:11:25.173 17471 17471 E CrashLab: 	at java.lang.reflect.Method.invoke(Native Method)
+12-08 19:11:25.173 17471 17471 E CrashLab: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:492)
+12-08 19:11:25.173 17471 17471 E CrashLab: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:930)
+12-08 19:11:26.194  1996  2263 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=dev.bombarda.crashlab/.MainActivity (has extras)} from uid 2000
+12-08 19:11:26.195 17471 17471 I CrashLab: trigger mode=caught seq=4 pid=17471
+12-08 19:11:26.196 17471 17471 E CrashLab: handled seq=4
+12-08 19:11:26.196 17471 17471 E CrashLab: java.lang.IllegalStateException: crashlab caught exception seq=4
+12-08 19:11:26.196 17471 17471 E CrashLab: 	at dev.bombarda.crashlab.MainActivity.handle$lambda$0(MainActivity.kt:39)
+12-08 19:11:26.196 17471 17471 E CrashLab: 	at dev.bombarda.crashlab.MainActivity$$ExternalSyntheticLambda0.run(D8$$SyntheticClass:0)
+12-08 19:11:26.196 17471 17471 E CrashLab: 	at android.os.Handler.handleCallback(Handler.java:883)
+12-08 19:11:26.196 17471 17471 E CrashLab: 	at android.os.Handler.dispatchMessage(Handler.java:100)
+12-08 19:11:26.196 17471 17471 E CrashLab: 	at android.os.Looper.loop(Looper.java:214)
+12-08 19:11:26.196 17471 17471 E CrashLab: 	at android.app.ActivityThread.main(ActivityThread.java:7356)
+12-08 19:11:26.196 17471 17471 E CrashLab: 	at java.lang.reflect.Method.invoke(Native Method)
+12-08 19:11:26.196 17471 17471 E CrashLab: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:492)
+12-08 19:11:26.196 17471 17471 E CrashLab: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:930)
+12-08 19:11:27.216  1996  2360 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=dev.bombarda.crashlab/.MainActivity (has extras)} from uid 2000
+12-08 19:11:27.217 17471 17471 I CrashLab: trigger mode=caught seq=5 pid=17471
+12-08 19:11:27.217 17471 17471 E CrashLab: handled seq=5
+12-08 19:11:27.217 17471 17471 E CrashLab: java.lang.IllegalStateException: crashlab caught exception seq=5
+12-08 19:11:27.217 17471 17471 E CrashLab: 	at dev.bombarda.crashlab.MainActivity.handle$lambda$0(MainActivity.kt:39)
+12-08 19:11:27.217 17471 17471 E CrashLab: 	at dev.bombarda.crashlab.MainActivity$$ExternalSyntheticLambda0.run(D8$$SyntheticClass:0)
+12-08 19:11:27.217 17471 17471 E CrashLab: 	at android.os.Handler.handleCallback(Handler.java:883)
+12-08 19:11:27.217 17471 17471 E CrashLab: 	at android.os.Handler.dispatchMessage(Handler.java:100)
+12-08 19:11:27.217 17471 17471 E CrashLab: 	at android.os.Looper.loop(Looper.java:214)
+12-08 19:11:27.217 17471 17471 E CrashLab: 	at android.app.ActivityThread.main(ActivityThread.java:7356)
+12-08 19:11:27.217 17471 17471 E CrashLab: 	at java.lang.reflect.Method.invoke(Native Method)
+12-08 19:11:27.217 17471 17471 E CrashLab: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:492)
+12-08 19:11:27.217 17471 17471 E CrashLab: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:930)
+12-08 19:11:28.236  1996  3601 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=dev.bombarda.crashlab/.MainActivity (has extras)} from uid 2000
+12-08 19:11:28.237 17471 17471 I CrashLab: trigger mode=strict seq=1 pid=17471
+12-08 19:11:28.239 17471 17471 D StrictMode: StrictMode policy violation; ~duration=0 ms: android.os.strictmode.DiskReadViolation
+12-08 19:11:28.239 17471 17471 D StrictMode: 	at android.os.StrictMode$AndroidBlockGuardPolicy.onReadFromDisk(StrictMode.java:1556)
+12-08 19:11:28.239 17471 17471 D StrictMode: 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:247)
+12-08 19:11:28.239 17471 17471 D StrictMode: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:167)
+12-08 19:11:28.239 17471 17471 D StrictMode: 	at android.app.ActivityThread$AndroidOs.open(ActivityThread.java:7255)
+12-08 19:11:28.239 17471 17471 D StrictMode: 	at libcore.io.IoBridge.open(IoBridge.java:482)
+12-08 19:11:28.239 17471 17471 D StrictMode: 	at java.io.FileInputStream.<init>(FileInputStream.java:159)
+12-08 19:11:28.239 17471 17471 D StrictMode: 	at dev.bombarda.crashlab.MainActivity.strictViolation(MainActivity.kt:70)
+12-08 19:11:28.239 17471 17471 D StrictMode: 	at dev.bombarda.crashlab.MainActivity.handle$lambda$0(MainActivity.kt:43)
+12-08 19:11:28.239 17471 17471 D StrictMode: 	at dev.bombarda.crashlab.MainActivity$$ExternalSyntheticLambda0.run(D8$$SyntheticClass:0)
+12-08 19:11:28.239 17471 17471 D StrictMode: 	at android.os.Handler.handleCallback(Handler.java:883)
+12-08 19:11:28.239 17471 17471 D StrictMode: 	at android.os.Handler.dispatchMessage(Handler.java:100)
+12-08 19:11:28.239 17471 17471 D StrictMode: 	at android.os.Looper.loop(Looper.java:214)
+12-08 19:11:28.239 17471 17471 D StrictMode: 	at android.app.ActivityThread.main(ActivityThread.java:7356)
+12-08 19:11:28.239 17471 17471 D StrictMode: 	at java.lang.reflect.Method.invoke(Native Method)
+12-08 19:11:28.239 17471 17471 D StrictMode: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:492)
+12-08 19:11:28.239 17471 17471 D StrictMode: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:930)
+12-08 19:11:28.239 17471 17471 D StrictMode: StrictMode policy violation; ~duration=0 ms: android.os.strictmode.DiskReadViolation
+12-08 19:11:28.239 17471 17471 D StrictMode: 	at android.os.StrictMode$AndroidBlockGuardPolicy.onReadFromDisk(StrictMode.java:1556)
+12-08 19:11:28.239 17471 17471 D StrictMode: 	at libcore.io.BlockGuardOs.fstat(BlockGuardOs.java:172)
+12-08 19:11:28.239 17471 17471 D StrictMode: 	at libcore.io.ForwardingOs.fstat(ForwardingOs.java:108)
+12-08 19:11:28.239 17471 17471 D StrictMode: 	at libcore.io.IoBridge.open(IoBridge.java:485)
+12-08 19:11:28.239 17471 17471 D StrictMode: 	at java.io.FileInputStream.<init>(FileInputStream.java:159)
+12-08 19:11:28.239 17471 17471 D StrictMode: 	at dev.bombarda.crashlab.MainActivity.strictViolation(MainActivity.kt:70)
+12-08 19:11:28.239 17471 17471 D StrictMode: 	at dev.bombarda.crashlab.MainActivity.handle$lambda$0(MainActivity.kt:43)
+12-08 19:11:28.239 17471 17471 D StrictMode: 	at dev.bombarda.crashlab.MainActivity$$ExternalSyntheticLambda0.run(D8$$SyntheticClass:0)
+12-08 19:11:28.239 17471 17471 D StrictMode: 	at android.os.Handler.handleCallback(Handler.java:883)
+12-08 19:11:28.239 17471 17471 D StrictMode: 	at android.os.Handler.dispatchMessage(Handler.java:100)
+12-08 19:11:28.239 17471 17471 D StrictMode: 	at android.os.Looper.loop(Looper.java:214)
+12-08 19:11:28.239 17471 17471 D StrictMode: 	at android.app.ActivityThread.main(ActivityThread.java:7356)
+12-08 19:11:28.239 17471 17471 D StrictMode: 	at java.lang.reflect.Method.invoke(Native Method)
+12-08 19:11:28.239 17471 17471 D StrictMode: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:492)
+12-08 19:11:28.239 17471 17471 D StrictMode: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:930)
+12-08 19:11:28.239 17471 17471 D StrictMode: StrictMode policy violation; ~duration=0 ms: android.os.strictmode.DiskReadViolation
+12-08 19:11:28.239 17471 17471 D StrictMode: 	at android.os.StrictMode$AndroidBlockGuardPolicy.onReadFromDisk(StrictMode.java:1556)
+12-08 19:11:28.239 17471 17471 D StrictMode: 	at libcore.io.BlockGuardOs.read(BlockGuardOs.java:302)
+12-08 19:11:28.239 17471 17471 D StrictMode: 	at libcore.io.ForwardingOs.read(ForwardingOs.java:177)
+12-08 19:11:28.239 17471 17471 D StrictMode: 	at libcore.io.IoBridge.read(IoBridge.java:513)
+12-08 19:11:28.239 17471 17471 D StrictMode: 	at java.io.FileInputStream.read(FileInputStream.java:313)
+12-08 19:11:28.239 17471 17471 D StrictMode: 	at java.io.FileInputStream.read(FileInputStream.java:251)
+12-08 19:11:28.239 17471 17471 D StrictMode: 	at dev.bombarda.crashlab.MainActivity.strictViolation(MainActivity.kt:70)
+12-08 19:11:28.239 17471 17471 D StrictMode: 	at dev.bombarda.crashlab.MainActivity.handle$lambda$0(MainActivity.kt:43)
+12-08 19:11:28.239 17471 17471 D StrictMode: 	at dev.bombarda.crashlab.MainActivity$$ExternalSyntheticLambda0.run(D8$$SyntheticClass:0)
+12-08 19:11:28.239 17471 17471 D StrictMode: 	at android.os.Handler.handleCallback(Handler.java:883)
+12-08 19:11:28.239 17471 17471 D StrictMode: 	at android.os.Handler.dispatchMessage(Handler.java:100)
+12-08 19:11:28.239 17471 17471 D StrictMode: 	at android.os.Looper.loop(Looper.java:214)
+12-08 19:11:28.239 17471 17471 D StrictMode: 	at android.app.ActivityThread.main(ActivityThread.java:7356)
+12-08 19:11:28.239 17471 17471 D StrictMode: 	at java.lang.reflect.Method.invoke(Native Method)
+12-08 19:11:28.239 17471 17471 D StrictMode: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:492)
+12-08 19:11:28.239 17471 17471 D StrictMode: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:930)
+12-08 19:11:28.601 11457 17544 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-08 19:11:28.602 11457 17544 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-08 19:11:28.606 11457 16972 I LogUtils: [Places]: ?: PlacesBleScanner stop() [CONTEXT service_id=253 ]
+12-08 19:11:28.606 11457 11457 I BeaconBle: Scan : No clients left, canceling alarm. [CONTEXT service_id=111 ]
+12-08 19:11:28.607 11457 11457 I BeaconBle: Scan canceled successfully. [CONTEXT service_id=111 ]
+12-08 19:11:28.608 11457 16972 I PlacesLogger: [PlaceInferenceEngine]: [anon] Changed inference mode: 0 [CONTEXT service_id=253 ]
+12-08 19:11:28.619 11457 17544 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-08 19:11:28.621 11457 17546 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-08 19:11:28.640 11457 11457 I GeofencerStateMachine: removeGeofences: removeRequest=RemoveGeofencingRequest[REMOVE_BY_PENDING_INTENT pendingIntent=PendingIntent[creatorPackage=com.google.android.gms], packageName=com.google.android.gms]
+12-08 19:11:29.260  1996  2360 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=dev.bombarda.crashlab/.MainActivity (has extras)} from uid 2000
+12-08 19:11:29.261 17471 17471 I CrashLab: trigger mode=strict seq=2 pid=17471
+12-08 19:11:29.262 17471 17471 D StrictMode: StrictMode policy violation; ~duration=0 ms: android.os.strictmode.DiskReadViolation
+12-08 19:11:29.262 17471 17471 D StrictMode: 	at android.os.StrictMode$AndroidBlockGuardPolicy.onReadFromDisk(StrictMode.java:1556)
+12-08 19:11:29.262 17471 17471 D StrictMode: 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:247)
+12-08 19:11:29.262 17471 17471 D StrictMode: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:167)
+12-08 19:11:29.262 17471 17471 D StrictMode: 	at android.app.ActivityThread$AndroidOs.open(ActivityThread.java:7255)
+12-08 19:11:29.262 17471 17471 D StrictMode: 	at libcore.io.IoBridge.open(IoBridge.java:482)
+12-08 19:11:29.262 17471 17471 D StrictMode: 	at java.io.FileInputStream.<init>(FileInputStream.java:159)
+12-08 19:11:29.262 17471 17471 D StrictMode: 	at dev.bombarda.crashlab.MainActivity.strictViolation(MainActivity.kt:70)
+12-08 19:11:29.262 17471 17471 D StrictMode: 	at dev.bombarda.crashlab.MainActivity.handle$lambda$0(MainActivity.kt:43)
+12-08 19:11:29.262 17471 17471 D StrictMode: 	at dev.bombarda.crashlab.MainActivity$$ExternalSyntheticLambda0.run(D8$$SyntheticClass:0)
+12-08 19:11:29.262 17471 17471 D StrictMode: 	at android.os.Handler.handleCallback(Handler.java:883)
+12-08 19:11:29.262 17471 17471 D StrictMode: 	at android.os.Handler.dispatchMessage(Handler.java:100)
+12-08 19:11:29.262 17471 17471 D StrictMode: 	at android.os.Looper.loop(Looper.java:214)
+12-08 19:11:29.262 17471 17471 D StrictMode: 	at android.app.ActivityThread.main(ActivityThread.java:7356)
+12-08 19:11:29.262 17471 17471 D StrictMode: 	at java.lang.reflect.Method.invoke(Native Method)
+12-08 19:11:29.262 17471 17471 D StrictMode: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:492)
+12-08 19:11:29.262 17471 17471 D StrictMode: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:930)
+12-08 19:11:29.262 17471 17471 D StrictMode: StrictMode policy violation; ~duration=0 ms: android.os.strictmode.DiskReadViolation
+12-08 19:11:29.262 17471 17471 D StrictMode: 	at android.os.StrictMode$AndroidBlockGuardPolicy.onReadFromDisk(StrictMode.java:1556)
+12-08 19:11:29.262 17471 17471 D StrictMode: 	at libcore.io.BlockGuardOs.fstat(BlockGuardOs.java:172)
+12-08 19:11:29.262 17471 17471 D StrictMode: 	at libcore.io.ForwardingOs.fstat(ForwardingOs.java:108)
+12-08 19:11:29.262 17471 17471 D StrictMode: 	at libcore.io.IoBridge.open(IoBridge.java:485)
+12-08 19:11:29.262 17471 17471 D StrictMode: 	at java.io.FileInputStream.<init>(FileInputStream.java:159)
+12-08 19:11:29.262 17471 17471 D StrictMode: 	at dev.bombarda.crashlab.MainActivity.strictViolation(MainActivity.kt:70)
+12-08 19:11:29.262 17471 17471 D StrictMode: 	at dev.bombarda.crashlab.MainActivity.handle$lambda$0(MainActivity.kt:43)
+12-08 19:11:29.262 17471 17471 D StrictMode: 	at dev.bombarda.crashlab.MainActivity$$ExternalSyntheticLambda0.run(D8$$SyntheticClass:0)
+12-08 19:11:29.262 17471 17471 D StrictMode: 	at android.os.Handler.handleCallback(Handler.java:883)
+12-08 19:11:29.262 17471 17471 D StrictMode: 	at android.os.Handler.dispatchMessage(Handler.java:100)
+12-08 19:11:29.262 17471 17471 D StrictMode: 	at android.os.Looper.loop(Looper.java:214)
+12-08 19:11:29.262 17471 17471 D StrictMode: 	at android.app.ActivityThread.main(ActivityThread.java:7356)
+12-08 19:11:29.262 17471 17471 D StrictMode: 	at java.lang.reflect.Method.invoke(Native Method)
+12-08 19:11:29.262 17471 17471 D StrictMode: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:492)
+12-08 19:11:29.262 17471 17471 D StrictMode: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:930)
+12-08 19:11:29.262 17471 17471 D StrictMode: StrictMode policy violation; ~duration=0 ms: android.os.strictmode.DiskReadViolation
+12-08 19:11:29.262 17471 17471 D StrictMode: 	at android.os.StrictMode$AndroidBlockGuardPolicy.onReadFromDisk(StrictMode.java:1556)
+12-08 19:11:29.262 17471 17471 D StrictMode: 	at libcore.io.BlockGuardOs.read(BlockGuardOs.java:302)
+12-08 19:11:29.262 17471 17471 D StrictMode: 	at libcore.io.ForwardingOs.read(ForwardingOs.java:177)
+12-08 19:11:29.262 17471 17471 D StrictMode: 	at libcore.io.IoBridge.read(IoBridge.java:513)
+12-08 19:11:29.262 17471 17471 D StrictMode: 	at java.io.FileInputStream.read(FileInputStream.java:313)
+12-08 19:11:29.262 17471 17471 D StrictMode: 	at java.io.FileInputStream.read(FileInputStream.java:251)
+12-08 19:11:29.262 17471 17471 D StrictMode: 	at dev.bombarda.crashlab.MainActivity.strictViolation(MainActivity.kt:70)
+12-08 19:11:29.262 17471 17471 D StrictMode: 	at dev.bombarda.crashlab.MainActivity.handle$lambda$0(MainActivity.kt:43)
+12-08 19:11:29.262 17471 17471 D StrictMode: 	at dev.bombarda.crashlab.MainActivity$$ExternalSyntheticLambda0.run(D8$$SyntheticClass:0)
+12-08 19:11:29.262 17471 17471 D StrictMode: 	at android.os.Handler.handleCallback(Handler.java:883)
+12-08 19:11:29.262 17471 17471 D StrictMode: 	at android.os.Handler.dispatchMessage(Handler.java:100)
+12-08 19:11:29.262 17471 17471 D StrictMode: 	at android.os.Looper.loop(Looper.java:214)
+12-08 19:11:29.262 17471 17471 D StrictMode: 	at android.app.ActivityThread.main(ActivityThread.java:7356)
+12-08 19:11:29.262 17471 17471 D StrictMode: 	at java.lang.reflect.Method.invoke(Native Method)
+12-08 19:11:29.262 17471 17471 D StrictMode: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:492)
+12-08 19:11:29.262 17471 17471 D StrictMode: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:930)
+12-08 19:11:29.647  1996  2061 E memtrack: Couldn't load memtrack module
+12-08 19:11:29.647  1996  2061 W android.os.Debug: failed to get memory consumption info: -1
+12-08 19:11:30.281 17471 17471 I CrashLab: trigger mode=strict seq=3 pid=17471
+12-08 19:11:30.282 17471 17471 D StrictMode: StrictMode policy violation; ~duration=0 ms: android.os.strictmode.DiskReadViolation
+12-08 19:11:30.282 17471 17471 D StrictMode: 	at android.os.StrictMode$AndroidBlockGuardPolicy.onReadFromDisk(StrictMode.java:1556)
+12-08 19:11:30.282 17471 17471 D StrictMode: 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:247)
+12-08 19:11:30.282 17471 17471 D StrictMode: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:167)
+12-08 19:11:30.282 17471 17471 D StrictMode: 	at android.app.ActivityThread$AndroidOs.open(ActivityThread.java:7255)
+12-08 19:11:30.282 17471 17471 D StrictMode: 	at libcore.io.IoBridge.open(IoBridge.java:482)
+12-08 19:11:30.282 17471 17471 D StrictMode: 	at java.io.FileInputStream.<init>(FileInputStream.java:159)
+12-08 19:11:30.282 17471 17471 D StrictMode: 	at dev.bombarda.crashlab.MainActivity.strictViolation(MainActivity.kt:70)
+12-08 19:11:30.282 17471 17471 D StrictMode: 	at dev.bombarda.crashlab.MainActivity.handle$lambda$0(MainActivity.kt:43)
+12-08 19:11:30.282 17471 17471 D StrictMode: 	at dev.bombarda.crashlab.MainActivity$$ExternalSyntheticLambda0.run(D8$$SyntheticClass:0)
+12-08 19:11:30.282 17471 17471 D StrictMode: 	at android.os.Handler.handleCallback(Handler.java:883)
+12-08 19:11:30.282 17471 17471 D StrictMode: 	at android.os.Handler.dispatchMessage(Handler.java:100)
+12-08 19:11:30.282 17471 17471 D StrictMode: 	at android.os.Looper.loop(Looper.java:214)
+12-08 19:11:30.282 17471 17471 D StrictMode: 	at android.app.ActivityThread.main(ActivityThread.java:7356)
+12-08 19:11:30.282 17471 17471 D StrictMode: 	at java.lang.reflect.Method.invoke(Native Method)
+12-08 19:11:30.282 17471 17471 D StrictMode: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:492)
+12-08 19:11:30.282 17471 17471 D StrictMode: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:930)
+12-08 19:11:30.282 17471 17471 D StrictMode: StrictMode policy violation; ~duration=0 ms: android.os.strictmode.DiskReadViolation
+12-08 19:11:30.282 17471 17471 D StrictMode: 	at android.os.StrictMode$AndroidBlockGuardPolicy.onReadFromDisk(StrictMode.java:1556)
+12-08 19:11:30.282 17471 17471 D StrictMode: 	at libcore.io.BlockGuardOs.fstat(BlockGuardOs.java:172)
+12-08 19:11:30.282 17471 17471 D StrictMode: 	at libcore.io.ForwardingOs.fstat(ForwardingOs.java:108)
+12-08 19:11:30.282 17471 17471 D StrictMode: 	at libcore.io.IoBridge.open(IoBridge.java:485)
+12-08 19:11:30.282 17471 17471 D StrictMode: 	at java.io.FileInputStream.<init>(FileInputStream.java:159)
+12-08 19:11:30.282 17471 17471 D StrictMode: 	at dev.bombarda.crashlab.MainActivity.strictViolation(MainActivity.kt:70)
+12-08 19:11:30.282 17471 17471 D StrictMode: 	at dev.bombarda.crashlab.MainActivity.handle$lambda$0(MainActivity.kt:43)
+12-08 19:11:30.282 17471 17471 D StrictMode: 	at dev.bombarda.crashlab.MainActivity$$ExternalSyntheticLambda0.run(D8$$SyntheticClass:0)
+12-08 19:11:30.282 17471 17471 D StrictMode: 	at android.os.Handler.handleCallback(Handler.java:883)
+12-08 19:11:30.282 17471 17471 D StrictMode: 	at android.os.Handler.dispatchMessage(Handler.java:100)
+12-08 19:11:30.282 17471 17471 D StrictMode: 	at android.os.Looper.loop(Looper.java:214)
+12-08 19:11:30.282 17471 17471 D StrictMode: 	at android.app.ActivityThread.main(ActivityThread.java:7356)
+12-08 19:11:30.282 17471 17471 D StrictMode: 	at java.lang.reflect.Method.invoke(Native Method)
+12-08 19:11:30.282 17471 17471 D StrictMode: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:492)
+12-08 19:11:30.282 17471 17471 D StrictMode: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:930)
+12-08 19:11:30.283 17471 17471 D StrictMode: StrictMode policy violation; ~duration=0 ms: android.os.strictmode.DiskReadViolation
+12-08 19:11:30.283 17471 17471 D StrictMode: 	at android.os.StrictMode$AndroidBlockGuardPolicy.onReadFromDisk(StrictMode.java:1556)
+12-08 19:11:30.283 17471 17471 D StrictMode: 	at libcore.io.BlockGuardOs.read(BlockGuardOs.java:302)
+12-08 19:11:30.283 17471 17471 D StrictMode: 	at libcore.io.ForwardingOs.read(ForwardingOs.java:177)
+12-08 19:11:30.283 17471 17471 D StrictMode: 	at libcore.io.IoBridge.read(IoBridge.java:513)
+12-08 19:11:30.283 17471 17471 D StrictMode: 	at java.io.FileInputStream.read(FileInputStream.java:313)
+12-08 19:11:30.283 17471 17471 D StrictMode: 	at java.io.FileInputStream.read(FileInputStream.java:251)
+12-08 19:11:30.283 17471 17471 D StrictMode: 	at dev.bombarda.crashlab.MainActivity.strictViolation(MainActivity.kt:70)
+12-08 19:11:30.283 17471 17471 D StrictMode: 	at dev.bombarda.crashlab.MainActivity.handle$lambda$0(MainActivity.kt:43)
+12-08 19:11:30.283 17471 17471 D StrictMode: 	at dev.bombarda.crashlab.MainActivity$$ExternalSyntheticLambda0.run(D8$$SyntheticClass:0)
+12-08 19:11:30.283 17471 17471 D StrictMode: 	at android.os.Handler.handleCallback(Handler.java:883)
+12-08 19:11:30.283 17471 17471 D StrictMode: 	at android.os.Handler.dispatchMessage(Handler.java:100)
+12-08 19:11:30.283 17471 17471 D StrictMode: 	at android.os.Looper.loop(Looper.java:214)
+12-08 19:11:30.283 17471 17471 D StrictMode: 	at android.app.ActivityThread.main(ActivityThread.java:7356)
+12-08 19:11:30.283 17471 17471 D StrictMode: 	at java.lang.reflect.Method.invoke(Native Method)
+12-08 19:11:30.283 17471 17471 D StrictMode: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:492)
+12-08 19:11:30.283 17471 17471 D StrictMode: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:930)
+12-08 19:11:31.301 17471 17471 I CrashLab: trigger mode=strict seq=4 pid=17471
+12-08 19:11:31.302 17471 17471 D StrictMode: StrictMode policy violation; ~duration=0 ms: android.os.strictmode.DiskReadViolation
+12-08 19:11:31.302 17471 17471 D StrictMode: 	at android.os.StrictMode$AndroidBlockGuardPolicy.onReadFromDisk(StrictMode.java:1556)
+12-08 19:11:31.302 17471 17471 D StrictMode: 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:247)
+12-08 19:11:31.302 17471 17471 D StrictMode: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:167)
+12-08 19:11:31.302 17471 17471 D StrictMode: 	at android.app.ActivityThread$AndroidOs.open(ActivityThread.java:7255)
+12-08 19:11:31.302 17471 17471 D StrictMode: 	at libcore.io.IoBridge.open(IoBridge.java:482)
+12-08 19:11:31.302 17471 17471 D StrictMode: 	at java.io.FileInputStream.<init>(FileInputStream.java:159)
+12-08 19:11:31.302 17471 17471 D StrictMode: 	at dev.bombarda.crashlab.MainActivity.strictViolation(MainActivity.kt:70)
+12-08 19:11:31.302 17471 17471 D StrictMode: 	at dev.bombarda.crashlab.MainActivity.handle$lambda$0(MainActivity.kt:43)
+12-08 19:11:31.302 17471 17471 D StrictMode: 	at dev.bombarda.crashlab.MainActivity$$ExternalSyntheticLambda0.run(D8$$SyntheticClass:0)
+12-08 19:11:31.302 17471 17471 D StrictMode: 	at android.os.Handler.handleCallback(Handler.java:883)
+12-08 19:11:31.302 17471 17471 D StrictMode: 	at android.os.Handler.dispatchMessage(Handler.java:100)
+12-08 19:11:31.302 17471 17471 D StrictMode: 	at android.os.Looper.loop(Looper.java:214)
+12-08 19:11:31.302 17471 17471 D StrictMode: 	at android.app.ActivityThread.main(ActivityThread.java:7356)
+12-08 19:11:31.302 17471 17471 D StrictMode: 	at java.lang.reflect.Method.invoke(Native Method)
+12-08 19:11:31.302 17471 17471 D StrictMode: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:492)
+12-08 19:11:31.302 17471 17471 D StrictMode: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:930)
+12-08 19:11:31.302 17471 17471 D StrictMode: StrictMode policy violation; ~duration=0 ms: android.os.strictmode.DiskReadViolation
+12-08 19:11:31.302 17471 17471 D StrictMode: 	at android.os.StrictMode$AndroidBlockGuardPolicy.onReadFromDisk(StrictMode.java:1556)
+12-08 19:11:31.302 17471 17471 D StrictMode: 	at libcore.io.BlockGuardOs.fstat(BlockGuardOs.java:172)
+12-08 19:11:31.302 17471 17471 D StrictMode: 	at libcore.io.ForwardingOs.fstat(ForwardingOs.java:108)
+12-08 19:11:31.302 17471 17471 D StrictMode: 	at libcore.io.IoBridge.open(IoBridge.java:485)
+12-08 19:11:31.302 17471 17471 D StrictMode: 	at java.io.FileInputStream.<init>(FileInputStream.java:159)
+12-08 19:11:31.302 17471 17471 D StrictMode: 	at dev.bombarda.crashlab.MainActivity.strictViolation(MainActivity.kt:70)
+12-08 19:11:31.302 17471 17471 D StrictMode: 	at dev.bombarda.crashlab.MainActivity.handle$lambda$0(MainActivity.kt:43)
+12-08 19:11:31.302 17471 17471 D StrictMode: 	at dev.bombarda.crashlab.MainActivity$$ExternalSyntheticLambda0.run(D8$$SyntheticClass:0)
+12-08 19:11:31.302 17471 17471 D StrictMode: 	at android.os.Handler.handleCallback(Handler.java:883)
+12-08 19:11:31.302 17471 17471 D StrictMode: 	at android.os.Handler.dispatchMessage(Handler.java:100)
+12-08 19:11:31.302 17471 17471 D StrictMode: 	at android.os.Looper.loop(Looper.java:214)
+12-08 19:11:31.302 17471 17471 D StrictMode: 	at android.app.ActivityThread.main(ActivityThread.java:7356)
+12-08 19:11:31.302 17471 17471 D StrictMode: 	at java.lang.reflect.Method.invoke(Native Method)
+12-08 19:11:31.302 17471 17471 D StrictMode: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:492)
+12-08 19:11:31.302 17471 17471 D StrictMode: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:930)
+12-08 19:11:31.302 17471 17471 D StrictMode: StrictMode policy violation; ~duration=0 ms: android.os.strictmode.DiskReadViolation
+12-08 19:11:31.302 17471 17471 D StrictMode: 	at android.os.StrictMode$AndroidBlockGuardPolicy.onReadFromDisk(StrictMode.java:1556)
+12-08 19:11:31.302 17471 17471 D StrictMode: 	at libcore.io.BlockGuardOs.read(BlockGuardOs.java:302)
+12-08 19:11:31.302 17471 17471 D StrictMode: 	at libcore.io.ForwardingOs.read(ForwardingOs.java:177)
+12-08 19:11:31.302 17471 17471 D StrictMode: 	at libcore.io.IoBridge.read(IoBridge.java:513)
+12-08 19:11:31.302 17471 17471 D StrictMode: 	at java.io.FileInputStream.read(FileInputStream.java:313)
+12-08 19:11:31.302 17471 17471 D StrictMode: 	at java.io.FileInputStream.read(FileInputStream.java:251)
+12-08 19:11:31.302 17471 17471 D StrictMode: 	at dev.bombarda.crashlab.MainActivity.strictViolation(MainActivity.kt:70)
+12-08 19:11:31.302 17471 17471 D StrictMode: 	at dev.bombarda.crashlab.MainActivity.handle$lambda$0(MainActivity.kt:43)
+12-08 19:11:31.302 17471 17471 D StrictMode: 	at dev.bombarda.crashlab.MainActivity$$ExternalSyntheticLambda0.run(D8$$SyntheticClass:0)
+12-08 19:11:31.302 17471 17471 D StrictMode: 	at android.os.Handler.handleCallback(Handler.java:883)
+12-08 19:11:31.302 17471 17471 D StrictMode: 	at android.os.Handler.dispatchMessage(Handler.java:100)
+12-08 19:11:31.302 17471 17471 D StrictMode: 	at android.os.Looper.loop(Looper.java:214)
+12-08 19:11:31.302 17471 17471 D StrictMode: 	at android.app.ActivityThread.main(ActivityThread.java:7356)
+12-08 19:11:31.302 17471 17471 D StrictMode: 	at java.lang.reflect.Method.invoke(Native Method)
+12-08 19:11:31.302 17471 17471 D StrictMode: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:492)
+12-08 19:11:31.302 17471 17471 D StrictMode: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:930)
+12-08 19:11:32.324 17471 17471 I CrashLab: trigger mode=strict seq=5 pid=17471
+12-08 19:11:32.325 17471 17471 D StrictMode: StrictMode policy violation; ~duration=0 ms: android.os.strictmode.DiskReadViolation
+12-08 19:11:32.325 17471 17471 D StrictMode: 	at android.os.StrictMode$AndroidBlockGuardPolicy.onReadFromDisk(StrictMode.java:1556)
+12-08 19:11:32.325 17471 17471 D StrictMode: 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:247)
+12-08 19:11:32.325 17471 17471 D StrictMode: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:167)
+12-08 19:11:32.325 17471 17471 D StrictMode: 	at android.app.ActivityThread$AndroidOs.open(ActivityThread.java:7255)
+12-08 19:11:32.325 17471 17471 D StrictMode: 	at libcore.io.IoBridge.open(IoBridge.java:482)
+12-08 19:11:32.325 17471 17471 D StrictMode: 	at java.io.FileInputStream.<init>(FileInputStream.java:159)
+12-08 19:11:32.325 17471 17471 D StrictMode: 	at dev.bombarda.crashlab.MainActivity.strictViolation(MainActivity.kt:70)
+12-08 19:11:32.325 17471 17471 D StrictMode: 	at dev.bombarda.crashlab.MainActivity.handle$lambda$0(MainActivity.kt:43)
+12-08 19:11:32.325 17471 17471 D StrictMode: 	at dev.bombarda.crashlab.MainActivity$$ExternalSyntheticLambda0.run(D8$$SyntheticClass:0)
+12-08 19:11:32.325 17471 17471 D StrictMode: 	at android.os.Handler.handleCallback(Handler.java:883)
+12-08 19:11:32.325 17471 17471 D StrictMode: 	at android.os.Handler.dispatchMessage(Handler.java:100)
+12-08 19:11:32.325 17471 17471 D StrictMode: 	at android.os.Looper.loop(Looper.java:214)
+12-08 19:11:32.325 17471 17471 D StrictMode: 	at android.app.ActivityThread.main(ActivityThread.java:7356)
+12-08 19:11:32.325 17471 17471 D StrictMode: 	at java.lang.reflect.Method.invoke(Native Method)
+12-08 19:11:32.325 17471 17471 D StrictMode: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:492)
+12-08 19:11:32.325 17471 17471 D StrictMode: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:930)
+12-08 19:11:32.325 17471 17471 D StrictMode: StrictMode policy violation; ~duration=0 ms: android.os.strictmode.DiskReadViolation
+12-08 19:11:32.325 17471 17471 D StrictMode: 	at android.os.StrictMode$AndroidBlockGuardPolicy.onReadFromDisk(StrictMode.java:1556)
+12-08 19:11:32.325 17471 17471 D StrictMode: 	at libcore.io.BlockGuardOs.fstat(BlockGuardOs.java:172)
+12-08 19:11:32.325 17471 17471 D StrictMode: 	at libcore.io.ForwardingOs.fstat(ForwardingOs.java:108)
+12-08 19:11:32.325 17471 17471 D StrictMode: 	at libcore.io.IoBridge.open(IoBridge.java:485)
+12-08 19:11:32.325 17471 17471 D StrictMode: 	at java.io.FileInputStream.<init>(FileInputStream.java:159)
+12-08 19:11:32.325 17471 17471 D StrictMode: 	at dev.bombarda.crashlab.MainActivity.strictViolation(MainActivity.kt:70)
+12-08 19:11:32.325 17471 17471 D StrictMode: 	at dev.bombarda.crashlab.MainActivity.handle$lambda$0(MainActivity.kt:43)
+12-08 19:11:32.325 17471 17471 D StrictMode: 	at dev.bombarda.crashlab.MainActivity$$ExternalSyntheticLambda0.run(D8$$SyntheticClass:0)
+12-08 19:11:32.325 17471 17471 D StrictMode: 	at android.os.Handler.handleCallback(Handler.java:883)
+12-08 19:11:32.325 17471 17471 D StrictMode: 	at android.os.Handler.dispatchMessage(Handler.java:100)
+12-08 19:11:32.325 17471 17471 D StrictMode: 	at android.os.Looper.loop(Looper.java:214)
+12-08 19:11:32.325 17471 17471 D StrictMode: 	at android.app.ActivityThread.main(ActivityThread.java:7356)
+12-08 19:11:32.325 17471 17471 D StrictMode: 	at java.lang.reflect.Method.invoke(Native Method)
+12-08 19:11:32.325 17471 17471 D StrictMode: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:492)
+12-08 19:11:32.325 17471 17471 D StrictMode: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:930)
+12-08 19:11:32.325 17471 17471 D StrictMode: StrictMode policy violation; ~duration=0 ms: android.os.strictmode.DiskReadViolation
+12-08 19:11:32.325 17471 17471 D StrictMode: 	at android.os.StrictMode$AndroidBlockGuardPolicy.onReadFromDisk(StrictMode.java:1556)
+12-08 19:11:32.325 17471 17471 D StrictMode: 	at libcore.io.BlockGuardOs.read(BlockGuardOs.java:302)
+12-08 19:11:32.325 17471 17471 D StrictMode: 	at libcore.io.ForwardingOs.read(ForwardingOs.java:177)
+12-08 19:11:32.325 17471 17471 D StrictMode: 	at libcore.io.IoBridge.read(IoBridge.java:513)
+12-08 19:11:32.325 17471 17471 D StrictMode: 	at java.io.FileInputStream.read(FileInputStream.java:313)
+12-08 19:11:32.325 17471 17471 D StrictMode: 	at java.io.FileInputStream.read(FileInputStream.java:251)
+12-08 19:11:32.325 17471 17471 D StrictMode: 	at dev.bombarda.crashlab.MainActivity.strictViolation(MainActivity.kt:70)
+12-08 19:11:32.325 17471 17471 D StrictMode: 	at dev.bombarda.crashlab.MainActivity.handle$lambda$0(MainActivity.kt:43)
+12-08 19:11:32.325 17471 17471 D StrictMode: 	at dev.bombarda.crashlab.MainActivity$$ExternalSyntheticLambda0.run(D8$$SyntheticClass:0)
+12-08 19:11:32.325 17471 17471 D StrictMode: 	at android.os.Handler.handleCallback(Handler.java:883)
+12-08 19:11:32.325 17471 17471 D StrictMode: 	at android.os.Handler.dispatchMessage(Handler.java:100)
+12-08 19:11:32.325 17471 17471 D StrictMode: 	at android.os.Looper.loop(Looper.java:214)
+12-08 19:11:32.325 17471 17471 D StrictMode: 	at android.app.ActivityThread.main(ActivityThread.java:7356)
+12-08 19:11:32.325 17471 17471 D StrictMode: 	at java.lang.reflect.Method.invoke(Native Method)
+12-08 19:11:32.325 17471 17471 D StrictMode: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:492)
+12-08 19:11:32.325 17471 17471 D StrictMode: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:930)
+12-08 19:11:33.611 11457 11457 I BeaconBle: Scan : No clients left, canceling alarm. [CONTEXT service_id=111 ]
+12-08 19:11:33.611  1996  2061 E memtrack: Couldn't load memtrack module
+12-08 19:11:33.611  1996  2061 W android.os.Debug: failed to get memory consumption info: -1
+12-08 19:11:33.611 11656 12010 I WorkerManager: dispose()
+12-08 19:11:33.611 11656 12010 W ThreadPoolDumper: Queue length for executor EventBus is now 11. Perhaps some tasks are too long, or the pool is too small.

@@ -1,0 +1,1523 @@
+# Golden corpus of the Android adapters (ADR-0019): device output recorded by the spikes of
+# docs/05-spikes.md, from throwaway apps with fake data on emulators with no accounts.
+#
+# One [[file]] entry per file in this directory, except this one:
+#   path       relative to this directory
+#   spike      spike that recorded the file
+#   android    Android release
+#   device     device type
+#   tool       command that produced the file
+#   scenario   UI dumps only: form, login, variants, canvas, sparse, busy or page
+#   source     unfiltered logcat only: raw run file of the spike, and the part of it taken
+#   redaction  how the file differs from what the device produced, capture-script filtering included
+#
+# Package names are the ones of the stock emulator images and are kept.
+
+[[file]]
+path = "anr/android10/anr-trace.txt"
+spike = "S-03"
+android = "10"
+device = "x86_64 emulator, google_apis image, userdebug build"
+tool = "bugreport"
+redaction = "none"
+
+[[file]]
+path = "anr/android16/anr-trace.txt"
+spike = "S-03"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "bugreport"
+redaction = "none"
+
+[[file]]
+path = "dropbox/android10/dropbox-SYSTEM_TOMBSTONE.txt"
+spike = "S-03"
+android = "10"
+device = "x86_64 emulator, google_apis image, userdebug build"
+tool = "dumpsys dropbox"
+redaction = "removed the 2 header lines added by the capture script"
+
+[[file]]
+path = "dropbox/android10/dropbox-data_app_anr.txt"
+spike = "S-03"
+android = "10"
+device = "x86_64 emulator, google_apis image, userdebug build"
+tool = "dumpsys dropbox"
+redaction = "removed the 2 header lines added by the capture script"
+
+[[file]]
+path = "dropbox/android10/dropbox-data_app_crash.txt"
+spike = "S-03"
+android = "10"
+device = "x86_64 emulator, google_apis image, userdebug build"
+tool = "dumpsys dropbox"
+redaction = "removed the 2 header lines added by the capture script"
+
+[[file]]
+path = "dropbox/android10/dropbox-data_app_native_crash.txt"
+spike = "S-03"
+android = "10"
+device = "x86_64 emulator, google_apis image, userdebug build"
+tool = "dumpsys dropbox"
+redaction = "removed the 2 header lines added by the capture script"
+
+[[file]]
+path = "dropbox/android16/dropbox-SYSTEM_TOMBSTONE.txt"
+spike = "S-03"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "dumpsys dropbox"
+redaction = "removed the 2 header lines added by the capture script"
+
+[[file]]
+path = "dropbox/android16/dropbox-data_app_anr.txt"
+spike = "S-03"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "dumpsys dropbox"
+redaction = "removed the 2 header lines added by the capture script"
+
+[[file]]
+path = "dropbox/android16/dropbox-data_app_crash.txt"
+spike = "S-03"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "dumpsys dropbox"
+redaction = "removed the 2 header lines added by the capture script"
+
+[[file]]
+path = "dropbox/android16/dropbox-data_app_native_crash.txt"
+spike = "S-03"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "dumpsys dropbox"
+redaction = "removed the 2 header lines added by the capture script"
+
+[[file]]
+path = "exit-info/android10/exit-info-1-after-java.txt"
+spike = "S-03"
+android = "10"
+device = "x86_64 emulator, google_apis image, userdebug build"
+tool = "dumpsys activity exit-info"
+redaction = "removed the 2 header lines added by the capture script"
+
+[[file]]
+path = "exit-info/android16/exit-info-1-after-java.txt"
+spike = "S-03"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "dumpsys activity exit-info"
+redaction = "removed the 2 header lines added by the capture script"
+
+[[file]]
+path = "exit-info/android16/exit-info-2-after-native.txt"
+spike = "S-03"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "dumpsys activity exit-info"
+redaction = "removed the 2 header lines added by the capture script"
+
+[[file]]
+path = "exit-info/android16/exit-info-3-after-anr-process-alive.txt"
+spike = "S-03"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "dumpsys activity exit-info"
+redaction = "removed the 2 header lines added by the capture script"
+
+[[file]]
+path = "exit-info/android16/exit-info-4-after-anr-force-stop.txt"
+spike = "S-03"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "dumpsys activity exit-info"
+redaction = "removed the 2 header lines added by the capture script"
+
+[[file]]
+path = "exit-info/android16/exit-info-5-after-anr-killed-by-system.txt"
+spike = "S-03"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "dumpsys activity exit-info"
+redaction = "removed the 2 header lines added by the capture script"
+
+[[file]]
+path = "logcat/android10/logcat-buffer-crash.log"
+spike = "S-03"
+android = "10"
+device = "x86_64 emulator, google_apis image, userdebug build"
+tool = "logcat"
+redaction = "pre-filtered by the capture script, not a raw unfiltered stream: only lines of the target app, its native dumps and ANR reports, and system records of its crashes"
+
+[[file]]
+path = "logcat/android10/logcat-buffer-events.log"
+spike = "S-03"
+android = "10"
+device = "x86_64 emulator, google_apis image, userdebug build"
+tool = "logcat"
+redaction = "pre-filtered by the capture script, not a raw unfiltered stream: only lines of the target app, its native dumps and ANR reports, and system records of its crashes"
+
+[[file]]
+path = "logcat/android10/logcat-buffer-main-system.log"
+spike = "S-03"
+android = "10"
+device = "x86_64 emulator, google_apis image, userdebug build"
+tool = "logcat"
+redaction = "pre-filtered by the capture script, not a raw unfiltered stream: only lines of the target app, its native dumps and ANR reports, and system records of its crashes"
+
+[[file]]
+path = "logcat/android10/logcat-caught-and-strictmode.log"
+spike = "S-01"
+android = "10"
+device = "x86_64 emulator, google_apis image, userdebug build"
+tool = "logcat"
+redaction = "pre-filtered by the capture script, not a raw unfiltered stream: only lines of the target app, its native dumps and ANR reports, and system records of its crashes"
+
+[[file]]
+path = "logcat/android10/logcat-events-50java-10native-5anr.log"
+spike = "S-01"
+android = "10"
+device = "x86_64 emulator, google_apis image, userdebug build"
+tool = "logcat"
+redaction = "pre-filtered by the capture script, not a raw unfiltered stream: only lines of the target app, its native dumps and ANR reports, and system records of its crashes"
+
+[[file]]
+path = "logcat/android10/logcat-stream-50java-10native-5anr.log"
+spike = "S-01"
+android = "10"
+device = "x86_64 emulator, google_apis image, userdebug build"
+tool = "logcat"
+redaction = "pre-filtered by the capture script, not a raw unfiltered stream: only lines of the target app, its native dumps and ANR reports, and system records of its crashes"
+
+[[file]]
+path = "logcat/android10/logcat-unfiltered-caught-and-strictmode.log"
+spike = "S-01"
+android = "10"
+device = "x86_64 emulator, google_apis image, userdebug build"
+tool = "logcat"
+source = "nonfatal-all.log: S-01 caught-exception and StrictMode run"
+redaction = "none"
+
+[[file]]
+path = "logcat/android10/logcat-unfiltered-events-12crash-1anr.log"
+spike = "S-01"
+android = "10"
+device = "x86_64 emulator, google_apis image, userdebug build"
+tool = "logcat"
+source = "s01api29-events.log: S-01 run, lines 2331-2930 of 3145"
+redaction = "contiguous slice, lines 2331-2930 of 3145, otherwise unfiltered"
+
+[[file]]
+path = "logcat/android10/logcat-unfiltered-stream-2java-10native-1anr.log"
+spike = "S-01"
+android = "10"
+device = "x86_64 emulator, google_apis image, userdebug build"
+tool = "logcat"
+source = "s01api29-all.log: S-01 run, lines 4374-6384 of 8246"
+redaction = "contiguous slice, lines 4374-6384 of 8246, otherwise unfiltered"
+
+[[file]]
+path = "logcat/android16/logcat-buffer-crash.log"
+spike = "S-03"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "logcat"
+redaction = "pre-filtered by the capture script, not a raw unfiltered stream: only lines of the target app, its native dumps and ANR reports, and system records of its crashes"
+
+[[file]]
+path = "logcat/android16/logcat-buffer-events.log"
+spike = "S-03"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "logcat"
+redaction = "pre-filtered by the capture script, not a raw unfiltered stream: only lines of the target app, its native dumps and ANR reports, and system records of its crashes"
+
+[[file]]
+path = "logcat/android16/logcat-buffer-main-system.log"
+spike = "S-03"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "logcat"
+redaction = "pre-filtered by the capture script, not a raw unfiltered stream: only lines of the target app, its native dumps and ANR reports, and system records of its crashes"
+
+[[file]]
+path = "logcat/android16/logcat-caught-and-strictmode.log"
+spike = "S-01"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "logcat"
+redaction = "pre-filtered by the capture script, not a raw unfiltered stream: only lines of the target app, its native dumps and ANR reports, and system records of its crashes"
+
+[[file]]
+path = "logcat/android16/logcat-events-50java-10native-5anr.log"
+spike = "S-01"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "logcat"
+redaction = "pre-filtered by the capture script, not a raw unfiltered stream: only lines of the target app, its native dumps and ANR reports, and system records of its crashes"
+
+[[file]]
+path = "logcat/android16/logcat-stream-50java-10native-5anr.log"
+spike = "S-01"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "logcat"
+redaction = "pre-filtered by the capture script, not a raw unfiltered stream: only lines of the target app, its native dumps and ANR reports, and system records of its crashes"
+
+[[file]]
+path = "logcat/android16/logcat-unfiltered-caught-and-strictmode.log"
+spike = "S-01"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "logcat"
+source = "nonfatal-all.log.api36: S-01 caught-exception and StrictMode run"
+redaction = "none"
+
+[[file]]
+path = "logcat/android16/logcat-unfiltered-events-8crash-2anr.log"
+spike = "S-01"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "logcat"
+source = "smoke2-events.log: trial run of the S-01 harness, outside the golden sample candidate lists; read from boot, so 2 am_crash and 1 am_anr precede the stream sample"
+redaction = "the addresses of two Google servers are replaced with 192.0.2.1 and 192.0.2.2"
+
+[[file]]
+path = "logcat/android16/logcat-unfiltered-stream-4java-2native-1anr.log"
+spike = "S-01"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "logcat"
+source = "smoke2-all.log: trial run of the S-01 harness, outside the golden sample candidate lists"
+redaction = "none"
+
+[[file]]
+path = "tombstone/android10/tombstone_00.txt"
+spike = "S-03"
+android = "10"
+device = "x86_64 emulator, google_apis image, userdebug build"
+tool = "bugreport"
+redaction = "none"
+
+[[file]]
+path = "tombstone/android16/tombstone_00.txt"
+spike = "S-03"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "bugreport"
+redaction = "none"
+
+[[file]]
+path = "ui/compose/adb/canvas-compose.adb-compressed.xml"
+spike = "S-07"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "uiautomator"
+scenario = "canvas"
+redaction = "none"
+
+[[file]]
+path = "ui/compose/adb/canvas-compose.adb.xml"
+spike = "S-07"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "uiautomator"
+scenario = "canvas"
+redaction = "none"
+
+[[file]]
+path = "ui/compose/adb/compose-3-rows.adb.xml"
+spike = "S-07"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "uiautomator"
+scenario = "variants"
+redaction = "none"
+
+[[file]]
+path = "ui/compose/adb/compose-30-rows-scrolled.adb.xml"
+spike = "S-07"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "uiautomator"
+scenario = "variants"
+redaction = "none"
+
+[[file]]
+path = "ui/compose/adb/compose-30-rows.adb.xml"
+spike = "S-07"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "uiautomator"
+scenario = "variants"
+redaction = "none"
+
+[[file]]
+path = "ui/compose/adb/compose-checkbox-ticked.adb.xml"
+spike = "S-07"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "uiautomator"
+scenario = "variants"
+redaction = "none"
+
+[[file]]
+path = "ui/compose/adb/compose-form-testtags.adb-compressed.xml"
+spike = "S-07"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "uiautomator"
+scenario = "form"
+redaction = "none"
+
+[[file]]
+path = "ui/compose/adb/compose-form-testtags.adb.xml"
+spike = "S-07"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "uiautomator"
+scenario = "form"
+redaction = "none"
+
+[[file]]
+path = "ui/compose/adb/compose-form.adb-compressed.xml"
+spike = "S-07"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "uiautomator"
+scenario = "form"
+redaction = "none"
+
+[[file]]
+path = "ui/compose/adb/compose-form.adb.xml"
+spike = "S-07"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "uiautomator"
+scenario = "form"
+redaction = "none"
+
+[[file]]
+path = "ui/compose/adb/compose-text-typed-keyboard-open.adb.xml"
+spike = "S-07"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "uiautomator"
+scenario = "variants"
+redaction = "none"
+
+[[file]]
+path = "ui/compose/adb/login-compose-kbonly-masked.adb.xml"
+spike = "S-07"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "uiautomator"
+scenario = "login"
+redaction = "none"
+
+[[file]]
+path = "ui/compose/adb/login-compose-kbonly-typed.adb.xml"
+spike = "S-07"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "uiautomator"
+scenario = "login"
+redaction = "none"
+
+[[file]]
+path = "ui/compose/adb/login-compose-password-masked.adb.xml"
+spike = "S-07"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "uiautomator"
+scenario = "login"
+redaction = "none"
+
+[[file]]
+path = "ui/compose/adb/login-compose-password-typed.adb.xml"
+spike = "S-07"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "uiautomator"
+scenario = "login"
+redaction = "none"
+
+[[file]]
+path = "ui/compose/adb/login-compose-revealed.adb.xml"
+spike = "S-07"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "uiautomator"
+scenario = "login"
+redaction = "none"
+
+[[file]]
+path = "ui/compose/adb/login-compose-secure-masked.adb.xml"
+spike = "S-07"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "uiautomator"
+scenario = "login"
+redaction = "none"
+
+[[file]]
+path = "ui/compose/adb/login-compose-secure-typed.adb.xml"
+spike = "S-07"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "uiautomator"
+scenario = "login"
+redaction = "none"
+
+[[file]]
+path = "ui/compose/adb/login-compose.adb-compressed.xml"
+spike = "S-07"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "uiautomator"
+scenario = "login"
+redaction = "none"
+
+[[file]]
+path = "ui/compose/adb/login-compose.adb.xml"
+spike = "S-07"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "uiautomator"
+scenario = "login"
+redaction = "none"
+
+[[file]]
+path = "ui/compose/adb/show-passwords-off/login-compose-kbonly-masked.adb.xml"
+spike = "S-07"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "uiautomator"
+scenario = "login"
+redaction = "none"
+
+[[file]]
+path = "ui/compose/adb/show-passwords-off/login-compose-kbonly-typed.adb.xml"
+spike = "S-07"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "uiautomator"
+scenario = "login"
+redaction = "none"
+
+[[file]]
+path = "ui/compose/adb/show-passwords-off/login-compose-password-masked.adb.xml"
+spike = "S-07"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "uiautomator"
+scenario = "login"
+redaction = "none"
+
+[[file]]
+path = "ui/compose/adb/show-passwords-off/login-compose-password-typed.adb.xml"
+spike = "S-07"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "uiautomator"
+scenario = "login"
+redaction = "none"
+
+[[file]]
+path = "ui/compose/adb/show-passwords-off/login-compose-revealed.adb.xml"
+spike = "S-07"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "uiautomator"
+scenario = "login"
+redaction = "none"
+
+[[file]]
+path = "ui/compose/adb/show-passwords-off/login-compose-secure-masked.adb.xml"
+spike = "S-07"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "uiautomator"
+scenario = "login"
+redaction = "none"
+
+[[file]]
+path = "ui/compose/adb/show-passwords-off/login-compose-secure-typed.adb.xml"
+spike = "S-07"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "uiautomator"
+scenario = "login"
+redaction = "none"
+
+[[file]]
+path = "ui/compose/u2/canvas-compose.u2-compressed.xml"
+spike = "S-07"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "uiautomator2"
+scenario = "canvas"
+redaction = "none"
+
+[[file]]
+path = "ui/compose/u2/canvas-compose.u2.xml"
+spike = "S-07"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "uiautomator2"
+scenario = "canvas"
+redaction = "none"
+
+[[file]]
+path = "ui/compose/u2/compose-form-testtags.u2-compressed.xml"
+spike = "S-07"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "uiautomator2"
+scenario = "form"
+redaction = "none"
+
+[[file]]
+path = "ui/compose/u2/compose-form-testtags.u2.xml"
+spike = "S-07"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "uiautomator2"
+scenario = "form"
+redaction = "none"
+
+[[file]]
+path = "ui/compose/u2/compose-form.u2-compressed.xml"
+spike = "S-07"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "uiautomator2"
+scenario = "form"
+redaction = "none"
+
+[[file]]
+path = "ui/compose/u2/compose-form.u2.xml"
+spike = "S-07"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "uiautomator2"
+scenario = "form"
+redaction = "none"
+
+[[file]]
+path = "ui/compose/u2/login-compose-kbonly-masked.u2.xml"
+spike = "S-07"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "uiautomator2"
+scenario = "login"
+redaction = "none"
+
+[[file]]
+path = "ui/compose/u2/login-compose-kbonly-typed.u2.xml"
+spike = "S-07"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "uiautomator2"
+scenario = "login"
+redaction = "none"
+
+[[file]]
+path = "ui/compose/u2/login-compose-password-masked.u2.xml"
+spike = "S-07"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "uiautomator2"
+scenario = "login"
+redaction = "none"
+
+[[file]]
+path = "ui/compose/u2/login-compose-password-typed.u2.xml"
+spike = "S-07"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "uiautomator2"
+scenario = "login"
+redaction = "none"
+
+[[file]]
+path = "ui/compose/u2/login-compose-revealed.u2.xml"
+spike = "S-07"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "uiautomator2"
+scenario = "login"
+redaction = "none"
+
+[[file]]
+path = "ui/compose/u2/login-compose-secure-masked.u2.xml"
+spike = "S-07"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "uiautomator2"
+scenario = "login"
+redaction = "none"
+
+[[file]]
+path = "ui/compose/u2/login-compose-secure-typed.u2.xml"
+spike = "S-07"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "uiautomator2"
+scenario = "login"
+redaction = "none"
+
+[[file]]
+path = "ui/compose/u2/login-compose.u2-compressed.xml"
+spike = "S-07"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "uiautomator2"
+scenario = "login"
+redaction = "none"
+
+[[file]]
+path = "ui/compose/u2/login-compose.u2.xml"
+spike = "S-07"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "uiautomator2"
+scenario = "login"
+redaction = "none"
+
+[[file]]
+path = "ui/flutter/adb/flutter-30-rows-scrolled.adb.xml"
+spike = "S-07"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "uiautomator"
+scenario = "variants"
+redaction = "none"
+
+[[file]]
+path = "ui/flutter/adb/flutter-30-rows.adb.xml"
+spike = "S-07"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "uiautomator"
+scenario = "variants"
+redaction = "none"
+
+[[file]]
+path = "ui/flutter/adb/flutter-canvas.adb-compressed.xml"
+spike = "S-07"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "uiautomator"
+scenario = "canvas"
+redaction = "none"
+
+[[file]]
+path = "ui/flutter/adb/flutter-canvas.adb.xml"
+spike = "S-07"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "uiautomator"
+scenario = "canvas"
+redaction = "none"
+
+[[file]]
+path = "ui/flutter/adb/flutter-checkbox-ticked.adb.xml"
+spike = "S-07"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "uiautomator"
+scenario = "variants"
+redaction = "none"
+
+[[file]]
+path = "ui/flutter/adb/flutter-form-excluded-semantics.adb-compressed.xml"
+spike = "S-07"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "uiautomator"
+scenario = "form"
+redaction = "none"
+
+[[file]]
+path = "ui/flutter/adb/flutter-form-excluded-semantics.adb.xml"
+spike = "S-07"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "uiautomator"
+scenario = "form"
+redaction = "none"
+
+[[file]]
+path = "ui/flutter/adb/flutter-form.adb-compressed.xml"
+spike = "S-07"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "uiautomator"
+scenario = "form"
+redaction = "none"
+
+[[file]]
+path = "ui/flutter/adb/flutter-form.adb.xml"
+spike = "S-07"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "uiautomator"
+scenario = "form"
+redaction = "none"
+
+[[file]]
+path = "ui/flutter/adb/flutter-login.adb-compressed.xml"
+spike = "S-07"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "uiautomator"
+scenario = "login"
+redaction = "none"
+
+[[file]]
+path = "ui/flutter/adb/flutter-login.adb.xml"
+spike = "S-07"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "uiautomator"
+scenario = "login"
+redaction = "none"
+
+[[file]]
+path = "ui/flutter/adb/flutter-text-typed-keyboard-open.adb.xml"
+spike = "S-07"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "uiautomator"
+scenario = "variants"
+redaction = "none"
+
+[[file]]
+path = "ui/flutter/adb/login-flutter-masked.adb.xml"
+spike = "S-07"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "uiautomator"
+scenario = "login"
+redaction = "none"
+
+[[file]]
+path = "ui/flutter/adb/login-flutter-revealed.adb.xml"
+spike = "S-07"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "uiautomator"
+scenario = "login"
+redaction = "none"
+
+[[file]]
+path = "ui/flutter/adb/login-flutter-typed.adb.xml"
+spike = "S-07"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "uiautomator"
+scenario = "login"
+redaction = "none"
+
+[[file]]
+path = "ui/flutter/u2/flutter-canvas.u2-compressed.xml"
+spike = "S-07"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "uiautomator2"
+scenario = "canvas"
+redaction = "none"
+
+[[file]]
+path = "ui/flutter/u2/flutter-canvas.u2.xml"
+spike = "S-07"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "uiautomator2"
+scenario = "canvas"
+redaction = "none"
+
+[[file]]
+path = "ui/flutter/u2/flutter-form-excluded-semantics.u2-compressed.xml"
+spike = "S-07"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "uiautomator2"
+scenario = "form"
+redaction = "none"
+
+[[file]]
+path = "ui/flutter/u2/flutter-form-excluded-semantics.u2.xml"
+spike = "S-07"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "uiautomator2"
+scenario = "form"
+redaction = "none"
+
+[[file]]
+path = "ui/flutter/u2/flutter-form.u2-compressed.xml"
+spike = "S-07"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "uiautomator2"
+scenario = "form"
+redaction = "none"
+
+[[file]]
+path = "ui/flutter/u2/flutter-form.u2.xml"
+spike = "S-07"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "uiautomator2"
+scenario = "form"
+redaction = "none"
+
+[[file]]
+path = "ui/flutter/u2/flutter-login.u2-compressed.xml"
+spike = "S-07"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "uiautomator2"
+scenario = "login"
+redaction = "none"
+
+[[file]]
+path = "ui/flutter/u2/flutter-login.u2.xml"
+spike = "S-07"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "uiautomator2"
+scenario = "login"
+redaction = "none"
+
+[[file]]
+path = "ui/flutter/u2/login-flutter-masked.u2.xml"
+spike = "S-07"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "uiautomator2"
+scenario = "login"
+redaction = "none"
+
+[[file]]
+path = "ui/flutter/u2/login-flutter-revealed.u2.xml"
+spike = "S-07"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "uiautomator2"
+scenario = "login"
+redaction = "none"
+
+[[file]]
+path = "ui/flutter/u2/login-flutter-typed.u2.xml"
+spike = "S-07"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "uiautomator2"
+scenario = "login"
+redaction = "none"
+
+[[file]]
+path = "ui/views/adb/canvas-signature.adb-compressed.xml"
+spike = "S-07"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "uiautomator"
+scenario = "canvas"
+redaction = "none"
+
+[[file]]
+path = "ui/views/adb/canvas-signature.adb.xml"
+spike = "S-07"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "uiautomator"
+scenario = "canvas"
+redaction = "none"
+
+[[file]]
+path = "ui/views/adb/canvas-toolbar.adb-compressed.xml"
+spike = "S-07"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "uiautomator"
+scenario = "canvas"
+redaction = "none"
+
+[[file]]
+path = "ui/views/adb/canvas-toolbar.adb.xml"
+spike = "S-07"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "uiautomator"
+scenario = "canvas"
+redaction = "none"
+
+[[file]]
+path = "ui/views/adb/login-views-masked.adb.xml"
+spike = "S-07"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "uiautomator"
+scenario = "login"
+redaction = "none"
+
+[[file]]
+path = "ui/views/adb/login-views-revealed.adb.xml"
+spike = "S-07"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "uiautomator"
+scenario = "login"
+redaction = "none"
+
+[[file]]
+path = "ui/views/adb/login-views-typed.adb.xml"
+spike = "S-07"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "uiautomator"
+scenario = "login"
+redaction = "none"
+
+[[file]]
+path = "ui/views/adb/login-views.adb-compressed.xml"
+spike = "S-07"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "uiautomator"
+scenario = "login"
+redaction = "none"
+
+[[file]]
+path = "ui/views/adb/login-views.adb.xml"
+spike = "S-07"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "uiautomator"
+scenario = "login"
+redaction = "none"
+
+[[file]]
+path = "ui/views/adb/show-passwords-off/login-views-masked.adb.xml"
+spike = "S-07"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "uiautomator"
+scenario = "login"
+redaction = "none"
+
+[[file]]
+path = "ui/views/adb/show-passwords-off/login-views-revealed.adb.xml"
+spike = "S-07"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "uiautomator"
+scenario = "login"
+redaction = "none"
+
+[[file]]
+path = "ui/views/adb/show-passwords-off/login-views-typed.adb.xml"
+spike = "S-07"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "uiautomator"
+scenario = "login"
+redaction = "none"
+
+[[file]]
+path = "ui/views/adb/views-3-rows.adb.xml"
+spike = "S-07"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "uiautomator"
+scenario = "variants"
+redaction = "none"
+
+[[file]]
+path = "ui/views/adb/views-30-rows-scrolled.adb.xml"
+spike = "S-07"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "uiautomator"
+scenario = "variants"
+redaction = "none"
+
+[[file]]
+path = "ui/views/adb/views-30-rows.adb.xml"
+spike = "S-07"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "uiautomator"
+scenario = "variants"
+redaction = "none"
+
+[[file]]
+path = "ui/views/adb/views-busy-spinner.adb-compressed.xml"
+spike = "S-07"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "uiautomator"
+scenario = "busy"
+redaction = "none"
+
+[[file]]
+path = "ui/views/adb/views-busy-spinner.adb.xml"
+spike = "S-07"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "uiautomator"
+scenario = "busy"
+redaction = "none"
+
+[[file]]
+path = "ui/views/adb/views-checkbox-ticked.adb.xml"
+spike = "S-07"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "uiautomator"
+scenario = "variants"
+redaction = "none"
+
+[[file]]
+path = "ui/views/adb/views-form.adb-compressed.xml"
+spike = "S-07"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "uiautomator"
+scenario = "form"
+redaction = "none"
+
+[[file]]
+path = "ui/views/adb/views-form.adb.xml"
+spike = "S-07"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "uiautomator"
+scenario = "form"
+redaction = "none"
+
+[[file]]
+path = "ui/views/adb/views-sparse-dialog.adb-compressed.xml"
+spike = "S-07"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "uiautomator"
+scenario = "sparse"
+redaction = "none"
+
+[[file]]
+path = "ui/views/adb/views-sparse-dialog.adb.xml"
+spike = "S-07"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "uiautomator"
+scenario = "sparse"
+redaction = "none"
+
+[[file]]
+path = "ui/views/adb/views-sparse-textonly.adb-compressed.xml"
+spike = "S-07"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "uiautomator"
+scenario = "sparse"
+redaction = "none"
+
+[[file]]
+path = "ui/views/adb/views-sparse-textonly.adb.xml"
+spike = "S-07"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "uiautomator"
+scenario = "sparse"
+redaction = "none"
+
+[[file]]
+path = "ui/views/adb/views-text-typed-keyboard-open.adb.xml"
+spike = "S-07"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "uiautomator"
+scenario = "variants"
+redaction = "none"
+
+[[file]]
+path = "ui/views/u2/canvas-signature.u2-compressed.xml"
+spike = "S-07"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "uiautomator2"
+scenario = "canvas"
+redaction = "none"
+
+[[file]]
+path = "ui/views/u2/canvas-signature.u2.xml"
+spike = "S-07"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "uiautomator2"
+scenario = "canvas"
+redaction = "none"
+
+[[file]]
+path = "ui/views/u2/canvas-toolbar.u2-compressed.xml"
+spike = "S-07"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "uiautomator2"
+scenario = "canvas"
+redaction = "none"
+
+[[file]]
+path = "ui/views/u2/canvas-toolbar.u2.xml"
+spike = "S-07"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "uiautomator2"
+scenario = "canvas"
+redaction = "none"
+
+[[file]]
+path = "ui/views/u2/login-views-masked.u2.xml"
+spike = "S-07"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "uiautomator2"
+scenario = "login"
+redaction = "none"
+
+[[file]]
+path = "ui/views/u2/login-views-revealed.u2.xml"
+spike = "S-07"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "uiautomator2"
+scenario = "login"
+redaction = "none"
+
+[[file]]
+path = "ui/views/u2/login-views-typed.u2.xml"
+spike = "S-07"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "uiautomator2"
+scenario = "login"
+redaction = "none"
+
+[[file]]
+path = "ui/views/u2/login-views.u2-compressed.xml"
+spike = "S-07"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "uiautomator2"
+scenario = "login"
+redaction = "none"
+
+[[file]]
+path = "ui/views/u2/login-views.u2.xml"
+spike = "S-07"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "uiautomator2"
+scenario = "login"
+redaction = "none"
+
+[[file]]
+path = "ui/views/u2/views-busy-spinner.u2-compressed.xml"
+spike = "S-07"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "uiautomator2"
+scenario = "busy"
+redaction = "none"
+
+[[file]]
+path = "ui/views/u2/views-busy-spinner.u2.xml"
+spike = "S-07"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "uiautomator2"
+scenario = "busy"
+redaction = "none"
+
+[[file]]
+path = "ui/views/u2/views-busy-ticker.u2-compressed.xml"
+spike = "S-07"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "uiautomator2"
+scenario = "busy"
+redaction = "none"
+
+[[file]]
+path = "ui/views/u2/views-busy-ticker.u2.xml"
+spike = "S-07"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "uiautomator2"
+scenario = "busy"
+redaction = "none"
+
+[[file]]
+path = "ui/views/u2/views-form.u2-compressed.xml"
+spike = "S-07"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "uiautomator2"
+scenario = "form"
+redaction = "none"
+
+[[file]]
+path = "ui/views/u2/views-form.u2.xml"
+spike = "S-07"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "uiautomator2"
+scenario = "form"
+redaction = "none"
+
+[[file]]
+path = "ui/views/u2/views-sparse-dialog.u2-compressed.xml"
+spike = "S-07"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "uiautomator2"
+scenario = "sparse"
+redaction = "none"
+
+[[file]]
+path = "ui/views/u2/views-sparse-dialog.u2.xml"
+spike = "S-07"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "uiautomator2"
+scenario = "sparse"
+redaction = "none"
+
+[[file]]
+path = "ui/views/u2/views-sparse-textonly.u2-compressed.xml"
+spike = "S-07"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "uiautomator2"
+scenario = "sparse"
+redaction = "none"
+
+[[file]]
+path = "ui/views/u2/views-sparse-textonly.u2.xml"
+spike = "S-07"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "uiautomator2"
+scenario = "sparse"
+redaction = "none"
+
+[[file]]
+path = "ui/webview/adb/login-webview-masked.adb.xml"
+spike = "S-07"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "uiautomator"
+scenario = "login"
+redaction = "none"
+
+[[file]]
+path = "ui/webview/adb/login-webview-typed.adb.xml"
+spike = "S-07"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "uiautomator"
+scenario = "login"
+redaction = "none"
+
+[[file]]
+path = "ui/webview/adb/show-passwords-off/login-webview-masked.adb.xml"
+spike = "S-07"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "uiautomator"
+scenario = "login"
+redaction = "none"
+
+[[file]]
+path = "ui/webview/adb/show-passwords-off/login-webview-typed.adb.xml"
+spike = "S-07"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "uiautomator"
+scenario = "login"
+redaction = "none"
+
+[[file]]
+path = "ui/webview/adb/webview-canvas.adb-compressed.xml"
+spike = "S-07"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "uiautomator"
+scenario = "canvas"
+redaction = "none"
+
+[[file]]
+path = "ui/webview/adb/webview-canvas.adb.xml"
+spike = "S-07"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "uiautomator"
+scenario = "canvas"
+redaction = "none"
+
+[[file]]
+path = "ui/webview/adb/webview-canvas.first-dump.adb-compressed.xml"
+spike = "S-07"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "uiautomator"
+scenario = "canvas"
+redaction = "none"
+
+[[file]]
+path = "ui/webview/adb/webview-canvas.first-dump.adb.xml"
+spike = "S-07"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "uiautomator"
+scenario = "canvas"
+redaction = "none"
+
+[[file]]
+path = "ui/webview/adb/webview-page.adb-compressed.xml"
+spike = "S-07"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "uiautomator"
+scenario = "page"
+redaction = "none"
+
+[[file]]
+path = "ui/webview/adb/webview-page.adb.xml"
+spike = "S-07"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "uiautomator"
+scenario = "page"
+redaction = "none"
+
+[[file]]
+path = "ui/webview/adb/webview-page.first-dump.adb-compressed.xml"
+spike = "S-07"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "uiautomator"
+scenario = "page"
+redaction = "none"
+
+[[file]]
+path = "ui/webview/adb/webview-page.first-dump.adb.xml"
+spike = "S-07"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "uiautomator"
+scenario = "page"
+redaction = "none"
+
+[[file]]
+path = "ui/webview/u2/login-webview-masked.u2.xml"
+spike = "S-07"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "uiautomator2"
+scenario = "login"
+redaction = "none"
+
+[[file]]
+path = "ui/webview/u2/login-webview-typed.u2.xml"
+spike = "S-07"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "uiautomator2"
+scenario = "login"
+redaction = "none"
+
+[[file]]
+path = "ui/webview/u2/webview-canvas.first-dump.u2-compressed.xml"
+spike = "S-07"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "uiautomator2"
+scenario = "canvas"
+redaction = "none"
+
+[[file]]
+path = "ui/webview/u2/webview-canvas.first-dump.u2.xml"
+spike = "S-07"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "uiautomator2"
+scenario = "canvas"
+redaction = "none"
+
+[[file]]
+path = "ui/webview/u2/webview-canvas.transient-bounds.u2.xml"
+spike = "S-07"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "uiautomator2"
+scenario = "canvas"
+redaction = "none"
+
+[[file]]
+path = "ui/webview/u2/webview-canvas.u2-compressed.xml"
+spike = "S-07"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "uiautomator2"
+scenario = "canvas"
+redaction = "none"
+
+[[file]]
+path = "ui/webview/u2/webview-canvas.u2.xml"
+spike = "S-07"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "uiautomator2"
+scenario = "canvas"
+redaction = "none"
+
+[[file]]
+path = "ui/webview/u2/webview-page.first-dump.u2-compressed.xml"
+spike = "S-07"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "uiautomator2"
+scenario = "page"
+redaction = "none"
+
+[[file]]
+path = "ui/webview/u2/webview-page.first-dump.u2.xml"
+spike = "S-07"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "uiautomator2"
+scenario = "page"
+redaction = "none"
+
+[[file]]
+path = "ui/webview/u2/webview-page.u2-compressed.xml"
+spike = "S-07"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "uiautomator2"
+scenario = "page"
+redaction = "none"
+
+[[file]]
+path = "ui/webview/u2/webview-page.u2.xml"
+spike = "S-07"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "uiautomator2"
+scenario = "page"
+redaction = "none"

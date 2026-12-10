@@ -1,0 +1,95 @@
+Drop box contents: 79 entries
+Max entries: 1000
+Low priority rate limit period: 2000 ms
+Low priority tags: {data_app_wtf, keymaster, system_server_wtf, system_app_strictmode, system_app_wtf, system_server_strictmode, data_app_strictmode, netstats}
+Searching for: data_app_native_crash
+
+========================================
+2026-12-08 19:04:55 data_app_native_crash (compressed text, 2293 bytes)
+Process: dev.bombarda.crashlab
+PID: 7363
+UID: 10146
+Flags: 0x20a8be46
+Package: dev.bombarda.crashlab v1 (1.0)
+Foreground: Yes
+Build: google/sdk_gphone_x86_64/generic_x86_64:10/QSR1.211112.011/13135432:userdebug/dev-keys
+
+*** *** *** *** *** *** *** *** *** *** *** *** *** *** *** ***
+Build fingerprint: 'google/sdk_gphone_x86_64/generic_x86_64:10/QSR1.211112.011/13135432:userdebug/dev-keys'
+Revision: '0'
+ABI: 'x86_64'
+Timestamp: 2026-12-08 19:04:54+0100
+pid: 7363, tid: 7363, name: mbarda.crashlab  >>> dev.bombarda.crashlab <<<
+uid: 10146
+signal 11 (SIGSEGV), code 0 (SI_USER), fault addr --------
+    rax 0000000000000000  rbx 0000000000001cc3  rcx 000073f8b25ac3b7  rdx 0000000000001cc3
+    r8  00007fffac02dbc8  r9  000073f82f206689  r10 000073f82f20668d  r11 0000000000000206
+    r12 00007fffac02ccc0  r13 000073f82f206689  r14 000073f8b4c2e6c0  r15 00007fffac02dbc8
+    rdi 0000000000001cc3  rsi 000000000000000b
+    rbp 000000000000000b  rsp 00007fffac02ca38  rip 000073f8b25ac3b7
+
+backtrace:
+      #00 pc 00000000000ec3b7  /apex/com.android.runtime/lib64/bionic/libc.so (kill+7) (BuildId: b5c6019a3b4ea61b5e9a2f56319b584e)
+      #01 pc 0000000000030f08  /apex/com.android.runtime/lib64/libjavacore.so (Linux_kill(_JNIEnv*, _jobject*, int, int)+24) (BuildId: c9ac77464999b69ca60b19509e7450e1)
+      #02 pc 0000000000056349  /system/framework/x86_64/boot-core-libart.oat (art_jni_trampoline+185) (BuildId: 24d315be7614101b6bc428abc05b137aa0d0488a)
+      #03 pc 0000000000169354  /apex/com.android.runtime/lib64/libart.so (art_quick_invoke_stub+756) (BuildId: 07c1a2774578f1e2358fb54658aa19df)
+      #04 pc 0000000000179c50  /apex/com.android.runtime/lib64/libart.so (art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*)+288) (BuildId: 07c1a2774578f1e2358fb54658aa19df)
+      #05 pc 000000000034101c  /apex/com.android.runtime/lib64/libart.so (art::interpreter::ArtInterpreterToCompiledCodeBridge(art::Thread*, art::ArtMethod*, art::ShadowFrame*, unsigned short, art::JValue*)+380) (BuildId: 07c1a2774578f1e2358fb54658aa19df)
+      #06 pc 000000000033b22f  /apex/com.android.runtime/lib64/libart.so (bool art::interpreter::DoCall<false, false>(art::ArtMethod*, art::Thread*, art::ShadowFrame&, art::Instruction const*, unsigned short, art::JValue*)+1151) (BuildId: 07c1a2774578f1e2358fb54658aa19df)
+      #07 pc 000000000066acfa  /apex/com.android.runtime/lib64/libart.so (MterpInvokeInterface+1354) (BuildId: 07c1a2774578f1e2358fb54658aa19df)
+      #08 pc 0000000000162a19  /apex/com.android.runtime/lib64/libart.so (mterp_op_invoke_interface+25) (BuildId: 07c1a2774578f1e2358fb54658aa19df)
+      #09 pc 00000000001c8c30  /apex/com.android.runtime/javalib/core-libart.jar (libcore.io.ForwardingOs.kill+4)
+      #10 pc 000000000066b07d  /apex/com.android.runtime/lib64/libart.so (MterpInvokeInterface+2253) (BuildId: 07c1a2774578f1e2358fb54658aa19df)
+      #11 pc 0000000000162a19  /apex/com.android.runtime/lib64/libart.so (mterp_op_invoke_interface+25) (BuildId: 07c1a2774578f1e2358fb54658aa19df)
+      #12 pc 00000000001c8c30  /apex/com.android.runtime/javalib/core-libart.jar (libcore.io.ForwardingOs.kill+4)
+      #13 pc 000000000066b07d  /apex/com.android.runtime/lib64/libart.so (MterpInvokeInterface+2253) (BuildId: 07c1a2774578f1e2358fb54658aa19df)
+      #14 pc 0000000000162a19  /apex/com.android.runtime/lib64/libart.so (mterp_op_invoke_interface+25) (BuildId: 07c1a2774578f1e2358fb54658aa19df)
+      #15 pc 00000000001a97d4  /apex/com.android.runtime/javalib/core-libart.jar (android.system.Os.kill+4)
+      #16 pc 000000000066c87d  /apex/com.android.runtime/lib64/libart.so (MterpInvokeStatic+1485) (BuildId: 07c1a2774578f1e2358fb54658aa19df)
+      #17 pc 0000000000162999  /apex/com.android.runtime/lib64/libart.so (mterp_op_invoke_static+25) (BuildId: 07c1a2774578f1e2358fb54658aa19df)
+      #18 pc 0000000000000d06  [anon:dalvik-classes3.dex extracted in memory from /data/app/dev.bombarda.crashlab-IkPEjnLwk09jp27BBq9ItA==/base.apk!classes3.dex] (dev.bombarda.crashlab.MainActivity.handle$lambda$0+318)
+      #19 pc 000000000066c87d  /apex/com.android.runtime/lib64/libart.so (MterpInvokeStatic+1485) (BuildId: 07c1a2774578f1e2358fb54658aa19df)
+      #20 pc 0000000000162999  /apex/com.android.runtime/lib64/libart.so (mterp_op_invoke_static+25) (BuildId: 07c1a2774578f1e2358fb54658aa19df)
+      #21 pc 000000000000098c  [anon:dalvik-classes3.dex extracted in memory from /data/app/dev.bombarda.crashlab-IkPEjnLwk09jp27BBq9ItA==/base.apk!classes3.dex] (dev.bombarda.crashlab.MainActivity$$ExternalSyntheticLambda0.run+12)
+      #22 pc 000000000066b07d  /apex/com.android.runtime/lib64/libart.so (MterpInvokeInterface+2253) (BuildId: 07c1a2774578f1e2358fb54658aa19df)
+      #23 pc 0000000000162a19  /apex/com.android.runtime/lib64/libart.so (mterp_op_invoke_interface+25) (BuildId: 07c1a2774578f1e2358fb54658aa19df)
+      #24 pc 00000000002f5a18  /system/framework/framework.jar (android.os.Handler.handleCallback+4)
+      #25 pc 000000000066c87d  /apex/com.android.runtime/lib64/libart.so (MterpInvokeStatic+1485) (BuildId: 07c1a2774578f1e2358fb54658aa19df)
+      #26 pc 0000000000162999  /apex/com.android.runtime/lib64/libart.so (mterp_op_invoke_static+25) (BuildId: 07c1a2774578f1e2358fb54658aa19df)
+      #27 pc 00000000002f5884  /system/framework/framework.jar (android.os.Handler.dispatchMessage+8)
+      #28 pc 00000000006692ed  /apex/com.android.runtime/lib64/libart.so (MterpInvokeVirtual+1789) (BuildId: 07c1a2774578f1e2358fb54658aa19df)
+      #29 pc 0000000000162819  /apex/com.android.runtime/lib64/libart.so (mterp_op_invoke_virtual+25) (BuildId: 07c1a2774578f1e2358fb54658aa19df)
+      #30 pc 0000000000319f42  /system/framework/framework.jar (android.os.Looper.loop+466)
+      #31 pc 000000000066c87d  /apex/com.android.runtime/lib64/libart.so (MterpInvokeStatic+1485) (BuildId: 07c1a2774578f1e2358fb54658aa19df)
+      #32 pc 0000000000162999  /apex/com.android.runtime/lib64/libart.so (mterp_op_invoke_static+25) (BuildId: 07c1a2774578f1e2358fb54658aa19df)
+      #33 pc 0000000000189476  /system/framework/framework.jar (android.app.ActivityThread.main+194)
+      #34 pc 000000000030dccd  /apex/com.android.runtime/lib64/libart.so (_ZN3art11interpreterL7ExecuteEPNS_6ThreadERKNS_20CodeItemDataAccessorERNS_11ShadowFrameENS_6JValueEbb.llvm.7016904451726766706+253) (BuildId: 07c1a2774578f1e2358fb54658aa19df)
+      #35 pc 000000000065855a  /apex/com.android.runtime/lib64/libart.so (artQuickToInterpreterBridge+1210) (BuildId: 07c1a2774578f1e2358fb54658aa19df)
+      #36 pc 00000000001747cc  /apex/com.android.runtime/lib64/libart.so (art_quick_to_interpreter_bridge+140) (BuildId: 07c1a2774578f1e2358fb54658aa19df)
+      #37 pc 00000000001696b6  /apex/com.android.runtime/lib64/libart.so (art_quick_invoke_static_stub+806) (BuildId: 07c1a2774578f1e2358fb54658aa19df)
+      #38 pc 0000000000179c61  /apex/com.android.runtime/lib64/libart.so (art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*)+305) (BuildId: 07c1a2774578f1e2358fb54658aa19df)
+      #39 pc 0000000000549d29  /apex/com.android.runtime/lib64/libart.so (art::(anonymous namespace)::InvokeWithArgArray(art::ScopedObjectAccessAlreadyRunnable const&, art::ArtMethod*, art::(anonymous namespace)::ArgArray*, art::JValue*, char const*)+89) (BuildId: 07c1a2774578f1e2358fb54658aa19df)
+      #40 pc 000000000054bb92  /apex/com.android.runtime/lib64/libart.so (art::InvokeMethod(art::ScopedObjectAccessAlreadyRunnable const&, _jobject*, _jobject*, _jobject*, unsigned long)+1634) (BuildId: 07c1a2774578f1e2358fb54658aa19df)
+      #41 pc 00000000004be318  /apex/com.android.runtime/lib64/libart.so (art::Method_invoke(_JNIEnv*, _jobject*, _jobject*, _jobjectArray*)+56) (BuildId: 07c1a2774578f1e2358fb54658aa19df)
+      #42 pc 00000000000c7aa3  /system/framework/x86_64/boot.oat (art_jni_trampoline+227) (BuildId: 8af0842d9671b8329faced5b56780226962c7750)
+      #43 pc 0000000000169354  /apex/com.android.runtime/lib64/libart.so (art_quick_invoke_stub+756) (BuildId: 07c1a2774578f1e2358fb54658aa19df)
+      #44 pc 0000000000179c50  /apex/com.android.runtime/lib64/libart.so (art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*)+288) (BuildId: 07c1a2774578f1e2358fb54658aa19df)
+      #45 pc 000000000034101c  /apex/com.android.runtime/lib64/libart.so (art::interpreter::ArtInterpreterToCompiledCodeBridge(art::Thread*, art::ArtMethod*, art::ShadowFrame*, unsigned short, art::JValue*)+380) (BuildId: 07c1a2774578f1e2358fb54658aa19df)
+      #46 pc 000000000033b22f  /apex/com.android.runtime/lib64/libart.so (bool art::interpreter::DoCall<false, false>(art::ArtMethod*, art::Thread*, art::ShadowFrame&, art::Instruction const*, unsigned short, art::JValue*)+1151) (BuildId: 07c1a2774578f1e2358fb54658aa19df)
+      #47 pc 0000000000668fd2  /apex/com.android.runtime/lib64/libart.so (MterpInvokeVirtual+994) (BuildId: 07c1a2774578f1e2358fb54658aa19df)
+      #48 pc 0000000000162819  /apex/com.android.runtime/lib64/libart.so (mterp_op_invoke_virtual+25) (BuildId: 07c1a2774578f1e2358fb54658aa19df)
+      #49 pc 000000000034cde6  /system/framework/framework.jar (com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run+22)
+      #50 pc 000000000030dccd  /apex/com.android.runtime/lib64/libart.so (_ZN3art11interpreterL7ExecuteEPNS_6ThreadERKNS_20CodeItemDataAccessorERNS_11ShadowFrameENS_6JValueEbb.llvm.7016904451726766706+253) (BuildId: 07c1a2774578f1e2358fb54658aa19df)
+      #51 pc 000000000065855a  /apex/com.android.runtime/lib64/libart.so (artQuickToInterpreterBridge+1210) (BuildId: 07c1a2774578f1e2358fb54658aa19df)
+      #52 pc 00000000001747cc  /apex/com.android.runtime/lib64/libart.so (art_quick_to_interpreter_bridge+140) (BuildId: 07c1a2774578f1e2358fb54658aa19df)
+      #53 pc 00000000009ed8ba  /system/framework/x86_64/boot-framework.oat (com.android.internal.os.ZygoteInit.main+1834) (BuildId: 2b9c4317d2722c1beacc598126db4bd30baa2895)
+      #54 pc 00000000001696b6  /apex/com.android.runtime/lib64/libart.so (art_quick_invoke_static_stub+806) (BuildId: 07c1a2774578f1e2358fb54658aa19df)
+      #55 pc 0000000000179c61  /apex/com.android.runtime/lib64/libart.so (art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*)+305) (BuildId: 07c1a2774578f1e2358fb54658aa19df)
+      #56 pc 0000000000549d29  /apex/com.android.runtime/lib64/libart.so (art::(anonymous namespace)::InvokeWithArgArray(art::ScopedObjectAccessAlreadyRunnable const&, art::ArtMethod*, art::(anonymous namespace)::ArgArray*, art::JValue*, char const*)+89) (BuildId: 07c1a2774578f1e2358fb54658aa19df)
+      #57 pc 000000000054990a  /apex/com.android.runtime/lib64/libart.so (art::InvokeWithVarArgs(art::ScopedObjectAccessAlreadyRunnable const&, _jobject*, _jmethodID*, __va_list_tag*)+426) (BuildId: 07c1a2774578f1e2358fb54658aa19df)
+      #58 pc 0000000000433934  /apex/com.android.runtime/lib64/libart.so (art::JNI::CallStaticVoidMethodV(_JNIEnv*, _jclass*, _jmethodID*, __va_list_tag*)+804) (BuildId: 07c1a2774578f1e2358fb54658aa19df)
+      #59 pc 00000000000d6569  /system/lib64/libandroid_runtime.so (_JNIEnv::CallStaticVoidMethod(_jclass*, _jmethodID*, ...)+153) (BuildId: 42de2a6ec7d307e7401625e2a3f3eb95)
+      #60 pc 00000000000d9e9d  /system/lib64/libandroid_runtime.so (android::AndroidRuntime::start(char const*, android::Vector<android::String8> const&, bool)+765) (BuildId: 42de2a6ec7d307e7401625e2a3f3eb95)
+      #61 pc 00000000000035ad  /system/bin/app_process64 (main+1357) (BuildId: 5fc10f534220ec316be705f2ec8c36e6)
+      #62 pc 000000000008a985  /apex/com.android.runtime/lib64/bionic/libc.so (__libc_init+117) (BuildId: b5c6019a3b4ea61b5e9a2f56319b584e)
+

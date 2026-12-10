@@ -1,0 +1,4 @@
+12-08 19:04:48.331  1996  2467 I am_crash: [7242,0,dev.bombarda.crashlab,547929670,java.lang.RuntimeException,crashlab java crash seq=1,MainActivity.kt,36]
+12-08 19:04:55.090  1996  7409 I am_crash: [1996,0,dev.bombarda.crashlab,547929670,Native crash,Segmentation fault,unknown,0]
+12-08 19:05:13.854  1996  2062 I am_anr  : [0,7434,dev.bombarda.crashlab,547929670,Broadcast of Intent { flg=0x10400010 cmp=dev.bombarda.crashlab/.HangReceiver }]
+12-08 19:05:40.313  1996  2062 I am_anr  : [0,7630,dev.bombarda.crashlab,547929670,Broadcast of Intent { flg=0x10400010 cmp=dev.bombarda.crashlab/.HangReceiver }]

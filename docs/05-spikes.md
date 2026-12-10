@@ -7,8 +7,12 @@ Spikes assigned to **M0** can change the architecture and must be completed to c
 
 **Golden samples and personal data.** Samples committed as golden test data ([ADR-0019](adr/0019-testing-strategy.md)) must contain no personal data:
 - UI dumps and screenshots come only from sample projects with fake data, never from apps signed in to a real account;
-- logcat streams keep only the target app's process and the system lines that report its crashes (ANR report, native crash dump), and every sample is reviewed by hand before the commit;
+- logcat samples recorded on an emulator image without personal accounts may keep the unfiltered stream, because the sentinel reads it unfiltered ([domain model §5.1](06-domain-model.md#51-needed-in-m1), "No PID filter"); samples from a physical or signed-in device keep only the target app's process and the system lines that report its crashes (ANR report, native crash dump). Every sample is reviewed by hand before the commit;
 - prefer an emulator or a device without personal accounts for all spikes that record samples.
+
+**Committed samples** (M1-9, 2026-12-09). The golden sample candidates of S-01, S-03 and S-07 named below are committed under `tests/golden/android/`; [its manifest](../tests/golden/android/MANIFEST.toml) records the origin, Android version, device type, tool and redaction of each file. Package names of the stock emulator images are kept. The other logcat samples were filtered by the capture script, so six unfiltered streams from the S-01 raw runs are committed too (`logcat-unfiltered-*`), two of them from a trial run that is not among the candidates; the manifest gives the source of each. The `dumpsys` outputs lost the two header lines that the capture script had added. Excluded:
+- the two `README.md` files of the sample folders: they describe the captures and are not samples;
+- `exit-info-2-*` to `exit-info-5-*` of Android 10: byte-for-byte copies of `exit-info-1-after-java.txt`, the error of a command that Android 10 does not have.
 
 | ID | Question | Timebox | Milestone | Outcome |
 |---|---|---|---|---|

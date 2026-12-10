@@ -84,7 +84,11 @@ minversion = "9.0"
 testpaths = ["tests"]
 # The repository root makes the standalone scripts importable as `scripts.<name>` (CI helpers).
 pythonpath = ["."]
-addopts = ["-ra", "--strict-markers", "--strict-config", "--cov", "--cov-report=term-missing"]
+# `tests/golden/` holds recorded device output, not tests (ADR-0019).
+addopts = [
+    "-ra", "--strict-markers", "--strict-config", "--cov", "--cov-report=term-missing",
+    "--ignore=tests/golden",
+]
 xfail_strict = true
 asyncio_mode = "strict"
 asyncio_default_fixture_loop_scope = "function"
