@@ -670,7 +670,7 @@ class SessionContext:
     device: DeviceInfo
     secrets: Mapping[Placeholder, Secret]
     app: AppMetadata | None = None             # known after BOOTSTRAP
-    active_elapsed: timedelta = timedelta()    # never exceeds the budget by more than one command
+    active_elapsed: timedelta = timedelta()    # >= 0; never exceeds the budget by more than one command
 ```
 
 Added later:
@@ -755,14 +755,14 @@ class AppRestarted(DomainEvent):
 
 @dataclass(frozen=True)
 class SessionTimeout(DomainEvent):
-    active_elapsed: timedelta      # the active budget is spent
+    active_elapsed: timedelta      # >= 0; the active budget is spent
 
 @dataclass(frozen=True)
 class SessionEnded(DomainEvent):
     reason: EndReason
-    setup_time: timedelta          # ADR-0010: the summary shows all three
-    active_time: timedelta
-    total_time: timedelta          # >= setup_time + active_time
+    setup_time: timedelta          # >= 0; ADR-0010: the summary shows all three
+    active_time: timedelta         # >= 0
+    total_time: timedelta          # >= 0 and >= setup_time + active_time
 ```
 
 ---
