@@ -75,7 +75,7 @@
 
 ## M6 — Forensics & Report
 - ☐ **M6-1** Chain of Responsibility pipeline (1)
-- ☐ **M6-2** R8 retrace handler (`--mapping`) (1)
+- ☐ **M6-2** R8 retrace handler (`--mapping`). `retrace` applies a mapping of another build without a warning, so compare the `pg_map_id` of the mapping header with the `pg-map-id` of the R8 marker in `classes.dex` (spike S-10) (1)
 - ☐ **M6-3** Source mapping handler (`--source`) (1)
 - ☐ **M6-4** Severity classifier (0.5)
 - ☐ **M6-5** Forensic screenshots and logs at crash time (1)
