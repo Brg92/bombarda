@@ -26,7 +26,7 @@
 ## M2 — Device reconnaissance
 - ☐ **M2-1** `AndroidDriver`: device enumeration, physical vs emulator, SDK, root; never run the `adb` binary bundled with `adbutils` ([ADR-0031](adr/0031-runtime-dependency-licenses.md)) (1)
 - ☐ **M2-2** Third-party app list and basic metadata (0.5)
-- ☐ **M2-3** Typer CLI: `run` / `doctor` / `list` command structure, all flags with validation (1)
+- ☑ **M2-3** Typer CLI: `run` / `doctor` / `list` command structure, all flags with validation (1)
 - ☐ **M2-4** `doctor`: binary checks (`adb`, `aapt2`, `retrace`, Java 17 or later and where to find `retrace` per spike S-10), udev, configured LLM model and endpoint ([ADR-0018](adr/0018-no-default-llm.md)) (1)
 - ☐ **M2-5** Interactive target selection (0.5)
 - ☐ **M2-6** Install from `--apk`, device splits and `.apks` ([ADR-0009](adr/0009-package-formats.md)), app start and stop; select `.apks` splits from `toc.pb` (asset packs and targeting `alternatives` included) and test the selection against bundletool-built fixtures; reject unknown targeting, conditional modules, targeted asset packs and archives without `toc.pb`; in `-p` mode reinstall every file of `pm path` under its own name; check completeness before installing and never trust `Success`; behaviour on Android 17 is not verified ([S-02](05-spikes.md#s-02--split-apks)) (1)
