@@ -1,6 +1,7 @@
 # ADR-0032 — Validation rules of the `run` flags
 
 - **Status:** Accepted
+- **Amended by:** ADR-0034
 - **Date:** 2026-12-10
 - **Originating open decision:** D-30
 

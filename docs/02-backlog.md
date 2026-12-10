@@ -35,7 +35,7 @@
 - ☑ **M2-9** Spike S-02: split APK extraction and reinstall (0.5)
 - ☑ **M2-10** Spike S-10: R8 retrace and Java prerequisites, before `doctor` (M2-4) (0.5)
 - ☑ **M2-11** Fail the license check when a package reviewed under [ADR-0027](adr/0027-development-only-dependency-licenses.md) is in the runtime dependency tree; due with the first runtime dependency (0.5)
-- ☐ **M2-12** Configuration loading, before `doctor` (M2-4): `config.py` reads the TOML file with `tomllib` and validates it with `pydantic-settings` ([ADR-0006](adr/0006-toml-configuration.md)); `--config` and the default path `~/.config/bombarda/config.toml`, which may be missing ([ADR-0032](adr/0032-cli-flag-validation.md)); the file as the last source of the model and API base ([ADR-0018](adr/0018-no-default-llm.md)); `config.example.toml`. `pydantic-settings` will be a new runtime dependency. Test credentials stay in M5-6 (1)
+- ☑ **M2-12** Configuration loading, before `doctor` (M2-4): `config.py` reads the TOML file with `tomllib` and validates it with `pydantic` ([ADR-0006](adr/0006-toml-configuration.md), [ADR-0034](adr/0034-configuration-file-loading.md)); `--config` and the default path `~/.config/bombarda/config.toml`, which may be missing and honors `XDG_CONFIG_HOME` ([ADR-0032](adr/0032-cli-flag-validation.md)); the file as the last source of the model, with the API base tied to it ([ADR-0018](adr/0018-no-default-llm.md)); `config.example.toml`. `pydantic` becomes a direct runtime dependency. Test credentials stay in M5-6 (1)
 
 ## M3 — Blind end-to-end
 - ☐ **M3-1** `static_mapper`: exported components, intent filters, deep links (1.5)

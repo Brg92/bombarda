@@ -36,6 +36,7 @@
 | D-29 | NB | Licenses of runtime dependencies | Closed → [ADR-0031](adr/0031-runtime-dependency-licenses.md) |
 | D-30 | NB | Validation rules of the `run` flags | Closed → [ADR-0032](adr/0032-cli-flag-validation.md) |
 | D-31 | NB | Android device detection rules | Closed → [ADR-0033](adr/0033-android-device-detection.md) |
+| D-32 | NB | Configuration file loading | Closed → [ADR-0034](adr/0034-configuration-file-loading.md) |
 
 ---
 
@@ -206,3 +207,9 @@
 **Options:** for the binary: (a) check the server before using `adbutils`; (b) set `ADBUTILS_ADB_PATH`; (c) connections that never start a server, started by Bombarda with the system `adb`. For root: (a) uid 0 or an `su` binary on the shell `PATH`; (b) run `su`.
 **Proposal:** (c), and (a) for root.
 **Outcome:** accepted — see [ADR-0033](adr/0033-android-device-detection.md).
+
+### D-32 — Configuration file loading
+**Problem:** ADR-0006 names `pydantic-settings` although the precedence of the sources already lives in the CLI; the default path does not say how it reads with `XDG_CONFIG_HOME`; unknown keys, wrong types, blank values and unusable paths are not covered; and an endpoint written in the file for one model could receive the key of another provider.
+**Options:** for the library: (a) `tomllib` and `pydantic`; (b) `pydantic-settings`. For the endpoint of the file: (a) a source of its own for each setting; (b) use it only with the model of the file.
+**Proposal:** (a) for the library, (b) for the endpoint.
+**Outcome:** accepted — see [ADR-0034](adr/0034-configuration-file-loading.md).

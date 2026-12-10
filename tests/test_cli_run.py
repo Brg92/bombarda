@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """The flags of `run`: their validation (ADR-0032) and the two ways to reach it."""
 
+import os
 import re
 from dataclasses import replace
 from datetime import timedelta
@@ -12,6 +13,7 @@ from typer.testing import CliRunner, Result
 
 from bombarda import cli
 from bombarda.cli import FlagError, RunFlags, RunOptions, app, summarize, validate_run_flags
+from bombarda.config import FileConfig
 from bombarda.domain.errors import InvariantViolation
 from bombarda.domain.identity import DeviceId, PackageName
 from bombarda.domain.seed import Seed
@@ -44,6 +46,19 @@ def _blind(**flags: Any) -> RunOptions:
 def _refused(flags: RunFlags, message: str, environment_model: str | None = "ollama/x") -> None:
     with pytest.raises((FlagError, InvariantViolation), match=re.escape(message)):
         validate_run_flags(flags, environment_model=environment_model)
+
+
+@pytest.fixture
+def resolved(monkeypatch: pytest.MonkeyPatch) -> list[RunOptions]:
+    """The options each command line resolves to, caught on their way to the summary."""
+    caught: list[RunOptions] = []
+
+    def catch(options: RunOptions) -> str:
+        caught.append(options)
+        return "caught"
+
+    monkeypatch.setattr(cli, "summarize", catch)
+    return caught
 
 
 # --- Defaults ----------------------------------------------------------------------------------
@@ -201,8 +216,8 @@ def test_the_flag_takes_precedence_over_the_variable() -> None:
 )
 def test_llm_navigation_needs_a_model(flag: str | None, variable: str | None) -> None:
     message = (
-        "LLM navigation needs a model: pass --model, set BOMBARDA_MODEL, or use --blind to "
-        "test without an LLM; see `bombarda --help`"
+        "LLM navigation needs a model: pass --model, set BOMBARDA_MODEL, set llm.model in the "
+        "configuration file, or use --blind to test without an LLM; see `bombarda --help`"
     )
 
     _refused(RunFlags(model=flag), message, environment_model=variable)
@@ -262,6 +277,177 @@ def test_the_endpoint_is_never_repeated() -> None:
     assert "hunter2" not in repr(RunFlags(api_base=url))
     assert "hunter2" not in repr(accepted)
     assert "hunter2" not in summarize(accepted)
+
+
+# --- The configuration file --------------------------------------------------------------------
+
+_FILE = FileConfig(model="ollama/file", api_base="http://file.invalid:11434")
+_TYPED_BASE = "http://typed.invalid"
+
+
+@pytest.mark.parametrize(
+    ("flag", "variable", "typed_base", "model", "api_base"),
+    [
+        (None, None, None, "ollama/file", _FILE.api_base),
+        (None, "", None, "ollama/file", _FILE.api_base),
+        (None, "  ", None, "ollama/file", _FILE.api_base),
+        (None, None, _TYPED_BASE, "ollama/file", _TYPED_BASE),
+        (None, "openai/variable", None, "openai/variable", None),
+        (None, "openai/variable", _TYPED_BASE, "openai/variable", _TYPED_BASE),
+        ("openai/flag", None, None, "openai/flag", None),
+        ("openai/flag", "ollama/x", _TYPED_BASE, "openai/flag", _TYPED_BASE),
+        # The same name as in the file, but not taken from it.
+        ("ollama/file", None, None, "ollama/file", None),
+    ],
+)
+def test_the_file_is_the_last_source_and_its_endpoint_goes_with_its_model(
+    flag: str | None,
+    variable: str | None,
+    typed_base: str | None,
+    model: str,
+    api_base: str | None,
+) -> None:
+    flags = RunFlags(model=flag, api_base=typed_base)
+
+    options = validate_run_flags(flags, environment_model=variable, file_config=_FILE)
+
+    assert options.session.model == model
+    assert options.api_base == api_base
+
+
+@pytest.mark.parametrize("flag", ["", " "])
+def test_a_blank_flag_is_refused_whatever_the_file_sets(flag: str) -> None:
+    with pytest.raises(FlagError, match="LLM navigation needs a model"):
+        validate_run_flags(RunFlags(model=flag), file_config=_FILE)
+
+
+def test_an_endpoint_without_a_model_in_the_file_is_not_used() -> None:
+    options = validate_run_flags(
+        RunFlags(),
+        environment_model="ollama/x",
+        file_config=FileConfig(api_base=_FILE.api_base),
+    )
+
+    assert options.api_base is None
+
+
+def test_the_file_is_ignored_with_blind() -> None:
+    options = validate_run_flags(RunFlags(blind=True), file_config=_FILE)
+
+    assert options.session.model is None
+    assert options.api_base is None
+
+
+def test_the_missing_model_message_names_the_file() -> None:
+    with pytest.raises(FlagError, match=re.escape("set llm.model in /etc/a\\nb.toml, or")):
+        validate_run_flags(RunFlags(), config_path=Path("/etc/a\nb.toml"))
+
+
+def _default_file(content: str) -> Path:
+    """Write the default configuration file, in the directory the tests are given."""
+    path = Path(os.environ["XDG_CONFIG_HOME"], "bombarda", "config.toml")
+    path.parent.mkdir(parents=True)
+    path.write_text(content, encoding="utf-8")
+    return path
+
+
+_WITH_MODEL = '[llm]\nmodel = "ollama/file"\napi_base = "http://file.invalid:11434"\n'
+
+
+@_ENTRY_PATHS
+def test_the_default_file_provides_the_model(resolved: list[RunOptions], entry: list[str]) -> None:
+    _default_file(_WITH_MODEL)
+
+    _invoke(*entry, "-p", "com.example.app")
+
+    (options,) = resolved
+    assert options.session.model == "ollama/file"
+    assert options.api_base == "http://file.invalid:11434"
+    assert options.config_file is None
+
+
+def test_without_xdg_config_home_the_file_is_under_the_home(
+    resolved: list[RunOptions], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    path = Path(os.environ["HOME"], ".config", "bombarda", "config.toml")
+    path.parent.mkdir(parents=True)
+    path.write_text(_WITH_MODEL, encoding="utf-8")
+    monkeypatch.delenv("XDG_CONFIG_HOME")
+
+    _invoke()
+
+    assert [options.session.model for options in resolved] == ["ollama/file"]
+
+
+def test_a_home_that_cannot_be_found_means_the_root(monkeypatch: pytest.MonkeyPatch) -> None:
+    def fail() -> Path:
+        raise RuntimeError("Could not determine home directory.")
+
+    monkeypatch.setattr(Path, "home", fail)
+    monkeypatch.delenv("XDG_CONFIG_HOME")
+
+    result = _invoke()
+
+    assert "set llm.model in /.config/bombarda/config.toml" in result.stderr
+
+
+@pytest.mark.parametrize("option", ["--config", "-c"])
+def test_a_given_file_replaces_the_default_one(
+    tmp_path: Path, resolved: list[RunOptions], option: str
+) -> None:
+    _default_file("not toml")
+    config = tmp_path / "other.toml"
+    config.write_text(_WITH_MODEL, encoding="utf-8")
+
+    _invoke(option, str(config))
+
+    assert [options.session.model for options in resolved] == ["ollama/file"]
+
+
+@pytest.mark.parametrize(
+    ("args", "variable", "model"),
+    [
+        ([], "openai/variable", "openai/variable"),
+        (["--model", "openai/flag"], "openai/variable", "openai/flag"),
+    ],
+)
+def test_the_variable_and_the_flag_leave_the_endpoint_of_the_file(
+    resolved: list[RunOptions], args: list[str], variable: str, model: str
+) -> None:
+    _default_file(_WITH_MODEL)
+
+    _invoke(*args, model_variable=variable)
+
+    (options,) = resolved
+    assert options.session.model == model
+    assert options.api_base is None
+
+
+@pytest.mark.parametrize("args", [[], ["--blind"], ["--model", "ollama/x"]])
+def test_a_broken_file_stops_the_run_in_every_mode(args: list[str]) -> None:
+    path = _default_file('[llm]\napi_base = "ftp://user:hunter2@example.com"\n')
+
+    result = _invoke(*args)
+
+    assert result.exit_code == 2
+    assert result.stdout == ""
+    assert result.stderr == (
+        f"Error: {path}: llm.api_base: must be an http or https URL with a host\n"
+    )
+
+
+def test_a_broken_file_is_reported_before_another_flag() -> None:
+    _default_file("[llm]\nmodle = 1\n")
+
+    result = _invoke("--blind", "-p", "app")
+
+    assert "llm.modle: not supported" in result.stderr
+
+
+def test_a_given_file_is_checked_before_it_is_read(tmp_path: Path) -> None:
+    result = _invoke("--blind", "-c", str(tmp_path / "missing.toml"))
+
+    assert result.stderr.startswith("Error: --config: no such file")
 
 
 # --- Files and folders -------------------------------------------------------------------------
@@ -352,19 +538,6 @@ def test_summary_of_the_other_targets(tmp_path: Path) -> None:
 
 
 # --- Command line ------------------------------------------------------------------------------
-
-
-@pytest.fixture
-def resolved(monkeypatch: pytest.MonkeyPatch) -> list[RunOptions]:
-    """The options each command line resolves to, caught on their way to the summary."""
-    caught: list[RunOptions] = []
-
-    def catch(options: RunOptions) -> str:
-        caught.append(options)
-        return "caught"
-
-    monkeypatch.setattr(cli, "summarize", catch)
-    return caught
 
 
 @_ENTRY_PATHS

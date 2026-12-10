@@ -23,7 +23,7 @@ To report a security issue in Bombarda itself, see [SECURITY.md](SECURITY.md).
 
 ## Choosing a model
 
-Bombarda has no default model ([ADR-0018](docs/adr/0018-no-default-llm.md)): LLM navigation needs `--model`, the configuration file or `BOMBARDA_MODEL`, and `--blind` works without any model. The recommendation below comes from [spike S-09](docs/05-spikes.md#s-09--local-llm), run on one simple login screen, and is **provisional** until it is tried on the test app.
+Bombarda has no default model ([ADR-0018](docs/adr/0018-no-default-llm.md)): LLM navigation needs `--model`, the configuration file or `BOMBARDA_MODEL`, and `--blind` works without any model. The configuration file is `~/.config/bombarda/config.toml`, described in [config.example.toml](config.example.toml). The recommendation below comes from [spike S-09](docs/05-spikes.md#s-09--local-llm), run on one simple login screen, and is **provisional** until it is tried on the test app.
 
 - **Local, recommended: `qwen2.5:7b`** with [Ollama](https://ollama.com) (about 4.7 GB). It got past the login in every run, at about 2 s per step. It has no vision, so screens with no readable UI tree get deterministic chaos only.
 - **Local, for screens that need a screenshot: `qwen3-vl:4b`.** It also got past the login but is about 5 times slower, and finding controls on a canvas screen was usable but unreliable.
