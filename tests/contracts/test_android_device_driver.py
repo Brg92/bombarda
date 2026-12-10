@@ -37,6 +37,11 @@ _NOT_YET = {
 }
 
 
+@pytest.fixture
+def isolated_user_configuration() -> None:
+    """Keep the real home: an adb server started here needs the adb key that devices trust."""
+
+
 class AndroidDeviceDriverHarness(DeviceDriverHarness):
     def __init__(self, directory: Path, serial: str) -> None:
         self.driver = AndroidDriver(AdbTransport())
