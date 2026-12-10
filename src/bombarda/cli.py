@@ -8,11 +8,18 @@ from dataclasses import dataclass, field
 from datetime import timedelta
 from pathlib import Path
 from typing import Annotated, Any, NoReturn
-from urllib.parse import urlsplit
 
 import typer
 from typer.core import TyperGroup
 
+from bombarda.config import (
+    ConfigError,
+    FileConfig,
+    default_config_path,
+    is_http_url,
+    load_config,
+    one_line,
+)
 from bombarda.domain.errors import InvariantViolation
 from bombarda.domain.identity import DeviceId, PackageName
 from bombarda.domain.seed import Seed
@@ -41,8 +48,9 @@ _HELP = "\n\n".join(
     (
         "Crash testing for Android apps.",
         "A session has two independent axes. Intensity: light (default, 3 minutes) or maxima "
-        "(--maxima, 30 minutes). Navigation: an LLM (default, set its model with --model or "
-        "BOMBARDA_MODEL) or blind (--blind, no LLM calls). All four combinations are valid.",
+        "(--maxima, 30 minutes). Navigation: an LLM (default, set its model with --model, "
+        "BOMBARDA_MODEL or the configuration file) or blind (--blind, no LLM calls). All four "
+        "combinations are valid.",
         "bombarda followed by flags, or by nothing, is bombarda run. "
         "See bombarda run --help for every flag.",
     )
@@ -112,12 +120,15 @@ def validate_run_flags(
     flags: RunFlags,
     *,
     environment_model: str | None = None,
+    file_config: FileConfig | None = None,
+    config_path: Path | None = None,
     draw_seed: Callable[[], int] = _draw_seed,
 ) -> RunOptions:
     """Check the flags of `run` and turn them into the settings of a session (ADR-0032).
 
-    `environment_model` is the value of BOMBARDA_MODEL, and `draw_seed` provides the seed when
-    none is given. Raise `FlagError` or `InvariantViolation` on the first input refused.
+    `environment_model` is the value of BOMBARDA_MODEL, `file_config` what the configuration file
+    at `config_path` sets (ADR-0034), and `draw_seed` provides the seed when none is given. The
+    file is not read here. Raise `FlagError` or `InvariantViolation` on the first input refused.
     """
     if flags.apk is not None and flags.package is not None:
         raise FlagError("--apk and --package cannot be used together")
@@ -131,20 +142,21 @@ def validate_run_flags(
         raise FlagError(f"--platform {flags.platform!r} is not supported yet, only {_PLATFORM}")
 
     intensity = IntensityProfile.MAXIMA if flags.maxima else IntensityProfile.LIGHT
+    model, api_base = _llm_settings(
+        flags, environment_model, file_config or FileConfig(), config_path
+    )
     session = SessionConfig(
         intensity=intensity,
         navigation=NavigationMode.BLIND if flags.blind else NavigationMode.LLM,
         active_duration=_active_duration(flags.duration, intensity),
         seed=Seed(draw_seed() if flags.seed is None else flags.seed),
-        model=_model(flags, environment_model),
+        model=model,
     )
     if flags.api_base is not None:
         _check_api_base(flags.api_base)
 
     if flags.config is not None:
-        if not flags.config.name.endswith(".toml"):
-            raise FlagError(f"--config must be a .toml file, got {str(flags.config)!r}")
-        _check_file("--config", flags.config)
+        _check_config(flags.config)
     if flags.mapping is not None:
         _check_file("--mapping", flags.mapping)
     if flags.source is not None and not _is_directory(flags.source):
@@ -160,7 +172,7 @@ def validate_run_flags(
         device=device,
         platform=flags.platform,
         session=session,
-        api_base=flags.api_base,
+        api_base=api_base,
         config_file=flags.config,
         mapping=flags.mapping,
         source=flags.source,
@@ -180,6 +192,12 @@ def _check_apk(apk: Path) -> None:
     if suffix not in _APK_SUFFIXES:
         raise FlagError(f"--apk accepts only .apk and .apks files, got {str(apk)!r}")
     _check_file("--apk", apk)
+
+
+def _check_config(config: Path) -> None:
+    if not config.name.endswith(".toml"):
+        raise FlagError(f"--config must be a .toml file, got {str(config)!r}")
+    _check_file("--config", config)
 
 
 def _check_file(flag: str, path: Path) -> None:
@@ -215,35 +233,46 @@ def _active_duration(minutes: int | None, intensity: IntensityProfile) -> timede
     return timedelta(minutes=minutes)
 
 
-def _model(flags: RunFlags, environment_model: str | None) -> str | None:
-    """The model of the session: `--model`, else BOMBARDA_MODEL, and none with `--blind`."""
+def _llm_settings(
+    flags: RunFlags,
+    environment_model: str | None,
+    file_config: FileConfig,
+    config_path: Path | None,
+) -> tuple[str | None, str | None]:
+    """The model and the API base of the session, and neither with `--blind` (ADR-0034).
+
+    The model is `--model`, else BOMBARDA_MODEL, else the one of the configuration file. The API
+    base of the file belongs to the model of the file: with another model only `--api-base`
+    applies, so that no provider key is sent to an endpoint it was not paired with.
+    """
     if flags.blind:
-        # Only what was typed is refused: an exported variable must not stop `--blind`.
+        # Only what was typed is refused: neither a variable nor the file must stop `--blind`.
         for flag, value in (("--model", flags.model), ("--api-base", flags.api_base)):
             if value is not None:
                 raise FlagError(f"{flag} cannot be used with --blind, which makes no LLM calls")
-        return None
-    model = environment_model if flags.model is None else flags.model
+        return None, None
+    api_base = flags.api_base
+    if flags.model is not None:
+        model = flags.model
+    elif environment_model is not None and environment_model.strip():
+        model = environment_model
+    else:
+        model = file_config.model
+        if api_base is None:
+            api_base = file_config.api_base
     if model is None or not model.strip():
+        file = "the configuration file" if config_path is None else one_line(str(config_path))
         raise FlagError(
-            f"LLM navigation needs a model: pass --model, set {_MODEL_VARIABLE}, or use "
-            "--blind to test without an LLM; see `bombarda --help`"
+            f"LLM navigation needs a model: pass --model, set {_MODEL_VARIABLE}, set llm.model "
+            f"in {file}, or use --blind to test without an LLM; see `bombarda --help`"
         )
-    return model
+    return model, api_base
 
 
 def _check_api_base(url: str) -> None:
     # No message repeats the URL: it may hold credentials.
-    refused = FlagError("--api-base must be an http or https URL with a host")
-    if any(character.isspace() or not character.isprintable() for character in url):
-        raise refused
-    try:
-        parts = urlsplit(url)
-        _ = parts.port  # raises on a port that is not a number from 0 to 65535
-    except ValueError:
-        raise refused from None
-    if parts.scheme not in ("http", "https") or not parts.hostname:
-        raise refused
+    if not is_http_url(url):
+        raise FlagError("--api-base must be an http or https URL with a host")
 
 
 def summarize(options: RunOptions) -> str:
@@ -293,6 +322,14 @@ app = typer.Typer(
     # Local variables in a traceback could hold API keys or credentials.
     pretty_exceptions_show_locals=False,
 )
+
+
+def _default_config_path() -> Path:
+    try:
+        home = Path.home()
+    except RuntimeError:  # neither HOME nor an entry for the user
+        home = Path("/")
+    return default_config_path(os.environ, home)
 
 
 def _fail(message: str) -> NoReturn:
@@ -380,7 +417,10 @@ def run(
         str | None,
         typer.Option(
             "--model",
-            help="LLM model in LiteLLM format. Default: BOMBARDA_MODEL. Not with --blind.",
+            help=(
+                "LLM model in LiteLLM format. Default: BOMBARDA_MODEL, then llm.model in the "
+                "configuration file. Not with --blind."
+            ),
             rich_help_panel=_NAVIGATION,
         ),
     ] = None,
@@ -388,7 +428,10 @@ def run(
         str | None,
         typer.Option(
             "--api-base",
-            help="Custom endpoint of the model, an http or https URL. Not with --blind.",
+            help=(
+                "Custom endpoint of the model, an http or https URL. Default: llm.api_base of "
+                "the configuration file, only with the model of the file. Not with --blind."
+            ),
             rich_help_panel=_NAVIGATION,
         ),
     ] = None,
@@ -397,7 +440,10 @@ def run(
         typer.Option(
             "--config",
             "-c",
-            help="TOML configuration file. Its content is not read yet.",
+            help=(
+                "TOML configuration file. Default: ~/.config/bombarda/config.toml, or under "
+                "XDG_CONFIG_HOME when set."
+            ),
             rich_help_panel=_CONTEXT,
         ),
     ] = None,
@@ -503,8 +549,18 @@ def run(
         no_redact=no_redact,
     )
     try:
-        options = validate_run_flags(flags, environment_model=os.environ.get(_MODEL_VARIABLE))
-    except (FlagError, InvariantViolation) as error:
+        # The file is read before the flags are validated, once `--config` is known to be one.
+        if flags.config is not None:
+            _check_config(flags.config)
+        config_path = _default_config_path() if flags.config is None else flags.config
+        file_config = load_config(config_path, explicit=flags.config is not None)
+        options = validate_run_flags(
+            flags,
+            environment_model=os.environ.get(_MODEL_VARIABLE),
+            file_config=file_config,
+            config_path=config_path,
+        )
+    except (ConfigError, FlagError, InvariantViolation) as error:
         _fail(str(error))
     typer.echo(summarize(options))
     _not_implemented("run", "M2-8")
