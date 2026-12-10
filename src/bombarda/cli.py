@@ -1,12 +1,17 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Command line of Bombarda: `run`, which is the default, `doctor` and `list`."""
+"""Command line of Bombarda: `run`, which is the default, `doctor` and `list`.
+
+It is also the composition root, the one place where the dependencies of a command are
+assembled, from the flags (spec §4.B, ADR-0036).
+"""
 
 import os
 import secrets
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from datetime import timedelta
 from pathlib import Path
+from types import MappingProxyType
 from typing import Annotated, Any, NoReturn
 
 import typer
@@ -20,10 +25,12 @@ from bombarda.config import (
     load_config,
     one_line,
 )
-from bombarda.domain.errors import InvariantViolation
+from bombarda.domain.errors import InvariantViolation, PortError
 from bombarda.domain.identity import DeviceId, PackageName
+from bombarda.domain.ports import DeviceDriver, PlatformFactory
 from bombarda.domain.seed import Seed
 from bombarda.domain.session_config import IntensityProfile, NavigationMode, SessionConfig
+from bombarda.infrastructure.platforms.android.factory import AndroidPlatformFactory
 
 # Exit code of a tool or configuration error (ADR-0024). The commands that are not implemented
 # yet use it too, so that a CI job never passes on one of them (ADR-0032).
@@ -35,6 +42,12 @@ _MODEL_VARIABLE = "BOMBARDA_MODEL"
 _PLATFORM = "android"
 _APK_SUFFIXES = (".apk", ".apks")
 _MAX_DURATION_MINUTES = 24 * 60
+
+# The factory of each platform that `--platform` can name: constructors, so that nothing is
+# shared between two commands.
+DEFAULT_PLATFORMS: Mapping[str, Callable[[], PlatformFactory]] = MappingProxyType(
+    {_PLATFORM: AndroidPlatformFactory}
+)
 
 # Panels of `bombarda run --help`. Intensity and navigation are the two axes of ADR-0004.
 _TARGET = "Target"
@@ -273,6 +286,35 @@ def _check_api_base(url: str) -> None:
     # No message repeats the URL: it may hold credentials.
     if not is_http_url(url):
         raise FlagError("--api-base must be an http or https URL with a host")
+
+
+@dataclass(frozen=True)
+class RunDependencies:
+    """What a `run` is assembled from.
+
+    It holds only what exists and has a consumer: the session context, the event bus, the LLM
+    adapter and the reporter are added by the tasks that first use them.
+    """
+
+    options: RunOptions
+    platform: PlatformFactory
+    driver: DeviceDriver
+
+
+def compose(
+    options: RunOptions,
+    platforms: Mapping[str, Callable[[], PlatformFactory]] = DEFAULT_PLATFORMS,
+) -> RunDependencies:
+    """Assemble the dependencies of a `run`, without contacting any device (ADR-0036).
+
+    Raise `FlagError` for a platform with no factory in `platforms`, and `PortError` when an
+    adapter cannot be made.
+    """
+    make_factory = platforms.get(options.platform)
+    if make_factory is None:
+        raise FlagError(f"--platform {options.platform!r} is not supported yet")
+    factory = make_factory()
+    return RunDependencies(options=options, platform=factory, driver=factory.device_driver())
 
 
 def summarize(options: RunOptions) -> str:
@@ -560,10 +602,11 @@ def run(
             file_config=file_config,
             config_path=config_path,
         )
-    except (ConfigError, FlagError, InvariantViolation) as error:
+        dependencies = compose(options)
+    except (ConfigError, FlagError, InvariantViolation, PortError) as error:
         _fail(str(error))
-    typer.echo(summarize(options))
-    _not_implemented("run", "M2-8")
+    typer.echo(summarize(dependencies.options))
+    _not_implemented("run", "M3-8")
 
 
 @app.command()

@@ -38,6 +38,7 @@
 | D-31 | NB | Android device detection rules | Closed → [ADR-0033](adr/0033-android-device-detection.md) |
 | D-32 | NB | Configuration file loading | Closed → [ADR-0034](adr/0034-configuration-file-loading.md) |
 | D-33 | NB | Automatic start of an emulator | Closed → [ADR-0035](adr/0035-emulator-autostart.md) |
+| D-34 | NB | Composition root and platform factory | Closed → [ADR-0036](adr/0036-composition-root-and-platform-factory.md) |
 
 ---
 
@@ -220,3 +221,9 @@
 **Options:** start when no physical device is present or when no device at all is ready; choose the AVD with a flag, a configuration key or an environment variable; trust the chosen port or check which process listens on it.
 **Proposal:** start only when no device is ready; `BOMBARDA_AVD`, else the only AVD; trust and shut down only an emulator whose own process listens on its ports.
 **Outcome:** accepted — see [ADR-0035](adr/0035-emulator-autostart.md).
+
+### D-34 — Composition root and platform factory
+**Problem:** the specification assembles the dependencies in `cli.py` through a `PlatformFactory` for the detected target, but only the `DeviceDriver` adapter exists, nothing says when the device is first contacted, and importing `adbutils` fails when `ANDROID_ADB_SERVER_PORT` is not a number.
+**Options:** (a) a synchronous composition root in `cli.py` that does no I/O, a factory that exposes only existing adapters, the platform named by `--platform`, the Android adapter imported when first built, and `config.py` as a sibling layer of `infrastructure`; (b) a factory with every method of the domain model, the missing ones failing, and a platform detected from the device.
+**Proposal:** (a).
+**Outcome:** accepted — see [ADR-0036](adr/0036-composition-root-and-platform-factory.md).

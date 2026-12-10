@@ -17,7 +17,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[2]
 LINT_IMPORTS = Path(sysconfig.get_path("scripts")) / "lint-imports"
 
-LAYERS = "Dependency Rule: infrastructure, application, domain"
+LAYERS = "Dependency Rule: cli, config and infrastructure, application, domain"
 DOMAIN = "Pure domain: standard library only (ADR-0005)"
 TRANSPORT = "Android transport: no application or logic (ADR-0019)"
 ADBUTILS = "adbutils is imported by the Android transport only"
@@ -110,6 +110,15 @@ def test_the_allowed_imports_keep_every_contract(project: Path) -> None:
         "infrastructure/adapter.py",
         f"from bombarda.application import use_case\nfrom {TRANSPORT_PACKAGE} import device",
     )
+    _add(project, "config.py", "from bombarda.domain.model import values")
+    _add(
+        project,
+        "cli.py",
+        "from bombarda import config\n"
+        "from bombarda.domain.model import values\n"
+        "from bombarda.application import use_case\n"
+        "from bombarda.infrastructure import adapter",
+    )
 
     _assert_kept(_lint(project))
 
@@ -138,6 +147,55 @@ def test_the_allowed_imports_keep_every_contract(project: Path) -> None:
             "bombarda.application is not allowed to import bombarda.infrastructure",
             id="application-imports-infrastructure",
         ),
+        pytest.param(
+            "infrastructure/bad.py",
+            "from bombarda import cli",
+            {LAYERS},
+            "bombarda.infrastructure is not allowed to import bombarda.cli",
+            id="infrastructure-imports-cli",
+        ),
+        pytest.param(
+            "application/bad.py",
+            "from bombarda import cli",
+            {LAYERS},
+            "bombarda.application is not allowed to import bombarda.cli",
+            id="application-imports-cli",
+        ),
+        pytest.param(
+            "domain/bad.py",
+            "from bombarda import cli",
+            {LAYERS, DOMAIN},
+            "bombarda.domain is not allowed to import bombarda.cli",
+            id="domain-imports-cli",
+        ),
+        pytest.param(
+            "infrastructure/bad.py",
+            "from bombarda import config",
+            {LAYERS},
+            "bombarda.infrastructure is not allowed to import bombarda.config",
+            id="infrastructure-imports-config",
+        ),
+        pytest.param(
+            "application/bad.py",
+            "from bombarda import config",
+            {LAYERS},
+            "bombarda.application is not allowed to import bombarda.config",
+            id="application-imports-config",
+        ),
+        pytest.param(
+            "domain/bad.py",
+            "from bombarda import config",
+            {LAYERS, DOMAIN},
+            "bombarda.domain is not allowed to import bombarda.config",
+            id="domain-imports-config",
+        ),
+        pytest.param(
+            "config.py",
+            "from bombarda import infrastructure",
+            {LAYERS},
+            "bombarda.config is not allowed to import bombarda.infrastructure",
+            id="config-imports-infrastructure",
+        ),
     ],
 )
 def test_layer_violations(
@@ -156,6 +214,25 @@ def test_an_indirect_import_breaks_the_layers(project: Path) -> None:
     result = _lint(project)
     assert result.returncode == 1, result.stdout + result.stderr
     assert _broken(result.stdout) == {LAYERS}
+
+
+@pytest.mark.parametrize(
+    ("module", "broken"),
+    [
+        pytest.param("infrastructure/bad.py", {LAYERS}, id="from-infrastructure"),
+        pytest.param("application/bad.py", {LAYERS}, id="from-application"),
+        pytest.param("domain/bad.py", {LAYERS, DOMAIN}, id="from-domain"),
+    ],
+)
+def test_an_indirect_import_of_the_cli_breaks_the_layers(
+    project: Path, module: str, broken: set[str]
+) -> None:
+    _add(project, "helpers.py", "from bombarda import cli")
+    _add(project, module, "from bombarda import helpers")
+    result = _lint(project)
+    assert result.returncode == 1, result.stdout + result.stderr
+    assert _broken(result.stdout) == broken
+    assert "not allowed to import bombarda.cli" in result.stdout
 
 
 @pytest.mark.parametrize(

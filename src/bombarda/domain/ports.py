@@ -2,9 +2,10 @@
 """Ports: what the core asks of a platform (domain model §5.1).
 
 Adapters implement these abstract classes. A port is stateless (ADR-0012): the device is a
-parameter, and a running capture or a started emulator lives in a handle. Failures are raised as
-`PortError` subclasses, and a device that cannot be reached raises `DeviceUnavailable` from any
-port. A crash of the target app is data, never an exception.
+parameter, and a running capture or a started emulator lives in a handle. A `PlatformFactory`
+keeps only the adapters it has made. Failures are raised as `PortError` subclasses, and a device
+that cannot be reached raises `DeviceUnavailable` from any port. A crash of the target app is
+data, never an exception.
 
 Each port has a contract test suite in `tests/contracts/` that every implementation passes
 (ADR-0003, ADR-0019).
@@ -135,4 +136,19 @@ class EmulatorLauncher(ABC):
 
         Raises `PortError` when none can be started and `DeviceUnavailable` when the started one
         does not become ready in time. Nothing is left running when it raises or is cancelled.
+        """
+
+
+class PlatformFactory(ABC):
+    """Make the adapters of one platform (ADR-0036).
+
+    The port grows with the slices: it declares only the adapters that exist. Making a factory or
+    an adapter contacts no device and starts no process.
+    """
+
+    @abstractmethod
+    def device_driver(self) -> DeviceDriver:
+        """Return the driver of the platform, the same one at every call.
+
+        Raise `PortError` when it cannot be made.
         """

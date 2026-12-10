@@ -20,7 +20,7 @@ classifiers = [
 dependencies = [
     "adbutils>=2.12,<3",
     "pydantic>=2.14,<3",
-    "typer>=0.29.3",
+    "typer>=0.29.3,<0.30",
 ]
 
 [project.scripts]
@@ -135,9 +135,15 @@ contract_types = ["allow_only: scripts.import_contracts.AllowOnlyContract"]
 
 [[tool.importlinter.contracts]]
 id = "layers"
-name = "Dependency Rule: infrastructure, application, domain"
+name = "Dependency Rule: cli, config and infrastructure, application, domain"
 type = "layers"
-layers = ["bombarda.infrastructure", "bombarda.application", "bombarda.domain"]
+# `a | b` are siblings: neither may import the other.
+layers = [
+    "bombarda.cli",
+    "bombarda.config | bombarda.infrastructure",
+    "bombarda.application",
+    "bombarda.domain",
+]
 
 [[tool.importlinter.contracts]]
 id = "pure-domain"
