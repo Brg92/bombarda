@@ -45,13 +45,6 @@ def test_run_is_not_implemented_yet(args: list[str]) -> None:
     assert "`bombarda run` is not implemented yet (backlog M3-8)." in result.stderr
 
 
-def test_doctor_is_not_implemented_yet() -> None:
-    result = _invoke("doctor")
-
-    assert result.exit_code == 2
-    assert "`bombarda doctor` is not implemented yet (backlog M2-4)." in result.stderr
-
-
 @pytest.mark.parametrize("help_option", ["--help", "-h"])
 def test_program_help_lists_the_commands_and_both_axes(help_option: str) -> None:
     result = _invoke(help_option)

@@ -23,6 +23,12 @@ from typing import Annotated, Any, NoReturn, TextIO, TypeVar
 import typer
 from typer.core import TyperGroup
 
+from bombarda.application.doctor import (
+    ConfigState,
+    DoctorCheckUseCase,
+    DoctorReport,
+    ModelChoice,
+)
 from bombarda.application.list_targets import DeviceListing, list_targets
 from bombarda.application.session_device import session_device
 from bombarda.config import (
@@ -32,23 +38,28 @@ from bombarda.config import (
     is_http_url,
     load_config,
     one_line,
+    select_model,
 )
+from bombarda.domain.diagnostics import CheckStatus
 from bombarda.domain.errors import InvariantViolation, PortError
 from bombarda.domain.identity import DeviceId, PackageName
 from bombarda.domain.installed_app import InstalledApp
 from bombarda.domain.ports import (
     DeviceDriver,
     EmulatorLauncher,
+    LlmEndpointProbe,
     PlatformFactory,
 )
 from bombarda.domain.seed import Seed
 from bombarda.domain.session_config import IntensityProfile, NavigationMode, SessionConfig
+from bombarda.infrastructure.llm.probe import HttpEndpointProbe
 from bombarda.infrastructure.platforms import PlatformSettings
 from bombarda.infrastructure.platforms.android.factory import AndroidPlatformFactory
 
 # Exit code of a tool or configuration error (ADR-0024). The commands that are not implemented
 # yet use it too, so that a CI job never passes on one of them (ADR-0032).
 _EXIT_ERROR = 2
+_EXIT_INTERRUPTED = 130  # Ctrl+C (ADR-0024)
 
 # The signals that end the work of a command, which then exits 128 plus their number (ADR-0024).
 _STOP_SIGNALS = (signal.SIGHUP, signal.SIGINT, signal.SIGTERM)
@@ -288,12 +299,10 @@ def _llm_settings(
     api_base = flags.api_base
     if flags.model is not None:
         model = flags.model
-    elif environment_model is not None and environment_model.strip():
-        model = environment_model
     else:
-        model = file_config.model
+        model, paired_api_base, _ = select_model(environment_model, file_config)
         if api_base is None:
-            api_base = file_config.api_base
+            api_base = paired_api_base
     if model is None or not model.strip():
         file = "the configuration file" if config_path is None else one_line(str(config_path))
         raise FlagError(
@@ -774,10 +783,92 @@ def run(
     _not_implemented("run", "M3-8")
 
 
+_STATUS_COLORS = {
+    CheckStatus.OK: typer.colors.GREEN,
+    CheckStatus.WARNING: typer.colors.YELLOW,
+    CheckStatus.ERROR: typer.colors.RED,
+}
+_STATUS_WIDTH = 7
+_NAME_WIDTH = 10
+_ADVICE_INDENT = " " * (_STATUS_WIDTH + _NAME_WIDTH + 4)
+
+
+def compose_doctor(platforms: Platforms, models: LlmEndpointProbe) -> DoctorCheckUseCase:
+    """Assemble what `doctor` runs, without looking at anything yet."""
+    factory = platforms[_PLATFORM](PlatformSettings())
+    return DoctorCheckUseCase(factory.host_diagnostics(), models)
+
+
+def render_report(report: DoctorReport, *, color: bool) -> str:
+    """One line for each check, the fix under it when there is one, and the count."""
+    lines: list[str] = []
+    for result in report.results:
+        status = f"{result.status.value:<{_STATUS_WIDTH}}"
+        if color:
+            status = typer.style(status, fg=_STATUS_COLORS[result.status])
+        # What programs and devices say can hold anything: it is escaped to stay on its line.
+        lines.append(f"{status}  {result.name:<{_NAME_WIDTH}}  {one_line(result.detail)}")
+        if result.advice:
+            lines.append(f"{_ADVICE_INDENT}{one_line(result.advice)}")
+    errors, warnings = report.count(CheckStatus.ERROR), report.count(CheckStatus.WARNING)
+    lines.append(f"{_plural(errors, 'error')}, {_plural(warnings, 'warning')}")
+    return "\n".join(lines)
+
+
+def _plural(count: int, noun: str) -> str:
+    return f"{count} {noun}" if count == 1 else f"{count} {noun}s"
+
+
+def _use_color(*, terminal: bool, environ: Mapping[str, str]) -> bool:
+    """Colour is for a terminal, and `NO_COLOR` turns it off (https://no-color.org)."""
+    return terminal and not environ.get("NO_COLOR")
+
+
+def _doctor_inputs(config: Path | None) -> tuple[ConfigState, ModelChoice]:
+    """What the configuration file and the environment give a session without `--model`."""
+    path = _default_config_path() if config is None else config
+    error = ""
+    try:
+        file_config = load_config(path, explicit=config is not None)
+    except ConfigError as refused:
+        file_config, error = FileConfig(), str(refused)
+    try:
+        found = path.is_file()
+    except OSError:
+        found = False
+    choice = ModelChoice(*select_model(os.environ.get(_MODEL_VARIABLE), file_config))
+    return ConfigState(one_line(str(path)), found, error), choice
+
+
 @app.command()
-def doctor() -> None:
-    """Check the tools, permissions and LLM endpoint Bombarda needs."""
-    _not_implemented("doctor", "M2-4")
+def doctor(
+    config: Annotated[
+        Path | None,
+        typer.Option(
+            "--config",
+            "-c",
+            help="TOML configuration file to check. Default: the one `run` reads.",
+        ),
+    ] = None,
+) -> None:
+    """Check the tools, devices and LLM setup Bombarda needs. Nothing is changed.
+
+    Exits 2 when a check is an error, else 0, warnings included.
+    """
+    try:
+        if config is not None:
+            _check_config(config)
+        use_case = compose_doctor(DEFAULT_PLATFORMS, HttpEndpointProbe())
+        state, choice = _doctor_inputs(config)
+        report = asyncio.run(use_case.run(state, choice, os.environ))
+    except (FlagError, PortError) as error:
+        _fail(str(error))
+    except KeyboardInterrupt:
+        raise typer.Exit(_EXIT_INTERRUPTED) from None
+    color = _use_color(terminal=sys.stdout.isatty(), environ=os.environ)
+    typer.echo(render_report(report, color=color), color=color)
+    if report.failed:
+        raise typer.Exit(_EXIT_ERROR)
 
 
 @app.command("list")
