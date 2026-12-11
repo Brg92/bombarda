@@ -3,10 +3,14 @@
 
 import asyncio
 import os
+import select
 import signal
+import subprocess
+import sys
 import threading
-from collections.abc import Generator
+from collections.abc import Callable, Generator
 from dataclasses import dataclass
+from pathlib import Path
 
 import pytest
 import typer
@@ -174,3 +178,110 @@ def test_a_signal_at_a_prompt_cancels_it_and_runs_the_teardown(
     assert threading.enumerate() == threads
     assert [signal.getsignal(each) for each in _SIGNAL_NUMBERS] == handlers
     assert capsys.readouterr().err.endswith(f"Interrupted by {number.name}\n")
+
+
+# A `run` over fakes that starts an emulator and asks for one of its apps, in a process of its
+# own whose controlling terminal is the pseudo-terminal.
+_ASKING = """
+import fcntl
+import termios
+from bombarda import cli
+from bombarda.domain.identity import PackageName
+from tests.fakes.device import FakeDevice, device_info
+from tests.fakes.device_driver import FakeDeviceDriver
+from tests.fakes.emulator_launcher import FakeEmulatorLauncher
+from tests.fakes.platform import FakePlatformFactory
+
+
+class Telling(FakeEmulatorLauncher):
+    async def start(self):
+        running = await super().start()
+        stop = running.stop
+
+        async def told():
+            await stop()
+            print(f"emulator stopped {self.stops} time", flush=True)
+
+        running.stop = told
+        return running
+
+
+fcntl.ioctl(0, termios.TIOCSCTTY, 0)
+emulator = FakeDevice(device_info("emulator-5554"), apps=[PackageName("com.example.app")])
+factory = FakePlatformFactory(FakeDeviceDriver(emulator), Telling(emulator))
+compose = cli.compose
+cli.compose = lambda options: compose(options, {"android": lambda settings: factory})
+cli.app()
+"""
+
+
+def _screen(keyboard: int, until: bytes | None = None) -> bytes:
+    """What the program writes to the terminal, up to `until` or to its end."""
+    shown = b""
+    while until is None or until not in shown:
+        ready, _, _ = select.select([keyboard], [], [], 20)
+        assert ready, f"nothing more was written after {shown!r}"
+        try:
+            written = os.read(keyboard, 4096)
+        except OSError:  # the program ended and closed its side
+            written = b""
+        if not written:
+            assert until is None, f"the program ended after {shown!r}"
+            break
+        shown += written
+    return shown
+
+
+def _at_the_prompt(
+    answer: Callable[[int, "subprocess.Popen[bytes]"], object],
+) -> tuple[int, str, str]:
+    """Run until the app is asked for, `answer`, and return the status, the rest and stderr."""
+    keyboard, descriptor = os.openpty()
+    try:
+        with subprocess.Popen(
+            [sys.executable, "-c", _ASKING, "--blind"],
+            cwd=Path(__file__).resolve().parents[1],
+            stdin=descriptor,
+            stdout=descriptor,
+            stderr=subprocess.PIPE,
+            start_new_session=True,
+        ) as process:
+            os.close(descriptor)
+            try:
+                _screen(keyboard, until=b"App [1-1]: ")
+                answer(keyboard, process)
+                shown = _screen(keyboard)
+                _, errors = process.communicate(timeout=20)
+            finally:
+                process.kill()
+    finally:
+        os.close(keyboard)
+    return process.returncode, shown.decode(), errors.decode()
+
+
+@pytest.mark.parametrize(
+    ("number", "code"),
+    [(signal.SIGHUP, 129), (signal.SIGINT, 130), (signal.SIGTERM, 143)],
+    ids=["SIGHUP", "SIGINT", "SIGTERM"],
+)
+def test_a_run_signalled_at_a_prompt_stops_its_emulator(number: signal.Signals, code: int) -> None:
+    returned, shown, errors = _at_the_prompt(lambda _, process: process.send_signal(number))
+
+    assert returned == code, errors
+    assert shown == "\r\nemulator stopped 1 time\r\n"
+    assert errors.endswith(f"Interrupted by {number.name}\n")
+
+
+def test_ctrl_c_at_a_prompt_needs_no_enter() -> None:
+    returned, shown, errors = _at_the_prompt(lambda keyboard, _: os.write(keyboard, b"\x03"))
+
+    assert returned == 130, errors
+    assert shown.endswith("emulator stopped 1 time\r\n")
+
+
+def test_ctrl_d_at_a_prompt_exits_2() -> None:
+    returned, shown, errors = _at_the_prompt(lambda keyboard, _: os.write(keyboard, b"\x04"))
+
+    assert returned == 2, errors
+    assert shown.endswith("emulator stopped 1 time\r\n")
+    assert errors.endswith("Error: no choice made: the input ended\n")

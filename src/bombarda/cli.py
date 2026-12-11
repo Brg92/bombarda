@@ -11,6 +11,7 @@ import contextlib
 import logging
 import os
 import secrets
+import shlex
 import signal
 import sys
 from collections.abc import Callable, Coroutine, Generator, Mapping, Sequence
@@ -32,7 +33,7 @@ from bombarda.application.doctor import (
 )
 from bombarda.application.list_targets import DeviceListing, find_targets
 from bombarda.application.session_device import session_device
-from bombarda.application.target_selection import SelectionFailed
+from bombarda.application.target_selection import SelectionFailed, select_app
 from bombarda.config import (
     ConfigError,
     FileConfig,
@@ -422,16 +423,82 @@ def _version(app: InstalledApp) -> str:
     return name if app.version_code is None else f"{name} ({app.version_code})"
 
 
-async def _use_session_device(dependencies: RunDependencies) -> None:
-    """Take the device of the session, say which one, and release it (ADR-0038).
+async def _use_session_device(
+    dependencies: RunDependencies, flags: RunFlags, chooser: "TerminalChooser | None"
+) -> None:
+    """Take the device of the session, choose the app, and release the device.
 
-    An emulator started for it is stopped on release. The session itself comes with M3-8.
+    With a `chooser`, the user picks what the flags leave open (ADR-0043). An emulator started
+    for the session is stopped on release, also when no app is chosen (ADR-0038). The session
+    itself comes with M3-8.
     """
+    options = dependencies.options
     async with session_device(
-        dependencies.driver, dependencies.launcher, dependencies.options.device
+        dependencies.driver, dependencies.launcher, options.device, chooser
     ) as chosen:
         origin = "started by Bombarda, which stops it" if chosen.owned else "already connected"
         typer.echo(f"Using:      {one_line(chosen.id.value)} ({origin})")
+        if chooser is None:
+            return
+        app = None
+        if options.apk is None and options.package is None:
+            app = await select_app(dependencies.driver, chosen.id, chooser)
+            typer.echo(f"Target:     installed app {app.value}")
+        if app is None and not chooser.chose_device:
+            return
+        command = repeat_command(
+            flags,
+            seed=options.session.seed,
+            device=None if chosen.owned else chosen.id,
+            package=options.package if app is None else app,
+        )
+        typer.echo(f"Repeat with: {command}")
+        if chosen.owned:
+            message = "-d is left out of that line: a started emulator gets a new serial"
+            typer.echo(f"Note: {message}", err=True)
+        if flags.api_base is not None:
+            message = (
+                "--api-base is left out of that line, as it may hold credentials: add it again"
+            )
+            typer.echo(f"Note: {message}", err=True)
+
+
+def repeat_command(
+    flags: RunFlags, *, seed: Seed, device: DeviceId | None, package: PackageName | None
+) -> str:
+    """The command line that runs the same session without a question (ADR-0043 f).
+
+    It holds what was typed, what was chosen and the seed, and never `--api-base`, which may
+    hold credentials.
+    """
+    arguments = ["bombarda"]
+    values = (
+        ("-d", None if device is None else device.value),
+        ("-p", None if package is None else package.value),
+        ("-a", flags.apk),
+        ("--duration", flags.duration),
+        ("--seed", seed.value),
+        ("--model", flags.model),
+        ("--config", flags.config),
+        ("--mapping", flags.mapping),
+        ("--source", flags.source),
+        ("--out", flags.out),
+    )
+    for name, value in values:
+        if value is not None:
+            arguments += [name, str(value)]
+    switches = (
+        ("--maxima", flags.maxima),
+        ("--blind", flags.blind),
+        ("--save", flags.save),
+        ("--polite", flags.polite),
+        ("--wipe", flags.wipe),
+        ("--no-pin", flags.no_pin),
+        ("--no-redact", flags.no_redact),
+    )
+    arguments += [name for name, typed in switches if typed]
+    # A path that is not valid UTF-8 cannot be printed as it is, as in the summary.
+    return one_line(shlex.join(arguments)).encode(errors="backslashreplace").decode()
 
 
 def summarize(options: RunOptions) -> str:
@@ -577,6 +644,10 @@ class Lines(Protocol):
     async def read_line(self) -> str | None:
         """The next line without its end, or `None` when there is none."""
         ...
+
+
+def _terminal_lines() -> Lines:
+    return LineReader(sys.stdin.fileno())
 
 
 class TerminalChooser:
@@ -767,7 +838,10 @@ def run(
         typer.Option(
             "--package",
             "-p",
-            help="Package name of an app already on the device. Not with --apk.",
+            help=(
+                "Package name of an app already on the device. Not with --apk. Without both, "
+                "chosen from a list in a terminal."
+            ),
             rich_help_panel=_TARGET,
         ),
     ] = None,
@@ -776,7 +850,10 @@ def run(
         typer.Option(
             "--device",
             "-d",
-            help="Serial of the target device or emulator. Needed when several are ready.",
+            help=(
+                "Serial of the target device or emulator. When several are ready and it is "
+                "not given, chosen from a list in a terminal, and an error elsewhere."
+            ),
             rich_help_panel=_TARGET,
         ),
     ] = None,
@@ -934,8 +1011,9 @@ def run(
 ) -> None:
     """Start a test session (the default command).
 
-    For now the flags are checked, the session printed and its device taken, starting an emulator
-    when none is ready: running the session is not implemented yet.
+    In a terminal, the app and the device that are not given are chosen from lists. For now the
+    flags are checked, the session printed and its device taken, starting an emulator when none
+    is ready: running the session is not implemented yet.
     """
     flags = RunFlags(
         apk=apk,
@@ -959,6 +1037,7 @@ def run(
         ci=ci,
         no_redact=no_redact,
     )
+    interactive = _is_interactive(ci=flags.ci)
     try:
         # The file is read before the flags are validated, once `--config` is known to be one.
         if flags.config is not None:
@@ -970,16 +1049,19 @@ def run(
             environment_model=os.environ.get(_MODEL_VARIABLE),
             file_config=file_config,
             config_path=config_path,
-            interactive=_is_interactive(ci=flags.ci),
+            interactive=interactive,
         )
         dependencies = compose(options)
     except (ConfigError, FlagError, InvariantViolation, PortError) as error:
         _fail(str(error))
     typer.echo(summarize(dependencies.options))
+    chooser = TerminalChooser(_terminal_lines) if interactive else None
     try:
-        _run_async(partial(_use_session_device, dependencies))
+        _run_async(partial(_use_session_device, dependencies, flags, chooser))
     except PortError as error:
         _fail(str(error))
+    except SelectionFailed as error:
+        _fail(one_line(str(error)))
     _not_implemented("run", "M3-8")
 
 
