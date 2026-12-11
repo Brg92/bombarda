@@ -1,6 +1,7 @@
 # ADR-0038 — `list`, the emulator start and signals in the command line
 
 - **Status:** Accepted
+- **Amended by:** ADR-0042
 - **Date:** 2026-12-11
 - **Originating open decision:** D-36
 

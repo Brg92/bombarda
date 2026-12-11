@@ -294,3 +294,25 @@ async def test_says_which_devices_are_not_ready(caplog: pytest.LogCaptureFixture
     assert await driver.list_devices() == []
 
     assert "not using device R5CT000000: it is unauthorized" in caplog.text
+
+
+@pytest.mark.parametrize(
+    "state",
+    [
+        "no permissions (user in plugdev group; are your udev rules wrong?); "
+        "see [http://developer.android.com/tools/device.html]",
+        "no permissions",
+    ],
+    ids=["explained", "bare"],
+)
+async def test_names_the_state_of_a_device_without_permissions(
+    state: str, caplog: pytest.LogCaptureFixture
+) -> None:
+    transport = FakeAdbTransport(FakeAdbDevice("????", state=state))
+
+    with caplog.at_level(logging.WARNING):
+        assert await AndroidDriver(transport).list_devices() == []
+
+    assert caplog.messages == [
+        "not using device ????: it is no permissions; add a udev rule for it, see `bombarda doctor`"
+    ]

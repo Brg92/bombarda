@@ -3,7 +3,7 @@
 
 Everything here only reads: no server or emulator is started or stopped. The adb transport is
 made only after the server port has been checked, since `adbutils` fails on import on a value
-that is not a number (ADR-0036).
+that is not a number (ADR-0036, ADR-0042).
 """
 
 import asyncio
@@ -39,6 +39,8 @@ from bombarda.infrastructure.platforms.android.requirements import (
     acceleration_problem,
     find_emulator,
 )
+from bombarda.infrastructure.platforms.android.sdk import find_aapt2
+from bombarda.infrastructure.platforms.android.server import PORT_VARIABLE, port_problem
 from bombarda.infrastructure.platforms.android.transport.emulator import LOG_DIRECTORY_PREFIX
 from bombarda.infrastructure.platforms.android.transport.tools import ToolRun
 from bombarda.infrastructure.platforms.android.versions import (
@@ -49,7 +51,6 @@ from bombarda.infrastructure.platforms.android.versions import (
     parse_retrace_version,
 )
 
-_PORT_VARIABLE = "ANDROID_ADB_SERVER_PORT"
 _HOST_VARIABLE = "ANDROID_ADB_SERVER_HOST"
 _RETRACE_CLASS = "com.android.tools.r8.retrace.Retrace"
 # What a failed program printed is cut to this, to keep one line.
@@ -157,7 +158,7 @@ class AndroidDiagnostics(HostDiagnostics):
         if path is None:
             return ToolReport()
         # `adb version` contacts no server and still refuses a bad port, which has its own line.
-        environ = {name: value for name, value in self._environ.items() if name != _PORT_VARIABLE}
+        environ = {name: value for name, value in self._environ.items() if name != PORT_VARIABLE}
         try:
             run = self._tools.run([path, "version"], environ, self._timeouts.tool)
         except PortError as error:
@@ -167,18 +168,8 @@ class AndroidDiagnostics(HostDiagnostics):
             return ToolReport(path, problem=_failure(run, self._timeouts.tool))
         return ToolReport(path, version)
 
-    def _port_problem(self) -> str:
-        value = self._environ.get(_PORT_VARIABLE)
-        if value is None:
-            return ""
-        try:
-            valid = 1 <= int(value) <= 65535
-        except ValueError:
-            valid = False
-        return "" if valid else f"{_PORT_VARIABLE} is not a port number: {value[:20]!r}"
-
     def _adb_server(self) -> AdbServerReport:
-        if problem := self._port_problem():
+        if problem := port_problem(self._environ):
             host = self._environ.get(_HOST_VARIABLE) or "127.0.0.1"
             return AdbServerReport(host, answers=False, local=is_loopback(host), problem=problem)
         transport = self._make_adb()
@@ -187,27 +178,27 @@ class AndroidDiagnostics(HostDiagnostics):
         return AdbServerReport(f"{host}:{port}", answers=answers, local=is_loopback(host))
 
     def _adb_devices(self) -> tuple[AdbDeviceState, ...]:
-        if problem := self._port_problem():
+        if problem := port_problem(self._environ):
             raise PortError(problem)
         return parse_device_states(self._make_adb().devices_text())
 
     def _sdk(self) -> str | None:
         return self._environ.get("ANDROID_HOME") or self._environ.get("ANDROID_SDK_ROOT") or None
 
-    def _build_tool(self, name: str, usable: Callable[[str], bool]) -> str | None:
-        """The file `name` of the highest build-tools that has it."""
+    def _d8_jar(self) -> str | None:
+        """The `d8.jar` of the highest build-tools that has it."""
         sdk = self._sdk()
         if sdk is None:
             return None
         folder = str(PurePath(sdk, "build-tools"))
         for version in newest_first(self._tools.list_directory(folder)):
-            path = str(PurePath(folder, version, name))
-            if usable(path):
+            path = str(PurePath(folder, version, "lib", "d8.jar"))
+            if self._tools.is_file(path):
                 return path
         return None
 
     def _aapt2(self) -> ToolReport:
-        path = self._build_tool("aapt2", self._tools.is_executable) or self._tools.which("aapt2")
+        path = find_aapt2(self._environ, self._tools)
         if path is None:
             return ToolReport()
         try:
@@ -257,7 +248,7 @@ class AndroidDiagnostics(HostDiagnostics):
     def _retrace(self) -> RetraceReport:
         if launcher := self._launcher():
             return self._try_retrace(launcher, [launcher], fallback=False)
-        jar = self._build_tool(str(PurePath("lib", "d8.jar")), self._tools.is_file)
+        jar = self._d8_jar()
         java, problem = self._java_path()
         if jar is None or java is None or problem:
             return RetraceReport()

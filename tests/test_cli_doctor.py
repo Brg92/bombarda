@@ -100,7 +100,8 @@ def test_an_error_exits_2(monkeypatch: pytest.MonkeyPatch) -> None:
     assert result.stdout.splitlines()[-1] == "1 error, 1 warning"
 
 
-def test_a_bad_server_port_is_one_clean_error(monkeypatch: pytest.MonkeyPatch) -> None:
+@pytest.mark.parametrize("port", ["0", "65536", "99999", "-1", "abc", ""])
+def test_a_bad_server_port_is_one_clean_error(port: str, monkeypatch: pytest.MonkeyPatch) -> None:
     def no_transport() -> FakeAdbTransport:
         raise AssertionError("the transport was made")
 
@@ -108,7 +109,7 @@ def test_a_bad_server_port_is_one_clean_error(monkeypatch: pytest.MonkeyPatch) -
         FakeTools(),
         FakeMachine(),
         no_transport,
-        {"ANDROID_HOME": SDK, "ANDROID_ADB_SERVER_PORT": "99999"},
+        {"ANDROID_HOME": SDK, "ANDROID_ADB_SERVER_PORT": port},
     )
     _use(monkeypatch, host)
 
@@ -116,7 +117,7 @@ def test_a_bad_server_port_is_one_clean_error(monkeypatch: pytest.MonkeyPatch) -
 
     assert result.exit_code == 2
     assert _lines(result, "adb server") == [
-        "error    adb server  ANDROID_ADB_SERVER_PORT is not a port number: '99999'"
+        f"error    adb server  ANDROID_ADB_SERVER_PORT is not a port number: {port!r}"
     ]
     assert "Traceback" not in result.output
 
@@ -264,6 +265,7 @@ def test_a_remote_server_is_named_and_not_started(monkeypatch: pytest.MonkeyPatc
     assert "no answer from adb.example.test:5037" in result.stdout
 
 
+@pytest.mark.real_android_adapters
 def test_composing_contacts_nothing() -> None:
     use_case = cli.compose_doctor(cli.DEFAULT_PLATFORMS, FakeLlmEndpointProbe())
 

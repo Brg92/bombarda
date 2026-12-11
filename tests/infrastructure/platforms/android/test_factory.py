@@ -99,21 +99,28 @@ def test_the_adb_libraries_are_loaded_only_when_an_adapter_is_made() -> None:
 
 
 @pytest.mark.parametrize("method", ["device_driver", "emulator_launcher"])
-def test_a_server_port_that_is_not_a_number_is_a_port_error(method: str) -> None:
+@pytest.mark.parametrize("port", ["abc", "", "0", "99999"])
+def test_a_bad_server_port_is_a_port_error_before_adbutils_is_loaded(
+    method: str, port: str
+) -> None:
     result = _python(
+        "import sys\n"
         "from bombarda.domain.errors import PortError\n"
         "from bombarda.infrastructure.platforms.android.factory import AndroidPlatformFactory\n"
         "try:\n"
         f"    AndroidPlatformFactory().{method}()\n"
         "except PortError as error:\n"
-        "    print(error)",
-        ANDROID_ADB_SERVER_PORT="abc",
+        "    print(error)\n"
+        "print('adbutils' in sys.modules)",
+        ANDROID_ADB_SERVER_PORT=port,
     )
 
     assert result.returncode == 0, result.stderr
-    (line,) = result.stdout.splitlines()
-    assert line.startswith("adbutils cannot be loaded, check ANDROID_ADB_SERVER_PORT: ")
-    assert "'abc'" in line
+    assert result.stdout.splitlines() == [
+        f"ANDROID_ADB_SERVER_PORT is not a port number: {port!r}; "
+        "set it to a port from 1 to 65535, or unset it",
+        "False",
+    ]
 
 
 class _FailingImport(importlib.abc.MetaPathFinder):

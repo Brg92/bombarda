@@ -3,7 +3,7 @@
 
 This module imports neither the adapters nor the adb transport. Importing `adbutils` reads
 `ANDROID_ADB_SERVER_PORT` and fails on a value that is not a number, which must not stop a command
-that needs no device (ADR-0036).
+that needs no device (ADR-0036). The value is checked before the library is loaded (ADR-0042).
 """
 
 import contextlib
@@ -19,6 +19,7 @@ from bombarda.domain.ports import (
     PlatformFactory,
 )
 from bombarda.infrastructure.platforms import PlatformSettings
+from bombarda.infrastructure.platforms.android.server import port_problem
 
 if TYPE_CHECKING:
     from bombarda.infrastructure.platforms.android.diagnostics import AdbListing
@@ -27,13 +28,14 @@ if TYPE_CHECKING:
 
 @contextlib.contextmanager
 def _loading_adbutils() -> Generator[None]:
-    """Around the imports that load `adbutils`."""
+    """Around the imports that load `adbutils`, which an adapter of a device needs."""
+    # A port out of range would be found only on the first connection, as an `OverflowError`.
+    if problem := port_problem(os.environ):
+        raise PortError(f"{problem}; set it to a port from 1 to 65535, or unset it")
     try:
         yield
     except ValueError as error:
-        raise PortError(
-            f"adbutils cannot be loaded, check ANDROID_ADB_SERVER_PORT: {error}"
-        ) from error
+        raise PortError(f"adbutils cannot be loaded: {error}") from error
 
 
 class AndroidPlatformFactory(PlatformFactory):

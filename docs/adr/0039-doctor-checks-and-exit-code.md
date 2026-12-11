@@ -1,6 +1,7 @@
 # ADR-0039 — Checks of `doctor` and its exit code
 
 - **Status:** Accepted
+- **Amended by:** ADR-0042
 - **Date:** 2026-12-11
 - **Originating open decision:** D-37
 

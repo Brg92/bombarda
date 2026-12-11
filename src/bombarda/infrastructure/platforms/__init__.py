@@ -3,6 +3,10 @@
 
 from dataclasses import dataclass
 
+# Set on the log record of a device that a driver leaves out because it is not ready, so that a
+# command whose answer lists that device does not say it twice (ADR-0042).
+NOT_READY_RECORD = "not_ready_device"
+
 
 @dataclass(frozen=True)
 class PlatformSettings:

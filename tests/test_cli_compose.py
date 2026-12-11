@@ -201,7 +201,7 @@ def test_a_bad_adb_server_port_is_one_line_and_exits_2() -> None:
 
     assert result.returncode == 2
     (line,) = result.stderr.splitlines()
-    assert line.startswith("Error: adbutils cannot be loaded, check ANDROID_ADB_SERVER_PORT: ")
+    assert line.startswith("Error: ANDROID_ADB_SERVER_PORT is not a port number: 'abc'; ")
 
 
 def test_a_bad_adb_server_port_does_not_stop_the_help() -> None:

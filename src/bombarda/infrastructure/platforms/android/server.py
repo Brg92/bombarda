@@ -1,11 +1,32 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Make sure the adb server answers before it is used (ADR-0033)."""
+"""Where the adb server is expected, and making sure it answers before it is used (ADR-0033).
+
+This module imports no `adbutils`: the port is checked before that library is loaded (ADR-0042).
+"""
 
 import asyncio
+from collections.abc import Mapping
 from typing import Protocol
 
 from bombarda.domain.errors import PortError
 from bombarda.domain.hosts import is_loopback
+
+PORT_VARIABLE = "ANDROID_ADB_SERVER_PORT"
+
+
+def port_problem(environ: Mapping[str, str]) -> str:
+    """Why the port variable of `environ` names no port, or an empty string (ADR-0042).
+
+    Unset is fine, blank is not.
+    """
+    value = environ.get(PORT_VARIABLE)
+    if value is None:
+        return ""
+    try:
+        valid = 1 <= int(value) <= 65535
+    except ValueError:
+        valid = False
+    return "" if valid else f"{PORT_VARIABLE} is not a port number: {value[:20]!r}"
 
 
 class AdbServer(Protocol):
