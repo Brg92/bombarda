@@ -62,6 +62,9 @@ class FakeAdbTransport:
             raise PortError("connect to adb server failed")
         return [ListedDevice(device.serial, device.state) for device in self._devices]
 
+    def devices_text(self) -> str:
+        return "".join(f"{device.serial}\t{device.state}\n" for device in self.list_devices())
+
     def getprop(self, serial: str) -> str:
         self.read.append(serial)
         return self._answering(serial).properties

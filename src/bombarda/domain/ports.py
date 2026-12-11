@@ -218,3 +218,7 @@ class PlatformFactory(ABC):
 
         Raise `PortError` when it cannot be made.
         """
+
+    @abstractmethod
+    def host_diagnostics(self) -> HostDiagnostics:
+        """Return what looks at the host for the platform, the same one at every call."""
