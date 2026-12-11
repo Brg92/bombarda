@@ -1,13 +1,15 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Which device a session uses, and when an emulator is started (ADR-0035)."""
+"""Which device a session uses, and when an emulator is started (ADR-0035, ADR-0043)."""
 
 import asyncio
 
 import pytest
 
 from bombarda.application.session_device import SessionDevice, choose_device, session_device
+from bombarda.application.target_selection import SelectionFailed
 from bombarda.domain.errors import DeviceUnavailable, PortError
 from bombarda.domain.identity import DeviceId
+from tests.fakes.chooser import FakeTargetChooser
 from tests.fakes.device import FakeDevice, device_info
 from tests.fakes.device_driver import FakeDeviceDriver
 from tests.fakes.emulator_launcher import FakeEmulatorLauncher
@@ -117,3 +119,70 @@ async def test_a_failed_start_reaches_the_caller() -> None:
     with pytest.raises(PortError, match="no AVD"):
         async with session_device(FakeDeviceDriver(), launcher):
             pytest.fail("no device to enter the session with")
+
+
+@pytest.mark.asyncio
+async def test_the_chooser_picks_among_several_devices() -> None:
+    first, second, emulator = _device("first"), _device("second"), _device("emulator-5556")
+    launcher = FakeEmulatorLauncher(emulator)
+    driver = FakeDeviceDriver(first, second, emulator)
+    chooser = FakeTargetChooser("second")
+
+    async with session_device(driver, launcher, chooser=chooser) as device:
+        assert device == SessionDevice(DeviceId("second"), owned=False)
+
+    assert chooser.devices_offered == [["first", "second"]]
+    assert launcher.starts == 0
+
+
+@pytest.mark.asyncio
+async def test_a_chooser_that_makes_no_choice_starts_no_emulator() -> None:
+    first, second, emulator = _device("first"), _device("second"), _device("emulator-5556")
+    launcher = FakeEmulatorLauncher(emulator)
+    driver = FakeDeviceDriver(first, second, emulator)
+
+    with pytest.raises(SelectionFailed):
+        async with session_device(driver, launcher, chooser=FakeTargetChooser()):
+            pass
+
+    assert launcher.starts == 0
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("connected", "requested", "used", "owned"),
+    [
+        (["only"], None, "only", False),
+        ([], None, "emulator-5556", True),
+        (["first", "second"], "first", "first", False),
+    ],
+    ids=["one", "none", "requested"],
+)
+async def test_the_chooser_is_not_asked_without_a_choice_to_make(
+    connected: list[str], requested: str | None, used: str, owned: bool
+) -> None:
+    emulator = _device("emulator-5556")
+    launcher = FakeEmulatorLauncher(emulator)
+    driver = FakeDeviceDriver(*(_device(serial) for serial in connected), emulator)
+    chooser = FakeTargetChooser()
+    wanted = None if requested is None else DeviceId(requested)
+
+    async with session_device(driver, launcher, wanted, chooser) as device:
+        assert device == SessionDevice(DeviceId(used), owned=owned)
+
+    assert chooser.devices_offered == []
+
+
+@pytest.mark.asyncio
+async def test_a_missing_requested_device_is_not_replaced_by_a_choice() -> None:
+    first, second, emulator = _device("first"), _device("second"), _device("emulator-5556")
+    driver = FakeDeviceDriver(first, second, emulator)
+    chooser = FakeTargetChooser("first")
+
+    with pytest.raises(DeviceUnavailable, match="wanted"):
+        async with session_device(
+            driver, FakeEmulatorLauncher(emulator), DeviceId("wanted"), chooser
+        ):
+            pass
+
+    assert chooser.devices_offered == []
