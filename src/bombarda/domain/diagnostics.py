@@ -8,6 +8,15 @@ from bombarda.domain.errors import InvariantViolation
 
 # The one state in which a device accepts commands (ADR-0033).
 _READY_STATE = "device"
+# adb follows this state with an explanation and a link.
+_NO_PERMISSIONS = "no permissions"
+# What to do about a device that is not ready, by the name of its state (ADR-0042).
+_HINTS = {
+    "unauthorized": "accept the USB debugging prompt on the device",
+    "offline": "reconnect it, or restart adb yourself",
+    _NO_PERMISSIONS: "add a udev rule for it, see `bombarda doctor`",
+}
+_OTHER_HINT = "check `adb devices`"
 
 
 class CheckStatus(Enum):
@@ -86,6 +95,16 @@ class AdbDeviceState:
     @property
     def usable(self) -> bool:
         return self.state == _READY_STATE
+
+    @property
+    def state_name(self) -> str:
+        """The state without the explanation adb adds to `no permissions`."""
+        return _NO_PERMISSIONS if self.state.startswith(_NO_PERMISSIONS) else self.state
+
+    @property
+    def hint(self) -> str:
+        """In a few words, what to do about a device that is not ready."""
+        return _HINTS.get(self.state_name, _OTHER_HINT)
 
 
 @dataclass(frozen=True)

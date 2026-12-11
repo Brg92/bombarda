@@ -38,6 +38,7 @@ from bombarda.infrastructure.platforms.android.apks import extract_apks, is_apks
 from bombarda.infrastructure.platforms.android.detection import (
     device_info,
     is_rooted,
+    parse_device_states,
     parse_getprop,
 )
 from bombarda.infrastructure.platforms.android.device_spec import (
@@ -68,18 +69,16 @@ from bombarda.infrastructure.platforms.android.packages import (
 from bombarda.infrastructure.platforms.android.selection import select_apks
 from bombarda.infrastructure.platforms.android.server import AdbServer, ensure_server
 from bombarda.infrastructure.platforms.android.transport.aapt2 import Aapt2Transport
-from bombarda.infrastructure.platforms.android.transport.adb import ListedDevice
 
 _logger = logging.getLogger(__name__)
 
 # The one state in which a device accepts commands.
-_READY = "device"
 
 
 class Transport(AdbServer, Protocol):
     """The blocking calls the driver needs. `AdbTransport` makes them."""
 
-    def list_devices(self) -> Sequence[ListedDevice]: ...
+    def devices_text(self) -> str: ...
 
     def getprop(self, serial: str) -> str: ...
 
@@ -131,10 +130,17 @@ class AndroidDriver(DeviceDriver):
     async def list_devices(self) -> Sequence[DeviceInfo]:
         await self._ensure_server()
         devices: list[DeviceInfo] = []
-        for listed in await asyncio.to_thread(self._transport.list_devices):
-            if listed.state != _READY:
+        # The whole answer of the server: `adbutils` would cut a state at its first space.
+        answer = await asyncio.to_thread(self._transport.devices_text)
+        for listed in parse_device_states(answer):
+            if not listed.usable:
                 # Said out loud: an emulator may be started while this device waits (ADR-0035).
-                _logger.warning("not using device %s: it is %s", listed.serial, listed.state)
+                _logger.warning(
+                    "not using device %s: it is %s; %s",
+                    listed.serial,
+                    listed.state_name,
+                    listed.hint,
+                )
                 continue
             device = await self._describe(listed.serial)
             if device is not None:

@@ -44,3 +44,23 @@ def test_a_version_comes_from_a_program_that_was_found_and_answers() -> None:
 )
 def test_only_a_device_in_state_device_is_usable(state: str, usable: bool) -> None:
     assert AdbDeviceState("SERIAL1", state).usable is usable
+
+
+@pytest.mark.parametrize(
+    ("state", "name", "hint"),
+    [
+        ("unauthorized", "unauthorized", "accept the USB debugging prompt on the device"),
+        ("offline", "offline", "reconnect it, or restart adb yourself"),
+        (
+            "no permissions (user in plugdev group; are your udev rules wrong?); see [x]",
+            "no permissions",
+            "add a udev rule for it, see `bombarda doctor`",
+        ),
+        ("no permissions", "no permissions", "add a udev rule for it, see `bombarda doctor`"),
+        ("recovery", "recovery", "check `adb devices`"),
+    ],
+)
+def test_a_device_that_is_not_ready_says_what_to_do(state: str, name: str, hint: str) -> None:
+    device = AdbDeviceState("SERIAL1", state)
+
+    assert (device.state_name, device.hint) == (name, hint)

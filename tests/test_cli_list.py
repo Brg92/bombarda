@@ -80,8 +80,10 @@ def test_the_devices_that_are_not_ready_show_as_warnings(
     assert result.exit_code == 0
     assert result.stdout == _NO_DEVICE
     assert result.stderr == (
-        "Warning: not using device R5CT000000: it is unauthorized\n"
-        "Warning: not using device emulator-5554: it is offline\n"
+        "Warning: not using device R5CT000000: it is unauthorized; "
+        "accept the USB debugging prompt on the device\n"
+        "Warning: not using device emulator-5554: it is offline; "
+        "reconnect it, or restart adb yourself\n"
     )
 
 
