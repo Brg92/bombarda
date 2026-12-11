@@ -19,12 +19,16 @@ from bombarda.infrastructure.platforms.android.transport.emulator import (
     EmulatorProcess,
     EmulatorTransport,
 )
+from tests.contracts.avd_home import avd_home
 from tests.contracts.emulator_launcher import EmulatorLauncherContract, EmulatorLauncherHarness
 from tests.fakes.embedded_adb import forbid_embedded_adb
 
 AVD = os.environ.get("BOMBARDA_TEST_AVD", "")
 if not AVD:
     pytest.skip("BOMBARDA_TEST_AVD names no AVD", allow_module_level=True)
+
+# Read on import, before a fixture of `conftest.py` changes `HOME`.
+_AVD_HOME = avd_home(os.environ)
 
 
 class RecordingTransport(EmulatorTransport):
@@ -55,6 +59,12 @@ def _exists(pid: int) -> bool:
 @pytest.fixture(autouse=True)
 def no_embedded_adb(monkeypatch: pytest.MonkeyPatch) -> None:
     forbid_embedded_adb(monkeypatch)
+
+
+@pytest.fixture(autouse=True)
+def the_avds_of_the_user(monkeypatch: pytest.MonkeyPatch) -> None:
+    if _AVD_HOME is not None:
+        monkeypatch.setenv("ANDROID_AVD_HOME", _AVD_HOME)
 
 
 class TestAndroidEmulatorLauncher(EmulatorLauncherContract):
