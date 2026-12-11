@@ -43,6 +43,7 @@
 | D-36 | NB | `list`, emulator start and signals in the command line | Closed → [ADR-0038](adr/0038-list-emulator-start-and-signals.md) |
 | D-37 | NB | Checks of `doctor` and its exit code | Closed → [ADR-0039](adr/0039-doctor-checks-and-exit-code.md) |
 | D-38 | NB | Install, launch and stop of the app | Closed → [ADR-0040](adr/0040-apk-install-launch-rules.md) |
+| D-37 | NB | How the splits of an `.apks` archive are selected | Closed → [ADR-0039](adr/0039-apks-split-selection.md) |
 
 ---
 
@@ -255,3 +256,12 @@
 **Options:** read manifests with `aapt2`, with an own binary XML reader or with `androguard`; launch with `start -W -S`, with `monkey` or without waiting.
 **Proposal:** `aapt2`; check completeness before installing and the installed files afterwards; `cmd activity start -W -S` with a bounded wait.
 **Outcome:** accepted — see [ADR-0040](adr/0040-apk-install-launch-rules.md).
+
+### D-37 — How the splits of an `.apks` archive are selected
+**Problem.** [ADR-0009](adr/0009-package-formats.md) installs `.apks` archives without bundletool, and [S-02](05-spikes.md#s-02--split-apks) requires the selection to read `toc.pb` and refuse what it does not know. Which code reads a protocol buffers file, how far the refusal goes, and what is read from the device were open.
+
+**Options.** (1) A wire format decoder in the standard library with pinned field numbers; (2) the `protobuf` runtime and generated code.
+
+**Proposal.** (1): no dependency, and every field is seen, so unknown ones can be refused. Refuse the whole archive on anything that narrows the choice of an APK in an unknown way, and read the device as `bundletool get-device-spec` does.
+
+**Outcome (2026-12-11).** Closed → [ADR-0039](adr/0039-apks-split-selection.md).
