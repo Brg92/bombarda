@@ -46,7 +46,10 @@ class ToolTransport:
 
     def denies_access(self, path: str) -> bool:
         """Whether it is there and cannot be both read and written. It is not opened."""
-        return Path(path).exists() and not os.access(path, os.R_OK | os.W_OK)
+        try:
+            return Path(path).exists() and not os.access(path, os.R_OK | os.W_OK)
+        except OSError:  # a folder of it cannot be searched
+            return False
 
     def list_directory(self, path: str) -> list[str]:
         """The names in a folder; none when it cannot be read."""
