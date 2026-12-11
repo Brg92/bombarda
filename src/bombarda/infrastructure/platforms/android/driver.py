@@ -33,6 +33,7 @@ from bombarda.domain.identity import DeviceId, PackageName
 from bombarda.domain.installed_app import InstalledApp
 from bombarda.domain.ports import DeviceDriver
 from bombarda.domain.secret import Placeholder, Secret, mask_secrets
+from bombarda.infrastructure.platforms import NOT_READY_RECORD
 from bombarda.infrastructure.platforms.android.apk import ApkReader
 from bombarda.infrastructure.platforms.android.apks import extract_apks, is_apks, read_toc
 from bombarda.infrastructure.platforms.android.detection import (
@@ -140,6 +141,7 @@ class AndroidDriver(DeviceDriver):
                     listed.serial,
                     listed.state_name,
                     listed.hint,
+                    extra={NOT_READY_RECORD: listed.serial},
                 )
                 continue
             device = await self._describe(listed.serial)

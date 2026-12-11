@@ -5,12 +5,19 @@ from collections.abc import Sequence
 
 import pytest
 
-from bombarda.application.list_targets import DeviceListing, list_targets
+from bombarda.application.list_targets import (
+    DeviceListing,
+    Targets,
+    find_targets,
+    list_targets,
+)
+from bombarda.domain.diagnostics import AdbDeviceState
 from bombarda.domain.errors import DeviceUnavailable
 from bombarda.domain.identity import DeviceId, PackageName
 from bombarda.domain.installed_app import InstalledApp
 from tests.fakes.device import FakeDevice, device_info
 from tests.fakes.device_driver import FakeDeviceDriver
+from tests.fakes.diagnostics import FakeHostDiagnostics
 
 pytestmark = pytest.mark.asyncio
 
@@ -52,3 +59,24 @@ async def test_a_device_that_cannot_be_read_does_not_hide_the_others() -> None:
         DeviceListing(first.info, error=failure),
         DeviceListing(second.info, (InstalledApp(_APP, None, None),)),
     ]
+
+
+async def test_finds_the_ready_devices_and_the_others() -> None:
+    first = FakeDevice(device_info("first"))
+    waiting = AdbDeviceState("second", "unauthorized")
+    diagnostics = FakeHostDiagnostics(devices=(AdbDeviceState("first", "device"), waiting))
+
+    targets = await find_targets(FakeDeviceDriver(first), diagnostics)
+
+    assert targets == Targets([DeviceListing(first.info)], (waiting,))
+
+
+async def test_keeps_the_ready_devices_when_the_others_cannot_be_listed() -> None:
+    first = FakeDevice(device_info("first"))
+    failure = DeviceUnavailable("timed out")
+
+    targets = await find_targets(
+        FakeDeviceDriver(first), FakeHostDiagnostics(listing_failure=failure)
+    )
+
+    assert targets == Targets([DeviceListing(first.info)], error=failure)

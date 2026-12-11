@@ -9,15 +9,19 @@ from typer.testing import CliRunner, Result
 
 from bombarda import cli
 from bombarda.cli import app, compose_listing
+from bombarda.domain.diagnostics import AdbDeviceState
 from bombarda.domain.errors import DeviceUnavailable, PortError
 from bombarda.domain.identity import DeviceId, PackageName
 from bombarda.domain.installed_app import InstalledApp
-from bombarda.domain.ports import DeviceDriver, PlatformFactory
+from bombarda.domain.ports import DeviceDriver, HostDiagnostics, PlatformFactory
 from bombarda.infrastructure.platforms import PlatformSettings
+from bombarda.infrastructure.platforms.android.diagnostics import AndroidDiagnostics
 from bombarda.infrastructure.platforms.android.driver import AndroidDriver
 from tests.fakes.adb_transport import FakeAdbDevice, FakeAdbTransport, getprop
 from tests.fakes.device import FakeDevice, device_info
 from tests.fakes.device_driver import FakeDeviceDriver
+from tests.fakes.diagnostics import FakeHostDiagnostics
+from tests.fakes.host_tools import FakeMachine, FakeTools
 from tests.fakes.platform import FakePlatformFactory
 
 _RUNNER = CliRunner(env={"COLUMNS": "200", "NO_COLOR": None})
@@ -28,18 +32,32 @@ _NO_DEVICE = (
 )
 
 
-def _use(monkeypatch: pytest.MonkeyPatch, driver: DeviceDriver) -> None:
+def _use(
+    monkeypatch: pytest.MonkeyPatch,
+    driver: DeviceDriver,
+    diagnostics: HostDiagnostics | None = None,
+) -> None:
     """Make `list` assemble over `driver` instead of the Android platform."""
+    host = FakeHostDiagnostics() if diagnostics is None else diagnostics
 
     class Factory(FakePlatformFactory):
         def device_driver(self) -> DeviceDriver:
             return driver
+
+        def host_diagnostics(self) -> HostDiagnostics:
+            return host
 
     def make_factory(settings: PlatformSettings) -> PlatformFactory:
         return Factory()
 
     platforms = {"android": make_factory}
     monkeypatch.setattr(cli, "compose_listing", partial(compose_listing, platforms))
+
+
+def _use_adb(monkeypatch: pytest.MonkeyPatch, transport: FakeAdbTransport) -> None:
+    """Make `list` assemble the Android driver and diagnostics over one adb server."""
+    diagnostics = AndroidDiagnostics(FakeTools(), FakeMachine(), lambda: transport, {})
+    _use(monkeypatch, AndroidDriver(transport), diagnostics)
 
 
 def _list(**environment: str) -> Result:
@@ -66,24 +84,102 @@ def test_without_a_device_it_says_so_and_succeeds(monkeypatch: pytest.MonkeyPatc
     assert factory.launcher.starts == 0
 
 
-def test_the_devices_that_are_not_ready_show_as_warnings(
-    monkeypatch: pytest.MonkeyPatch,
+@pytest.mark.parametrize(
+    ("state", "line"),
+    [
+        (
+            "unauthorized",
+            "not ready (unauthorized): accept the USB debugging prompt on the device",
+        ),
+        ("offline", "not ready (offline): reconnect it, or restart adb yourself"),
+        (
+            "no permissions (user in plugdev group; are your udev rules wrong?); "
+            "see [http://developer.android.com/tools/device.html]",
+            "not ready (no permissions): add a udev rule for it, see `bombarda doctor`",
+        ),
+        ("recovery", "not ready (recovery): check `adb devices`"),
+    ],
+    ids=["unauthorized", "offline", "no permissions", "unknown"],
+)
+def test_a_device_that_is_not_ready_is_listed_with_what_to_do(
+    monkeypatch: pytest.MonkeyPatch, state: str, line: str
 ) -> None:
-    transport = FakeAdbTransport(
-        FakeAdbDevice("R5CT000000", state="unauthorized"),
-        FakeAdbDevice("emulator-5554", state="offline"),
-    )
-    _use(monkeypatch, AndroidDriver(transport))
+    _use_adb(monkeypatch, FakeAdbTransport(FakeAdbDevice("R5CT000000", state=state)))
 
     result = _list()
 
     assert result.exit_code == 0
-    assert result.stdout == _NO_DEVICE
+    assert result.stdout == f"{_NO_DEVICE}\nR5CT000000: {line}\n"
+    # Said once: the warning of the driver is not shown.
+    assert result.stderr == ""
+    assert "\x1b" not in result.stdout
+
+
+def test_the_devices_that_are_not_ready_follow_the_ready_ones(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    transport = FakeAdbTransport(
+        FakeAdbDevice("R5CT000000", state="unauthorized"),
+        FakeAdbDevice(
+            "SERIAL2", getprop(ro__product__model="Pixel 9", ro__build__version__sdk="37")
+        ),
+        FakeAdbDevice("emulator-5554", state="offline"),
+    )
+    _use_adb(monkeypatch, transport)
+
+    result = _list()
+
+    assert result.exit_code == 0
+    assert result.stdout.splitlines() == [
+        "SERIAL2: Pixel 9, API 37, physical, usb",
+        "  No third-party apps",
+        "",
+        "R5CT000000: not ready (unauthorized): accept the USB debugging prompt on the device",
+        "emulator-5554: not ready (offline): reconnect it, or restart adb yourself",
+    ]
+    assert result.stderr == ""
+
+
+def test_with_no_ready_device_no_emulator_is_started(monkeypatch: pytest.MonkeyPatch) -> None:
+    diagnostics = FakeHostDiagnostics(devices=(AdbDeviceState("SERIAL1", "unauthorized"),))
+    factory = FakePlatformFactory(diagnostics=diagnostics)
+    monkeypatch.setattr(
+        cli, "compose_listing", partial(compose_listing, {"android": lambda _: factory})
+    )
+
+    result = _list()
+
+    assert result.exit_code == 0
+    assert "SERIAL1: not ready (unauthorized)" in result.stdout
+    assert factory.launcher.starts == 0
+
+
+def test_a_failure_to_list_the_others_does_not_hide_the_ready_devices(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    diagnostics = FakeHostDiagnostics(listing_failure=DeviceUnavailable("timed\nout"))
+    _use(monkeypatch, FakeDeviceDriver(_device("one")), diagnostics)
+
+    result = _list()
+
+    assert result.exit_code == 0
+    assert result.stdout.splitlines() == [
+        "one: Fake, API 36, virtual, local",
+        "  No third-party apps",
+    ]
     assert result.stderr == (
-        "Warning: not using device R5CT000000: it is unauthorized; "
-        "accept the USB debugging prompt on the device\n"
-        "Warning: not using device emulator-5554: it is offline; "
-        "reconnect it, or restart adb yourself\n"
+        "Warning: the devices that are not ready cannot be listed: timed\\nout\n"
+    )
+
+
+def test_a_state_stays_on_its_line(monkeypatch: pytest.MonkeyPatch) -> None:
+    diagnostics = FakeHostDiagnostics(devices=(AdbDeviceState("SERIAL\x1b[31m", "odd\rstate"),))
+    _use(monkeypatch, FakeDeviceDriver(), diagnostics)
+
+    result = _list()
+
+    assert result.stdout.splitlines()[-1] == (
+        "SERIAL\\x1b[31m: not ready (odd\\rstate): check `adb devices`"
     )
 
 
@@ -209,5 +305,8 @@ def test_a_failed_assembly_is_one_line_and_exits_2(monkeypatch: pytest.MonkeyPat
 
 
 @pytest.mark.real_android_adapters
-def test_list_assembles_the_android_driver_without_device_contact() -> None:
-    assert isinstance(compose_listing(), AndroidDriver)
+def test_list_assembles_the_android_adapters_without_device_contact() -> None:
+    driver, diagnostics = compose_listing()
+
+    assert isinstance(driver, AndroidDriver)
+    assert isinstance(diagnostics, AndroidDiagnostics)

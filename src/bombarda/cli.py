@@ -29,7 +29,7 @@ from bombarda.application.doctor import (
     DoctorReport,
     ModelChoice,
 )
-from bombarda.application.list_targets import DeviceListing, list_targets
+from bombarda.application.list_targets import DeviceListing, find_targets
 from bombarda.application.session_device import session_device
 from bombarda.config import (
     ConfigError,
@@ -40,20 +40,21 @@ from bombarda.config import (
     one_line,
     select_model,
 )
-from bombarda.domain.diagnostics import CheckStatus
+from bombarda.domain.diagnostics import AdbDeviceState, CheckStatus
 from bombarda.domain.errors import InvariantViolation, PortError
 from bombarda.domain.identity import DeviceId, PackageName
 from bombarda.domain.installed_app import InstalledApp
 from bombarda.domain.ports import (
     DeviceDriver,
     EmulatorLauncher,
+    HostDiagnostics,
     LlmEndpointProbe,
     PlatformFactory,
 )
 from bombarda.domain.seed import Seed
 from bombarda.domain.session_config import IntensityProfile, NavigationMode, SessionConfig
 from bombarda.infrastructure.llm.probe import HttpEndpointProbe
-from bombarda.infrastructure.platforms import PlatformSettings
+from bombarda.infrastructure.platforms import NOT_READY_RECORD, PlatformSettings
 from bombarda.infrastructure.platforms.android.factory import AndroidPlatformFactory
 
 # Exit code of a tool or configuration error (ADR-0024). The commands that are not implemented
@@ -350,9 +351,12 @@ def compose(options: RunOptions, platforms: Platforms = DEFAULT_PLATFORMS) -> Ru
     )
 
 
-def compose_listing(platforms: Platforms = DEFAULT_PLATFORMS) -> DeviceDriver:
-    """Assemble what `list` needs, the driver of the only platform, with no device contact."""
-    return platforms[_PLATFORM](PlatformSettings()).device_driver()
+def compose_listing(
+    platforms: Platforms = DEFAULT_PLATFORMS,
+) -> tuple[DeviceDriver, HostDiagnostics]:
+    """Assemble what `list` needs from the only platform, with no device contact."""
+    factory = platforms[_PLATFORM](PlatformSettings())
+    return factory.device_driver(), factory.host_diagnostics()
 
 
 def render_listing(listing: DeviceListing) -> str:
@@ -367,6 +371,11 @@ def render_listing(listing: DeviceListing) -> str:
     if listing.error is None:
         lines += _app_lines(listing.apps)
     return "\n".join(lines)
+
+
+def render_not_ready(device: AdbDeviceState) -> str:
+    """A device that cannot be used yet, its state and what to do, on one line."""
+    return one_line(f"{device.serial}: not ready ({device.state_name}): {device.hint}")
 
 
 def _app_lines(apps: Sequence[InstalledApp]) -> list[str]:
@@ -454,11 +463,24 @@ class _OneLineFormatter(logging.Formatter):
         return message
 
 
+_LogFilter = Callable[[logging.LogRecord], bool]
+
+
+def _not_in_the_listing(record: logging.LogRecord) -> bool:
+    """Whether `list` has to show a record: a device that is not ready is in its answer."""
+    return not hasattr(record, NOT_READY_RECORD)
+
+
 @contextlib.contextmanager
-def _logging_to_stderr() -> Generator[None]:
-    """Show on stderr the warnings of anyone and what Bombarda reports (ADR-0038)."""
+def _logging_to_stderr(shown: _LogFilter | None = None) -> Generator[None]:
+    """Show on stderr the warnings of anyone and what Bombarda reports (ADR-0038).
+
+    With `shown`, only the records it accepts.
+    """
     handler = logging.StreamHandler(sys.stderr)
     handler.setFormatter(_OneLineFormatter())
+    if shown is not None:
+        handler.addFilter(shown)
     root, project = logging.getLogger(), logging.getLogger("bombarda")
     level = project.level
     root.addHandler(handler)
@@ -497,14 +519,16 @@ async def _cancel_on_signal(
             loop.remove_signal_handler(number)
 
 
-def _run_async(work: Callable[[], Coroutine[Any, Any, _Result]]) -> _Result:
+def _run_async(
+    work: Callable[[], Coroutine[Any, Any, _Result]], shown: _LogFilter | None = None
+) -> _Result:
     """Run the asynchronous work of a command, with its logging (ADR-0038).
 
     A stop signal cancels the work, whose teardown runs, and the command exits 128 plus the
     number of the signal: the signal wins over an error and over the result (ADR-0024).
     """
     received: list[int] = []
-    with _logging_to_stderr():
+    with _logging_to_stderr(shown):
         try:
             result = asyncio.run(_cancel_on_signal(work, received))
         except (asyncio.CancelledError, Exception) as error:
@@ -873,23 +897,29 @@ def doctor(
 
 @app.command("list")
 def list_command() -> None:
-    """List the ready devices and their third-party apps."""
+    """List the devices, with the third-party apps of the ready ones."""
     try:
-        driver = compose_listing()
-        listings = _run_async(partial(list_targets, driver))
+        driver, diagnostics = compose_listing()
+        targets = _run_async(partial(find_targets, driver, diagnostics), _not_in_the_listing)
     except PortError as error:
         _fail(str(error))
-    if not listings:
+    if not targets.ready:
         typer.echo(
             "No device is ready. Connect one, or start a session with `bombarda run`, "
             "which starts an emulator."
         )
-        return
-    for position, listing in enumerate(listings):
+    for position, listing in enumerate(targets.ready):
         if position:
             typer.echo()
         typer.echo(render_listing(listing))
         if listing.error is not None:
             typer.echo(one_line(f"Error: {listing.device.id.value}: {listing.error}"), err=True)
-    if any(listing.error is not None for listing in listings):
+    if targets.not_ready:
+        typer.echo()
+        for device in targets.not_ready:
+            typer.echo(render_not_ready(device))
+    if targets.error is not None:
+        message = f"Warning: the devices that are not ready cannot be listed: {targets.error}"
+        typer.echo(one_line(message), err=True)
+    if any(listing.error is not None for listing in targets.ready):
         raise typer.Exit(_EXIT_ERROR)
