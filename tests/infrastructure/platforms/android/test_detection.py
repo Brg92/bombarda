@@ -6,12 +6,14 @@ from hypothesis import assume, given
 from hypothesis import strategies as st
 
 from bombarda.domain.device import DeviceKind, DeviceLink
+from bombarda.domain.diagnostics import AdbDeviceState
 from bombarda.domain.errors import InvariantViolation
 from bombarda.infrastructure.platforms.android.detection import (
     device_info,
     device_kind,
     device_link,
     is_rooted,
+    parse_device_states,
     parse_getprop,
 )
 from tests.fakes.adb_transport import getprop
@@ -153,3 +155,31 @@ def test_falls_back_to_the_device_name_when_there_is_no_model() -> None:
 def test_rejects_an_unusable_api_level(sdk: str) -> None:
     with pytest.raises(InvariantViolation):
         device_info("SERIAL1", {"ro.build.version.sdk": sdk}, False)
+
+
+# The states as adb words them; `no permissions` is what a host without the udev rules prints.
+_NO_PERMISSIONS = (
+    "no permissions (user in plugdev group; are your udev rules wrong?); "
+    "see [http://developer.android.com/tools/device.html]"
+)
+
+
+def test_reads_the_state_of_every_device_as_adb_words_it() -> None:
+    output = (
+        "SERIAL1\tdevice\n"
+        "SERIAL2\tunauthorized\n"
+        "emulator-5554\toffline\n"
+        f"????????????\t{_NO_PERMISSIONS}\n"
+    )
+
+    assert parse_device_states(output) == (
+        AdbDeviceState("SERIAL1", "device"),
+        AdbDeviceState("SERIAL2", "unauthorized"),
+        AdbDeviceState("emulator-5554", "offline"),
+        AdbDeviceState("????????????", _NO_PERMISSIONS),
+    )
+
+
+@pytest.mark.parametrize("output", ["", "\n", "no tab here\n", "\tdevice\n"])
+def test_ignores_a_line_that_is_not_a_device(output: str) -> None:
+    assert parse_device_states(output) == ()

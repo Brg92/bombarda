@@ -5,6 +5,7 @@ import re
 from collections.abc import Mapping
 
 from bombarda.domain.device import DeviceInfo, DeviceKind, DeviceLink
+from bombarda.domain.diagnostics import AdbDeviceState
 from bombarda.domain.errors import InvariantViolation
 from bombarda.domain.hosts import is_loopback
 from bombarda.domain.identity import DeviceId
@@ -25,6 +26,17 @@ def parse_getprop(output: str) -> dict[str, str]:
     """Read the `[key]: [value]` lines of `getprop`; other lines are ignored."""
     text = output.replace("\r\n", "\n")
     return {match["key"]: match["value"] for match in _PROPERTY.finditer(text)}
+
+
+def parse_device_states(output: str) -> tuple[AdbDeviceState, ...]:
+    """Read the answer of the server to `host:devices`: serial and state with a tab between.
+
+    The state is kept whole: `no permissions (...); see [...]` holds spaces.
+    """
+    fields = (line.partition("\t") for line in output.splitlines())
+    return tuple(
+        AdbDeviceState(serial, state.strip()) for serial, tab, state in fields if tab and serial
+    )
 
 
 def device_link(serial: str) -> DeviceLink:
