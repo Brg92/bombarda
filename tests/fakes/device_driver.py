@@ -19,6 +19,7 @@ from bombarda.domain.device import DeviceInfo
 from bombarda.domain.errors import (
     CaptureFailed,
     CommandFailed,
+    InstallFailed,
     InvariantViolation,
     PortError,
 )
@@ -26,7 +27,13 @@ from bombarda.domain.identity import DeviceId, PackageName
 from bombarda.domain.installed_app import InstalledApp
 from bombarda.domain.ports import DeviceDriver
 from bombarda.domain.secret import Placeholder, Secret, TextTemplate, mask_secrets
-from tests.fakes.device import FakeDevice, ProcessState, find_device, write_package
+from tests.fakes.device import (
+    NEEDS_SPLIT,
+    FakeDevice,
+    ProcessState,
+    find_device,
+    write_package,
+)
 
 
 class FakeDeviceDriver(DeviceDriver):
@@ -52,8 +59,8 @@ class FakeDeviceDriver(DeviceDriver):
         ]
 
     async def install(self, device: DeviceId, artifact: AppArtifact) -> PackageName:
+        app = _read_package(artifact)
         target = find_device(self._devices, device)
-        app = _read_package(artifact.base)
         target.apps.add(app)
         target.stop(app)
         return app
@@ -103,11 +110,16 @@ class FakeDeviceDriver(DeviceDriver):
         return find_device(self._devices, device).state(app) is ProcessState.RUNNING
 
 
-def _read_package(path: Path) -> PackageName:
+def _read_package(artifact: AppArtifact) -> PackageName:
+    path = artifact.base
     try:
-        return PackageName(path.read_text(encoding="utf-8"))
+        text = path.read_text(encoding="utf-8")
+        app = PackageName(text.removesuffix(NEEDS_SPLIT))
     except (OSError, UnicodeDecodeError, InvariantViolation) as error:
-        raise CommandFailed(f"{path.name} cannot be installed") from error
+        raise InstallFailed(f"{path.name} cannot be installed") from error
+    if text.endswith(NEEDS_SPLIT) and not artifact.splits:
+        raise InstallFailed(f"{path.name} cannot be installed without its split")
+    return app
 
 
 def _fill(text: TextTemplate, secrets: Mapping[Placeholder, Secret]) -> str:

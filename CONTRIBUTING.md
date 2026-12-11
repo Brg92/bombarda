@@ -144,7 +144,17 @@ The `DeviceDriver` contract also runs against a connected device or emulator. CI
 BOMBARDA_TEST_DEVICE=<serial> uv run pytest tests/contracts/test_android_device_driver.py --no-cov -rxX
 ```
 
-For now it only reads from the device (`getprop`, `id -u`, `command -v su`, `pm list packages`, `dumpsys package`). A test that needs an operation of a later backlog task is expected to fail, and names that task.
+It reads from the device, and it installs, starts, stops and uninstalls one app of its own, `dev.bombarda.testapp` ([fixtures/install-app](fixtures/install-app/README.md)); nothing else on the device is changed. It needs `adb` on `PATH` and `aapt2` from the SDK build-tools (`ANDROID_HOME`). Some phones ask on their screen to confirm each install over USB. A test that needs an operation of a later backlog task is expected to fail, and names that task.
+
+#### The install test app
+
+The built APKs are committed under `fixtures/install-app/dist/`. After a change to the sources, rebuild them and commit them with their checksums ([ADR-0038](docs/adr/0038-apk-install-launch-rules.md)):
+
+```bash
+uv run python scripts/build_install_app.py --bundletool <path to bundletool-all-1.18.3.jar>
+```
+
+It needs `ANDROID_HOME` with build-tools 36.1.0 and the platform `android-36`, and a JDK 17 or later. It never runs in CI.
 
 The `HostDiagnostics` contract runs on the real host with the same variable, and only reads the host and its devices:
 
