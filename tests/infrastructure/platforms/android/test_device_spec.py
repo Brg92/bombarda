@@ -32,6 +32,31 @@ def test_puts_the_spec_together() -> None:
 
 
 @pytest.mark.parametrize(
+    ("sdk", "configuration", "abis"),
+    [
+        (  # `am get-config` of an Android 16 emulator
+            36,
+            "config: mcc310-mnc260-en-rUS-ldltr-sw411dp-w411dp-h914dp-normal-long-notround-"
+            "nowidecg-lowdr-port-notnight-420dpi-finger-keysexposed-qwerty-navhidden-nonav-"
+            "2400x1080-v36\nabi: x86_64,arm64-v8a\n",
+            ("x86_64", "arm64-v8a"),
+        ),
+        (  # and of an Android 10 one
+            29,
+            "config: mcc310-mnc260-en-rUS-ldltr-sw411dp-w411dp-h707dp-normal-long-notround-"
+            "nowidecg-lowdr-port-notnight-420dpi-finger-keysexposed-qwerty-navexposed-dpad-"
+            "1920x1080-v29\nabi: x86_64,x86\n",
+            ("x86_64", "x86"),
+        ),
+    ],
+)
+def test_reads_what_devices_printed(sdk: int, configuration: str, abis: tuple[str, ...]) -> None:
+    read = spec(configuration, ro__build__version__sdk=str(sdk))
+
+    assert read == DeviceSpec(sdk, abis, 420, frozenset({"en"}))
+
+
+@pytest.mark.parametrize(
     ("qualifiers", "languages"),
     [
         ("it-rIT,en-rUS-ldltr-sw411dp", {"it", "en"}),
