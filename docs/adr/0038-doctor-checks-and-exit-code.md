@@ -16,6 +16,7 @@ Measured on one machine (platform-tools 37.0.3, `adbutils` 2.12.0, build-tools 3
 | `adb version` with `ANDROID_ADB_SERVER_PORT` set to `99999`, `abc` or `0` | exit 1, with a message about the variable |
 | The same with an empty variable | exit 0; `adbutils` fails on it |
 | Command line of an emulator started by Bombarda | holds its options, never its log directory, which only its open files show |
+| Parent of an emulator whose launcher was killed with SIGKILL | the user's `systemd`, a subreaper, not PID 1 |
 
 ## Options considered
 **Devices that are not ready.** (a) Widen `DeviceDriver.list_devices`: every caller would have to filter, against ADR-0033. (b) A separate read-only port for what `doctor` looks at.
@@ -47,7 +48,7 @@ Measured on one machine (platform-tools 37.0.3, `adbutils` 2.12.0, build-tools 3
 | `model` | a model is set, and its endpoint answers or is not on this host | no model, no answer, the model is not served, or the key variable of a remote provider is not set | |
 | `emulator` | the binary is found | not found | |
 | `kvm` | `/dev/kvm` is readable and writable | missing or not usable | |
-| `emulators` | none started by Bombarda is running | one is | |
+| `emulators` | no orphan left by Bombarda | one orphan or more | |
 
 - **adb** is resolved as in ADR-0033. `adb version` runs without `ANDROID_ADB_SERVER_PORT`, which it checks even though it contacts no server, so that a bad value is reported once and on its own line. No minimum version is asked.
 - **adb server.** `doctor` never starts it: the next command that needs it does (ADR-0033), so a server that is not running on this host stops nothing.
@@ -55,13 +56,13 @@ Measured on one machine (platform-tools 37.0.3, `adbutils` 2.12.0, build-tools 3
 - **Java and retrace** follow S-10: `$JAVA_HOME/bin/java` when the variable is not empty, else `java` on `PATH`; the launcher under `cmdline-tools/latest`, then the highest `cmdline-tools/<version>`, then `retrace` on `PATH`; without a launcher, the class in `build-tools/<highest>/lib/d8.jar`.
 - **Version folders** are compared as numbers; `-rc`, `-beta` and `-alpha` folders rank below their final release, and other names are skipped.
 - **Emulator binary and `/dev/kvm`** are found with the rules of ADR-0035 c and d, in the code the launcher uses.
-- **Emulators left running.** A `qemu-system-*` or `emulator*` process with a file open that is `emulator.log` in a `bombarda-emulator-*` directory. Its serial is the console port it listens on, and the line says how to stop it. It cannot be told apart from the emulator of a session that is still running, and the advice says so. `doctor` never stops one.
+- **Emulators left running.** A `qemu-system-*` or `emulator*` process with a file open that is `emulator.log` in a `bombarda-emulator-*` directory, and whose session is gone. The emulator runs in a session of its own (ADR-0035), so its parent tells: while it is a Bombarda process (its script, or `python -m bombarda`), reached past any emulator launcher, the emulator is in use and is not reported; once that process dies the emulator is given to PID 1 or to a subreaper, and is an orphan. Its serial is the console port it listens on, and the line says how to stop it. `doctor` never stops one.
 
 **Exit code.** `0` when no line is an error, `2` when one is ([ADR-0024](0024-session-end-rules-and-exit-codes.md)): never `1` or `3`. Ctrl+C exits `130` without a traceback; SIGTERM and SIGHUP end the process with their default action, which gives 143 and 129, since there is nothing to restore.
 
 **d. Output.** One line for each check with the status as a word, the advice of a warning or an error indented on the next line, and a last line that counts both. Colour only when the output is a terminal and `NO_COLOR` is unset or empty. No key or credential is printed: of the environment only paths, addresses and the model name appear. `doctor` takes `--config` with rule 17 of [ADR-0032](0032-cli-flag-validation.md), so that it checks the file a session will use: a flag that breaks the rule ends the command at once, and a file with invalid content is the `config` line, after which the other checks run.
 
-**e. LLM.** The model and the endpoint come from `BOMBARDA_MODEL`, else from the configuration file, with the endpoint tied to the model of the file ([ADR-0034](0034-configuration-file-loading.md)); the line says which. A request is sent only to `localhost`, `127.0.0.0/8` or `::1`: one `GET`, with no proxy, no redirect and none of the credentials or query of the URL.
+**e. LLM.** The model and the endpoint come from `BOMBARDA_MODEL`, else from the configuration file, with the endpoint tied to the model of the file ([ADR-0034](0034-configuration-file-loading.md)); the line says which. A request is sent only to a host written as `localhost`, as an address of `127.0.0.0/8` or as `::1`; no name is resolved to decide it, so another name for this machine counts as remote, as does `::ffff:127.0.0.1`. In `OLLAMA_HOST`, `0.0.0.0` is what the server listens on and is asked at `127.0.0.1`. The request is one `GET`, with no proxy, no redirect and none of the credentials or query of the URL.
 
 | Case | Request |
 |---|---|
@@ -84,5 +85,5 @@ Measured on one machine (platform-tools 37.0.3, `adbutils` 2.12.0, build-tools 3
 - `doctor` exits `0` on a machine where a session could still fail, for example with no model and no `--blind`: warnings have to be read.
 - `list` could use `HostDiagnostics` to show the devices that are not ready (M2-13).
 - The warning that `list_devices` logs for a device without permissions still words its state as `no`, and `run` and `list` still fail with a traceback on a port out of range: both are left to fixes of their own.
-- The detection of left-over emulators reads `/proc`, as the ownership check of ADR-0035 does.
+- The detection of left-over emulators reads `/proc`, as the ownership check of ADR-0035 does. An emulator started through the launcher by another program, such as its contract test, is reported as an orphan while that program runs.
 - A device behind a remote adb server gets the advice of a local one: udev rules and cables are those of the server's host.
