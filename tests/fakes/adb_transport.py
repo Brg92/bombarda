@@ -29,6 +29,10 @@ class FakeAdbDevice:
     paths: dict[str, str] = field(default_factory=dict[str, str])  # package: what `pm path` says
     files: dict[str, bytes] = field(default_factory=dict[str, bytes])  # path: content
     sizes: dict[str, str] = field(default_factory=dict[str, str])  # path: what `stat` says
+    dumps: dict[str, str] = field(default_factory=dict[str, str])  # package: its version lines
+    install_answer: tuple[int, str] = (0, "Success\n")
+    install_failure: PortError | None = None
+    lost_in_install: bool = False
     # Copying this path fails, and the device stops answering if `lost_in_pull`.
     unreadable: str | None = None
     lost_in_pull: bool = False
@@ -47,6 +51,7 @@ class FakeAdbTransport:
         self.server_port = 5037
         self.started_with: list[str] = []
         self.read: list[str] = []
+        self.installed: list[tuple[str, str, list[Path], float]] = []  # adb, serial, files, timeout
         self._devices = devices
         self._answers = answers
         self._adb = adb
@@ -84,6 +89,20 @@ class FakeAdbTransport:
 
     def package_versions(self, serial: str) -> str:
         return self._answering(serial).versions
+
+    def package_version(self, serial: str, package: str) -> str:
+        return self._answering(serial).dumps.get(package, "")
+
+    def install_multiple(
+        self, adb: str, serial: str, files: Sequence[Path], timeout: float
+    ) -> tuple[int, str]:
+        device = self._answering(serial)
+        self.installed.append((adb, serial, list(files), timeout))
+        if device.lost_in_install:
+            device.failure = DeviceUnavailable(f"device {serial} cannot be reached")
+        if device.install_failure is not None:
+            raise device.install_failure
+        return device.install_answer
 
     def package_paths(self, serial: str, package: str) -> str:
         return self._answering(serial).paths.get(package, "")

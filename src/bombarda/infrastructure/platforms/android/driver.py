@@ -7,7 +7,7 @@ stop: ADR-0038.
 
 import asyncio
 import logging
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
 from typing import Protocol
 
@@ -25,10 +25,18 @@ from bombarda.domain.identity import DeviceId, PackageName
 from bombarda.domain.installed_app import InstalledApp
 from bombarda.domain.ports import DeviceDriver
 from bombarda.domain.secret import Placeholder, Secret
+from bombarda.infrastructure.platforms.android.apk import ApkReader
 from bombarda.infrastructure.platforms.android.detection import (
     device_info,
     is_rooted,
     parse_getprop,
+)
+from bombarda.infrastructure.platforms.android.install import (
+    InstallSet,
+    check_complete,
+    check_install_output,
+    check_installed,
+    install_timeout,
 )
 from bombarda.infrastructure.platforms.android.packages import (
     files_to_pull,
@@ -38,6 +46,7 @@ from bombarda.infrastructure.platforms.android.packages import (
     parse_package_versions,
 )
 from bombarda.infrastructure.platforms.android.server import AdbServer, ensure_server
+from bombarda.infrastructure.platforms.android.transport.aapt2 import Aapt2Transport
 from bombarda.infrastructure.platforms.android.transport.adb import ListedDevice
 
 _logger = logging.getLogger(__name__)
@@ -65,10 +74,24 @@ class Transport(AdbServer, Protocol):
 
     def pull(self, serial: str, remote: str, local: Path) -> None: ...
 
+    def package_version(self, serial: str, package: str) -> str: ...
+
+    def install_multiple(
+        self, adb: str, serial: str, files: Sequence[Path], timeout: float
+    ) -> tuple[int, str]: ...
+
 
 class AndroidDriver(DeviceDriver):
-    def __init__(self, transport: Transport) -> None:
+    def __init__(
+        self,
+        transport: Transport,
+        apks: ApkReader | None = None,
+        timeout_for: Callable[[int], float] = install_timeout,
+    ) -> None:
+        """`timeout_for` gives the seconds an install of that many bytes may take."""
         self._transport = transport
+        self._apks = apks or ApkReader(Aapt2Transport())
+        self._timeout_for = timeout_for
 
     async def list_devices(self) -> Sequence[DeviceInfo]:
         await self._ensure_server()
@@ -102,7 +125,30 @@ class AndroidDriver(DeviceDriver):
         ]
 
     async def install(self, device: DeviceId, artifact: AppArtifact) -> PackageName:
-        raise NotImplementedError("M2-6")
+        """Install a single APK, or a base with its splits, over any version already there.
+
+        The files are checked to make one whole app before the device is asked, and what the
+        device holds afterwards is compared with them, so `Success` alone is never taken.
+        """
+        files = (artifact.base, *artifact.splits)
+        expected, size = await asyncio.to_thread(self._read_set, files)
+        await self._reach(device)
+        adb = await asyncio.to_thread(self._transport.system_adb)
+        if adb is None:
+            raise PortError(
+                "no adb on PATH: install the Android platform-tools or run `bombarda doctor`"
+            )
+        timeout = self._timeout_for(size)
+        try:
+            exit_code, output = await asyncio.to_thread(
+                self._transport.install_multiple, adb, device.value, files, timeout
+            )
+            check_install_output(exit_code, output)
+        except PortError:
+            await self._reach(device)  # a lost device says so, whatever `adb` reported
+            raise
+        await self._check_installed(device, expected)
+        return expected.package
 
     async def fetch_artifact(
         self, device: DeviceId, app: PackageName, destination: Path
@@ -146,6 +192,19 @@ class AndroidDriver(DeviceDriver):
         """Raise `DeviceUnavailable` unless the device answers."""
         await self._ensure_server()
         await asyncio.to_thread(self._transport.getprop, device.value)
+
+    def _read_set(self, files: Sequence[Path]) -> tuple[InstallSet, int]:
+        """What the files install and their size. It blocks."""
+        expected = check_complete([self._apks.read(file) for file in files])
+        return expected, sum(file.stat().st_size for file in files)
+
+    async def _check_installed(self, device: DeviceId, expected: InstallSet) -> None:
+        paths = await self._package_paths(device, expected.package)
+        dump = await asyncio.to_thread(
+            self._transport.package_version, device.value, expected.package.value
+        )
+        _, version_code = parse_package_versions(dump).get(expected.package, (None, None))
+        check_installed(expected, paths, version_code)
 
     async def _package_paths(self, device: DeviceId, app: PackageName) -> list[str]:
         listed = await asyncio.to_thread(self._transport.package_paths, device.value, app.value)

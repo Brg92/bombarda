@@ -2,11 +2,9 @@
 """`AndroidDriver` over a fake transport."""
 
 import logging
-from pathlib import Path
 
 import pytest
 
-from bombarda.domain.artifact import AppArtifact
 from bombarda.domain.commands import LaunchAppCommand
 from bombarda.domain.device import DeviceInfo, DeviceKind, DeviceLink
 from bombarda.domain.errors import DeviceUnavailable, PortError
@@ -279,8 +277,6 @@ async def test_names_the_task_of_each_operation_still_missing() -> None:
     driver = AndroidDriver(FakeAdbTransport())
     device, app = DeviceId("SERIAL1"), PackageName("com.example.app")
 
-    with pytest.raises(NotImplementedError, match="M2-6"):
-        await driver.install(device, AppArtifact(Path("app.apk")))
     with pytest.raises(NotImplementedError, match="M3"):
         await driver.execute(device, app, LaunchAppCommand(), {})
     with pytest.raises(NotImplementedError, match="M3"):

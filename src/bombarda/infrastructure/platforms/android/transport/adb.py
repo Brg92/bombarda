@@ -15,23 +15,23 @@ import shlex
 import shutil
 import socket
 import subprocess
+from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
 from adbutils import AdbClient, AdbConnection
 from adbutils.errors import AdbConnectionError, AdbError, AdbTimeout
 
-from bombarda.domain.errors import CaptureFailed, DeviceUnavailable, PortError
+from bombarda.domain.errors import CaptureFailed, DeviceUnavailable, InstallFailed, PortError
 
 # Read-only: it prints the uid of the shell and where `su` is, and never runs `su`.
 ROOT_PROBE = "id -u; command -v su"
 # Read-only: the apps without the system flag, for the current user (ADR-0037).
 THIRD_PARTY_PACKAGES = "pm list packages -3 --user current"
+# The lines of a package dump that are read.
+_VERSION_LINES = r"'^  Package \[|^    versionCode=|^    versionName=|^Hidden system packages:'"
 # Read-only: one dump of every package, cut on the device to the lines that are read.
-PACKAGE_VERSIONS = (
-    "dumpsys package packages | grep -E "
-    r"'^  Package \[|^    versionCode=|^    versionName=|^Hidden system packages:'"
-)
+PACKAGE_VERSIONS = f"dumpsys package packages | grep -E {_VERSION_LINES}"
 
 _TIMEOUT_SECONDS = 10.0
 _START_TIMEOUT_SECONDS = 20.0
@@ -149,6 +149,29 @@ class AdbTransport:
 
     def package_versions(self, serial: str) -> str:
         return self._shell(serial, PACKAGE_VERSIONS)
+
+    def package_version(self, serial: str, package: str) -> str:
+        command = f"dumpsys package {shlex.quote(package)} | grep -E {_VERSION_LINES}"
+        return self._shell(serial, command)
+
+    def install_multiple(
+        self, adb: str, serial: str, files: Sequence[Path], timeout: float
+    ) -> tuple[int, str]:
+        """Install the files as one app with `adb`; the exit code and everything it printed.
+
+        `-H` and `-P` name the server the other calls talk to.
+        """
+        command = [adb, "-H", self.server_host, "-P", str(self.server_port), "-s", serial]
+        command += ["install-multiple", "-r", *(str(file.absolute()) for file in files)]
+        try:
+            result = subprocess.run(
+                command, capture_output=True, timeout=timeout, check=False, stdin=subprocess.DEVNULL
+            )
+        except subprocess.TimeoutExpired as error:
+            raise InstallFailed(f"adb did not finish installing within {timeout:.0f} s") from error
+        except (OSError, subprocess.SubprocessError) as error:
+            raise InstallFailed(f"adb could not be run: {error}") from error
+        return result.returncode, (result.stdout + result.stderr).decode(errors="replace")
 
     def package_paths(self, serial: str, package: str) -> str:
         return self._shell(serial, f"pm path {shlex.quote(package)}")
