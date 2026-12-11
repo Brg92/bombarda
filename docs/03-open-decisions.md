@@ -44,6 +44,7 @@
 | D-37 | NB | Checks of `doctor` and its exit code | Closed → [ADR-0039](adr/0039-doctor-checks-and-exit-code.md) |
 | D-38 | NB | Install, launch and stop of the app | Closed → [ADR-0040](adr/0040-apk-install-launch-rules.md) |
 | D-39 | NB | How the splits of an `.apks` archive are selected | Closed → [ADR-0041](adr/0041-apks-split-selection.md) |
+| D-40 | NB | Devices that are not ready, the adb server port and one `aapt2` lookup | Closed → [ADR-0042](adr/0042-milestone-2-hardening.md) |
 
 ---
 
@@ -265,3 +266,9 @@
 **Proposal.** (1): no dependency, and every field is seen, so unknown ones can be refused. Refuse the whole archive on anything that narrows the choice of an APK in an unknown way, and read the device as `bundletool get-device-spec` does.
 
 **Outcome (2026-12-11).** Closed → [ADR-0041](adr/0041-apks-split-selection.md).
+
+### D-40 — Devices that are not ready, the adb server port and one `aapt2` lookup
+**Problem:** `list` only warns about a device that is not ready; a bad `ANDROID_ADB_SERVER_PORT` ends `run` and `list` with a traceback or a message about a library; a device without permissions reads as `no`; `doctor` and the install look for `aapt2` in two ways; and ADR-0038 h does not hold for `doctor`.
+**Options:** for `list`: show those devices in its answer, or improve the warnings; for a blank port: an error, or unset; for `aapt2`: one lookup, or two kept alike.
+**Proposal:** in the answer, an error, and one lookup; amend ADR-0038 rather than change the signals of `doctor`.
+**Outcome:** accepted — see [ADR-0042](adr/0042-milestone-2-hardening.md).
