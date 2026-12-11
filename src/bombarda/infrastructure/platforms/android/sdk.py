@@ -2,45 +2,42 @@
 """Where the binaries of the Android SDK are on this host."""
 
 import os
-import re
-import shutil
-from collections.abc import Callable, Mapping
-from pathlib import Path
+from collections.abc import Mapping
+from pathlib import PurePath
+from typing import Protocol
 
-# `36.1.0`, or `36.0.0-rc1`.
-_VERSION = re.compile(r"(\d+(?:\.\d+)*)(?:-rc(\d+))?")
+from bombarda.infrastructure.platforms.android.transport.tools import ToolTransport
+from bombarda.infrastructure.platforms.android.versions import newest_first
+
 _SDK_VARIABLES = ("ANDROID_HOME", "ANDROID_SDK_ROOT")
 
 
-def find_aapt2(
-    environment: Mapping[str, str] | None = None,
-    which: Callable[[str], str | None] = shutil.which,
-) -> str | None:
-    """The `aapt2` of the newest build-tools of the SDK, else the one on `PATH`.
+class SdkFiles(Protocol):
+    """The blocking calls this needs. `ToolTransport` makes them."""
 
-    The SDK is the one `ANDROID_HOME` names, then the one `ANDROID_SDK_ROOT` names.
+    def which(self, name: str) -> str | None: ...
+
+    def is_executable(self, path: str) -> bool: ...
+
+    def list_directory(self, path: str) -> list[str]: ...
+
+
+def find_aapt2(
+    environment: Mapping[str, str] | None = None, files: SdkFiles | None = None
+) -> str | None:
+    """The `aapt2` that an install runs and `doctor` checks (ADR-0042).
+
+    The one of the newest build-tools that has it under `ANDROID_HOME`, then under
+    `ANDROID_SDK_ROOT`, else the one on `PATH`. It has to be a file that can be executed.
     """
     variables = os.environ if environment is None else environment
+    host = ToolTransport() if files is None else files
     for name in _SDK_VARIABLES:
-        root = variables.get(name)
-        if root and (found := _newest_aapt2(Path(root) / "build-tools")):
-            return found
-    return which("aapt2")
-
-
-def _newest_aapt2(build_tools: Path) -> str | None:
-    try:
-        folders = list(build_tools.iterdir())
-    except OSError:
-        return None
-    versions: list[tuple[tuple[int, ...], float, Path]] = []
-    for folder in folders:
-        match = _VERSION.fullmatch(folder.name)
-        binary = folder / "aapt2"
-        if match and binary.is_file() and os.access(binary, os.X_OK):
-            numbers = tuple(int(part) for part in match[1].split("."))
-            candidate = float("inf") if match[2] is None else float(match[2])
-            versions.append((numbers, candidate, binary))
-    if not versions:
-        return None
-    return str(max(versions)[2])
+        if not (root := variables.get(name)):
+            continue
+        build_tools = str(PurePath(root, "build-tools"))
+        for version in newest_first(host.list_directory(build_tools)):
+            path = str(PurePath(build_tools, version, "aapt2"))
+            if host.is_executable(path):
+                return path
+    return host.which("aapt2")

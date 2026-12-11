@@ -39,6 +39,7 @@ from bombarda.infrastructure.platforms.android.requirements import (
     acceleration_problem,
     find_emulator,
 )
+from bombarda.infrastructure.platforms.android.sdk import find_aapt2
 from bombarda.infrastructure.platforms.android.server import PORT_VARIABLE, port_problem
 from bombarda.infrastructure.platforms.android.transport.emulator import LOG_DIRECTORY_PREFIX
 from bombarda.infrastructure.platforms.android.transport.tools import ToolRun
@@ -184,20 +185,20 @@ class AndroidDiagnostics(HostDiagnostics):
     def _sdk(self) -> str | None:
         return self._environ.get("ANDROID_HOME") or self._environ.get("ANDROID_SDK_ROOT") or None
 
-    def _build_tool(self, name: str, usable: Callable[[str], bool]) -> str | None:
-        """The file `name` of the highest build-tools that has it."""
+    def _d8_jar(self) -> str | None:
+        """The `d8.jar` of the highest build-tools that has it."""
         sdk = self._sdk()
         if sdk is None:
             return None
         folder = str(PurePath(sdk, "build-tools"))
         for version in newest_first(self._tools.list_directory(folder)):
-            path = str(PurePath(folder, version, name))
-            if usable(path):
+            path = str(PurePath(folder, version, "lib", "d8.jar"))
+            if self._tools.is_file(path):
                 return path
         return None
 
     def _aapt2(self) -> ToolReport:
-        path = self._build_tool("aapt2", self._tools.is_executable) or self._tools.which("aapt2")
+        path = find_aapt2(self._environ, self._tools)
         if path is None:
             return ToolReport()
         try:
@@ -247,7 +248,7 @@ class AndroidDiagnostics(HostDiagnostics):
     def _retrace(self) -> RetraceReport:
         if launcher := self._launcher():
             return self._try_retrace(launcher, [launcher], fallback=False)
-        jar = self._build_tool(str(PurePath("lib", "d8.jar")), self._tools.is_file)
+        jar = self._d8_jar()
         java, problem = self._java_path()
         if jar is None or java is None or problem:
             return RetraceReport()
