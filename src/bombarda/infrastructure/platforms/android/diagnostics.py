@@ -43,6 +43,11 @@ from bombarda.infrastructure.platforms.android.sdk import find_aapt2
 from bombarda.infrastructure.platforms.android.server import PORT_VARIABLE, port_problem
 from bombarda.infrastructure.platforms.android.transport.emulator import LOG_DIRECTORY_PREFIX
 from bombarda.infrastructure.platforms.android.transport.tools import ToolRun
+from bombarda.infrastructure.platforms.android.usb import (
+    DEVICE_NODES,
+    SYSFS_DEVICES,
+    blocked_devices,
+)
 from bombarda.infrastructure.platforms.android.versions import (
     newest_first,
     parse_aapt2_version,
@@ -67,6 +72,10 @@ class Tools(Protocol):
     def is_executable(self, path: str) -> bool: ...
 
     def list_directory(self, path: str) -> list[str]: ...
+
+    def read_text(self, path: str) -> str: ...
+
+    def denies_access(self, path: str) -> bool: ...
 
     def run(self, command: Sequence[str], env: Mapping[str, str], timeout: float) -> ToolRun: ...
 
@@ -118,6 +127,7 @@ class AndroidDiagnostics(HostDiagnostics):
         environ: Mapping[str, str],
         *,
         timeouts: ToolTimeouts | None = None,
+        usb: tuple[str, str] = (SYSFS_DEVICES, DEVICE_NODES),
     ) -> None:
         """`adb` makes the transport of the server, once the environment allows it."""
         self._tools = tools
@@ -125,6 +135,7 @@ class AndroidDiagnostics(HostDiagnostics):
         self._make_adb = adb
         self._environ = environ
         self._timeouts = timeouts or ToolTimeouts()
+        self._usb = usb
 
     async def adb(self) -> ToolReport:
         return await asyncio.to_thread(self._adb)
@@ -134,6 +145,9 @@ class AndroidDiagnostics(HostDiagnostics):
 
     async def adb_devices(self) -> Sequence[AdbDeviceState]:
         return await asyncio.to_thread(self._adb_devices)
+
+    async def usb_devices_without_access(self) -> Sequence[AdbDeviceState]:
+        return await asyncio.to_thread(self._usb_devices_without_access)
 
     async def aapt2(self) -> ToolReport:
         return await asyncio.to_thread(self._aapt2)
@@ -181,6 +195,12 @@ class AndroidDiagnostics(HostDiagnostics):
         if problem := port_problem(self._environ):
             raise PortError(problem)
         return parse_device_states(self._make_adb().devices_text())
+
+    def _usb_devices_without_access(self) -> tuple[AdbDeviceState, ...]:
+        # With a server on another host, the USB of this one is not the one in use.
+        if not is_loopback(self._environ.get(_HOST_VARIABLE) or "127.0.0.1"):
+            return ()
+        return blocked_devices(self._tools, *self._usb)
 
     def _sdk(self) -> str | None:
         return self._environ.get("ANDROID_HOME") or self._environ.get("ANDROID_SDK_ROOT") or None

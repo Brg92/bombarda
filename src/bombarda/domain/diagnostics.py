@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """What `doctor` finds on a host, and what it says about it (ADR-0039)."""
 
+from collections.abc import Sequence
 from dataclasses import dataclass
 from enum import Enum
 
@@ -10,11 +11,14 @@ from bombarda.domain.errors import InvariantViolation
 _READY_STATE = "device"
 # adb follows this state with an explanation and a link.
 _NO_PERMISSIONS = "no permissions"
+# The state Bombarda gives a device that is on USB and cannot be opened (ADR-0044).
+NO_USB_ACCESS = "no USB access"
 # What to do about a device that is not ready, by the name of its state (ADR-0042).
 _HINTS = {
     "unauthorized": "accept the USB debugging prompt on the device",
     "offline": "reconnect it, or restart adb yourself",
     _NO_PERMISSIONS: "add a udev rule for it, see `bombarda doctor`",
+    NO_USB_ACCESS: "add a udev rule for it, see `bombarda doctor`",
 }
 _OTHER_HINT = "check `adb devices`"
 
@@ -87,7 +91,7 @@ class AdbServerReport:
 
 @dataclass(frozen=True)
 class AdbDeviceState:
-    """One device as the adb server knows it, with the state in the words of adb."""
+    """One device with its state, in the words of adb or `NO_USB_ACCESS`."""
 
     serial: str
     state: str
@@ -105,6 +109,31 @@ class AdbDeviceState:
     def hint(self) -> str:
         """In a few words, what to do about a device that is not ready."""
         return _HINTS.get(self.state_name, _OTHER_HINT)
+
+    @property
+    def anonymous(self) -> bool:
+        """Whether adb could not read the serial, which it then writes as question marks."""
+        return not self.serial.strip("?")
+
+
+def add_blocked_devices(
+    known: Sequence[AdbDeviceState], blocked: Sequence[AdbDeviceState]
+) -> tuple[AdbDeviceState, ...]:
+    """The devices the server knows, then those of `blocked` it does not (ADR-0044).
+
+    For one serial the word of the server wins. A device it cannot open and cannot name is taken
+    to be one of the new ones, and gives way to it, one for one.
+    """
+    serials = {device.serial for device in known}
+    new = [device for device in blocked if device.serial not in serials]
+    replaced = len(new)
+    kept: list[AdbDeviceState] = []
+    for device in known:
+        if replaced and device.anonymous and device.state_name == _NO_PERMISSIONS:
+            replaced -= 1
+        else:
+            kept.append(device)
+    return (*kept, *new)
 
 
 @dataclass(frozen=True)

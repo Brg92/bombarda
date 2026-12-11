@@ -5,7 +5,7 @@ from abc import ABC, abstractmethod
 
 import pytest
 
-from bombarda.domain.diagnostics import AdbDeviceState, ToolReport
+from bombarda.domain.diagnostics import NO_USB_ACCESS, AdbDeviceState, ToolReport
 from bombarda.domain.ports import HostDiagnostics
 
 
@@ -37,6 +37,13 @@ class HostDiagnosticsContract(ABC):
         self, diagnostics: HostDiagnostics, ready_serial: str
     ) -> None:
         assert AdbDeviceState(ready_serial, "device") in await diagnostics.adb_devices()
+
+    async def test_a_device_it_may_not_open_is_not_usable(
+        self, diagnostics: HostDiagnostics
+    ) -> None:
+        for device in await diagnostics.usb_devices_without_access():
+            assert device.state == NO_USB_ACCESS
+            assert not device.usable
 
     async def test_reads_the_same_at_every_call(self, diagnostics: HostDiagnostics) -> None:
         assert await diagnostics.adb_devices() == await diagnostics.adb_devices()

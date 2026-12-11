@@ -37,6 +37,17 @@ class ToolTransport:
     def is_executable(self, path: str) -> bool:
         return Path(path).is_file() and os.access(path, os.X_OK)
 
+    def read_text(self, path: str) -> str:
+        """What a file holds; nothing when it cannot be read."""
+        try:
+            return Path(path).read_text(errors="replace")
+        except OSError:
+            return ""
+
+    def denies_access(self, path: str) -> bool:
+        """Whether it is there and cannot be both read and written. It is not opened."""
+        return Path(path).exists() and not os.access(path, os.R_OK | os.W_OK)
+
     def list_directory(self, path: str) -> list[str]:
         """The names in a folder; none when it cannot be read."""
         try:
