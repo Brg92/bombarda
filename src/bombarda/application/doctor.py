@@ -14,6 +14,7 @@ from typing import Any
 from urllib.parse import urlsplit
 
 from bombarda.domain.diagnostics import (
+    NO_USB_ACCESS,
     AdbDeviceState,
     BombardaEmulator,
     CheckResult,
@@ -21,6 +22,7 @@ from bombarda.domain.diagnostics import (
     JavaReport,
     RetraceReport,
     ToolReport,
+    add_blocked_devices,
 )
 from bombarda.domain.errors import PortError
 from bombarda.domain.hosts import is_loopback
@@ -172,19 +174,37 @@ class DoctorCheckUseCase:
             return [CheckResult("adb server", _ERROR, detail, advice)]
 
         server = await self._guarded("adb server", _ERROR, self._limits.check, server_check)
+        blocked, unknown = await self._blocked_devices()
         if not reachable:
+            # A device that cannot be opened is seen without a server (ADR-0044).
+            if blocked:
+                return [*server, *unknown, *map(_device, blocked)]
             advice = "see the adb server line; the devices are listed once it answers"
-            return [*server, CheckResult("device", _WARNING, "not checked", advice)]
-        return [*server, *await self._devices()]
+            return [*server, *unknown, CheckResult("device", _WARNING, "not checked", advice)]
+        return [*server, *unknown, *await self._devices(blocked)]
 
-    async def _devices(self) -> Sequence[CheckResult]:
+    async def _blocked_devices(
+        self,
+    ) -> tuple[Sequence[AdbDeviceState], Sequence[CheckResult]]:
+        """The devices on USB that cannot be opened, or the line that says why not known."""
         limit = self._limits.check
         try:
-            devices = await asyncio.wait_for(self._host.adb_devices(), limit)
+            return await asyncio.wait_for(self._host.usb_devices_without_access(), limit), ()
+        except (TimeoutError, PortError) as error:
+            reason = str(error) or f"timed out after {limit:g} s"
+            detail = f"USB access not checked: {reason}"
+            advice = "run `bombarda doctor` again; if it repeats, check what hangs"
+            return (), [CheckResult("device", _WARNING, detail, advice)]
+
+    async def _devices(self, blocked: Sequence[AdbDeviceState]) -> Sequence[CheckResult]:
+        limit = self._limits.check
+        try:
+            known = await asyncio.wait_for(self._host.adb_devices(), limit)
         except (TimeoutError, PortError) as error:
             reason = str(error) or f"timed out after {limit:g} s"
             advice = "restart the server: `adb kill-server`, then `adb start-server`"
-            return [CheckResult("device", _ERROR, reason, advice)]
+            return [CheckResult("device", _ERROR, reason, advice), *map(_device, blocked)]
+        devices = add_blocked_devices(known, blocked)
         if not devices:
             advice = "connect a phone with USB debugging on, or start an emulator"
             return [CheckResult("device", _WARNING, "no device connected", advice)]
@@ -327,7 +347,7 @@ def _device(device: AdbDeviceState) -> CheckResult:
         advice = "accept the USB debugging prompt on the device"
     elif state == "offline":
         advice = "replug the cable, or run `adb reconnect offline`"
-    elif state.startswith("no permissions"):
+    elif state == NO_USB_ACCESS or state.startswith("no permissions"):
         advice = (
             "install the udev rules (package android-udev-rules, or a rule for the vendor id), "
             "join the `plugdev` group, log in again and replug"

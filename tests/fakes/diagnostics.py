@@ -51,6 +51,7 @@ class FakeHostDiagnostics(HostDiagnostics):
     server: AdbServerReport = field(default_factory=_server)
     devices: tuple[AdbDeviceState, ...] = (AdbDeviceState("SERIAL1", "device"),)
     listing_failure: PortError | None = None
+    blocked: tuple[AdbDeviceState, ...] = ()
     aapt2_report: ToolReport = field(default_factory=_aapt2)
     java_report: JavaReport = field(default_factory=_java)
     retrace_report: RetraceReport = field(default_factory=_retrace)
@@ -75,6 +76,10 @@ class FakeHostDiagnostics(HostDiagnostics):
         if self.listing_failure is not None:
             raise self.listing_failure
         return self.devices
+
+    async def usb_devices_without_access(self) -> Sequence[AdbDeviceState]:
+        await self._answer("usb_devices_without_access")
+        return self.blocked
 
     async def aapt2(self) -> ToolReport:
         await self._answer("aapt2")

@@ -174,6 +174,14 @@ class HostDiagnostics(ABC):
         """
 
     @abstractmethod
+    async def usb_devices_without_access(self) -> Sequence[AdbDeviceState]:
+        """The Android devices on the USB of this host that the user may not open (ADR-0044).
+
+        Each has the state `NO_USB_ACCESS`; the server may not list it. Empty also where it
+        cannot be told.
+        """
+
+    @abstractmethod
     async def aapt2(self) -> ToolReport:
         """The `aapt2` of the SDK."""
 

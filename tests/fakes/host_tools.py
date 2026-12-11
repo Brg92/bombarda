@@ -54,6 +54,12 @@ class FakeTools:
     def is_executable(self, path: str) -> bool:
         return path in self.files
 
+    def read_text(self, path: str) -> str:
+        return ""
+
+    def denies_access(self, path: str) -> bool:
+        return False
+
     def list_directory(self, path: str) -> list[str]:
         parts = len(PurePosixPath(path).parts)
         names = {

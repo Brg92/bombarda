@@ -4,11 +4,13 @@
 import pytest
 
 from bombarda.domain.diagnostics import (
+    NO_USB_ACCESS,
     AdbDeviceState,
     CheckResult,
     CheckStatus,
     JavaReport,
     ToolReport,
+    add_blocked_devices,
 )
 from bombarda.domain.errors import InvariantViolation
 
@@ -64,3 +66,59 @@ def test_a_device_that_is_not_ready_says_what_to_do(state: str, name: str, hint:
     device = AdbDeviceState("SERIAL1", state)
 
     assert (device.state_name, device.hint) == (name, hint)
+
+
+def _blocked(serial: str) -> AdbDeviceState:
+    return AdbDeviceState(serial, NO_USB_ACCESS)
+
+
+_ANONYMOUS = AdbDeviceState("????????????", "no permissions (udev); see [x]")
+
+
+@pytest.mark.parametrize(
+    ("known", "blocked", "expected"),
+    [
+        ((), (_blocked("one"),), (_blocked("one"),)),
+        (
+            (AdbDeviceState("one", "device"),),
+            (_blocked("one"),),
+            (AdbDeviceState("one", "device"),),
+        ),
+        (
+            (AdbDeviceState("one", "no permissions"),),
+            (_blocked("one"),),
+            (AdbDeviceState("one", "no permissions"),),
+        ),
+        ((_ANONYMOUS,), (_blocked("one"),), (_blocked("one"),)),
+        ((_ANONYMOUS, _ANONYMOUS), (_blocked("one"),), (_ANONYMOUS, _blocked("one"))),
+        ((_ANONYMOUS,), (), (_ANONYMOUS,)),
+        (
+            (AdbDeviceState("two", "offline"),),
+            (_blocked("one"),),
+            (AdbDeviceState("two", "offline"), _blocked("one")),
+        ),
+    ],
+    ids=[
+        "unknown to the server",
+        "usable for the server",
+        "named by the server",
+        "anonymous for the server",
+        "one for one",
+        "nothing found",
+        "another device",
+    ],
+)
+def test_adds_the_blocked_devices_to_those_of_the_server(
+    known: tuple[AdbDeviceState, ...],
+    blocked: tuple[AdbDeviceState, ...],
+    expected: tuple[AdbDeviceState, ...],
+) -> None:
+    assert add_blocked_devices(known, blocked) == expected
+
+
+def test_a_device_that_cannot_be_opened_gets_the_hint_of_udev() -> None:
+    device = _blocked("SERIAL1")
+
+    assert not device.usable
+    assert device.state_name == NO_USB_ACCESS
+    assert device.hint == "add a udev rule for it, see `bombarda doctor`"

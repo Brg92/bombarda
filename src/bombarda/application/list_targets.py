@@ -1,13 +1,13 @@
 # SPDX-License-Identifier: Apache-2.0
 """The ready devices and the third-party apps of each, to list or to pick from (ADR-0038),
-and the devices that are not ready (ADR-0042).
+and the devices that are not ready (ADR-0042, ADR-0044).
 """
 
 from collections.abc import Sequence
 from dataclasses import dataclass
 
 from bombarda.domain.device import DeviceInfo
-from bombarda.domain.diagnostics import AdbDeviceState
+from bombarda.domain.diagnostics import AdbDeviceState, add_blocked_devices
 from bombarda.domain.errors import PortError
 from bombarda.domain.installed_app import InstalledApp
 from bombarda.domain.ports import DeviceDriver, HostDiagnostics
@@ -48,8 +48,11 @@ async def find_targets(driver: DeviceDriver, diagnostics: HostDiagnostics) -> Ta
     """The ready devices as `list_targets` gives them, and the ones that cannot be used yet."""
     # The driver goes first: it starts the adb server, which `diagnostics` never does.
     ready = await list_targets(driver)
+    known: Sequence[AdbDeviceState] = ()
+    failure: PortError | None = None
     try:
-        devices = await diagnostics.adb_devices()
+        known = await diagnostics.adb_devices()
     except PortError as error:
-        return Targets(ready, error=error)
-    return Targets(ready, tuple(device for device in devices if not device.usable))
+        failure = error
+    devices = add_blocked_devices(known, await diagnostics.usb_devices_without_access())
+    return Targets(ready, tuple(device for device in devices if not device.usable), failure)

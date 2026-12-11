@@ -45,6 +45,7 @@
 | D-38 | NB | Install, launch and stop of the app | Closed → [ADR-0040](adr/0040-apk-install-launch-rules.md) |
 | D-39 | NB | How the splits of an `.apks` archive are selected | Closed → [ADR-0041](adr/0041-apks-split-selection.md) |
 | D-40 | NB | Devices that are not ready, the adb server port and one `aapt2` lookup | Closed → [ADR-0042](adr/0042-milestone-2-hardening.md) |
+| D-42 | NB | Android devices without USB access | Closed → [ADR-0044](adr/0044-devices-without-usb-access.md) |
 
 ---
 
@@ -272,3 +273,9 @@
 **Options:** for `list`: show those devices in its answer, or improve the warnings; for a blank port: an error, or unset; for `aapt2`: one lookup, or two kept alike.
 **Proposal:** in the answer, an error, and one lookup; amend ADR-0038 rather than change the signals of `doctor`.
 **Outcome:** accepted — see [ADR-0042](adr/0042-milestone-2-hardening.md).
+
+### D-42 — Android devices without USB access
+**Problem:** the check of the USB permissions of `doctor` relies on the state `no permissions` of `adb`, and `adb` 37.0.3 was seen not to list such a device at all.
+**Options:** (a) look for the ADB interface of the USB devices in sysfs and ask whether the node can be opened; (b) a list of vendor ids; (c) check that `udev` rules exist.
+**Proposal:** (a), a heuristic of Linux, in `doctor` and `list`, as a warning.
+**Outcome:** accepted — see [ADR-0044](adr/0044-devices-without-usb-access.md).

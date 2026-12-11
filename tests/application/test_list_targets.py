@@ -11,7 +11,7 @@ from bombarda.application.list_targets import (
     find_targets,
     list_targets,
 )
-from bombarda.domain.diagnostics import AdbDeviceState
+from bombarda.domain.diagnostics import NO_USB_ACCESS, AdbDeviceState
 from bombarda.domain.errors import DeviceUnavailable
 from bombarda.domain.identity import DeviceId, PackageName
 from bombarda.domain.installed_app import InstalledApp
@@ -80,3 +80,26 @@ async def test_keeps_the_ready_devices_when_the_others_cannot_be_listed() -> Non
     )
 
     assert targets == Targets([DeviceListing(first.info)], error=failure)
+
+
+async def test_counts_a_device_that_cannot_be_opened_among_the_others() -> None:
+    first = FakeDevice(device_info("first"))
+    blocked = AdbDeviceState("second", NO_USB_ACCESS)
+    diagnostics = FakeHostDiagnostics(
+        devices=(AdbDeviceState("first", "device"),),
+        blocked=(AdbDeviceState("first", NO_USB_ACCESS), blocked),
+    )
+
+    targets = await find_targets(FakeDeviceDriver(first), diagnostics)
+
+    assert targets == Targets([DeviceListing(first.info)], (blocked,))
+
+
+async def test_keeps_a_blocked_device_when_the_server_cannot_list() -> None:
+    failure = DeviceUnavailable("timed out")
+    blocked = AdbDeviceState("second", NO_USB_ACCESS)
+    diagnostics = FakeHostDiagnostics(listing_failure=failure, blocked=(blocked,))
+
+    targets = await find_targets(FakeDeviceDriver(), diagnostics)
+
+    assert targets == Targets([], (blocked,), failure)

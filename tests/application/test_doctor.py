@@ -13,6 +13,7 @@ from bombarda.application.doctor import (
     ModelChoice,
 )
 from bombarda.domain.diagnostics import (
+    NO_USB_ACCESS,
     AdbDeviceState,
     AdbServerReport,
     BombardaEmulator,
@@ -584,3 +585,59 @@ async def test_retrace_depends_on_no_particular_finishing_order() -> None:
     report = await _report(host)
 
     assert "Java" in _line(report, "retrace").advice
+
+
+async def test_a_device_that_cannot_be_opened_has_its_line_with_the_advice() -> None:
+    host = FakeHostDiagnostics(devices=(), blocked=(AdbDeviceState("SERIAL1", NO_USB_ACCESS),))
+
+    report = await _report(host)
+
+    (line,) = [result for result in report.results if result.name == "device"]
+    assert (line.status, line.detail) == (_WARNING, "SERIAL1: no USB access")
+    assert "udev rules" in line.advice
+    assert not report.failed
+
+
+async def test_a_device_the_server_names_is_not_reported_twice() -> None:
+    host = FakeHostDiagnostics(
+        devices=(AdbDeviceState("SERIAL1", "device"),),
+        blocked=(AdbDeviceState("SERIAL1", NO_USB_ACCESS),),
+    )
+
+    report = await _report(host)
+
+    lines = [result.detail for result in report.results if result.name == "device"]
+    assert lines == ["SERIAL1: device"]
+
+
+async def test_a_device_that_cannot_be_opened_is_seen_without_a_server() -> None:
+    host = FakeHostDiagnostics(
+        server=AdbServerReport("127.0.0.1:5037", answers=False, local=True),
+        blocked=(AdbDeviceState("SERIAL1", NO_USB_ACCESS),),
+    )
+
+    report = await _report(host)
+
+    lines = [result.detail for result in report.results if result.name == "device"]
+    assert lines == ["SERIAL1: no USB access"]
+
+
+async def test_a_blocked_device_stays_when_the_server_cannot_list() -> None:
+    host = FakeHostDiagnostics(
+        listing_failure=PortError("closed"),
+        blocked=(AdbDeviceState("SERIAL1", NO_USB_ACCESS),),
+    )
+
+    report = await _report(host)
+
+    lines = [result.detail for result in report.results if result.name == "device"]
+    assert lines == ["closed", "SERIAL1: no USB access"]
+
+
+async def test_a_usb_check_that_hangs_says_so_and_keeps_the_devices() -> None:
+    host = FakeHostDiagnostics(hanging=frozenset({"usb_devices_without_access"}))
+
+    report = await _report(host, limits=DoctorLimits(check=0.02))
+
+    lines = [result.detail for result in report.results if result.name == "device"]
+    assert lines == ["USB access not checked: timed out after 0.02 s", "SERIAL1: device"]

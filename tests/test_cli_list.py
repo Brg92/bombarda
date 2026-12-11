@@ -9,7 +9,7 @@ from typer.testing import CliRunner, Result
 
 from bombarda import cli
 from bombarda.cli import app, compose_listing
-from bombarda.domain.diagnostics import AdbDeviceState
+from bombarda.domain.diagnostics import NO_USB_ACCESS, AdbDeviceState
 from bombarda.domain.errors import DeviceUnavailable, PortError
 from bombarda.domain.identity import DeviceId, PackageName
 from bombarda.domain.installed_app import InstalledApp
@@ -310,3 +310,20 @@ def test_list_assembles_the_android_adapters_without_device_contact() -> None:
 
     assert isinstance(driver, AndroidDriver)
     assert isinstance(diagnostics, AndroidDiagnostics)
+
+
+def test_a_device_that_cannot_be_opened_is_listed_with_what_to_do(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    blocked = AdbDeviceState("SERIAL1", NO_USB_ACCESS)
+    diagnostics = FakeHostDiagnostics(devices=(), blocked=(blocked,))
+    _use(monkeypatch, FakeDeviceDriver(), diagnostics)
+
+    result = _list()
+
+    assert result.exit_code == 0
+    assert result.stdout == (
+        f"{_NO_DEVICE}\nSERIAL1: not ready (no USB access): "
+        "add a udev rule for it, see `bombarda doctor`\n"
+    )
+    assert result.stderr == ""
