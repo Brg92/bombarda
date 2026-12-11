@@ -17,10 +17,27 @@ def _device(device_id: str) -> FakeDevice:
     return FakeDevice(device_info(device_id))
 
 
-def test_without_a_request_the_first_device_is_used() -> None:
+def test_without_a_request_the_only_device_is_used() -> None:
+    assert choose_device([device_info("only")], None) == DeviceId("only")
+
+
+def test_several_devices_without_a_request_are_refused_by_serial() -> None:
     devices = [device_info("first"), device_info("second")]
 
-    assert choose_device(devices, None) == DeviceId("first")
+    with pytest.raises(DeviceUnavailable, match=r"\(first, second\): pass --device"):
+        choose_device(devices, None)
+
+
+@pytest.mark.asyncio
+async def test_several_devices_start_no_emulator() -> None:
+    first, second, emulator = _device("first"), _device("second"), _device("emulator-5556")
+    launcher = FakeEmulatorLauncher(emulator)
+
+    with pytest.raises(DeviceUnavailable):
+        async with session_device(FakeDeviceDriver(first, second, emulator), launcher):
+            pass
+
+    assert launcher.starts == 0
 
 
 def test_a_requested_device_is_used_when_connected() -> None:

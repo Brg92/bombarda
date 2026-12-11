@@ -23,9 +23,16 @@ class SessionDevice:
 def choose_device(devices: Sequence[DeviceInfo], requested: DeviceId | None) -> DeviceId | None:
     """The connected device to use, or `None` when an emulator has to be started.
 
-    A requested device that is not connected is an error and never a reason to start one.
+    A requested device that is not connected is an error and never a reason to start one. With
+    none requested, several devices are an error too: a session targets one the user can tell
+    (ADR-0012, ADR-0038).
     """
     if requested is None:
+        if len(devices) > 1:
+            serials = ", ".join(device.id.value for device in devices)
+            raise DeviceUnavailable(
+                f"several devices are ready ({serials}): pass --device with one of them"
+            )
         return devices[0].id if devices else None
     if any(device.id == requested for device in devices):
         return requested
