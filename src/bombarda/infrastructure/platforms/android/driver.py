@@ -2,11 +2,12 @@
 """The `DeviceDriver` of Android (spec §7).
 
 Detection rules and the adb server: ADR-0033. Third-party apps: ADR-0037. Install, launch and
-stop: ADR-0040.
+stop: ADR-0040. `.apks` archives: ADR-0041.
 """
 
 import asyncio
 import logging
+import tempfile
 from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
 from typing import Protocol
@@ -24,6 +25,7 @@ from bombarda.domain.device import DeviceInfo
 from bombarda.domain.errors import (
     CaptureFailed,
     DeviceUnavailable,
+    InstallFailed,
     InvariantViolation,
     PortError,
 )
@@ -32,10 +34,16 @@ from bombarda.domain.installed_app import InstalledApp
 from bombarda.domain.ports import DeviceDriver
 from bombarda.domain.secret import Placeholder, Secret, mask_secrets
 from bombarda.infrastructure.platforms.android.apk import ApkReader
+from bombarda.infrastructure.platforms.android.apks import extract_apks, is_apks, read_toc
 from bombarda.infrastructure.platforms.android.detection import (
     device_info,
     is_rooted,
     parse_getprop,
+)
+from bombarda.infrastructure.platforms.android.device_spec import (
+    DeviceSpec,
+    parse_device_spec,
+    property_density,
 )
 from bombarda.infrastructure.platforms.android.install import (
     InstallSet,
@@ -57,6 +65,7 @@ from bombarda.infrastructure.platforms.android.packages import (
     parse_package_paths,
     parse_package_versions,
 )
+from bombarda.infrastructure.platforms.android.selection import select_apks
 from bombarda.infrastructure.platforms.android.server import AdbServer, ensure_server
 from bombarda.infrastructure.platforms.android.transport.aapt2 import Aapt2Transport
 from bombarda.infrastructure.platforms.android.transport.adb import ListedDevice
@@ -73,6 +82,10 @@ class Transport(AdbServer, Protocol):
     def list_devices(self) -> Sequence[ListedDevice]: ...
 
     def getprop(self, serial: str) -> str: ...
+
+    def device_config(self, serial: str) -> str: ...
+
+    def display_density(self, serial: str) -> str: ...
 
     def root_probe(self, serial: str) -> str: ...
 
@@ -147,12 +160,38 @@ class AndroidDriver(DeviceDriver):
         ]
 
     async def install(self, device: DeviceId, artifact: AppArtifact) -> PackageName:
-        """Install a single APK, or a base with its splits, over any version already there.
+        """Install an app over any version already there.
 
-        The files are checked to make one whole app before the device is asked, and what the
-        device holds afterwards is compared with them, so `Success` alone is never taken.
+        The artifact is a single APK, a base with its splits, or a `.apks` archive on its own, of
+        which the splits for this device are taken. The files are checked to make one whole app,
+        and what the device holds afterwards is compared with them, so `Success` alone is never
+        taken.
         """
-        files = (artifact.base, *artifact.splits)
+        if await asyncio.to_thread(is_apks, artifact.base):
+            return await self._install_archive(device, artifact)
+        return await self._install_files(device, (artifact.base, *artifact.splits))
+
+    async def _install_archive(self, device: DeviceId, artifact: AppArtifact) -> PackageName:
+        archive = artifact.base
+        if artifact.splits:
+            raise InstallFailed(f"{archive.name} is a set of APKs (.apks): give it without others")
+        toc = await asyncio.to_thread(read_toc, archive)
+        await self._reach(device)
+        spec = await asyncio.to_thread(self._device_spec, device.value)
+        members = select_apks(toc, spec)
+        with tempfile.TemporaryDirectory(prefix="bombarda-apks-") as folder:
+            files = await asyncio.to_thread(extract_apks, archive, members, Path(folder))
+            return await self._install_files(device, files)
+
+    def _device_spec(self, serial: str) -> DeviceSpec:
+        properties = parse_getprop(self._transport.getprop(serial))
+        configuration = self._transport.device_config(serial)
+        density = ""
+        if property_density(properties) is None:
+            density = self._transport.display_density(serial)
+        return parse_device_spec(properties, configuration, density)
+
+    async def _install_files(self, device: DeviceId, files: tuple[Path, ...]) -> PackageName:
         expected, size = await asyncio.to_thread(self._read_set, files)
         await self._reach(device)
         adb = await asyncio.to_thread(self._transport.system_adb)

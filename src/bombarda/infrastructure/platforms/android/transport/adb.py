@@ -147,6 +147,12 @@ class AdbTransport:
     def getprop(self, serial: str) -> str:
         return self._shell(serial, "getprop")
 
+    def device_config(self, serial: str) -> str:
+        return self._shell(serial, "am get-config")
+
+    def display_density(self, serial: str) -> str:
+        return self._shell(serial, "wm density")
+
     def root_probe(self, serial: str) -> str:
         return self._shell(serial, ROOT_PROBE)
 
