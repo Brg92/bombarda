@@ -306,8 +306,10 @@ class _StartedEmulator(RunningEmulator):
         return "\n".join([f"the emulator {problem}; its log is {log}", *tail])
 
     async def stop(self) -> None:
-        await self.shut_down()
-        self._host.remove_directory(self._directory)
+        try:
+            await self.shut_down()
+        finally:  # also when cancelled: the process is gone then too
+            self._host.remove_directory(self._directory)
 
     async def shut_down(self) -> None:
         """End the process, politely if possible; it is gone when this returns or is cancelled."""

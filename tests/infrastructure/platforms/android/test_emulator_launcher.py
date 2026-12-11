@@ -471,6 +471,7 @@ async def test_a_cancelled_stop_still_ends_the_process() -> None:
         await emulator.stop()
 
     assert host.processes[0].killed
+    assert host.removed == host.directories
 
 
 # The contract of the port
