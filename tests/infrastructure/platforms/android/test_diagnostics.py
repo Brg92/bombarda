@@ -333,6 +333,52 @@ async def test_reports_each_emulator_once_with_the_process_that_has_the_console(
     ]
 
 
+@pytest.mark.parametrize(
+    "command",
+    [
+        ["/venv/bin/python3", "/venv/bin/bombarda", "run"],
+        ["/venv/bin/python3.11", "-I", "/venv/bin/bombarda"],
+        ["python", "-m", "bombarda", "run"],
+        ["/usr/bin/bombarda"],
+    ],
+)
+async def test_leaves_alone_the_emulator_of_a_running_session(command: list[str]) -> None:
+    session = FakeProcessEntry("bombarda", command=command)
+    emulator = replace(_emulator_process(7), parent=100)
+    helper = FakeProcessEntry("emulator", [_LOG], parent=101)
+    machine = _machine(session, emulator, helper, listening={5554: 7})
+
+    assert await _diagnostics(machine=machine).emulators_left_running() == ()
+
+
+async def test_finds_the_session_above_an_emulator_launcher_that_stayed() -> None:
+    session = FakeProcessEntry("bombarda", command=["/venv/bin/bombarda"])
+    launcher = FakeProcessEntry("emulator", parent=100)
+    machine = _machine(session, launcher, replace(_emulator_process(), parent=101))
+
+    assert await _diagnostics(machine=machine).emulators_left_running() == ()
+
+
+@pytest.mark.parametrize(
+    "command",
+    [
+        ["/sbin/init"],
+        ["/usr/lib/systemd/systemd", "--user"],
+        ["python3", "/home/bombarda/work/script.py", "bombarda"],
+        ["python3", "-m", "pytest", "bombarda"],
+        ["python3"],
+        [],
+    ],
+)
+async def test_reports_an_emulator_given_to_another_parent(command: list[str]) -> None:
+    parent = FakeProcessEntry("systemd", command=command)
+    machine = _machine(parent, replace(_emulator_process(), parent=100))
+
+    (emulator,) = await _diagnostics(machine=machine).emulators_left_running()
+
+    assert emulator.pid == 101
+
+
 async def test_leaves_alone_what_bombarda_did_not_start() -> None:
     machine = _machine(
         FakeProcessEntry("netsimd", [_LOG]),

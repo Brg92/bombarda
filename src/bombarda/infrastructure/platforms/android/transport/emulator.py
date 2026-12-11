@@ -121,6 +121,21 @@ class EmulatorTransport:
         except OSError:
             return ""
 
+    def process_status(self, pid: int) -> str:
+        """`/proc/<pid>/status`; empty once the process is gone."""
+        try:
+            return Path(f"/proc/{pid}/status").read_text(errors="replace")
+        except OSError:
+            return ""
+
+    def command_line(self, pid: int) -> list[str]:
+        """The arguments of a process; empty once it is gone."""
+        try:
+            line = Path(f"/proc/{pid}/cmdline").read_bytes()
+        except OSError:
+            return []
+        return [argument.decode(errors="replace") for argument in line.split(b"\0") if argument]
+
     def new_log_directory(self) -> Path:
         return Path(tempfile.mkdtemp(prefix=LOG_DIRECTORY_PREFIX))
 

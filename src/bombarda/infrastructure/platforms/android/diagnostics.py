@@ -26,8 +26,10 @@ from bombarda.domain.ports import HostDiagnostics
 from bombarda.infrastructure.platforms.android.detection import parse_device_states
 from bombarda.infrastructure.platforms.android.host import (
     console_port,
+    is_bombarda_command,
     is_emulator_process,
     log_directory,
+    parent_pid,
     parse_listeners,
     socket_inodes,
 )
@@ -78,6 +80,10 @@ class Machine(EmulatorFiles, Virtualization, Protocol):
     def process_ids(self) -> list[int]: ...
 
     def process_name(self, pid: int) -> str: ...
+
+    def process_status(self, pid: int) -> str: ...
+
+    def command_line(self, pid: int) -> list[str]: ...
 
 
 class AdbListing(Protocol):
@@ -271,6 +277,7 @@ class AndroidDiagnostics(HostDiagnostics):
     def _emulators(self) -> tuple[BombardaEmulator, ...]:
         # One for each log directory: the process with a console port, else the first.
         found: dict[str, tuple[int, int | None]] = {}
+        in_use: set[str] = set()
         try:
             listeners = parse_listeners(self._machine.tcp_table())
             for pid in sorted(self._machine.process_ids()):
@@ -280,6 +287,8 @@ class AndroidDiagnostics(HostDiagnostics):
                 directory = log_directory(files, LOG_DIRECTORY_PREFIX)
                 if directory is None:
                     continue
+                if self._launcher_runs(pid):
+                    in_use.add(directory)
                 port = console_port(listeners, socket_inodes(files))
                 if directory not in found or (found[directory][1] is None and port is not None):
                     found[directory] = (pid, port)
@@ -288,7 +297,18 @@ class AndroidDiagnostics(HostDiagnostics):
         return tuple(
             BombardaEmulator(pid, None if port is None else f"emulator-{port}", directory)
             for directory, (pid, port) in sorted(found.items(), key=lambda item: item[1][0])
+            if directory not in in_use
         )
+
+    def _launcher_runs(self, pid: int) -> bool:
+        """Whether the Bombarda that started an emulator is still its parent.
+
+        An orphan is given to PID 1 or to a subreaper, so its parent is something else.
+        """
+        parent = parent_pid(self._machine.process_status(pid))
+        while parent and is_emulator_process(self._machine.process_name(parent)):
+            parent = parent_pid(self._machine.process_status(parent))
+        return parent is not None and is_bombarda_command(self._machine.command_line(parent))
 
 
 def _failure(run: ToolRun, timeout: float) -> str:

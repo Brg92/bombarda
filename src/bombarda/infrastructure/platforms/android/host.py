@@ -2,7 +2,7 @@
 """What the emulator and the host say, parsed (ADR-0035, ADR-0038)."""
 
 import re
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from pathlib import PurePosixPath
 
 # The console ports of `-port`; adb uses the next, odd one.
@@ -14,6 +14,7 @@ _DELETED = " (deleted)"
 
 # An AVD name; anything else `emulator -list-avds` prints is a log line.
 _AVD_NAME = re.compile(r"[A-Za-z0-9._-]+")
+_PARENT = re.compile(r"^PPid:\s+(\d+)$", re.MULTILINE)
 _SOCKET_LINK = re.compile(r"socket:\[(\d+)\]")
 # 127.0.0.1 and 0.0.0.0 as /proc/net/tcp writes them on a little-endian host.
 _LOOPBACK_REACHABLE = frozenset({"0100007F", "00000000"})
@@ -48,6 +49,28 @@ def socket_inodes(targets: list[str]) -> frozenset[int]:
 def is_emulator_process(name: str) -> bool:
     """Whether a process name is the emulator's: its launcher, or the machine it becomes."""
     return name.startswith(("emulator", "qemu-system"))
+
+
+def parent_pid(status: str) -> int | None:
+    """The parent in `/proc/<pid>/status`, if the process has one."""
+    match = _PARENT.search(status)
+    return int(match[1]) or None if match else None
+
+
+def is_bombarda_command(arguments: Sequence[str]) -> bool:
+    """Whether a command line is a Bombarda process: its script, or `python -m bombarda`."""
+    if not arguments:
+        return False
+    program = PurePosixPath(arguments[0]).name
+    if not program.startswith("python"):
+        return program == "bombarda"
+    rest = iter(arguments[1:])
+    for argument in rest:
+        if argument == "-m":
+            return next(rest, "").partition(".")[0] == "bombarda"
+        if not argument.startswith("-"):
+            return PurePosixPath(argument).name == "bombarda"
+    return False
 
 
 def log_directory(targets: list[str], prefix: str) -> str | None:

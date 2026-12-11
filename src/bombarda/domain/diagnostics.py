@@ -90,7 +90,7 @@ class AdbDeviceState:
 
 @dataclass(frozen=True)
 class BombardaEmulator:
-    """A running emulator that Bombarda started.
+    """A running emulator that Bombarda started and whose session is gone.
 
     `serial` is `None` while it listens on no console port yet.
     """

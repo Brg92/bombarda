@@ -72,6 +72,8 @@ class FakeTools:
 class FakeProcessEntry:
     name: str
     files: list[str] = field(default_factory=list[str])
+    parent: int = 0
+    command: list[str] = field(default_factory=list[str])
 
 
 @dataclass
@@ -116,4 +118,12 @@ class FakeMachine:
         return list(self.processes)
 
     def process_name(self, pid: int) -> str:
-        return self.processes[pid].name
+        return self.processes[pid].name if pid in self.processes else ""
+
+    def process_status(self, pid: int) -> str:
+        if pid not in self.processes:
+            return ""
+        return f"Name:\t{self.processes[pid].name}\nPPid:\t{self.processes[pid].parent}\n"
+
+    def command_line(self, pid: int) -> list[str]:
+        return list(self.processes[pid].command) if pid in self.processes else []

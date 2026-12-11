@@ -302,7 +302,7 @@ class DoctorCheckUseCase:
     async def _left_running(self) -> list[CheckResult]:
         emulators = await self._host.emulators_left_running()
         if not emulators:
-            return [CheckResult("emulators", _OK, "none started by Bombarda is running")]
+            return [CheckResult("emulators", _OK, "no orphan left by Bombarda")]
         return [_left(emulator) for emulator in emulators]
 
 
@@ -419,7 +419,7 @@ def _authority(host: str, port: int | None) -> str:
 def _left(emulator: BombardaEmulator) -> CheckResult:
     serial = emulator.serial
     name = "an emulator that listens on no port yet" if serial is None else serial
-    detail = f"{name} (PID {emulator.pid}), log in {emulator.log_directory}"
+    detail = f"orphan: {name} (PID {emulator.pid}), log in {emulator.log_directory}"
     command = f"kill {emulator.pid}" if serial is None else f"adb -s {serial} emu kill"
-    advice = f"if no Bombarda session is using it, stop it with `{command}`"
+    advice = f"the session that started it is gone; stop it with `{command}`"
     return CheckResult("emulators", _WARNING, detail, advice)

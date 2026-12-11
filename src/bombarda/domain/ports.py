@@ -195,7 +195,7 @@ class HostDiagnostics(ABC):
 
     @abstractmethod
     async def emulators_left_running(self) -> Sequence[BombardaEmulator]:
-        """The running emulators that Bombarda started, one for each."""
+        """The orphaned emulators, one for each: started by Bombarda, with no session left."""
 
 
 class LlmEndpointProbe(ABC):

@@ -549,11 +549,11 @@ async def test_names_how_to_stop_each_emulator_left_running() -> None:
     report = await _report(FakeHostDiagnostics(left_running=left))
 
     first, second = [result for result in report.results if result.name == "emulators"]
-    assert first.detail == "emulator-5554 (PID 100), log in /tmp/bombarda-emulator-a"
+    assert first.detail == "orphan: emulator-5554 (PID 100), log in /tmp/bombarda-emulator-a"
     assert "`adb -s emulator-5554 emu kill`" in first.advice
-    assert second.detail.startswith("an emulator that listens on no port yet (PID 200)")
+    assert second.detail.startswith("orphan: an emulator that listens on no port yet (PID 200)")
     assert "`kill 200`" in second.advice
-    assert first.advice.startswith("if no Bombarda session is using it")
+    assert first.advice.startswith("the session that started it is gone")
     assert not report.failed
 
 
