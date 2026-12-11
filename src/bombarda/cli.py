@@ -24,6 +24,7 @@ import typer
 from typer.core import TyperGroup
 
 from bombarda.application.list_targets import DeviceListing, list_targets
+from bombarda.application.session_device import session_device
 from bombarda.config import (
     ConfigError,
     FileConfig,
@@ -371,6 +372,18 @@ def _version(app: InstalledApp) -> str:
     return name if app.version_code is None else f"{name} ({app.version_code})"
 
 
+async def _use_session_device(dependencies: RunDependencies) -> None:
+    """Take the device of the session, say which one, and release it (ADR-0038).
+
+    An emulator started for it is stopped on release. The session itself comes with M3-8.
+    """
+    async with session_device(
+        dependencies.driver, dependencies.launcher, dependencies.options.device
+    ) as chosen:
+        origin = "started by Bombarda, which stops it" if chosen.owned else "already connected"
+        typer.echo(f"Using:      {one_line(chosen.id.value)} ({origin})")
+
+
 def summarize(options: RunOptions) -> str:
     """Describe the session that the options resolve to, one setting on each line."""
     if options.apk is not None:
@@ -541,7 +554,7 @@ def run(
         typer.Option(
             "--device",
             "-d",
-            help="Serial of the target device or emulator.",
+            help="Serial of the target device or emulator. Needed when several are ready.",
             rich_help_panel=_TARGET,
         ),
     ] = None,
@@ -699,7 +712,8 @@ def run(
 ) -> None:
     """Start a test session (the default command).
 
-    For now the flags are checked and the session printed: running it is not implemented yet.
+    For now the flags are checked, the session printed and its device taken, starting an emulator
+    when none is ready: running the session is not implemented yet.
     """
     flags = RunFlags(
         apk=apk,
@@ -739,6 +753,10 @@ def run(
     except (ConfigError, FlagError, InvariantViolation, PortError) as error:
         _fail(str(error))
     typer.echo(summarize(dependencies.options))
+    try:
+        _run_async(partial(_use_session_device, dependencies))
+    except PortError as error:
+        _fail(str(error))
     _not_implemented("run", "M3-8")
 
 

@@ -5,15 +5,12 @@ import os
 import socket
 import subprocess
 import sys
-from collections.abc import Callable
 from dataclasses import replace
-from functools import partial
 from typing import NoReturn
 
 import pytest
 from typer.testing import CliRunner
 
-from bombarda import cli
 from bombarda.cli import (
     DEFAULT_PLATFORMS,
     FlagError,
@@ -29,6 +26,7 @@ from bombarda.domain.errors import PortError
 from bombarda.domain.ports import PlatformFactory, PlatformSettings
 from bombarda.infrastructure.platforms.android.driver import AndroidDriver
 from bombarda.infrastructure.platforms.android.factory import AndroidPlatformFactory
+from tests.fakes.cli import use_platform
 from tests.fakes.embedded_adb import forbid_embedded_adb
 from tests.fakes.platform import FakePlatformFactory
 
@@ -52,11 +50,10 @@ def _forbid_device_contact(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(subprocess.Popen, "__init__", _refused)
 
 
-def _inject(
-    monkeypatch: pytest.MonkeyPatch, make_factory: Callable[[PlatformSettings], PlatformFactory]
-) -> None:
-    """Make `run` assemble from `make_factory` instead of the Android platform."""
-    monkeypatch.setattr(cli, "compose", partial(compose, platforms={"android": make_factory}))
+@pytest.fixture(autouse=True)
+def fake_platform(monkeypatch: pytest.MonkeyPatch) -> None:
+    """No device is connected, and the emulator is a fake one."""
+    use_platform(monkeypatch, lambda _: FakePlatformFactory())
 
 
 def _bombarda(*args: str, **environment: str) -> subprocess.CompletedProcess[str]:
@@ -153,29 +150,21 @@ def test_run_assembles_its_dependencies(monkeypatch: pytest.MonkeyPatch) -> None
         made.append(FakePlatformFactory())
         return made[-1]
 
-    _inject(monkeypatch, make_factory)
+    use_platform(monkeypatch, make_factory)
 
     result = _RUNNER.invoke(app, _RUN)
 
     assert result.exit_code == 2
     assert len(made) == 1
     assert "Target:     installed app com.example.app" in result.stdout
-    assert result.stderr == _STUB
-
-
-def test_run_does_not_contact_the_device(monkeypatch: pytest.MonkeyPatch) -> None:
-    _forbid_device_contact(monkeypatch)
-
-    result = _RUNNER.invoke(app, _RUN)
-
-    assert result.stderr == _STUB
+    assert result.stderr == f"no device is ready: starting an emulator\n{_STUB}"
 
 
 def test_a_failed_assembly_is_one_line_and_exits_2(monkeypatch: pytest.MonkeyPatch) -> None:
     def make_factory(settings: PlatformSettings) -> PlatformFactory:
         raise PortError("the adapter cannot be made")
 
-    _inject(monkeypatch, make_factory)
+    use_platform(monkeypatch, make_factory)
 
     result = _RUNNER.invoke(app, _RUN)
 

@@ -5,7 +5,10 @@ import asyncio
 import logging
 import os
 import signal
+import subprocess
+import sys
 from collections.abc import Generator
+from pathlib import Path
 
 import pytest
 import typer
@@ -203,3 +206,55 @@ def test_warnings_and_what_bombarda_reports_go_to_stderr_one_line_each(
     assert capsys.readouterr().err == ("starting\\nthe emulator\nWarning: careful\nError: failed\n")
     assert logging.getLogger().handlers == handlers
     assert logging.getLogger("bombarda").level == level
+
+
+# A `run` whose emulator takes long to boot, over fakes, in a process of its own.
+_BOOTING = """
+import asyncio
+from bombarda import cli
+from tests.fakes.device import FakeDevice, device_info
+from tests.fakes.emulator_launcher import FakeEmulatorLauncher
+from tests.fakes.platform import FakePlatformFactory
+
+
+class Booting(FakeEmulatorLauncher):
+    async def start(self):
+        print("booting", flush=True)
+        try:
+            await asyncio.sleep(30)
+        finally:
+            print("emulator stopped", flush=True)
+        raise AssertionError("not interrupted")
+
+
+factory = FakePlatformFactory(launcher=Booting(FakeDevice(device_info("emulator-5554"))))
+compose = cli.compose
+cli.compose = lambda options: compose(options, {"android": lambda settings: factory})
+cli.app()
+"""
+
+
+@_SIGNALS
+def test_a_run_that_is_signalled_exits_128_plus_the_signal(
+    number: signal.Signals, code: int
+) -> None:
+    command = [sys.executable, "-c", _BOOTING, "-p", "com.example.app", "--blind"]
+    with subprocess.Popen(
+        command,
+        cwd=Path(__file__).resolve().parents[1],
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+    ) as process:
+        try:
+            assert process.stdout is not None
+            while (line := process.stdout.readline()) != "booting\n":
+                assert line, "the run ended before it booted an emulator"
+            process.send_signal(number)
+            stdout, stderr = process.communicate(timeout=20)
+        finally:
+            process.kill()
+
+    assert process.returncode == code, stderr
+    assert stdout == "emulator stopped\n"
+    assert stderr.endswith(f"Interrupted by {number.name}\n")

@@ -18,11 +18,19 @@ from bombarda.domain.errors import InvariantViolation
 from bombarda.domain.identity import DeviceId, PackageName
 from bombarda.domain.seed import Seed
 from bombarda.domain.session_config import IntensityProfile, NavigationMode
+from tests.fakes.cli import use_platform
+from tests.fakes.platform import FakePlatformFactory
 
 _ANSI = re.compile(r"\x1b\[[0-9;]*m")
 _RUNNER = CliRunner(env={"COLUMNS": "200", "NO_COLOR": "1", "BOMBARDA_MODEL": None})
 
 _ENTRY_PATHS = pytest.mark.parametrize("entry", [[], ["run"]], ids=["bare", "run"])
+
+
+@pytest.fixture(autouse=True)
+def fake_platform(monkeypatch: pytest.MonkeyPatch) -> None:
+    """No device is connected, and the emulator is a fake one."""
+    use_platform(monkeypatch, lambda _: FakePlatformFactory())
 
 
 def _invoke(*args: str, model_variable: str | None = None) -> Result:
@@ -630,8 +638,12 @@ def test_a_valid_run_prints_the_session_then_stops(entry: list[str]) -> None:
         "Navigation: blind, no LLM calls",
         "Duration:   3 min of active time",
         "Seed:       42",
+        "Using:      fake-emulator (started by Bombarda, which stops it)",
     ]
-    assert result.stderr == "Error: `bombarda run` is not implemented yet (backlog M3-8).\n"
+    assert result.stderr == (
+        "no device is ready: starting an emulator\n"
+        "Error: `bombarda run` is not implemented yet (backlog M3-8).\n"
+    )
 
 
 @pytest.mark.parametrize(

@@ -8,11 +8,19 @@ import pytest
 from typer.testing import CliRunner, Result
 
 from bombarda.cli import app
+from tests.fakes.cli import use_platform
+from tests.fakes.platform import FakePlatformFactory
 
 # Typer styles its help when it runs under GitHub Actions: drop the escape codes, and keep the
 # lines wide enough that no phrase is wrapped.
 _ANSI = re.compile(r"\x1b\[[0-9;]*m")
 _RUNNER = CliRunner(env={"COLUMNS": "200", "NO_COLOR": "1", "BOMBARDA_MODEL": None})
+
+
+@pytest.fixture(autouse=True)
+def fake_platform(monkeypatch: pytest.MonkeyPatch) -> None:
+    """No device is connected, and the emulator is a fake one."""
+    use_platform(monkeypatch, lambda _: FakePlatformFactory())
 
 
 def _invoke(*args: str) -> Result:
