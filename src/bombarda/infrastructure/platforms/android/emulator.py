@@ -29,6 +29,7 @@ from bombarda.infrastructure.platforms.android.transport.adb import ListedDevice
 _logger = logging.getLogger(__name__)
 
 AVD_VARIABLE = "BOMBARDA_AVD"
+_AVD_SETTING = "avd in the [emulator] table of the configuration file"
 _SDK_VARIABLES = ("ANDROID_HOME", "ANDROID_SDK_ROOT")
 # The console ports of `-port`; adb uses the next, odd one.
 _CONSOLE_PORTS = range(5554, 5683, 2)
@@ -122,15 +123,20 @@ class AndroidEmulatorLauncher(EmulatorLauncher):
         host: Host,
         environ: Mapping[str, str],
         *,
+        configured_avd: str | None = None,
         timeouts: EmulatorTimeouts | None = None,
         extra_options: Sequence[str] = (),
         clock: Callable[[], float] = time.monotonic,
         sleep: Callable[[float], Awaitable[None]] = asyncio.sleep,
     ) -> None:
-        """`environ` names the AVD and the SDK. `extra_options` go to the emulator as they are."""
+        """`environ` names the SDK and the AVD, which `configured_avd` names when it does not.
+
+        `extra_options` go to the emulator as they are.
+        """
         self._adb = adb
         self._host = host
         self._environ = environ
+        self._configured_avd = configured_avd
         self._timeouts = timeouts or EmulatorTimeouts()
         self._extra_options = tuple(extra_options)
         self._clock = clock
@@ -196,16 +202,20 @@ class AndroidEmulatorLauncher(EmulatorLauncher):
             )
 
     def _avd(self, avds: Sequence[str]) -> str:
-        wanted = self._environ.get(AVD_VARIABLE, "")
+        wanted, source = self._environ.get(AVD_VARIABLE, ""), AVD_VARIABLE
+        if not wanted and self._configured_avd:
+            wanted, source = self._configured_avd, _AVD_SETTING
         listed = ", ".join(avds)
         if not avds:
             raise PortError("there is no AVD: create one with Android Studio or `avdmanager`")
         if wanted:
             if wanted not in avds:
-                raise PortError(f"{AVD_VARIABLE} names no AVD: {wanted!r}; available: {listed}")
+                raise PortError(f"{source} names no AVD: {wanted!r}; available: {listed}")
             return wanted
         if len(avds) > 1:
-            raise PortError(f"several AVDs exist, set {AVD_VARIABLE} to one of: {listed}")
+            raise PortError(
+                f"several AVDs exist, set {AVD_VARIABLE} or {_AVD_SETTING} to one of: {listed}"
+            )
         return avds[0]
 
     async def _free_port(self, taken: set[int]) -> int:

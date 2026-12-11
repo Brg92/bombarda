@@ -34,11 +34,13 @@ def _launcher(
     environ: Mapping[str, str] = ENVIRON,
     adb: FakeEmulatorAdb | None = None,
     extra_options: tuple[str, ...] = (),
+    configured_avd: str | None = None,
 ) -> AndroidEmulatorLauncher:
     return AndroidEmulatorLauncher(
         adb or FakeEmulatorAdb(host),
         host,
         environ,
+        configured_avd=configured_avd,
         timeouts=TIMEOUTS,
         extra_options=extra_options,
         clock=host.clock,
@@ -286,8 +288,13 @@ async def test_chooses_the_avd(avds: str, wanted: str, expected: str) -> None:
     [
         ("", "", "there is no AVD: create one"),
         ("", "Pixel", "there is no AVD: create one"),
-        ("Pixel\nTablet\n", "", "set BOMBARDA_AVD to one of: Pixel, Tablet$"),
-        ("Pixel\nTablet\n", "Watch", "names no AVD: 'Watch'; available: Pixel, Tablet$"),
+        (
+            "Pixel\nTablet\n",
+            "",
+            r"set BOMBARDA_AVD or avd in the \[emulator\] table of the configuration file "
+            "to one of: Pixel, Tablet$",
+        ),
+        ("Pixel\nTablet\n", "Watch", "^BOMBARDA_AVD names no AVD: 'Watch'; available: Pixel, "),
     ],
 )
 async def test_no_avd_can_be_chosen(avds: str, wanted: str, message: str) -> None:
@@ -295,6 +302,34 @@ async def test_no_avd_can_be_chosen(avds: str, wanted: str, message: str) -> Non
 
     with pytest.raises(PortError, match=message):
         await _launcher(host, {**ENVIRON, "BOMBARDA_AVD": wanted}).start()
+
+    assert not host.processes
+
+
+@pytest.mark.parametrize(
+    ("variable", "expected"),
+    [(None, "Tablet"), ("", "Tablet"), ("Pixel", "Pixel")],
+    ids=["unset", "empty", "set"],
+)
+async def test_the_variable_takes_precedence_over_the_configured_avd(
+    variable: str | None, expected: str
+) -> None:
+    host = FakeEmulatorHost(avds="Pixel\nTablet\n")
+    environ = ENVIRON if variable is None else {**ENVIRON, "BOMBARDA_AVD": variable}
+
+    await _launcher(host, environ, configured_avd="Tablet").start()
+
+    assert _option(host.commands[0], "-avd") == expected
+
+
+async def test_a_configured_avd_that_does_not_exist_names_where_it_comes_from() -> None:
+    host = FakeEmulatorHost(avds="Pixel\n")
+
+    with pytest.raises(
+        PortError,
+        match=r"^avd in the \[emulator\] table of the configuration file names no AVD: 'Watch'",
+    ):
+        await _launcher(host, configured_avd="Watch").start()
 
     assert not host.processes
 
