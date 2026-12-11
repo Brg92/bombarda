@@ -169,17 +169,24 @@ def validate_run_flags(
     file_config: FileConfig | None = None,
     config_path: Path | None = None,
     draw_seed: Callable[[], int] = _draw_seed,
+    interactive: bool = True,
 ) -> RunOptions:
     """Check the flags of `run` and turn them into the settings of a session (ADR-0032).
 
     `environment_model` is the value of BOMBARDA_MODEL, `file_config` what the configuration file
     at `config_path` sets (ADR-0034), and `draw_seed` provides the seed when none is given. The
-    file is not read here. Raise `FlagError` or `InvariantViolation` on the first input refused.
+    file is not read here. `interactive` says whether the app can be asked for (ADR-0043). Raise
+    `FlagError` or `InvariantViolation` on the first input refused.
     """
     if flags.apk is not None and flags.package is not None:
         raise FlagError("--apk and --package cannot be used together")
     if flags.ci and flags.apk is None and flags.package is None:
         raise FlagError("--ci needs --apk or --package: the app cannot be chosen interactively")
+    if not interactive and flags.apk is None and flags.package is None:
+        raise FlagError(
+            "no app given and this is not an interactive terminal: pass --package or --apk "
+            "(see `bombarda list`)"
+        )
     if flags.apk is not None:
         _check_apk(flags.apk)
     package = None if flags.package is None else PackageName(flags.package)
@@ -230,6 +237,19 @@ def validate_run_flags(
         no_redact=flags.no_redact,
         virtual_device=file_config.avd,
     )
+
+
+def _is_terminal(stream: TextIO | None) -> bool:
+    """Whether a standard stream is a terminal; it may be missing or closed."""
+    try:
+        return stream is not None and stream.isatty()
+    except ValueError:  # closed
+        return False
+
+
+def _is_interactive(*, ci: bool) -> bool:
+    """Whether the user can be asked: only `--ci` and the two terminals decide (ADR-0043)."""
+    return not ci and _is_terminal(sys.stdin) and _is_terminal(sys.stdout)
 
 
 def _check_apk(apk: Path) -> None:
@@ -795,6 +815,7 @@ def run(
             environment_model=os.environ.get(_MODEL_VARIABLE),
             file_config=file_config,
             config_path=config_path,
+            interactive=_is_interactive(ci=flags.ci),
         )
         dependencies = compose(options)
     except (ConfigError, FlagError, InvariantViolation, PortError) as error:

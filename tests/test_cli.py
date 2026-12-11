@@ -37,7 +37,9 @@ def test_the_console_script_is_the_typer_app() -> None:
     assert script.load() is app
 
 
-@pytest.mark.parametrize("args", [["--blind"], ["run", "--blind"]])
+@pytest.mark.parametrize(
+    "args", [["--blind", "-p", "com.example.app"], ["run", "--blind", "-p", "com.example.app"]]
+)
 def test_run_is_not_implemented_yet(args: list[str]) -> None:
     result = _invoke(*args)
 

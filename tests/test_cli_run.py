@@ -18,7 +18,7 @@ from bombarda.domain.errors import InvariantViolation
 from bombarda.domain.identity import DeviceId, PackageName
 from bombarda.domain.seed import Seed
 from bombarda.domain.session_config import IntensityProfile, NavigationMode
-from tests.fakes.cli import use_platform
+from tests.fakes.cli import use_platform, use_terminal
 from tests.fakes.platform import FakePlatformFactory
 
 _ANSI = re.compile(r"\x1b\[[0-9;]*m")
@@ -31,6 +31,12 @@ _ENTRY_PATHS = pytest.mark.parametrize("entry", [[], ["run"]], ids=["bare", "run
 def fake_platform(monkeypatch: pytest.MonkeyPatch) -> None:
     """No device is connected, and the emulator is a fake one."""
     use_platform(monkeypatch, lambda _: FakePlatformFactory())
+
+
+@pytest.fixture(autouse=True)
+def terminal(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Run the commands as from a terminal, which the runner is not."""
+    use_terminal(monkeypatch)
 
 
 def _invoke(*args: str, model_variable: str | None = None) -> Result:
