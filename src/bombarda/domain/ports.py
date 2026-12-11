@@ -13,7 +13,6 @@ Each port has a contract test suite in `tests/contracts/` that every implementat
 
 from abc import ABC, abstractmethod
 from collections.abc import AsyncIterator, Mapping, Sequence
-from dataclasses import dataclass
 from pathlib import Path
 
 from bombarda.domain.app_metadata import AppMetadata
@@ -142,13 +141,6 @@ class EmulatorLauncher(ABC):
         Raises `PortError` when none can be started and `DeviceUnavailable` when the started one
         does not become ready in time. Nothing is left running when it raises or is cancelled.
         """
-
-
-@dataclass(frozen=True)
-class PlatformSettings:
-    """What the user chose that the adapters of a platform are made with (ADR-0038)."""
-
-    virtual_device: str | None = None  # the one to start; the platform chooses when `None`
 
 
 class PlatformFactory(ABC):

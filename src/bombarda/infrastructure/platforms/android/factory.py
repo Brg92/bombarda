@@ -16,8 +16,8 @@ from bombarda.domain.ports import (
     DeviceDriver,
     EmulatorLauncher,
     PlatformFactory,
-    PlatformSettings,
 )
+from bombarda.infrastructure.platforms import PlatformSettings
 
 if TYPE_CHECKING:
     from bombarda.infrastructure.platforms.android.transport.adb import AdbTransport

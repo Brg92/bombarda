@@ -8,7 +8,8 @@ import pytest
 
 from bombarda import cli
 from bombarda.cli import compose, compose_listing
-from bombarda.domain.ports import PlatformFactory, PlatformSettings
+from bombarda.domain.ports import PlatformFactory
+from bombarda.infrastructure.platforms import PlatformSettings
 
 
 def use_platform(

@@ -40,10 +40,10 @@ from bombarda.domain.ports import (
     DeviceDriver,
     EmulatorLauncher,
     PlatformFactory,
-    PlatformSettings,
 )
 from bombarda.domain.seed import Seed
 from bombarda.domain.session_config import IntensityProfile, NavigationMode, SessionConfig
+from bombarda.infrastructure.platforms import PlatformSettings
 from bombarda.infrastructure.platforms.android.factory import AndroidPlatformFactory
 
 # Exit code of a tool or configuration error (ADR-0024). The commands that are not implemented

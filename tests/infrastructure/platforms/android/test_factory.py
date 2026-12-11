@@ -14,7 +14,7 @@ from typing import NoReturn
 import pytest
 
 from bombarda.domain.errors import PortError
-from bombarda.domain.ports import PlatformSettings
+from bombarda.infrastructure.platforms import PlatformSettings
 from bombarda.infrastructure.platforms.android.driver import AndroidDriver
 from bombarda.infrastructure.platforms.android.emulator import AndroidEmulatorLauncher
 from bombarda.infrastructure.platforms.android.factory import AndroidPlatformFactory

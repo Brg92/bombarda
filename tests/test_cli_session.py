@@ -6,7 +6,7 @@ from typer.testing import CliRunner, Result
 
 from bombarda.cli import app
 from bombarda.domain.errors import DeviceUnavailable, PortError
-from bombarda.domain.ports import PlatformSettings
+from bombarda.infrastructure.platforms import PlatformSettings
 from tests.fakes.cli import use_platform
 from tests.fakes.device import FakeDevice, device_info
 from tests.fakes.device_driver import FakeDeviceDriver

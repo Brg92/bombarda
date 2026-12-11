@@ -23,7 +23,8 @@ from bombarda.cli import (
 )
 from bombarda.config import FileConfig
 from bombarda.domain.errors import PortError
-from bombarda.domain.ports import PlatformFactory, PlatformSettings
+from bombarda.domain.ports import PlatformFactory
+from bombarda.infrastructure.platforms import PlatformSettings
 from bombarda.infrastructure.platforms.android.driver import AndroidDriver
 from bombarda.infrastructure.platforms.android.factory import AndroidPlatformFactory
 from tests.fakes.cli import use_platform

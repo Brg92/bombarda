@@ -12,7 +12,8 @@ from bombarda.cli import app, compose_listing
 from bombarda.domain.errors import DeviceUnavailable, PortError
 from bombarda.domain.identity import DeviceId, PackageName
 from bombarda.domain.installed_app import InstalledApp
-from bombarda.domain.ports import DeviceDriver, PlatformFactory, PlatformSettings
+from bombarda.domain.ports import DeviceDriver, PlatformFactory
+from bombarda.infrastructure.platforms import PlatformSettings
 from bombarda.infrastructure.platforms.android.driver import AndroidDriver
 from tests.fakes.adb_transport import FakeAdbDevice, FakeAdbTransport, getprop
 from tests.fakes.device import FakeDevice, device_info
