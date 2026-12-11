@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""What a device says about starting, stopping and watching the process of an app (ADR-0038)."""
+"""What a device says about starting, stopping and watching the process of an app (ADR-0040)."""
 
 import re
 

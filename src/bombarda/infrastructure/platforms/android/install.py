@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""The rules of an install: what is complete before it and what proves it after (ADR-0038).
+"""The rules of an install: what is complete before it and what proves it after (ADR-0040).
 
 `adb` answering `Success` proves nothing about the set: Android 10 installs a base without its
 splits, and the app then crashes at launch (S-02).

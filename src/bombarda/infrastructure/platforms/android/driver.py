@@ -2,7 +2,7 @@
 """The `DeviceDriver` of Android (spec §7).
 
 Detection rules and the adb server: ADR-0033. Third-party apps: ADR-0037. Install, launch and
-stop: ADR-0038.
+stop: ADR-0040.
 """
 
 import asyncio

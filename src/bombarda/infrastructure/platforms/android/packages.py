@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""What the package manager of a device says about the installed apps (ADR-0037, ADR-0038)."""
+"""What the package manager of a device says about the installed apps (ADR-0037, ADR-0040)."""
 
 import logging
 import re

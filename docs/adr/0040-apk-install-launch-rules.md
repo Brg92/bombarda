@@ -1,8 +1,8 @@
-# ADR-0038 — Installing APKs and split sets, launching and stopping the app
+# ADR-0040 — Installing APKs and split sets, launching and stopping the app
 
 - **Status:** Accepted
 - **Date:** 2026-12-11
-- **Originating open decision:** D-36
+- **Originating open decision:** D-38
 
 ## Context
 Backlog task M2-6 installs a single `.apk` and split sets, starts and stops the app. `.apks` archives follow in the same task and get their own decision. [S-02](../05-spikes.md#s-02--split-apks) sets the constraints: `Success` does not prove that a set is complete (Android 10 installs a base without its splits, and the app crashes at launch, which would be reported as a crash of the app), and a set must hold every file `pm path` returned, under its own name.

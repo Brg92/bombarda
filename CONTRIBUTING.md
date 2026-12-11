@@ -148,7 +148,7 @@ It reads from the device, and it installs, starts, stops and uninstalls one app 
 
 #### The install test app
 
-The built APKs are committed under `fixtures/install-app/dist/`. After a change to the sources, rebuild them and commit them with their checksums ([ADR-0038](docs/adr/0038-apk-install-launch-rules.md)):
+The built APKs are committed under `fixtures/install-app/dist/`. After a change to the sources, rebuild them and commit them with their checksums ([ADR-0040](docs/adr/0040-apk-install-launch-rules.md)):
 
 ```bash
 uv run python scripts/build_install_app.py --bundletool <path to bundletool-all-1.18.3.jar>
