@@ -11,15 +11,17 @@ connect. Whoever uses this module starts the server, with the `adb` it names.
 # surface ends here: nothing it returns leaves this file as it is.
 # pyright: reportMissingTypeStubs=false, reportUnknownMemberType=false
 
+import shlex
 import shutil
 import socket
 import subprocess
 from dataclasses import dataclass
+from pathlib import Path
 
 from adbutils import AdbClient, AdbConnection
 from adbutils.errors import AdbConnectionError, AdbError, AdbTimeout
 
-from bombarda.domain.errors import DeviceUnavailable, PortError
+from bombarda.domain.errors import CaptureFailed, DeviceUnavailable, PortError
 
 # Read-only: it prints the uid of the shell and where `su` is, and never runs `su`.
 ROOT_PROBE = "id -u; command -v su"
@@ -147,6 +149,19 @@ class AdbTransport:
 
     def package_versions(self, serial: str) -> str:
         return self._shell(serial, PACKAGE_VERSIONS)
+
+    def package_paths(self, serial: str, package: str) -> str:
+        return self._shell(serial, f"pm path {shlex.quote(package)}")
+
+    def file_size(self, serial: str, path: str) -> str:
+        return self._shell(serial, f"stat -c %s {shlex.quote(path)}")
+
+    def pull(self, serial: str, remote: str, local: Path) -> None:
+        """Copy one file of the device, with the sync service of the server."""
+        try:
+            self._client.device(serial).sync.pull_file(remote, local)
+        except _PROTOCOL_ERRORS as error:
+            raise CaptureFailed(f"{remote} could not be copied: {error}") from error
 
     def _shell(self, serial: str, command: str) -> str:
         try:

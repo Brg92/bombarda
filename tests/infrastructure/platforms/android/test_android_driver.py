@@ -281,8 +281,6 @@ async def test_names_the_task_of_each_operation_still_missing() -> None:
 
     with pytest.raises(NotImplementedError, match="M2-6"):
         await driver.install(device, AppArtifact(Path("app.apk")))
-    with pytest.raises(NotImplementedError, match="M2-6"):
-        await driver.fetch_artifact(device, app, Path())
     with pytest.raises(NotImplementedError, match="M3"):
         await driver.execute(device, app, LaunchAppCommand(), {})
     with pytest.raises(NotImplementedError, match="M3"):
