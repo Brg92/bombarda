@@ -44,6 +44,14 @@ Backlog task M2-6 installs bundletool `.apks` archives without bundletool ([ADR-
 ## Verification
 `scripts/build_install_app.py` builds the test app into archives of several shapes and records what `bundletool extract-apks` 1.18.3 takes from five of them for 360 device specs (SDK 19 to 37, five ABI lists, four densities, three locale lists). The tests require the same files, or a refusal from both, for all 1800. Two more archives, with texture targeting and with a conditional module, are refused here while bundletool serves them.
 
+**On devices** (2026-12-11, test app only), with an archive of the app and one with an install-time asset pack:
+
+| | Android 17 (Pixel 10a, arm64, two locales) | Android 16 (x86_64 emulator) | Android 10 (x86_64 emulator) |
+|---|---|---|---|
+| Device spec equal to `bundletool get-device-spec` | yes | yes | yes |
+| Install and launch through the driver | works | works | works |
+| Same files installed as by `bundletool install-apks` | not compared | yes | yes |
+
 ## Consequences
 - A new targeting dimension of bundletool is refused until it is added; a newer bundletool also means checking the pinned field numbers and recording the selections again.
 - Archives with texture, device tier or country set targeting, common among games, and archives with a conditional module cannot be installed in v0.1, even if what they target would not be installed.
