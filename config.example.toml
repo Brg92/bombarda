@@ -15,3 +15,8 @@
 # that model only: when the model comes from --model or BOMBARDA_MODEL, it is ignored, so that no
 # provider key is sent to an endpoint it was not written for. Pass --api-base then.
 # api_base = "http://localhost:11434"
+
+[emulator]
+# The Android Virtual Device started when no device is ready, one of `emulator -list-avds`.
+# BOMBARDA_AVD takes precedence. Without either, there has to be exactly one AVD.
+# avd = "Pixel_API_36"

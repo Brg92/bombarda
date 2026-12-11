@@ -37,6 +37,7 @@ class FileConfig:
 
     model: str | None = None
     api_base: str | None = field(default=None, repr=False)  # may hold credentials
+    avd: str | None = None
 
 
 class _Table(BaseModel):
@@ -45,16 +46,17 @@ class _Table(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True, frozen=True)
 
 
+def _not_blank(value: str | None) -> str | None:
+    if value is not None and not value.strip():
+        raise ValueError("must not be blank")
+    return value
+
+
 class _Llm(_Table):
     model: str | None = None
     api_base: str | None = None
 
-    @field_validator("model")
-    @classmethod
-    def not_blank(cls, value: str | None) -> str | None:
-        if value is not None and not value.strip():
-            raise ValueError("must not be blank")
-        return value
+    _model_not_blank = field_validator("model")(_not_blank)
 
     @field_validator("api_base")
     @classmethod
@@ -64,8 +66,15 @@ class _Llm(_Table):
         return value
 
 
+class _Emulator(_Table):
+    avd: str | None = None
+
+    _avd_not_blank = field_validator("avd")(_not_blank)
+
+
 class _File(_Table):
     llm: _Llm = _Llm()
+    emulator: _Emulator = _Emulator()
 
 
 def is_http_url(url: str) -> bool:
@@ -111,13 +120,13 @@ def load_config(path: Path, *, explicit: bool) -> FileConfig:
             if not explicit:
                 return FileConfig()
             raise ConfigError("no such file")
-        table = _File.model_validate(_parse(content)).llm
+        tables = _File.model_validate(_parse(content))
     except ConfigError as error:
         raise ConfigError(one_line(f"{path}: {error}")) from None
     except ValidationError as error:
         first = error.errors(include_input=False, include_url=False)[0]
         raise ConfigError(one_line(f"{path}: {_describe(first)}")) from None
-    return FileConfig(model=table.model, api_base=table.api_base)
+    return FileConfig(model=tables.llm.model, api_base=tables.llm.api_base, avd=tables.emulator.avd)
 
 
 def _read(path: Path) -> bytes | None:

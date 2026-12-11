@@ -225,3 +225,31 @@ def test_an_http_url_with_a_host(url: str) -> None:
 @pytest.mark.parametrize("url", ["", "localhost:11434", "http://", "http://[::1", "http://a b"])
 def test_anything_else_is_not_an_endpoint(url: str) -> None:
     assert not is_http_url(url)
+
+
+# --- The emulator ------------------------------------------------------------------------------
+
+
+def test_the_avd_is_read(tmp_path: Path) -> None:
+    path = _write(tmp_path, '[emulator]\navd = "Pixel_API_36"\n')
+
+    assert load_config(path, explicit=True) == FileConfig(avd="Pixel_API_36")
+
+
+@pytest.mark.parametrize("content", ["[emulator]\n", "emulator = {}\n"])
+def test_the_avd_is_optional(tmp_path: Path, content: str) -> None:
+    assert load_config(_write(tmp_path, content), explicit=True) == FileConfig()
+
+
+@pytest.mark.parametrize(
+    ("content", "message"),
+    [
+        ('[emulator]\navd = ""\n', "emulator.avd: must not be blank"),
+        ('[emulator]\navd = "  "\n', "emulator.avd: must not be blank"),
+        ("[emulator]\navd = 36\n", "emulator.avd: must be a string"),
+        ('[emulator]\ngpu = "host"\n', "emulator.gpu: not supported"),
+        ('emulator = "Pixel"\n', "emulator: must be a table"),
+    ],
+)
+def test_a_refused_emulator_table(tmp_path: Path, content: str, message: str) -> None:
+    assert _refusal(_write(tmp_path, content)) == message
