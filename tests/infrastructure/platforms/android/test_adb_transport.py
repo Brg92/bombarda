@@ -181,7 +181,8 @@ def test_returns_the_output_of_the_package_listing_commands(server: FakeAdbServe
     assert transport.third_party_packages("SERIAL1") == "package:com.example.app"
     assert transport.package_versions("SERIAL1") == "  Package [com.example.app] (1a2b3c):"
     assert server.commands == [
-        "pm list packages -3 --user current",
+        # By number: `--user current` lists nothing on Android 10.
+        'pm list packages -3 --user "$(am get-current-user)"',
         r"dumpsys package packages | grep -E "
         r"'^  Package \[|^    versionCode=|^    versionName=|^Hidden system packages:'",
     ]

@@ -9,6 +9,7 @@ from bombarda.domain.errors import (
     CaptureFailed,
     CommandFailed,
     DeviceUnavailable,
+    InstallFailed,
     InvariantViolation,
     NavigationFailed,
     PortError,
@@ -20,6 +21,7 @@ PORT_ERRORS: list[type[PortError]] = [
     CommandFailed,
     UnsupportedCommand,
     AnalysisFailed,
+    InstallFailed,
     CaptureFailed,
     NavigationFailed,
 ]

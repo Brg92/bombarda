@@ -11,28 +11,36 @@ connect. Whoever uses this module starts the server, with the `adb` it names.
 # surface ends here: nothing it returns leaves this file as it is.
 # pyright: reportMissingTypeStubs=false, reportUnknownMemberType=false
 
+import shlex
 import shutil
 import socket
 import subprocess
+from collections.abc import Sequence
 from dataclasses import dataclass
+from pathlib import Path
 
 from adbutils import AdbClient, AdbConnection
 from adbutils.errors import AdbConnectionError, AdbError, AdbTimeout
 
-from bombarda.domain.errors import DeviceUnavailable, PortError
+from bombarda.domain.errors import CaptureFailed, DeviceUnavailable, InstallFailed, PortError
 
 # Read-only: it prints the uid of the shell and where `su` is, and never runs `su`.
 ROOT_PROBE = "id -u; command -v su"
-# Read-only: the apps without the system flag, for the current user (ADR-0037).
-THIRD_PARTY_PACKAGES = "pm list packages -3 --user current"
+# Read-only: the apps without the system flag, for the current user (ADR-0037). The user is named
+# by its number: Android 10 answers `--user current` with no package at all and no error.
+THIRD_PARTY_PACKAGES = 'pm list packages -3 --user "$(am get-current-user)"'
+# The lines of a package dump that are read.
+_VERSION_LINES = r"'^  Package \[|^    versionCode=|^    versionName=|^Hidden system packages:'"
 # Read-only: one dump of every package, cut on the device to the lines that are read.
-PACKAGE_VERSIONS = (
-    "dumpsys package packages | grep -E "
-    r"'^  Package \[|^    versionCode=|^    versionName=|^Hidden system packages:'"
-)
+PACKAGE_VERSIONS = f"dumpsys package packages | grep -E {_VERSION_LINES}"
 
 _TIMEOUT_SECONDS = 10.0
 _START_TIMEOUT_SECONDS = 20.0
+# `start -W` answers when the activity has drawn. It is killed on the device after the first
+# delay, and the answer is given up after the second.
+_LAUNCH_WAIT_SECONDS = 10
+_LAUNCH_ANSWER_SECONDS = 12.0
+_LAUNCHER = "-a android.intent.action.MAIN -c android.intent.category.LAUNCHER"
 # What reading from the socket raises besides `AdbError`.
 _PROTOCOL_ERRORS = (AdbError, OSError, EOFError, ValueError)
 
@@ -148,9 +156,81 @@ class AdbTransport:
     def package_versions(self, serial: str) -> str:
         return self._shell(serial, PACKAGE_VERSIONS)
 
-    def _shell(self, serial: str, command: str) -> str:
+    def package_version(self, serial: str, package: str) -> str:
+        command = f"dumpsys package {shlex.quote(package)} | grep -E {_VERSION_LINES}"
+        return self._shell(serial, command)
+
+    def install_multiple(
+        self, adb: str, serial: str, files: Sequence[Path], timeout: float
+    ) -> tuple[int, str]:
+        """Install the files as one app with `adb`; the exit code and everything it printed.
+
+        `-H` and `-P` name the server the other calls talk to.
+        """
+        command = [adb, "-H", self.server_host, "-P", str(self.server_port), "-s", serial]
+        command += ["install-multiple", "-r", *(str(file.absolute()) for file in files)]
         try:
-            return self._client.device(serial).shell(command, timeout=self._timeout)
+            result = subprocess.run(
+                command, capture_output=True, timeout=timeout, check=False, stdin=subprocess.DEVNULL
+            )
+        except subprocess.TimeoutExpired as error:
+            raise InstallFailed(f"adb did not finish installing within {timeout:.0f} s") from error
+        except (OSError, subprocess.SubprocessError) as error:
+            raise InstallFailed(f"adb could not be run: {error}") from error
+        return result.returncode, (result.stdout + result.stderr).decode(errors="replace")
+
+    def package_paths(self, serial: str, package: str) -> str:
+        return self._shell(serial, f"pm path {shlex.quote(package)}")
+
+    def file_size(self, serial: str, path: str) -> str:
+        return self._shell(serial, f"stat -c %s {shlex.quote(path)}")
+
+    def pull(self, serial: str, remote: str, local: Path) -> None:
+        """Copy one file of the device, with the sync service of the server."""
+        try:
+            self._client.device(serial).sync.pull_file(remote, local)
+        except _PROTOCOL_ERRORS as error:
+            raise CaptureFailed(f"{remote} could not be copied: {error}") from error
+
+    def resolve_launcher(self, serial: str, package: str) -> str:
+        """The launcher activity the system picks for the package."""
+        return self._package_command(serial, "resolve-activity", package)
+
+    def launcher_activities(self, serial: str, package: str) -> str:
+        """Every launcher activity of the package."""
+        return self._package_command(serial, "query-activities", package)
+
+    def start_activity(self, serial: str, component: str) -> str | None:
+        """Force-stop the app, start the activity and wait until it has drawn.
+
+        `None` when no answer came in time. The system keeps the output of the command open
+        while it waits for the activity, even after the command itself is killed.
+        """
+        # `cmd`, not `am`: killing the `am` script would leave its `cmd` behind.
+        command = (
+            f"timeout -s KILL {_LAUNCH_WAIT_SECONDS} "
+            f"cmd activity start -W -S -n {shlex.quote(component)}"
+        )
+        try:
+            return self._shell(serial, command, _LAUNCH_ANSWER_SECONDS)
+        except DeviceUnavailable as error:
+            if isinstance(error.__cause__, (AdbTimeout, TimeoutError)):
+                return None
+            raise
+
+    def force_stop(self, serial: str, package: str) -> str:
+        return self._shell(serial, f"am force-stop {shlex.quote(package)}")
+
+    def pidof(self, serial: str, package: str) -> str:
+        return self._shell(serial, f"pidof {shlex.quote(package)}")
+
+    def _package_command(self, serial: str, name: str, package: str) -> str:
+        command = f"cmd package {name} --brief {_LAUNCHER} {shlex.quote(package)}"
+        return self._shell(serial, command)
+
+    def _shell(self, serial: str, command: str, timeout: float | None = None) -> str:
+        try:
+            return self._client.device(serial).shell(command, timeout=timeout or self._timeout)
         except AdbConnectionError as error:
             raise PortError(f"the adb server cannot be reached: {error}") from error
         except _PROTOCOL_ERRORS as error:

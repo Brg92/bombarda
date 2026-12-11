@@ -35,6 +35,7 @@ class DeviceDriverHarness(ABC):
     app: PackageName
     artifact: AppArtifact  # of `app`
     broken_artifact: AppArtifact  # files that are not a package
+    incomplete_artifact: AppArtifact  # of `app`, without a part that it needs
 
     @abstractmethod
     async def typed_text(self) -> str:
@@ -77,6 +78,14 @@ class DeviceDriverContract(ABC):
         with pytest.raises(PortError):
             await harness.driver.install(harness.device, harness.broken_artifact)
 
+    async def test_does_not_install_a_set_that_is_not_complete(
+        self, harness: DeviceDriverHarness
+    ) -> None:
+        with pytest.raises(PortError):
+            await harness.driver.install(harness.device, harness.incomplete_artifact)
+
+        assert harness.app not in await _packages(harness)
+
     async def test_fetches_an_installed_app_into_the_destination(
         self, harness: DeviceDriverHarness, tmp_path: Path
     ) -> None:
@@ -97,7 +106,7 @@ class DeviceDriverContract(ABC):
         with pytest.raises(PortError):
             await harness.driver.fetch_artifact(harness.device, harness.app, tmp_path)
 
-    @pytest.mark.parametrize("end", [StopAppCommand(), KillProcessCommand()])
+    @pytest.mark.parametrize("end", [StopAppCommand(), KillProcessCommand()], ids=["stop", "kill"])
     async def test_runs_the_app_from_a_launch_until_it_is_ended(
         self, harness: DeviceDriverHarness, end: ActionCommand
     ) -> None:

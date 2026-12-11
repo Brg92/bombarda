@@ -33,6 +33,10 @@ class AnalysisFailed(PortError):
     """The static analysis of the app did not succeed."""
 
 
+class InstallFailed(PortError):
+    """An app could not be installed on the device."""
+
+
 class CaptureFailed(PortError):
     """Data could not be captured from the device."""
 

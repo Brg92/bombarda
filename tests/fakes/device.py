@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: Apache-2.0
 """The state that the fake driver acts on and the fake sentinel watches.
 
-A package file of this platform is a text file that holds the package name.
+A package file of this platform is a text file that holds the package name, with a second line
+`needs-split` when the app does not work without a split.
 """
 
 from collections.abc import Iterable
@@ -36,9 +37,12 @@ class CrashListener(Protocol):
     def lose(self) -> None: ...
 
 
-def write_package(path: Path, package: PackageName) -> AppArtifact:
+NEEDS_SPLIT = "\nneeds-split"
+
+
+def write_package(path: Path, package: PackageName, *, needs_split: bool = False) -> AppArtifact:
     """Create a package file of this platform."""
-    path.write_text(package.value, encoding="utf-8")
+    path.write_text(package.value + (NEEDS_SPLIT if needs_split else ""), encoding="utf-8")
     return AppArtifact(path)
 
 

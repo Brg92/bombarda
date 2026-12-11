@@ -21,3 +21,7 @@ config.toml
 .idea/
 .vscode/
 .DS_Store
+
+# The committed builds of the install test app
+!fixtures/install-app/dist/
+!fixtures/install-app/dist/*.apk

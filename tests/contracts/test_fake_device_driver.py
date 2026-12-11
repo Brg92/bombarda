@@ -25,6 +25,9 @@ class FakeDeviceDriverHarness(DeviceDriverHarness):
         broken = directory / "broken.apk"
         broken.write_bytes(b"\x00\xff")
         self.broken_artifact = AppArtifact(broken)
+        self.incomplete_artifact = write_package(
+            directory / "incomplete.apk", self.app, needs_split=True
+        )
 
     async def typed_text(self) -> str:
         return self._fake.focused_text
