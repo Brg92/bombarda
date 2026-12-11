@@ -19,6 +19,7 @@ from bombarda.domain.hosts import is_loopback
         ("::1", True),
         ("[::1]", True),
         ("0.0.0.0", False),
+        ("::ffff:127.0.0.1", False),
         ("192.0.2.1", False),
         ("localhost.example.test", False),
         ("127.0.0.1.example.test", False),
