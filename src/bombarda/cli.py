@@ -18,7 +18,7 @@ from datetime import timedelta
 from functools import partial
 from pathlib import Path
 from types import MappingProxyType
-from typing import Annotated, Any, NoReturn, TypeVar
+from typing import Annotated, Any, NoReturn, TextIO, TypeVar
 
 import typer
 from typer.core import TyperGroup
@@ -509,7 +509,21 @@ def _run_async(work: Callable[[], Coroutine[Any, Any, _Result]]) -> _Result:
     # After SIGHUP the terminal may be gone.
     with contextlib.suppress(OSError):
         typer.echo(f"Interrupted by {signal.Signals(received[0]).name}", err=True)
+    for stream in (sys.stdout, sys.stderr):
+        _discard_if_gone(stream)
     raise typer.Exit(128 + received[0])
+
+
+def _discard_if_gone(stream: TextIO) -> None:
+    """Send what a stream still holds to the null device when it cannot be written.
+
+    When its last flush fails, Python exits 120 instead of the status of the command.
+    """
+    try:
+        stream.flush()
+    except OSError:
+        with contextlib.suppress(OSError), Path(os.devnull).open("wb") as null:
+            os.dup2(null.fileno(), stream.fileno())
 
 
 def _default_config_path() -> Path:

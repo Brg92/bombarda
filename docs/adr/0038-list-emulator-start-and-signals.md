@@ -38,7 +38,7 @@ Two behaviours were checked with Typer 0.29.3 and Python 3.13. Typer turns a `Ke
 
 **g. `run` until M3-8.** After the summary it acquires the device with `session_device`, says which one and whether Bombarda started it, releases it, which stops a started emulator, and exits `2` as not implemented.
 
-**h. Signals.** For the duration of a command's asynchronous work, `cli.py` handles `SIGINT`, `SIGTERM` and `SIGHUP` itself. The first one cancels the work, the teardown runs, and the process exits `128 + n`: 130, 143, 129. Later ones are ignored, so that the bounded stop of ADR-0035 g can finish. A signal wins over an error and over the result of the work. A signal that was ignored when the process started stays ignored, so `nohup` keeps working.
+**h. Signals.** For the duration of a command's asynchronous work, `cli.py` handles `SIGINT`, `SIGTERM` and `SIGHUP` itself. The first one cancels the work, the teardown runs, and the process exits `128 + n`: 130, 143, 129. Later ones are ignored, so that the bounded stop of ADR-0035 g can finish. A signal wins over an error and over the result of the work. A signal that was ignored when the process started stays ignored, so `nohup` keeps working. Output that can no longer be written, as after the terminal is closed, is discarded: otherwise Python would exit 120 when its last flush fails.
 
 **i. Placement.** The listing of devices and apps is a use case in `bombarda.application`, which M2-5 reuses; `cli.py` only renders it.
 

@@ -258,3 +258,28 @@ def test_a_run_that_is_signalled_exits_128_plus_the_signal(
     assert process.returncode == code, stderr
     assert stdout == "emulator stopped\n"
     assert stderr.endswith(f"Interrupted by {number.name}\n")
+
+
+def test_a_run_whose_terminal_is_gone_still_exits_128_plus_the_signal() -> None:
+    command = [sys.executable, "-c", _BOOTING, "-p", "com.example.app", "--blind"]
+    with subprocess.Popen(
+        command,
+        cwd=Path(__file__).resolve().parents[1],
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+    ) as process:
+        try:
+            assert process.stdout is not None
+            assert process.stderr is not None
+            while (line := process.stdout.readline()) != "booting\n":
+                assert line, "the run ended before it booted an emulator"
+            process.stderr.close()  # what is written to it now fails, as on a closed terminal
+            process.send_signal(signal.SIGHUP)
+            stopped = process.stdout.read()
+            code = process.wait(timeout=20)
+        finally:
+            process.kill()
+
+    assert code == 129
+    assert stopped == "emulator stopped\n"
