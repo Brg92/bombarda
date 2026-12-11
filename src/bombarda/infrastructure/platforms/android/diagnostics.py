@@ -3,7 +3,7 @@
 
 Everything here only reads: no server or emulator is started or stopped. The adb transport is
 made only after the server port has been checked, since `adbutils` fails on import on a value
-that is not a number (ADR-0036).
+that is not a number (ADR-0036, ADR-0042).
 """
 
 import asyncio
@@ -39,6 +39,7 @@ from bombarda.infrastructure.platforms.android.requirements import (
     acceleration_problem,
     find_emulator,
 )
+from bombarda.infrastructure.platforms.android.server import PORT_VARIABLE, port_problem
 from bombarda.infrastructure.platforms.android.transport.emulator import LOG_DIRECTORY_PREFIX
 from bombarda.infrastructure.platforms.android.transport.tools import ToolRun
 from bombarda.infrastructure.platforms.android.versions import (
@@ -49,7 +50,6 @@ from bombarda.infrastructure.platforms.android.versions import (
     parse_retrace_version,
 )
 
-_PORT_VARIABLE = "ANDROID_ADB_SERVER_PORT"
 _HOST_VARIABLE = "ANDROID_ADB_SERVER_HOST"
 _RETRACE_CLASS = "com.android.tools.r8.retrace.Retrace"
 # What a failed program printed is cut to this, to keep one line.
@@ -157,7 +157,7 @@ class AndroidDiagnostics(HostDiagnostics):
         if path is None:
             return ToolReport()
         # `adb version` contacts no server and still refuses a bad port, which has its own line.
-        environ = {name: value for name, value in self._environ.items() if name != _PORT_VARIABLE}
+        environ = {name: value for name, value in self._environ.items() if name != PORT_VARIABLE}
         try:
             run = self._tools.run([path, "version"], environ, self._timeouts.tool)
         except PortError as error:
@@ -167,18 +167,8 @@ class AndroidDiagnostics(HostDiagnostics):
             return ToolReport(path, problem=_failure(run, self._timeouts.tool))
         return ToolReport(path, version)
 
-    def _port_problem(self) -> str:
-        value = self._environ.get(_PORT_VARIABLE)
-        if value is None:
-            return ""
-        try:
-            valid = 1 <= int(value) <= 65535
-        except ValueError:
-            valid = False
-        return "" if valid else f"{_PORT_VARIABLE} is not a port number: {value[:20]!r}"
-
     def _adb_server(self) -> AdbServerReport:
-        if problem := self._port_problem():
+        if problem := port_problem(self._environ):
             host = self._environ.get(_HOST_VARIABLE) or "127.0.0.1"
             return AdbServerReport(host, answers=False, local=is_loopback(host), problem=problem)
         transport = self._make_adb()
@@ -187,7 +177,7 @@ class AndroidDiagnostics(HostDiagnostics):
         return AdbServerReport(f"{host}:{port}", answers=answers, local=is_loopback(host))
 
     def _adb_devices(self) -> tuple[AdbDeviceState, ...]:
-        if problem := self._port_problem():
+        if problem := port_problem(self._environ):
             raise PortError(problem)
         return parse_device_states(self._make_adb().devices_text())
 
