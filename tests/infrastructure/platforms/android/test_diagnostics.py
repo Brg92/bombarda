@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""How `AndroidDiagnostics` finds the tools, the server and the emulators (ADR-0038)."""
+"""How `AndroidDiagnostics` finds the tools, the server and the emulators (ADR-0039)."""
 
 from dataclasses import replace
 

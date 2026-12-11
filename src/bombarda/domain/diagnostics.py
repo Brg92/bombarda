@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""What `doctor` finds on a host, and what it says about it (ADR-0038)."""
+"""What `doctor` finds on a host, and what it says about it (ADR-0039)."""
 
 from dataclasses import dataclass
 from enum import Enum

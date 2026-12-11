@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""What the tools answer about their version, and the version folders of the SDK (ADR-0038)."""
+"""What the tools answer about their version, and the version folders of the SDK (ADR-0039)."""
 
 import re
 from collections.abc import Iterable

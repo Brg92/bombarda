@@ -1,8 +1,8 @@
-# ADR-0038 — Checks of `doctor` and its exit code
+# ADR-0039 — Checks of `doctor` and its exit code
 
 - **Status:** Accepted
 - **Date:** 2026-12-11
-- **Originating open decision:** D-36
+- **Originating open decision:** D-37
 
 ## Context
 §3.C of the specification says that `bombarda doctor` "checks that `adb`, `aapt2`, `retrace`, USB permissions (`udev`) and the configured LLM endpoint respond correctly", and §5 names a `DoctorCheckUseCase`. Later decisions add checks: the LLM model ([ADR-0018](0018-no-default-llm.md)), Java and where to find `retrace` ([spike S-10](../05-spikes.md#s-10--retrace)), the emulator binary, `/dev/kvm` and emulators left running ([ADR-0035](0035-emulator-autostart.md)), and the devices that are not ready, which `DeviceDriver.list_devices` leaves out by design ([ADR-0033](0033-android-device-detection.md)). Neither document says which failures stop a command, what `doctor` may contact, or whether it may change anything.

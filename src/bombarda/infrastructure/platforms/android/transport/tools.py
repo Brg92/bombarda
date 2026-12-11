@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 """Thin wrappers around the programs and folders of the host: no parsing and no decisions
-(ADR-0019, ADR-0038). Every method blocks, and none changes the host.
+(ADR-0019, ADR-0039). Every method blocks, and none changes the host.
 """
 
 import os

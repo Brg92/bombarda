@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""`bombarda doctor` on the command line (ADR-0038), over a fake platform."""
+"""`bombarda doctor` on the command line (ADR-0039), over a fake platform."""
 
 import asyncio
 import os

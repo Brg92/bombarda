@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""What `HttpEndpointProbe` sends and accepts (ADR-0038)."""
+"""What `HttpEndpointProbe` sends and accepts (ADR-0039)."""
 
 import socket
 from collections.abc import Iterator

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""What `doctor` finds on a Linux host with the Android SDK (ADR-0038).
+"""What `doctor` finds on a Linux host with the Android SDK (ADR-0039).
 
 Everything here only reads: no server or emulator is started or stopped. The adb transport is
 made only after the server port has been checked, since `adbutils` fails on import on a value

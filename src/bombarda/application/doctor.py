@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""`bombarda doctor`: what a session needs, checked and explained (ADR-0038).
+"""`bombarda doctor`: what a session needs, checked and explained (ADR-0039).
 
 The facts come from the ports; the statuses and the advice are decided here. Only what stops
 every session is an error. The checks run concurrently, each one bounded in time, and their

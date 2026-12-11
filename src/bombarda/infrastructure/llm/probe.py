@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Ask a model server on this host what it serves, with no prompt sent (ADR-0038).
+"""Ask a model server on this host what it serves, with no prompt sent (ADR-0039).
 
 Nothing leaves the host: only a loopback address is accepted, the proxy of the environment is not
 used, and a redirect is an answer rather than a new request.

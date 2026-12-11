@@ -152,7 +152,7 @@ class EmulatorLauncher(ABC):
 
 
 class HostDiagnostics(ABC):
-    """Look at the host and its devices, for `doctor` (ADR-0038).
+    """Look at the host and its devices, for `doctor` (ADR-0039).
 
     Every method only reads: no server or emulator is started or stopped, and nothing is written.
     A program that is missing or does not answer is data in its report, not an exception.
@@ -199,7 +199,7 @@ class HostDiagnostics(ABC):
 
 
 class LlmEndpointProbe(ABC):
-    """Ask a model server on this host what it serves, without sending a prompt (ADR-0038).
+    """Ask a model server on this host what it serves, without sending a prompt (ADR-0039).
 
     Both methods raise `PortError` when the server does not answer, and for a URL that is not of
     this host or that holds credentials: no request leaves the host.

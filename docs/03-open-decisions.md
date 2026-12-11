@@ -41,7 +41,7 @@
 | D-34 | NB | Composition root and platform factory | Closed → [ADR-0036](adr/0036-composition-root-and-platform-factory.md) |
 | D-35 | NB | Third-party app listing and basic metadata | Closed → [ADR-0037](adr/0037-third-party-app-listing.md) |
 | D-36 | NB | `list`, emulator start and signals in the command line | Closed → [ADR-0038](adr/0038-list-emulator-start-and-signals.md) |
-| D-36 | NB | Checks of `doctor` and its exit code | Closed → [ADR-0038](adr/0038-doctor-checks-and-exit-code.md) |
+| D-37 | NB | Checks of `doctor` and its exit code | Closed → [ADR-0039](adr/0039-doctor-checks-and-exit-code.md) |
 
 ---
 
@@ -243,8 +243,8 @@
 **Proposal:** report only, fail and list them, and handlers of Bombarda for all three, with later signals ignored during the teardown.
 **Outcome:** accepted — see [ADR-0038](adr/0038-list-emulator-start-and-signals.md).
 
-### D-36 — Checks of `doctor` and its exit code
+### D-37 — Checks of `doctor` and its exit code
 **Problem:** the specification asks that the tools, the USB permissions and the configured LLM endpoint "respond correctly", later decisions add checks, and nothing says which failures are errors, what `doctor` may contact or change, or how devices that are not ready reach it.
 **Options:** (a) a read-only `doctor` over two new ports, errors only for what stops every session, and no request to a host other than this one; (b) a `doctor` that starts the adb server, tests the configured endpoint wherever it is and fails on any missing tool.
 **Proposal:** (a).
-**Outcome:** accepted — see [ADR-0038](adr/0038-doctor-checks-and-exit-code.md).
+**Outcome:** accepted — see [ADR-0039](adr/0039-doctor-checks-and-exit-code.md).

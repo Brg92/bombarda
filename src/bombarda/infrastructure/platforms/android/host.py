@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""What the emulator and the host say, parsed (ADR-0035, ADR-0038)."""
+"""What the emulator and the host say, parsed (ADR-0035, ADR-0039)."""
 
 import re
 from collections.abc import Mapping, Sequence

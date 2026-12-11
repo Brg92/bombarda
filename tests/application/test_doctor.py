@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""The statuses, the advice and the order of `doctor` (ADR-0038), over fake ports."""
+"""The statuses, the advice and the order of `doctor` (ADR-0039), over fake ports."""
 
 from collections.abc import Mapping
 

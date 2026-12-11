@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""The version parsers of ADR-0038, on outputs recorded on Linux with their paths replaced."""
+"""The version parsers of ADR-0039, on outputs recorded on Linux with their paths replaced."""
 
 import pytest
 from hypothesis import given
