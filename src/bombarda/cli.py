@@ -6,6 +6,7 @@ assembled, from the flags (spec §4.B, ADR-0036).
 """
 
 import asyncio
+import codecs
 import contextlib
 import logging
 import os
@@ -74,6 +75,7 @@ _Result = TypeVar("_Result")
 _MODEL_VARIABLE = "BOMBARDA_MODEL"
 _PLATFORM = "android"
 _APK_SUFFIXES = (".apk", ".apks")
+_READ_SIZE = 4096  # bytes, a whole line of a terminal
 _MAX_DURATION_MINUTES = 24 * 60
 
 # The factory of each platform that `--platform` can name: constructors, so that nothing is
@@ -510,6 +512,53 @@ def _logging_to_stderr(shown: _LogFilter | None = None) -> Generator[None]:
     finally:
         project.setLevel(level)
         root.removeHandler(handler)
+
+
+class LineReader:
+    """Reads the lines typed at a terminal without blocking the event loop (ADR-0043 d).
+
+    A stop signal cancels the wait at once, which `input` would not let it do. What follows a
+    line is kept for the next one. The settings of the terminal are not changed.
+    """
+
+    def __init__(self, descriptor: int) -> None:
+        self._descriptor = descriptor
+        self._decoder = codecs.getincrementaldecoder("utf-8")(errors="replace")
+        self._pending = ""
+
+    async def read_line(self) -> str | None:
+        """The next line without its end, or `None` at the end of the input."""
+        while "\n" not in self._pending:
+            await _readable(self._descriptor)
+            try:
+                typed = os.read(self._descriptor, _READ_SIZE)
+            except BlockingIOError:
+                continue
+            except OSError:  # a terminal that is gone
+                typed = b""
+            if not typed:
+                self._decoder.reset()
+                self._pending = ""
+                return None
+            self._pending += self._decoder.decode(typed)
+        line, _, self._pending = self._pending.partition("\n")
+        return line
+
+
+async def _readable(descriptor: int) -> None:
+    """Wait until `descriptor` has something to read, or has reached its end."""
+    loop = asyncio.get_running_loop()
+    ready: asyncio.Future[None] = loop.create_future()
+
+    def wake() -> None:
+        if not ready.done():
+            ready.set_result(None)
+
+    loop.add_reader(descriptor, wake)
+    try:
+        await ready
+    finally:
+        loop.remove_reader(descriptor)
 
 
 async def _cancel_on_signal(
