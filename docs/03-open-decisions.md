@@ -42,6 +42,7 @@
 | D-35 | NB | Third-party app listing and basic metadata | Closed → [ADR-0037](adr/0037-third-party-app-listing.md) |
 | D-36 | NB | `list`, emulator start and signals in the command line | Closed → [ADR-0038](adr/0038-list-emulator-start-and-signals.md) |
 | D-37 | NB | Checks of `doctor` and its exit code | Closed → [ADR-0039](adr/0039-doctor-checks-and-exit-code.md) |
+| D-36 | NB | Install, launch and stop of the app | Closed → [ADR-0038](adr/0038-apk-install-launch-rules.md) |
 
 ---
 
@@ -248,3 +249,9 @@
 **Options:** (a) a read-only `doctor` over two new ports, errors only for what stops every session, and no request to a host other than this one; (b) a `doctor` that starts the adb server, tests the configured endpoint wherever it is and fails on any missing tool.
 **Proposal:** (a).
 **Outcome:** accepted — see [ADR-0039](adr/0039-doctor-checks-and-exit-code.md).
+
+### D-36 — Install, launch and stop of the app
+**Problem:** installing needs the manifest of an APK on the host, which no dependency reads; `Success` does not prove that a split set is complete (S-02); and the domain model does not say how an app is launched or what an install failure is.
+**Options:** read manifests with `aapt2`, with an own binary XML reader or with `androguard`; launch with `start -W -S`, with `monkey` or without waiting.
+**Proposal:** `aapt2`; check completeness before installing and the installed files afterwards; `cmd activity start -W -S` with a bounded wait.
+**Outcome:** accepted — see [ADR-0038](adr/0038-apk-install-launch-rules.md).
