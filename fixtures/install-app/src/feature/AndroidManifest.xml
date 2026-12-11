@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:dist="http://schemas.android.com/apk/distribution"
+    package="dev.bombarda.testapp"
+    android:isFeatureSplit="true"
+    android:versionCode="1"
+    split="feature">
+    <dist:module dist:title="@string/feature_title">
+        <dist:delivery>
+            <dist:install-time>
+                <!-- Without it bundletool merges an install-time module into the base. -->
+                <dist:removable dist:value="true" />
+            </dist:install-time>
+        </dist:delivery>
+        <dist:fusing dist:include="true" />
+    </dist:module>
+    <application android:hasCode="false" />
+</manifest>
