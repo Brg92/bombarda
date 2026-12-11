@@ -43,6 +43,8 @@ dumpsys package packages | grep -E '^  Package \[|^    versionCode=|^    version
 - Of the second output only the entries before `Hidden system packages:` are read, and the first entry of a package: that section repeats updated system apps with their factory versions.
 - A listed package without an entry has no version name and no version code, and is not an error. A version name that is empty or `null` is unknown. A version code that is not a number is unknown and logged.
 
+**Amended on 2026-12-11.** The first command is `pm list packages -3 --user "$(am get-current-user)"`. On Android 10 (API 29) `--user current` lists no package and prints no error, so the list was silently empty; the number of the current user works on Android 10 and later. The measurements below were taken with `--user current`.
+
 ## Measurements
 Taken on 2026-12-10 over the adb server socket, five runs of each command, on a physical phone (Android 17, API 37) and an emulator (Android 16, API 36). The raw outputs are not committed: the app list of a phone is personal data.
 
@@ -60,7 +62,7 @@ Taken on 2026-12-10 over the adb server socket, five runs of each command, on a 
 - Every app listed on the phone has an entry in the dump, and the 298 version codes equal those of `pm list packages --show-versioncode`.
 - Listing takes about 1.3 s on the phone, most of it spent by `dumpsys` itself.
 
-The emulator had no third-party app when these were taken. With one installed afterwards, the adapter listed it with its version name and code in 0.3 s. API levels below 36 are not measured: a release whose `pm` rejects `--user current` fails with a `PortError` that carries its answer.
+The emulator had no third-party app when these were taken. With one installed afterwards, the adapter listed it with its version name and code in 0.3 s. API levels below 36 were not measured then (see the amendment above).
 
 ## Consequences
 - The signature of a port changes before it has a consumer outside the tests; the fake driver and the contract change with it.

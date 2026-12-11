@@ -26,8 +26,9 @@ from bombarda.domain.errors import CaptureFailed, DeviceUnavailable, InstallFail
 
 # Read-only: it prints the uid of the shell and where `su` is, and never runs `su`.
 ROOT_PROBE = "id -u; command -v su"
-# Read-only: the apps without the system flag, for the current user (ADR-0037).
-THIRD_PARTY_PACKAGES = "pm list packages -3 --user current"
+# Read-only: the apps without the system flag, for the current user (ADR-0037). The user is named
+# by its number: Android 10 answers `--user current` with no package at all and no error.
+THIRD_PARTY_PACKAGES = 'pm list packages -3 --user "$(am get-current-user)"'
 # The lines of a package dump that are read.
 _VERSION_LINES = r"'^  Package \[|^    versionCode=|^    versionName=|^Hidden system packages:'"
 # Read-only: one dump of every package, cut on the device to the lines that are read.
