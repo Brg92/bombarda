@@ -10,13 +10,15 @@ import contextlib
 import logging
 import os
 import secrets
+import signal
 import sys
-from collections.abc import Callable, Generator, Mapping, Sequence
+from collections.abc import Callable, Coroutine, Generator, Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import timedelta
+from functools import partial
 from pathlib import Path
 from types import MappingProxyType
-from typing import Annotated, Any, NoReturn
+from typing import Annotated, Any, NoReturn, TypeVar
 
 import typer
 from typer.core import TyperGroup
@@ -47,7 +49,14 @@ from bombarda.infrastructure.platforms.android.factory import AndroidPlatformFac
 # yet use it too, so that a CI job never passes on one of them (ADR-0032).
 _EXIT_ERROR = 2
 
+# The signals that end the work of a command, which then exits 128 plus their number (ADR-0024).
+_STOP_SIGNALS = (signal.SIGHUP, signal.SIGINT, signal.SIGTERM)
+
 _HELP_OPTIONS = ("-h", "--help")
+
+_logger = logging.getLogger(__name__)
+
+_Result = TypeVar("_Result")
 
 _MODEL_VARIABLE = "BOMBARDA_MODEL"
 _PLATFORM = "android"
@@ -439,6 +448,57 @@ def _logging_to_stderr() -> Generator[None]:
         root.removeHandler(handler)
 
 
+async def _cancel_on_signal(
+    work: Callable[[], Coroutine[Any, Any, _Result]], received: list[int]
+) -> _Result:
+    """Run `work` and cancel it on the first stop signal, which is added to `received`.
+
+    Later ones do nothing, so that the teardown of the work can end (ADR-0038).
+    """
+    loop = asyncio.get_running_loop()
+    task = asyncio.current_task()
+    assert task is not None
+
+    def stop(number: int) -> None:
+        if not received:
+            received.append(number)
+            task.cancel()
+
+    # A signal ignored from the start stays ignored, so that `nohup` keeps working.
+    handled = [number for number in _STOP_SIGNALS if signal.getsignal(number) != signal.SIG_IGN]
+    for number in handled:
+        loop.add_signal_handler(number, stop, number)
+    try:
+        return await work()
+    finally:
+        for number in handled:
+            loop.remove_signal_handler(number)
+
+
+def _run_async(work: Callable[[], Coroutine[Any, Any, _Result]]) -> _Result:
+    """Run the asynchronous work of a command, with its logging (ADR-0038).
+
+    A stop signal cancels the work, whose teardown runs, and the command exits 128 plus the
+    number of the signal: the signal wins over an error and over the result (ADR-0024).
+    """
+    received: list[int] = []
+    with _logging_to_stderr():
+        try:
+            result = asyncio.run(_cancel_on_signal(work, received))
+        except (asyncio.CancelledError, Exception) as error:
+            if not received:
+                raise
+            if not isinstance(error, asyncio.CancelledError):
+                _logger.error("%s", error)
+        else:
+            if not received:
+                return result
+    # After SIGHUP the terminal may be gone.
+    with contextlib.suppress(OSError):
+        typer.echo(f"Interrupted by {signal.Signals(received[0]).name}", err=True)
+    raise typer.Exit(128 + received[0])
+
+
 def _default_config_path() -> Path:
     try:
         home = Path.home()
@@ -693,8 +753,7 @@ def list_command() -> None:
     """List the ready devices and their third-party apps."""
     try:
         driver = compose_listing()
-        with _logging_to_stderr():
-            listings = asyncio.run(list_targets(driver))
+        listings = _run_async(partial(list_targets, driver))
     except PortError as error:
         _fail(str(error))
     if not listings:
