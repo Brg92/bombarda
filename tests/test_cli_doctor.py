@@ -264,6 +264,7 @@ def test_a_remote_server_is_named_and_not_started(monkeypatch: pytest.MonkeyPatc
     assert "no answer from adb.example.test:5037" in result.stdout
 
 
+@pytest.mark.real_android_adapters
 def test_composing_contacts_nothing() -> None:
     use_case = cli.compose_doctor(cli.DEFAULT_PLATFORMS, FakeLlmEndpointProbe())
 

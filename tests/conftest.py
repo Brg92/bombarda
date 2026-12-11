@@ -21,6 +21,7 @@ from typing import NoReturn
 
 import pytest
 
+from bombarda.domain.ports import PlatformFactory
 from bombarda.infrastructure.platforms.android.factory import AndroidPlatformFactory
 
 for _name in [name for name in os.environ if name.startswith("GIT_")]:
@@ -60,5 +61,6 @@ def no_real_android_adapters(
         return
     if request.node.get_closest_marker("real_android_adapters"):
         return
-    for method in ("device_driver", "emulator_launcher"):
+    # Every adapter of the port, so that a new one is covered without a change here.
+    for method in PlatformFactory.__abstractmethods__:
         monkeypatch.setattr(AndroidPlatformFactory, method, _refuse_real_adapter)
