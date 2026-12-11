@@ -34,7 +34,7 @@ NDK and no binary source. The same tools give the same bytes.
 ## The selections of `.apks`
 
 The same run writes `tests/infrastructure/platforms/android/apks_fixtures/`, which the tests of
-[ADR-0039](../../docs/adr/0039-apks-split-selection.md) compare with: the `toc.pb` of archives of the
+[ADR-0041](../../docs/adr/0041-apks-split-selection.md) compare with: the `toc.pb` of archives of the
 app (as is; universal; built for one device; with install-time and on-demand features and asset packs;
 with a `minSdk` of 19; with texture targeting; with a conditional module) and, one line per device
 spec, the files `bundletool extract-apks` takes from them, or `null` where it refuses the device.

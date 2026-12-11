@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""The `toc.pb` of a bundletool `.apks` archive (ADR-0009, ADR-0039).
+"""The `toc.pb` of a bundletool `.apks` archive (ADR-0009, ADR-0041).
 
 Every field number is pinned here to bundletool 1.18.3:
 https://github.com/google/bundletool/tree/1.18.3/src/main/proto

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Which APKs of an `.apks` archive one device takes (ADR-0039).
+"""Which APKs of an `.apks` archive one device takes (ADR-0041).
 
 The rules are those of the device matchers of bundletool 1.18.3, and the tests compare the two.
 """

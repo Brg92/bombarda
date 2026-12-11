@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""The protobuf wire format, as much of it as `toc.pb` needs (ADR-0039)."""
+"""The protobuf wire format, as much of it as `toc.pb` needs (ADR-0041)."""
 
 from dataclasses import dataclass
 

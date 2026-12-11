@@ -1,8 +1,8 @@
-# ADR-0039 — Selecting the splits of an `.apks` archive from `toc.pb`
+# ADR-0041 — Selecting the splits of an `.apks` archive from `toc.pb`
 
 - **Status:** Accepted
 - **Date:** 2026-12-11
-- **Originating open decision:** D-37
+- **Originating open decision:** D-39
 
 ## Context
 Backlog task M2-6 installs bundletool `.apks` archives without bundletool ([ADR-0009](0009-package-formats.md)). [S-02](../05-spikes.md#s-02--split-apks) showed that this works if the selection reads `toc.pb`, the table of contents of the archive, and refuses what it does not know: its first throwaway selector had five defects that only the comparison with bundletool showed. `toc.pb` is a protocol buffers message (`BuildApksResult`).
@@ -37,7 +37,7 @@ Backlog task M2-6 installs bundletool `.apks` archives without bundletool ([ADR-
 
 **The device** is read as `bundletool get-device-spec` reads it: the SDK from `ro.build.version.sdk` (one more on a preview), ABIs and locales from `am get-config`, the density from `ro.sf.lcd_density` or `qemu.sf.lcd_density` and otherwise from `wm density`. The other values bundletool reads (features, GL extensions, memory, model) only serve targetings that are refused.
 
-**Installing.** An archive is recognised by its content, a zip with `toc.pb` and no manifest, and arrives as `AppArtifact(base=…)` with no splits: the port does not change. Only the selected members are written, under their file names, into a temporary folder that is removed afterwards, and then installed and checked as any split set ([ADR-0038](0038-apk-install-launch-rules.md)).
+**Installing.** An archive is recognised by its content, a zip with `toc.pb` and no manifest, and arrives as `AppArtifact(base=…)` with no splits: the port does not change. Only the selected members are written, under their file names, into a temporary folder that is removed afterwards, and then installed and checked as any split set ([ADR-0040](0040-apk-install-launch-rules.md)).
 
 **The archive is not trusted.** A path in `toc.pb` must be relative, without `..`, `.`, empty parts or backslashes, and end with `.apk`; a symbolic link and two members of the same file name are refused. `toc.pb` may be 16 MiB, one APK 4 GiB and the selected APKs 8 GiB together, by the sizes the archive declares, which `zipfile` does not read beyond.
 
@@ -55,5 +55,5 @@ Backlog task M2-6 installs bundletool `.apks` archives without bundletool ([ADR-
 ## Consequences
 - A new targeting dimension of bundletool is refused until it is added; a newer bundletool also means checking the pinned field numbers and recording the selections again.
 - Archives with texture, device tier or country set targeting, common among games, and archives with a conditional module cannot be installed in v0.1, even if what they target would not be installed.
-- The completeness check of ADR-0038 applies to what was selected: the selection itself is what makes the set whole, since `Success` says nothing of a missing language, feature or asset pack.
+- The completeness check of ADR-0040 applies to what was selected: the selection itself is what makes the set whole, since `Success` says nothing of a missing language, feature or asset pack.
 - Unpacking needs as much free space in the temporary folder as the selected APKs.
