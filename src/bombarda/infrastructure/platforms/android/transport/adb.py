@@ -118,6 +118,24 @@ class AdbTransport:
         except _PROTOCOL_ERRORS as error:
             raise PortError(f"the devices could not be listed: {error}") from error
 
+    def devices_text(self) -> str:
+        """What the server answers to `host:devices`: a line of serial and state for each device.
+
+        `list_devices` cuts a state at its first space, so `no permissions (...)` reads `no`.
+        """
+        try:
+            connection = self._client.make_connection()
+            try:
+                connection.send_command("host:devices")
+                connection.check_okay()
+                return connection.read_string_block()
+            finally:
+                connection.close()
+        except AdbTimeout as error:
+            raise DeviceUnavailable(f"listing the devices timed out: {error}") from error
+        except _PROTOCOL_ERRORS as error:
+            raise PortError(f"the devices could not be listed: {error}") from error
+
     def getprop(self, serial: str) -> str:
         return self._shell(serial, "getprop")
 

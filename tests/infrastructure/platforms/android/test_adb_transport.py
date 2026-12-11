@@ -145,6 +145,28 @@ def test_lists_every_device_with_its_state(server: FakeAdbServer) -> None:
     ]
 
 
+def test_returns_the_answer_to_the_device_list_as_it_is(server: FakeAdbServer) -> None:
+    server.devices = "SERIAL1\tno permissions (udev); see [x]\nSERIAL2\toffline\n"
+
+    assert _transport(server).devices_text() == server.devices
+
+
+def test_a_refused_device_list_is_a_port_error(server: FakeAdbServer) -> None:
+    server.refuse_listing = True
+
+    with pytest.raises(PortError, match="not today") as refused:
+        _transport(server).devices_text()
+
+    assert not isinstance(refused.value, DeviceUnavailable)
+
+
+def test_a_device_list_that_does_not_come_in_time_is_unavailable(server: FakeAdbServer) -> None:
+    server.silent.set()
+
+    with pytest.raises(DeviceUnavailable, match="timed out"):
+        _transport(server, timeout=0.1).devices_text()
+
+
 def test_returns_the_output_of_getprop_and_of_the_root_probe(server: FakeAdbServer) -> None:
     transport = _transport(server)
 
@@ -201,6 +223,8 @@ def test_never_starts_a_server_when_none_answers() -> None:
 
     with pytest.raises(PortError):
         transport.list_devices()
+    with pytest.raises(PortError):
+        transport.devices_text()
     with pytest.raises(PortError) as unreachable:
         transport.getprop("SERIAL1")
 

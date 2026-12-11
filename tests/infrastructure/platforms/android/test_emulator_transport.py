@@ -8,7 +8,11 @@ from pathlib import Path
 import pytest
 
 from bombarda.domain.errors import PortError
-from bombarda.infrastructure.platforms.android.host import parse_listeners, socket_inodes
+from bombarda.infrastructure.platforms.android.host import (
+    parent_pid,
+    parse_listeners,
+    socket_inodes,
+)
 from bombarda.infrastructure.platforms.android.transport.emulator import EmulatorTransport
 
 
@@ -110,3 +114,17 @@ def test_tells_a_missing_kvm_from_one_it_cannot_use(tmp_path: Path) -> None:
     device.touch()
     assert EmulatorTransport(device).kvm_exists()
     assert EmulatorTransport(device).kvm_accessible()
+
+
+def test_reads_the_parent_and_the_arguments_of_a_process() -> None:
+    transport = EmulatorTransport()
+
+    assert parent_pid(transport.process_status(os.getpid())) == os.getppid()
+    assert transport.command_line(os.getpid())[0]
+
+
+def test_a_process_that_is_gone_has_neither() -> None:
+    transport = EmulatorTransport()
+
+    assert transport.process_status(0) == ""
+    assert transport.command_line(0) == []

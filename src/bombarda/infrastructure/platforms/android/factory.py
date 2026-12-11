@@ -15,11 +15,13 @@ from bombarda.domain.errors import PortError
 from bombarda.domain.ports import (
     DeviceDriver,
     EmulatorLauncher,
+    HostDiagnostics,
     PlatformFactory,
 )
 from bombarda.infrastructure.platforms import PlatformSettings
 
 if TYPE_CHECKING:
+    from bombarda.infrastructure.platforms.android.diagnostics import AdbListing
     from bombarda.infrastructure.platforms.android.transport.adb import AdbTransport
 
 
@@ -40,6 +42,7 @@ class AndroidPlatformFactory(PlatformFactory):
         self._transport: AdbTransport | None = None
         self._driver: DeviceDriver | None = None
         self._launcher: EmulatorLauncher | None = None
+        self._diagnostics: HostDiagnostics | None = None
 
     def device_driver(self) -> DeviceDriver:
         if self._driver is None:
@@ -67,6 +70,19 @@ class AndroidPlatformFactory(PlatformFactory):
             )
         return self._launcher
 
+    def host_diagnostics(self) -> HostDiagnostics:
+        if self._diagnostics is None:
+            from bombarda.infrastructure.platforms.android.diagnostics import AndroidDiagnostics
+            from bombarda.infrastructure.platforms.android.transport.emulator import (
+                EmulatorTransport,
+            )
+            from bombarda.infrastructure.platforms.android.transport.tools import ToolTransport
+
+            self._diagnostics = AndroidDiagnostics(
+                ToolTransport(), EmulatorTransport(), _adb_transport, os.environ
+            )
+        return self._diagnostics
+
     def _adb(self) -> "AdbTransport":
         """The one connection to the adb server, which every adapter shares."""
         if self._transport is None:
@@ -75,3 +91,10 @@ class AndroidPlatformFactory(PlatformFactory):
 
             self._transport = AdbTransport()
         return self._transport
+
+
+def _adb_transport() -> "AdbListing":
+    from bombarda.infrastructure.platforms.android.transport.adb import AdbTransport
+
+    # Shorter than for a session: `doctor` waits for nothing slow.
+    return AdbTransport(timeout=5.0)

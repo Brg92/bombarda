@@ -21,6 +21,14 @@ from bombarda.domain.command_result import CommandResult
 from bombarda.domain.commands import ActionCommand
 from bombarda.domain.crash import CrashEvent
 from bombarda.domain.device import DeviceInfo
+from bombarda.domain.diagnostics import (
+    AdbDeviceState,
+    AdbServerReport,
+    BombardaEmulator,
+    JavaReport,
+    RetraceReport,
+    ToolReport,
+)
 from bombarda.domain.identity import DeviceId, PackageName
 from bombarda.domain.installed_app import InstalledApp
 from bombarda.domain.secret import Placeholder, Secret
@@ -143,6 +151,72 @@ class EmulatorLauncher(ABC):
         """
 
 
+class HostDiagnostics(ABC):
+    """Look at the host and its devices, for `doctor` (ADR-0039).
+
+    Every method only reads: no server or emulator is started or stopped, and nothing is written.
+    A program that is missing or does not answer is data in its report, not an exception.
+    """
+
+    @abstractmethod
+    async def adb(self) -> ToolReport:
+        """The `adb` that Bombarda would run."""
+
+    @abstractmethod
+    async def adb_server(self) -> AdbServerReport:
+        """Where the adb server is expected and whether it answers there."""
+
+    @abstractmethod
+    async def adb_devices(self) -> Sequence[AdbDeviceState]:
+        """Every device the server knows, ready or not.
+
+        Raises `PortError` when the server cannot list them.
+        """
+
+    @abstractmethod
+    async def aapt2(self) -> ToolReport:
+        """The `aapt2` of the SDK."""
+
+    @abstractmethod
+    async def java(self) -> JavaReport:
+        """The Java that the Android tools would use."""
+
+    @abstractmethod
+    async def retrace(self) -> RetraceReport:
+        """R8 `retrace`, which deobfuscates stack traces."""
+
+    @abstractmethod
+    async def emulator(self) -> ToolReport:
+        """The emulator binary. It is not run, so it has no version."""
+
+    @abstractmethod
+    async def acceleration_problem(self) -> str:
+        """Why an emulator could not use hardware virtualization, or an empty string."""
+
+    @abstractmethod
+    async def emulators_left_running(self) -> Sequence[BombardaEmulator]:
+        """The orphaned emulators, one for each: started by Bombarda, with no session left."""
+
+
+class LlmEndpointProbe(ABC):
+    """Ask a model server on this host what it serves, without sending a prompt (ADR-0039).
+
+    Both methods raise `PortError` when the server does not answer, and for a URL that is not of
+    this host or that holds credentials: no request leaves the host.
+    """
+
+    @abstractmethod
+    async def ollama_models(self, base_url: str) -> Sequence[str]:
+        """The names of the models of the Ollama server at `base_url`.
+
+        Raises `PortError` too when what answers is not an Ollama server.
+        """
+
+    @abstractmethod
+    async def http_status(self, url: str) -> int:
+        """The status with which a `GET` of `url` is answered, a redirect included."""
+
+
 class PlatformFactory(ABC):
     """Make the adapters of one platform (ADR-0036).
 
@@ -163,3 +237,7 @@ class PlatformFactory(ABC):
 
         Raise `PortError` when it cannot be made.
         """
+
+    @abstractmethod
+    def host_diagnostics(self) -> HostDiagnostics:
+        """Return what looks at the host for the platform, the same one at every call."""

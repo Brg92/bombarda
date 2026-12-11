@@ -1,0 +1,270 @@
+# SPDX-License-Identifier: Apache-2.0
+"""`bombarda doctor` on the command line (ADR-0039), over a fake platform."""
+
+import asyncio
+import os
+import signal
+from pathlib import Path
+
+import pytest
+from typer.testing import CliRunner, Result
+
+from bombarda import cli
+from bombarda.application.doctor import DoctorReport
+from bombarda.domain.diagnostics import (
+    AdbDeviceState,
+    AdbServerReport,
+    CheckResult,
+    CheckStatus,
+    ToolReport,
+)
+from bombarda.domain.ports import HostDiagnostics
+from bombarda.infrastructure.platforms import PlatformSettings
+from bombarda.infrastructure.platforms.android.diagnostics import AndroidDiagnostics
+from tests.fakes.adb_transport import FakeAdbTransport
+from tests.fakes.diagnostics import FakeHostDiagnostics
+from tests.fakes.host_tools import SDK, FakeMachine, FakeTools
+from tests.fakes.llm import FakeLlmEndpointProbe
+from tests.fakes.platform import FakePlatformFactory
+
+_RUNNER = CliRunner(env={"COLUMNS": "200", "BOMBARDA_MODEL": None, "NO_COLOR": None})
+_OLLAMA = "http://127.0.0.1:11434"
+
+
+class _Platform(FakePlatformFactory):
+    def __init__(self, diagnostics: HostDiagnostics) -> None:
+        super().__init__()
+        self._host = diagnostics
+
+    def host_diagnostics(self) -> HostDiagnostics:
+        return self._host
+
+
+def _use(
+    monkeypatch: pytest.MonkeyPatch,
+    host: HostDiagnostics | None = None,
+    models: FakeLlmEndpointProbe | None = None,
+) -> FakeLlmEndpointProbe:
+    diagnostics = host or FakeHostDiagnostics()
+    probe = models or FakeLlmEndpointProbe({_OLLAMA: ["qwen2.5:7b"]})
+
+    def make_factory(settings: PlatformSettings) -> _Platform:
+        return _Platform(diagnostics)
+
+    monkeypatch.setattr(cli, "DEFAULT_PLATFORMS", {"android": make_factory})
+    monkeypatch.setattr(cli, "HttpEndpointProbe", lambda: probe)
+    return probe
+
+
+def _doctor(*args: str, **env: str) -> Result:
+    return _RUNNER.invoke(cli.app, ["doctor", *args], env=env)
+
+
+def _lines(result: Result, name: str) -> list[str]:
+    return [line for line in result.stdout.splitlines() if line[9:19].rstrip() == name]
+
+
+def test_prints_one_line_for_each_check_and_a_summary(monkeypatch: pytest.MonkeyPatch) -> None:
+    _use(monkeypatch)
+
+    result = _doctor(BOMBARDA_MODEL="ollama/qwen2.5:7b")
+
+    assert result.exit_code == 0, result.output
+    lines = result.stdout.splitlines()
+    assert lines[0] == "ok       adb         1.0.41 (37.0.3) at /sdk/platform-tools/adb"
+    assert lines[-1] == "0 errors, 0 warnings"
+    assert len(lines) == 12
+    assert result.stderr == ""
+
+
+def test_writes_the_fix_under_the_line_and_warnings_pass(monkeypatch: pytest.MonkeyPatch) -> None:
+    host = FakeHostDiagnostics(devices=(AdbDeviceState("SERIAL1", "unauthorized"),))
+    _use(monkeypatch, host)
+
+    result = _doctor(BOMBARDA_MODEL="ollama/qwen2.5:7b")
+
+    assert result.exit_code == 0
+    lines = result.stdout.splitlines()
+    position = lines.index("warning  device      SERIAL1: unauthorized")
+    assert lines[position + 1] == " " * 21 + "accept the USB debugging prompt on the device"
+    assert lines[-1] == "0 errors, 1 warning"
+
+
+def test_an_error_exits_2(monkeypatch: pytest.MonkeyPatch) -> None:
+    _use(monkeypatch, FakeHostDiagnostics(adb_report=ToolReport()))
+
+    result = _doctor()
+
+    assert result.exit_code == 2
+    assert _lines(result, "adb") == ["error    adb         not found on PATH"]
+    assert result.stdout.splitlines()[-1] == "1 error, 1 warning"
+
+
+def test_a_bad_server_port_is_one_clean_error(monkeypatch: pytest.MonkeyPatch) -> None:
+    def no_transport() -> FakeAdbTransport:
+        raise AssertionError("the transport was made")
+
+    host = AndroidDiagnostics(
+        FakeTools(),
+        FakeMachine(),
+        no_transport,
+        {"ANDROID_HOME": SDK, "ANDROID_ADB_SERVER_PORT": "99999"},
+    )
+    _use(monkeypatch, host)
+
+    result = _doctor()
+
+    assert result.exit_code == 2
+    assert _lines(result, "adb server") == [
+        "error    adb server  ANDROID_ADB_SERVER_PORT is not a port number: '99999'"
+    ]
+    assert "Traceback" not in result.output
+
+
+def test_checks_the_file_named_by_config(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    url = "http://127.0.0.1:12000"
+    probe = _use(monkeypatch, models=FakeLlmEndpointProbe({url: ["qwen2.5:7b"]}))
+    config = tmp_path / "my.toml"
+    config.write_text(f'[llm]\nmodel = "ollama/qwen2.5:7b"\napi_base = "{url}"\n')
+
+    result = _doctor("--config", str(config))
+
+    assert result.exit_code == 0, result.output
+    assert _lines(result, "config") == [f"ok       config      {config}"]
+    assert _lines(result, "model") == [
+        f"ok       model       ollama/qwen2.5:7b (from the configuration file): "
+        f"listed by {url}/api/tags"
+    ]
+    assert probe.requested == [url]
+
+
+def test_the_variable_comes_before_the_file_and_drops_its_endpoint(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    probe = _use(monkeypatch)
+    config = tmp_path / "my.toml"
+    config.write_text('[llm]\nmodel = "openai/a"\napi_base = "http://127.0.0.1:1/v1"\n')
+
+    result = _doctor("-c", str(config), BOMBARDA_MODEL="ollama/qwen2.5:7b")
+
+    assert "(from BOMBARDA_MODEL)" in _lines(result, "model")[0]
+    assert probe.requested == [_OLLAMA]
+
+
+def test_reads_the_default_file(monkeypatch: pytest.MonkeyPatch) -> None:
+    _use(monkeypatch)
+    path = Path(os.environ["XDG_CONFIG_HOME"], "bombarda", "config.toml")
+
+    absent = _doctor()
+    path.parent.mkdir(parents=True)
+    path.write_text('[llm]\nmodel = "ollama/qwen2.5:7b"\n')
+    present = _doctor()
+
+    assert _lines(absent, "config") == [f"ok       config      no file at {path}: defaults apply"]
+    assert _lines(present, "config") == [f"ok       config      {path}"]
+    assert "(from the configuration file)" in _lines(present, "model")[0]
+
+
+def test_an_invalid_file_is_an_error_line_and_the_other_checks_run(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    probe = _use(monkeypatch)
+    config = tmp_path / "bad.toml"
+    config.write_text("[llm]\nkey = 1\n")
+
+    result = _doctor("--config", str(config))
+
+    assert result.exit_code == 2
+    assert _lines(result, "config") == [f"error    config      {config}: llm.key: not supported"]
+    assert _lines(result, "kvm") == ["ok       kvm         /dev/kvm is usable"]
+    assert probe.requested == []
+
+
+@pytest.mark.parametrize(
+    ("name", "message"),
+    [("missing.toml", "--config: no such file"), ("config.yaml", "--config must be a .toml file")],
+)
+def test_a_config_flag_that_breaks_the_rule_ends_the_command(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, name: str, message: str
+) -> None:
+    _use(monkeypatch)
+
+    result = _doctor("--config", str(tmp_path / name))
+
+    assert result.exit_code == 2
+    assert message in result.stderr
+    assert result.stdout == ""
+
+
+def test_what_a_host_says_stays_on_its_line(monkeypatch: pytest.MonkeyPatch) -> None:
+    host = FakeHostDiagnostics(devices=(AdbDeviceState("A\x1b[31m\nB\udcff", "device"),))
+    _use(monkeypatch, host)
+
+    result = _doctor()
+
+    assert _lines(result, "device") == ["ok       device      A\\x1b[31m\\nB\\udcff: device"]
+
+
+def test_has_no_colour_when_the_output_is_not_a_terminal(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _use(monkeypatch, FakeHostDiagnostics(adb_report=ToolReport()))
+
+    assert "\x1b" not in _doctor().stdout
+
+
+@pytest.mark.parametrize(
+    ("terminal", "environ", "color"),
+    [
+        (True, {}, True),
+        (True, {"NO_COLOR": ""}, True),
+        (True, {"NO_COLOR": "1"}, False),
+        (False, {}, False),
+    ],
+)
+def test_colours_only_a_terminal_without_no_color(
+    terminal: bool, environ: dict[str, str], color: bool
+) -> None:
+    assert cli._use_color(terminal=terminal, environ=environ) is color  # pyright: ignore[reportPrivateUsage]
+
+
+def test_colours_the_word_and_keeps_it() -> None:
+    report = DoctorReport(tuple(CheckResult("kvm", status, "x", "y") for status in CheckStatus))
+
+    plain = cli.render_report(report, color=False)
+    colored = cli.render_report(report, color=True)
+
+    assert "\x1b" not in plain
+    for status, code in (("ok", "32"), ("warning", "33"), ("error", "31")):
+        assert f"\x1b[{code}m{status}" in colored
+
+
+def test_ctrl_c_exits_130_without_a_traceback(monkeypatch: pytest.MonkeyPatch) -> None:
+    class Interrupted(FakeHostDiagnostics):
+        async def adb(self) -> ToolReport:
+            os.kill(os.getpid(), signal.SIGINT)
+            await asyncio.sleep(5)
+            raise AssertionError("not cancelled")
+
+    _use(monkeypatch, Interrupted())
+
+    result = _doctor()
+
+    assert result.exit_code == 130
+    assert result.output == ""
+
+
+def test_a_remote_server_is_named_and_not_started(monkeypatch: pytest.MonkeyPatch) -> None:
+    server = AdbServerReport("adb.example.test:5037", answers=False, local=False)
+    _use(monkeypatch, FakeHostDiagnostics(server=server))
+
+    result = _doctor()
+
+    assert result.exit_code == 2
+    assert "no answer from adb.example.test:5037" in result.stdout
+
+
+def test_composing_contacts_nothing() -> None:
+    use_case = cli.compose_doctor(cli.DEFAULT_PLATFORMS, FakeLlmEndpointProbe())
+
+    assert use_case is not None

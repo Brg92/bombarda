@@ -17,6 +17,8 @@ from bombarda.domain.errors import PortError
 
 _LIST_TIMEOUT_SECONDS = 30.0
 _KILL_TIMEOUT_SECONDS = 20.0
+# The temporary directory of each emulator Bombarda starts begins with this.
+LOG_DIRECTORY_PREFIX = "bombarda-emulator-"
 # The host has no IPv6, or no IPv6 loopback.
 _NO_IPV6 = (errno.EAFNOSUPPORT, errno.EADDRNOTAVAIL)
 
@@ -109,8 +111,33 @@ class EmulatorTransport:
                     targets.append(str(descriptor.readlink()))
         return targets
 
+    def process_ids(self) -> list[int]:
+        return [int(entry.name) for entry in Path("/proc").iterdir() if entry.name.isdigit()]
+
+    def process_name(self, pid: int) -> str:
+        """The name the kernel holds, cut at 15 characters; empty once the process is gone."""
+        try:
+            return Path(f"/proc/{pid}/comm").read_text(errors="replace").strip()
+        except OSError:
+            return ""
+
+    def process_status(self, pid: int) -> str:
+        """`/proc/<pid>/status`; empty once the process is gone."""
+        try:
+            return Path(f"/proc/{pid}/status").read_text(errors="replace")
+        except OSError:
+            return ""
+
+    def command_line(self, pid: int) -> list[str]:
+        """The arguments of a process; empty once it is gone."""
+        try:
+            line = Path(f"/proc/{pid}/cmdline").read_bytes()
+        except OSError:
+            return []
+        return [argument.decode(errors="replace") for argument in line.split(b"\0") if argument]
+
     def new_log_directory(self) -> Path:
-        return Path(tempfile.mkdtemp(prefix="bombarda-emulator-"))
+        return Path(tempfile.mkdtemp(prefix=LOG_DIRECTORY_PREFIX))
 
     def remove_directory(self, directory: Path) -> None:
         shutil.rmtree(directory, ignore_errors=True)

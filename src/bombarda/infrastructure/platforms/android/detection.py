@@ -1,12 +1,13 @@
 # SPDX-License-Identifier: Apache-2.0
 """What the answers of a device say about it (ADR-0033)."""
 
-import ipaddress
 import re
 from collections.abc import Mapping
 
 from bombarda.domain.device import DeviceInfo, DeviceKind, DeviceLink
+from bombarda.domain.diagnostics import AdbDeviceState
 from bombarda.domain.errors import InvariantViolation
+from bombarda.domain.hosts import is_loopback
 from bombarda.domain.identity import DeviceId
 
 # A value can span several lines and hold brackets: it ends at the `]` that closes the output or
@@ -27,14 +28,15 @@ def parse_getprop(output: str) -> dict[str, str]:
     return {match["key"]: match["value"] for match in _PROPERTY.finditer(text)}
 
 
-def is_loopback(host: str) -> bool:
-    name = host.removeprefix("[").removesuffix("]")
-    if name == "localhost":
-        return True
-    try:
-        return ipaddress.ip_address(name).is_loopback
-    except ValueError:
-        return False
+def parse_device_states(output: str) -> tuple[AdbDeviceState, ...]:
+    """Read the answer of the server to `host:devices`: serial and state with a tab between.
+
+    The state is kept whole: `no permissions (...); see [...]` holds spaces.
+    """
+    fields = (line.partition("\t") for line in output.splitlines())
+    return tuple(
+        AdbDeviceState(serial, state.strip()) for serial, tab, state in fields if tab and serial
+    )
 
 
 def device_link(serial: str) -> DeviceLink:

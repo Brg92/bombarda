@@ -11,17 +11,24 @@ import logging
 import time
 from collections.abc import Awaitable, Callable, Mapping, Sequence
 from dataclasses import dataclass
-from pathlib import Path, PurePath
+from pathlib import Path
 from typing import Protocol
 
 from bombarda.domain.errors import DeviceUnavailable, PortError
+from bombarda.domain.hosts import is_loopback
 from bombarda.domain.identity import DeviceId
 from bombarda.domain.ports import EmulatorLauncher, RunningEmulator
-from bombarda.infrastructure.platforms.android.detection import is_loopback, parse_getprop
+from bombarda.infrastructure.platforms.android.detection import parse_getprop
 from bombarda.infrastructure.platforms.android.host import (
+    CONSOLE_PORTS,
+    LOG_NAME,
     parse_avd_list,
     parse_listeners,
     socket_inodes,
+)
+from bombarda.infrastructure.platforms.android.requirements import (
+    acceleration_problem,
+    find_emulator,
 )
 from bombarda.infrastructure.platforms.android.server import AdbServer, ensure_server
 from bombarda.infrastructure.platforms.android.transport.adb import ListedDevice
@@ -30,9 +37,6 @@ _logger = logging.getLogger(__name__)
 
 AVD_VARIABLE = "BOMBARDA_AVD"
 _AVD_SETTING = "avd in the [emulator] table of the configuration file"
-_SDK_VARIABLES = ("ANDROID_HOME", "ANDROID_SDK_ROOT")
-# The console ports of `-port`; adb uses the next, odd one.
-_CONSOLE_PORTS = range(5554, 5683, 2)
 # No window and no audio. `-read-only` saves nothing in the AVD, `-no-snapshot` boots afresh
 # instead of resuming what was last left there, and software rendering needs neither a display
 # nor a working GPU driver.
@@ -174,32 +178,17 @@ class AndroidEmulatorLauncher(EmulatorLauncher):
         raise PortError(f"no emulator could be started: its ports were taken (tried {ports})")
 
     def _binary(self) -> str:
-        """The emulator of the SDK named by the environment, else the one on `PATH`."""
-        for variable in _SDK_VARIABLES:
-            if root := self._environ.get(variable):
-                candidate = str(PurePath(root, "emulator", "emulator"))
-                if self._host.is_executable(candidate):
-                    return candidate
-        found = self._host.which_emulator()
-        # `tools/emulator` is the launcher of old SDKs, which cannot start current system images.
-        if found is not None and PurePath(found).parent.name != "tools":
-            return found
-        raise PortError(
-            "the Android emulator was not found: install the Android Emulator package of the SDK, "
-            "set ANDROID_HOME, or run `bombarda doctor`"
-        )
+        binary = find_emulator(self._host, self._environ)
+        if binary is None:
+            raise PortError(
+                "the Android emulator was not found: install the Android Emulator package of the "
+                "SDK, set ANDROID_HOME, or run `bombarda doctor`"
+            )
+        return binary
 
     def _check_acceleration(self) -> None:
-        if not self._host.kvm_exists():
-            raise PortError(
-                "/dev/kvm is missing: the emulator needs hardware virtualization. Enable it in "
-                "the firmware and load the kvm kernel module"
-            )
-        if not self._host.kvm_accessible():
-            raise PortError(
-                "/dev/kvm is not readable and writable: add your user to the `kvm` group (or fix "
-                "its udev rule) and log in again"
-            )
+        if problem := acceleration_problem(self._host):
+            raise PortError(problem)
 
     def _avd(self, avds: Sequence[str]) -> str:
         wanted, source = self._environ.get(AVD_VARIABLE, ""), AVD_VARIABLE
@@ -221,18 +210,16 @@ class AndroidEmulatorLauncher(EmulatorLauncher):
     async def _free_port(self, taken: set[int]) -> int:
         """The lowest console port that, with its adb port, nobody uses or knows."""
         listed = {device.serial for device in await asyncio.to_thread(self._adb.list_devices)}
-        for port in _CONSOLE_PORTS:
+        for port in CONSOLE_PORTS:
             if port in taken or _serial(port) in listed:
                 continue
             if all([await asyncio.to_thread(self._host.port_is_free, n) for n in (port, port + 1)]):
                 return port
-        raise PortError(
-            f"no free emulator port between {_CONSOLE_PORTS[0]} and {_CONSOLE_PORTS[-1]}"
-        )
+        raise PortError(f"no free emulator port between {CONSOLE_PORTS[0]} and {CONSOLE_PORTS[-1]}")
 
     def _launch(self, binary: str, avd: str, port: int) -> "_StartedEmulator":
         directory = self._host.new_log_directory()
-        log = directory / "emulator.log"
+        log = directory / LOG_NAME
         command = (binary, "-avd", avd, *_OPTIONS, "-port", str(port), *self._extra_options)
         _logger.info("starting the emulator %s on port %d", avd, port)
         try:
@@ -301,7 +288,7 @@ class _StartedEmulator(RunningEmulator):
         return all(held & mine for held in wanted), any(held - mine for held in wanted)
 
     def failure(self, problem: str) -> str:
-        log = self._directory / "emulator.log"
+        log = self._directory / LOG_NAME
         tail = self._host.read_tail(log, _TAIL_BYTES).splitlines()[-_TAIL_LINES:]
         return "\n".join([f"the emulator {problem}; its log is {log}", *tail])
 

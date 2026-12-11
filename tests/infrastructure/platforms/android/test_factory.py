@@ -136,3 +136,20 @@ def test_a_failed_import_can_be_tried_again(monkeypatch: pytest.MonkeyPatch) -> 
             factory.device_driver()
 
     assert isinstance(factory.device_driver(), AndroidDriver)
+
+
+def test_the_diagnostics_are_made_whatever_the_server_port_holds() -> None:
+    result = _python(
+        "import asyncio, sys\n"
+        "from bombarda.infrastructure.platforms.android.factory import AndroidPlatformFactory\n"
+        "diagnostics = AndroidPlatformFactory().host_diagnostics()\n"
+        "print(asyncio.run(diagnostics.adb_server()).problem)\n"
+        "print('adbutils' in sys.modules)",
+        ANDROID_ADB_SERVER_PORT="abc",
+    )
+
+    assert result.returncode == 0, result.stderr
+    assert result.stdout.splitlines() == [
+        "ANDROID_ADB_SERVER_PORT is not a port number: 'abc'",
+        "False",
+    ]

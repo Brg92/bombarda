@@ -15,6 +15,7 @@ from bombarda.config import (
     is_http_url,
     load_config,
     one_line,
+    select_model,
 )
 
 _EXAMPLE = Path(__file__).resolve().parents[1] / "config.example.toml"
@@ -253,3 +254,23 @@ def test_the_avd_is_optional(tmp_path: Path, content: str) -> None:
 )
 def test_a_refused_emulator_table(tmp_path: Path, content: str, message: str) -> None:
     assert _refusal(_write(tmp_path, content)) == message
+
+
+@pytest.mark.parametrize(
+    ("variable", "expected"),
+    [
+        ("openai/v", ("openai/v", None, "BOMBARDA_MODEL")),
+        ("  ", ("openai/f", "http://127.0.0.1:1", "the configuration file")),
+        (None, ("openai/f", "http://127.0.0.1:1", "the configuration file")),
+    ],
+)
+def test_selects_the_variable_before_the_file_without_its_endpoint(
+    variable: str | None, expected: tuple[str, str | None, str]
+) -> None:
+    file_config = FileConfig(model="openai/f", api_base="http://127.0.0.1:1")
+
+    assert select_model(variable, file_config) == expected
+
+
+def test_selects_no_model_when_nothing_names_one() -> None:
+    assert select_model(None, FileConfig()) == (None, None, "")

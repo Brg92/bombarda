@@ -108,6 +108,21 @@ def default_config_path(environ: Mapping[str, str], home: Path) -> Path:
     return base / _DEFAULT_NAME
 
 
+def select_model(
+    environment_model: str | None, file_config: FileConfig
+) -> tuple[str | None, str | None, str]:
+    """The model of a command without `--model`, its API base, and what named it.
+
+    `BOMBARDA_MODEL`, when it is not blank, comes before the file, and the API base of the file
+    belongs to the model of the file (ADR-0034).
+    """
+    if environment_model is not None and environment_model.strip():
+        return environment_model, None, "BOMBARDA_MODEL"
+    if file_config.model is None:
+        return None, file_config.api_base, ""
+    return file_config.model, file_config.api_base, "the configuration file"
+
+
 def load_config(path: Path, *, explicit: bool) -> FileConfig:
     """Read and validate the configuration file at `path`.
 
