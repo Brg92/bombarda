@@ -13,6 +13,7 @@ Each port has a contract test suite in `tests/contracts/` that every implementat
 
 from abc import ABC, abstractmethod
 from collections.abc import AsyncIterator, Mapping, Sequence
+from dataclasses import dataclass
 from pathlib import Path
 
 from bombarda.domain.app_metadata import AppMetadata
@@ -143,6 +144,13 @@ class EmulatorLauncher(ABC):
         """
 
 
+@dataclass(frozen=True)
+class PlatformSettings:
+    """What the user chose that the adapters of a platform are made with (ADR-0038)."""
+
+    virtual_device: str | None = None  # the one to start; the platform chooses when `None`
+
+
 class PlatformFactory(ABC):
     """Make the adapters of one platform (ADR-0036).
 
@@ -153,6 +161,13 @@ class PlatformFactory(ABC):
     @abstractmethod
     def device_driver(self) -> DeviceDriver:
         """Return the driver of the platform, the same one at every call.
+
+        Raise `PortError` when it cannot be made.
+        """
+
+    @abstractmethod
+    def emulator_launcher(self) -> EmulatorLauncher:
+        """Return the launcher of the platform, the same one at every call.
 
         Raise `PortError` when it cannot be made.
         """

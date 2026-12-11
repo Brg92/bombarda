@@ -27,7 +27,12 @@ from bombarda.config import (
 )
 from bombarda.domain.errors import InvariantViolation, PortError
 from bombarda.domain.identity import DeviceId, PackageName
-from bombarda.domain.ports import DeviceDriver, PlatformFactory
+from bombarda.domain.ports import (
+    DeviceDriver,
+    EmulatorLauncher,
+    PlatformFactory,
+    PlatformSettings,
+)
 from bombarda.domain.seed import Seed
 from bombarda.domain.session_config import IntensityProfile, NavigationMode, SessionConfig
 from bombarda.infrastructure.platforms.android.factory import AndroidPlatformFactory
@@ -45,9 +50,8 @@ _MAX_DURATION_MINUTES = 24 * 60
 
 # The factory of each platform that `--platform` can name: constructors, so that nothing is
 # shared between two commands.
-DEFAULT_PLATFORMS: Mapping[str, Callable[[], PlatformFactory]] = MappingProxyType(
-    {_PLATFORM: AndroidPlatformFactory}
-)
+Platforms = Mapping[str, Callable[[PlatformSettings], PlatformFactory]]
+DEFAULT_PLATFORMS: Platforms = MappingProxyType({_PLATFORM: AndroidPlatformFactory})
 
 # Panels of `bombarda run --help`. Intensity and navigation are the two axes of ADR-0004.
 _TARGET = "Target"
@@ -123,6 +127,7 @@ class RunOptions:
     no_pin: bool
     ci: bool
     no_redact: bool
+    virtual_device: str | None  # of the configuration file
 
 
 def _draw_seed() -> int:
@@ -155,9 +160,8 @@ def validate_run_flags(
         raise FlagError(f"--platform {flags.platform!r} is not supported yet, only {_PLATFORM}")
 
     intensity = IntensityProfile.MAXIMA if flags.maxima else IntensityProfile.LIGHT
-    model, api_base = _llm_settings(
-        flags, environment_model, file_config or FileConfig(), config_path
-    )
+    file_config = file_config or FileConfig()
+    model, api_base = _llm_settings(flags, environment_model, file_config, config_path)
     session = SessionConfig(
         intensity=intensity,
         navigation=NavigationMode.BLIND if flags.blind else NavigationMode.LLM,
@@ -196,6 +200,7 @@ def validate_run_flags(
         no_pin=flags.no_pin,
         ci=flags.ci,
         no_redact=flags.no_redact,
+        virtual_device=file_config.avd,
     )
 
 
@@ -299,12 +304,10 @@ class RunDependencies:
     options: RunOptions
     platform: PlatformFactory
     driver: DeviceDriver
+    launcher: EmulatorLauncher
 
 
-def compose(
-    options: RunOptions,
-    platforms: Mapping[str, Callable[[], PlatformFactory]] = DEFAULT_PLATFORMS,
-) -> RunDependencies:
+def compose(options: RunOptions, platforms: Platforms = DEFAULT_PLATFORMS) -> RunDependencies:
     """Assemble the dependencies of a `run`, without contacting any device (ADR-0036).
 
     Raise `FlagError` for a platform with no factory in `platforms`, and `PortError` when an
@@ -313,8 +316,13 @@ def compose(
     make_factory = platforms.get(options.platform)
     if make_factory is None:
         raise FlagError(f"--platform {options.platform!r} is not supported yet")
-    factory = make_factory()
-    return RunDependencies(options=options, platform=factory, driver=factory.device_driver())
+    factory = make_factory(PlatformSettings(virtual_device=options.virtual_device))
+    return RunDependencies(
+        options=options,
+        platform=factory,
+        driver=factory.device_driver(),
+        launcher=factory.emulator_launcher(),
+    )
 
 
 def summarize(options: RunOptions) -> str:

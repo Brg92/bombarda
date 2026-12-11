@@ -14,9 +14,14 @@ from typing import NoReturn
 import pytest
 
 from bombarda.domain.errors import PortError
+from bombarda.domain.ports import PlatformSettings
 from bombarda.infrastructure.platforms.android.driver import AndroidDriver
+from bombarda.infrastructure.platforms.android.emulator import AndroidEmulatorLauncher
 from bombarda.infrastructure.platforms.android.factory import AndroidPlatformFactory
+from bombarda.infrastructure.platforms.android.transport import adb as transport_adb
+from bombarda.infrastructure.platforms.android.transport import emulator as transport_emulator
 from tests.fakes.embedded_adb import forbid_embedded_adb
+from tests.fakes.emulator_host import SDK, FakeEmulatorAdb, FakeEmulatorHost
 
 _DRIVER_MODULE = "bombarda.infrastructure.platforms.android.driver"
 
@@ -50,9 +55,34 @@ def test_making_the_driver_opens_no_socket_and_starts_no_process(
     monkeypatch.setattr(subprocess, "Popen", _refused)
 
     AndroidPlatformFactory().device_driver()
+    AndroidPlatformFactory().emulator_launcher()
 
 
-def test_the_adb_libraries_are_loaded_only_when_the_driver_is_made() -> None:
+def test_makes_the_android_launcher_on_the_transport_of_the_driver() -> None:
+    factory = AndroidPlatformFactory()
+
+    launcher = factory.emulator_launcher()
+
+    assert isinstance(launcher, AndroidEmulatorLauncher)
+    assert launcher._adb is factory.device_driver()._transport  # pyright: ignore
+
+
+@pytest.mark.asyncio
+async def test_the_launcher_gets_the_configured_avd(monkeypatch: pytest.MonkeyPatch) -> None:
+    # A name that no AVD has stops the start before anything is launched.
+    host = FakeEmulatorHost(avds="Pixel\n")
+    monkeypatch.setattr(transport_emulator, "EmulatorTransport", lambda: host)
+    monkeypatch.setattr(transport_adb, "AdbTransport", lambda: FakeEmulatorAdb(host))
+    monkeypatch.setattr(os, "environ", {"ANDROID_HOME": SDK})
+    factory = AndroidPlatformFactory(PlatformSettings(virtual_device="Watch"))
+
+    with pytest.raises(PortError, match="configuration file names no AVD: 'Watch'"):
+        await factory.emulator_launcher().start()
+
+    assert not host.processes
+
+
+def test_the_adb_libraries_are_loaded_only_when_an_adapter_is_made() -> None:
     result = _python(
         "import sys\n"
         "from bombarda.infrastructure.platforms.android.factory import AndroidPlatformFactory\n"
@@ -66,12 +96,13 @@ def test_the_adb_libraries_are_loaded_only_when_the_driver_is_made() -> None:
     assert result.stdout.split() == ["False", "True"]
 
 
-def test_a_server_port_that_is_not_a_number_is_a_port_error() -> None:
+@pytest.mark.parametrize("method", ["device_driver", "emulator_launcher"])
+def test_a_server_port_that_is_not_a_number_is_a_port_error(method: str) -> None:
     result = _python(
         "from bombarda.domain.errors import PortError\n"
         "from bombarda.infrastructure.platforms.android.factory import AndroidPlatformFactory\n"
         "try:\n"
-        "    AndroidPlatformFactory().device_driver()\n"
+        f"    AndroidPlatformFactory().{method}()\n"
         "except PortError as error:\n"
         "    print(error)",
         ANDROID_ADB_SERVER_PORT="abc",
