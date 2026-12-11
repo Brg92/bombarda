@@ -30,6 +30,8 @@ class FakeAdbDevice:
     files: dict[str, bytes] = field(default_factory=dict[str, bytes])  # path: content
     sizes: dict[str, str] = field(default_factory=dict[str, str])  # path: what `stat` says
     dumps: dict[str, str] = field(default_factory=dict[str, str])  # package: its version lines
+    config: str = "config: mcc222-mnc10-en-rUS-ldltr-sw411dp\nabi: x86_64\n"  # `am get-config`
+    display: str = "Physical density: 420\n"  # `wm density`
     install_answer: tuple[int, str] = (0, "Success\n")
     install_failure: PortError | None = None
     lost_in_install: bool = False
@@ -58,6 +60,7 @@ class FakeAdbTransport:
         self.server_port = 5037
         self.started_with: list[str] = []
         self.read: list[str] = []
+        self.asked_density: list[str] = []
         self.installed: list[tuple[str, str, list[Path], float]] = []  # adb, serial, files, timeout
         self.acted: list[str] = []  # the starts and stops, in order
         self._devices = devices
@@ -88,6 +91,13 @@ class FakeAdbTransport:
     def getprop(self, serial: str) -> str:
         self.read.append(serial)
         return self._answering(serial).properties
+
+    def device_config(self, serial: str) -> str:
+        return self._answering(serial).config
+
+    def display_density(self, serial: str) -> str:
+        self.asked_density.append(serial)
+        return self._answering(serial).display
 
     def root_probe(self, serial: str) -> str:
         return self._find(serial).probe
