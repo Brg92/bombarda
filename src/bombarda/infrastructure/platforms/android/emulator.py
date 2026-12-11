@@ -15,9 +15,10 @@ from pathlib import Path, PurePath
 from typing import Protocol
 
 from bombarda.domain.errors import DeviceUnavailable, PortError
+from bombarda.domain.hosts import is_loopback
 from bombarda.domain.identity import DeviceId
 from bombarda.domain.ports import EmulatorLauncher, RunningEmulator
-from bombarda.infrastructure.platforms.android.detection import is_loopback, parse_getprop
+from bombarda.infrastructure.platforms.android.detection import parse_getprop
 from bombarda.infrastructure.platforms.android.host import (
     parse_avd_list,
     parse_listeners,

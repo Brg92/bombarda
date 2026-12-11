@@ -5,7 +5,7 @@ import asyncio
 from typing import Protocol
 
 from bombarda.domain.errors import PortError
-from bombarda.infrastructure.platforms.android.detection import is_loopback
+from bombarda.domain.hosts import is_loopback
 
 
 class AdbServer(Protocol):

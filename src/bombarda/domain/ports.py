@@ -21,6 +21,14 @@ from bombarda.domain.command_result import CommandResult
 from bombarda.domain.commands import ActionCommand
 from bombarda.domain.crash import CrashEvent
 from bombarda.domain.device import DeviceInfo
+from bombarda.domain.diagnostics import (
+    AdbDeviceState,
+    AdbServerReport,
+    BombardaEmulator,
+    JavaReport,
+    RetraceReport,
+    ToolReport,
+)
 from bombarda.domain.identity import DeviceId, PackageName
 from bombarda.domain.installed_app import InstalledApp
 from bombarda.domain.secret import Placeholder, Secret
@@ -141,6 +149,53 @@ class EmulatorLauncher(ABC):
         Raises `PortError` when none can be started and `DeviceUnavailable` when the started one
         does not become ready in time. Nothing is left running when it raises or is cancelled.
         """
+
+
+class HostDiagnostics(ABC):
+    """Look at the host and its devices, for `doctor` (ADR-0038).
+
+    Every method only reads: no server or emulator is started or stopped, and nothing is written.
+    A program that is missing or does not answer is data in its report, not an exception.
+    """
+
+    @abstractmethod
+    async def adb(self) -> ToolReport:
+        """The `adb` that Bombarda would run."""
+
+    @abstractmethod
+    async def adb_server(self) -> AdbServerReport:
+        """Where the adb server is expected and whether it answers there."""
+
+    @abstractmethod
+    async def adb_devices(self) -> Sequence[AdbDeviceState]:
+        """Every device the server knows, ready or not.
+
+        Raises `PortError` when the server cannot list them.
+        """
+
+    @abstractmethod
+    async def aapt2(self) -> ToolReport:
+        """The `aapt2` of the SDK."""
+
+    @abstractmethod
+    async def java(self) -> JavaReport:
+        """The Java that the Android tools would use."""
+
+    @abstractmethod
+    async def retrace(self) -> RetraceReport:
+        """R8 `retrace`, which deobfuscates stack traces."""
+
+    @abstractmethod
+    async def emulator(self) -> ToolReport:
+        """The emulator binary. It is not run, so it has no version."""
+
+    @abstractmethod
+    async def acceleration_problem(self) -> str:
+        """Why an emulator could not use hardware virtualization, or an empty string."""
+
+    @abstractmethod
+    async def emulators_left_running(self) -> Sequence[BombardaEmulator]:
+        """The running emulators that Bombarda started, one for each."""
 
 
 class PlatformFactory(ABC):

@@ -11,7 +11,6 @@ from bombarda.infrastructure.platforms.android.detection import (
     device_info,
     device_kind,
     device_link,
-    is_loopback,
     is_rooted,
     parse_getprop,
 )
@@ -79,14 +78,6 @@ def test_reads_empty_bracketed_and_multiline_values() -> None:
 )
 def test_tells_the_link_from_the_serial(serial: str, link: DeviceLink) -> None:
     assert device_link(serial) is link
-
-
-@pytest.mark.parametrize(
-    ("host", "loopback"),
-    [("localhost", True), ("127.1.2.3", True), ("::1", True), ("192.0.2.1", False), ("x", False)],
-)
-def test_knows_the_loopback_hosts(host: str, loopback: bool) -> None:
-    assert is_loopback(host) is loopback
 
 
 @pytest.mark.parametrize(

@@ -1,12 +1,12 @@
 # SPDX-License-Identifier: Apache-2.0
 """What the answers of a device say about it (ADR-0033)."""
 
-import ipaddress
 import re
 from collections.abc import Mapping
 
 from bombarda.domain.device import DeviceInfo, DeviceKind, DeviceLink
 from bombarda.domain.errors import InvariantViolation
+from bombarda.domain.hosts import is_loopback
 from bombarda.domain.identity import DeviceId
 
 # A value can span several lines and hold brackets: it ends at the `]` that closes the output or
@@ -25,16 +25,6 @@ def parse_getprop(output: str) -> dict[str, str]:
     """Read the `[key]: [value]` lines of `getprop`; other lines are ignored."""
     text = output.replace("\r\n", "\n")
     return {match["key"]: match["value"] for match in _PROPERTY.finditer(text)}
-
-
-def is_loopback(host: str) -> bool:
-    name = host.removeprefix("[").removesuffix("]")
-    if name == "localhost":
-        return True
-    try:
-        return ipaddress.ip_address(name).is_loopback
-    except ValueError:
-        return False
 
 
 def device_link(serial: str) -> DeviceLink:
