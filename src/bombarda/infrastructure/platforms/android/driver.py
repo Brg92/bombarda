@@ -73,8 +73,6 @@ from bombarda.infrastructure.platforms.android.transport.aapt2 import Aapt2Trans
 
 _logger = logging.getLogger(__name__)
 
-# The one state in which a device accepts commands.
-
 
 class Transport(AdbServer, Protocol):
     """The blocking calls the driver needs. `AdbTransport` makes them."""
