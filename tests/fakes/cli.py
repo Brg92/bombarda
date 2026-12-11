@@ -28,3 +28,14 @@ def use_terminal(monkeypatch: pytest.MonkeyPatch) -> None:
         return True
 
     monkeypatch.setattr(cli, "_is_terminal", is_terminal)
+
+
+class ScriptedLines:
+    """The lines a user types, one for each question; `None` ends the input."""
+
+    def __init__(self, *lines: str | None) -> None:
+        self._lines = list(lines)
+
+    async def read_line(self) -> str | None:
+        assert self._lines, "one question more than there are answers"
+        return self._lines.pop(0)

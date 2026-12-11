@@ -19,7 +19,7 @@ from datetime import timedelta
 from functools import partial
 from pathlib import Path
 from types import MappingProxyType
-from typing import Annotated, Any, NoReturn, TextIO, TypeVar
+from typing import Annotated, Any, NoReturn, Protocol, TextIO, TypeVar
 
 import typer
 from typer.core import TyperGroup
@@ -32,6 +32,7 @@ from bombarda.application.doctor import (
 )
 from bombarda.application.list_targets import DeviceListing, find_targets
 from bombarda.application.session_device import session_device
+from bombarda.application.target_selection import SelectionFailed
 from bombarda.config import (
     ConfigError,
     FileConfig,
@@ -41,6 +42,7 @@ from bombarda.config import (
     one_line,
     select_model,
 )
+from bombarda.domain.device import DeviceInfo
 from bombarda.domain.diagnostics import AdbDeviceState, CheckStatus
 from bombarda.domain.errors import InvariantViolation, PortError
 from bombarda.domain.identity import DeviceId, PackageName
@@ -387,12 +389,15 @@ def render_listing(listing: DeviceListing) -> str:
     Nothing is wrapped or cut, and text from the device is escaped so that it stays on its line
     (ADR-0038).
     """
-    device = listing.device
-    traits = (f"API {device.os_api_level}", device.kind.value, device.link.value)
-    lines = [one_line(f"{device.id.value}: {', '.join((device.model, *traits))}")]
+    lines = [_device_heading(listing.device)]
     if listing.error is None:
         lines += _app_lines(listing.apps)
     return "\n".join(lines)
+
+
+def _device_heading(device: DeviceInfo) -> str:
+    traits = (f"API {device.os_api_level}", device.kind.value, device.link.value)
+    return one_line(f"{device.id.value}: {', '.join((device.model, *traits))}")
 
 
 def render_not_ready(device: AdbDeviceState) -> str:
@@ -403,8 +408,13 @@ def render_not_ready(device: AdbDeviceState) -> str:
 def _app_lines(apps: Sequence[InstalledApp]) -> list[str]:
     if not apps:
         return ["  No third-party apps"]
+    return [f"  {row}" for row in _app_rows(apps)]
+
+
+def _app_rows(apps: Sequence[InstalledApp]) -> list[str]:
+    """The package and the version of each app, in two columns."""
     width = max(len(app.package.value) for app in apps)
-    return [f"  {app.package.value:<{width}}  {_version(app)}" for app in apps]
+    return [f"{app.package.value:<{width}}  {_version(app)}" for app in apps]
 
 
 def _version(app: InstalledApp) -> str:
@@ -559,6 +569,102 @@ async def _readable(descriptor: int) -> None:
         await ready
     finally:
         loop.remove_reader(descriptor)
+
+
+class Lines(Protocol):
+    """Where the answers of the user come from."""
+
+    async def read_line(self) -> str | None:
+        """The next line without its end, or `None` when there is none."""
+        ...
+
+
+class TerminalChooser:
+    """Asks for the device and the app with numbered lines on standard output (ADR-0043 e).
+
+    `open_lines` is called at the first question, so that a run that asks nothing reads nothing.
+    """
+
+    def __init__(self, open_lines: Callable[[], Lines]) -> None:
+        self._open_lines = open_lines
+        self._lines: Lines | None = None
+        self.chose_device = False
+
+    async def choose_device(self, devices: Sequence[DeviceInfo]) -> DeviceId:
+        for number, device in enumerate(devices, start=1):
+            typer.echo(f"{number}) {_device_heading(device)}")
+        typer.echo(
+            "Not listed? `bombarda list` and `bombarda doctor` say why a device is not ready."
+        )
+        while True:
+            answer = await self._ask(f"Device [1-{len(devices)}]: ")
+            number = _number_up_to(answer, len(devices))
+            if number is not None:
+                self.chose_device = True
+                return devices[number - 1].id
+            typer.echo(f"Type a number from 1 to {len(devices)}.")
+
+    async def choose_app(self, device: DeviceId, apps: Sequence[InstalledApp]) -> PackageName:
+        count = len(apps)
+        digits = len(str(count))
+        rows = [f"{number:>{digits}}) {row}" for number, row in enumerate(_app_rows(apps), start=1)]
+        typer.echo(
+            f"{_plural(count, 'third-party app')} on {one_line(device.value)}: "
+            "type part of a package name to filter."
+        )
+        typer.echo("\n".join(rows))
+        while True:
+            answer = await self._ask(f"App [1-{count}]: ")
+            if not answer or (answer.isascii() and answer.isdigit()):
+                number = _number_up_to(answer, count)
+                if number is not None:
+                    return apps[number - 1].package
+                typer.echo(f"Type a number from 1 to {count}, or part of a package name.")
+                continue
+            found = _matching(apps, answer)
+            if len(found) == 1:
+                return apps[found[0]].package
+            if found:
+                typer.echo("\n".join(rows[index] for index in found))
+            else:
+                typer.echo(one_line(f"No package name contains {answer!r}."))
+
+    async def _ask(self, prompt: str) -> str:
+        if self._lines is None:
+            self._lines = self._open_lines()
+        typer.echo(prompt, nl=False)
+        try:
+            line = await self._lines.read_line()
+        except asyncio.CancelledError:
+            _end_the_line()
+            raise
+        if line is None:
+            _end_the_line()
+            raise SelectionFailed("no choice made: the input ended")
+        return line.strip()
+
+
+def _end_the_line() -> None:
+    """Leave the line of a prompt that got no answer; the terminal may be gone."""
+    with contextlib.suppress(OSError):
+        typer.echo()
+
+
+def _number_up_to(answer: str, highest: int) -> int | None:
+    """The number from 1 to `highest` that `answer` is, if it is one."""
+    if not (answer.isascii() and answer.isdigit()):
+        return None
+    number = int(answer)
+    return number if 1 <= number <= highest else None
+
+
+def _matching(apps: Sequence[InstalledApp], text: str) -> list[int]:
+    """Where the apps that `text` names are: the exact package, or all that contain it."""
+    for index, app in enumerate(apps):
+        if app.package.value == text:
+            return [index]
+    wanted = text.casefold()
+    return [index for index, app in enumerate(apps) if wanted in app.package.value.casefold()]
 
 
 async def _cancel_on_signal(
