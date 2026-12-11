@@ -12,8 +12,14 @@ from pathlib import Path
 from typing import Protocol
 
 from bombarda.domain.artifact import AppArtifact
-from bombarda.domain.command_result import CommandResult
-from bombarda.domain.commands import ActionCommand
+from bombarda.domain.command_result import CommandResult, CommandStatus
+from bombarda.domain.commands import (
+    ActionCommand,
+    KillProcessCommand,
+    LaunchAppCommand,
+    SendIntentCommand,
+    StopAppCommand,
+)
 from bombarda.domain.device import DeviceInfo
 from bombarda.domain.errors import (
     CaptureFailed,
@@ -24,7 +30,7 @@ from bombarda.domain.errors import (
 from bombarda.domain.identity import DeviceId, PackageName
 from bombarda.domain.installed_app import InstalledApp
 from bombarda.domain.ports import DeviceDriver
-from bombarda.domain.secret import Placeholder, Secret
+from bombarda.domain.secret import Placeholder, Secret, mask_secrets
 from bombarda.infrastructure.platforms.android.apk import ApkReader
 from bombarda.infrastructure.platforms.android.detection import (
     device_info,
@@ -37,6 +43,12 @@ from bombarda.infrastructure.platforms.android.install import (
     check_install_output,
     check_installed,
     install_timeout,
+)
+from bombarda.infrastructure.platforms.android.lifecycle import (
+    no_launcher,
+    parse_launcher,
+    parse_pidof,
+    start_failure,
 )
 from bombarda.infrastructure.platforms.android.packages import (
     files_to_pull,
@@ -79,6 +91,16 @@ class Transport(AdbServer, Protocol):
     def install_multiple(
         self, adb: str, serial: str, files: Sequence[Path], timeout: float
     ) -> tuple[int, str]: ...
+
+    def resolve_launcher(self, serial: str, package: str) -> str: ...
+
+    def launcher_activities(self, serial: str, package: str) -> str: ...
+
+    def start_activity(self, serial: str, component: str) -> str | None: ...
+
+    def force_stop(self, serial: str, package: str) -> str: ...
+
+    def pidof(self, serial: str, package: str) -> str: ...
 
 
 class AndroidDriver(DeviceDriver):
@@ -180,10 +202,23 @@ class AndroidDriver(DeviceDriver):
         command: ActionCommand,
         secrets: Mapping[Placeholder, Secret],
     ) -> CommandResult:
-        raise NotImplementedError("M3")
+        """Launch or stop the app. A launch stops it first; neither reports a crash."""
+        match command:
+            case LaunchAppCommand():
+                failure = await self._launch(device, app)
+            case StopAppCommand():
+                failure = await self._stop(device, app)
+            case SendIntentCommand() | KillProcessCommand():
+                raise NotImplementedError("M3")
+            case _:
+                raise NotImplementedError("M4")
+        if failure is None:
+            return CommandResult(CommandStatus.DONE)
+        return CommandResult(CommandStatus.FAILED, mask_secrets(failure, secrets))
 
     async def is_running(self, device: DeviceId, app: PackageName) -> bool:
-        raise NotImplementedError("M3")
+        await self._ensure_server()
+        return parse_pidof(await asyncio.to_thread(self._transport.pidof, device.value, app.value))
 
     async def _ensure_server(self) -> None:
         await ensure_server(self._transport)
@@ -205,6 +240,41 @@ class AndroidDriver(DeviceDriver):
         )
         _, version_code = parse_package_versions(dump).get(expected.package, (None, None))
         check_installed(expected, paths, version_code)
+
+    async def _launch(self, device: DeviceId, app: PackageName) -> str | None:
+        """Start the launcher activity, after a force stop; why it did not start, if so.
+
+        After repeated crashes the system keeps the dead process behind its error dialog, which
+        swallows a plain start (S-01), so the stop is not left to the caller.
+
+        A refused start is answered at once. No answer means that the activity was started and
+        never drew, as when it crashes on its way (seen on Android 10): that is a crash for
+        whoever watches the app, not a failed launch.
+        """
+        await self._ensure_server()
+        component = await self._launcher(device, app)
+        answer = await asyncio.to_thread(self._transport.start_activity, device.value, component)
+        if answer is None:
+            await self._reach(device)
+            _logger.warning("%s was started but did not draw in time", app.value)
+            return None
+        return start_failure(answer)
+
+    async def _launcher(self, device: DeviceId, app: PackageName) -> str:
+        serial, package = device.value, app.value
+        answer = await asyncio.to_thread(self._transport.resolve_launcher, serial, package)
+        component = parse_launcher(answer, app)
+        if component is None:
+            answer = await asyncio.to_thread(self._transport.launcher_activities, serial, package)
+            component = parse_launcher(answer, app)
+        if component is None:
+            raise no_launcher(answer, app)
+        return component
+
+    async def _stop(self, device: DeviceId, app: PackageName) -> str | None:
+        await self._ensure_server()
+        answer = await asyncio.to_thread(self._transport.force_stop, device.value, app.value)
+        return answer.strip() or None
 
     async def _package_paths(self, device: DeviceId, app: PackageName) -> list[str]:
         listed = await asyncio.to_thread(self._transport.package_paths, device.value, app.value)

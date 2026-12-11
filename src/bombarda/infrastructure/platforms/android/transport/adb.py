@@ -35,6 +35,11 @@ PACKAGE_VERSIONS = f"dumpsys package packages | grep -E {_VERSION_LINES}"
 
 _TIMEOUT_SECONDS = 10.0
 _START_TIMEOUT_SECONDS = 20.0
+# `start -W` answers when the activity has drawn. It is killed on the device after the first
+# delay, and the answer is given up after the second.
+_LAUNCH_WAIT_SECONDS = 10
+_LAUNCH_ANSWER_SECONDS = 12.0
+_LAUNCHER = "-a android.intent.action.MAIN -c android.intent.category.LAUNCHER"
 # What reading from the socket raises besides `AdbError`.
 _PROTOCOL_ERRORS = (AdbError, OSError, EOFError, ValueError)
 
@@ -186,9 +191,45 @@ class AdbTransport:
         except _PROTOCOL_ERRORS as error:
             raise CaptureFailed(f"{remote} could not be copied: {error}") from error
 
-    def _shell(self, serial: str, command: str) -> str:
+    def resolve_launcher(self, serial: str, package: str) -> str:
+        """The launcher activity the system picks for the package."""
+        return self._package_command(serial, "resolve-activity", package)
+
+    def launcher_activities(self, serial: str, package: str) -> str:
+        """Every launcher activity of the package."""
+        return self._package_command(serial, "query-activities", package)
+
+    def start_activity(self, serial: str, component: str) -> str | None:
+        """Force-stop the app, start the activity and wait until it has drawn.
+
+        `None` when no answer came in time. The system keeps the output of the command open
+        while it waits for the activity, even after the command itself is killed.
+        """
+        # `cmd`, not `am`: killing the `am` script would leave its `cmd` behind.
+        command = (
+            f"timeout -s KILL {_LAUNCH_WAIT_SECONDS} "
+            f"cmd activity start -W -S -n {shlex.quote(component)}"
+        )
         try:
-            return self._client.device(serial).shell(command, timeout=self._timeout)
+            return self._shell(serial, command, _LAUNCH_ANSWER_SECONDS)
+        except DeviceUnavailable as error:
+            if isinstance(error.__cause__, (AdbTimeout, TimeoutError)):
+                return None
+            raise
+
+    def force_stop(self, serial: str, package: str) -> str:
+        return self._shell(serial, f"am force-stop {shlex.quote(package)}")
+
+    def pidof(self, serial: str, package: str) -> str:
+        return self._shell(serial, f"pidof {shlex.quote(package)}")
+
+    def _package_command(self, serial: str, name: str, package: str) -> str:
+        command = f"cmd package {name} --brief {_LAUNCHER} {shlex.quote(package)}"
+        return self._shell(serial, command)
+
+    def _shell(self, serial: str, command: str, timeout: float | None = None) -> str:
+        try:
+            return self._client.device(serial).shell(command, timeout=timeout or self._timeout)
         except AdbConnectionError as error:
             raise PortError(f"the adb server cannot be reached: {error}") from error
         except _PROTOCOL_ERRORS as error:

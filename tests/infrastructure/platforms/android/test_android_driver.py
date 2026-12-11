@@ -5,11 +5,12 @@ import logging
 
 import pytest
 
-from bombarda.domain.commands import LaunchAppCommand
+from bombarda.domain.commands import BackCommand, KillProcessCommand, SendIntentCommand
 from bombarda.domain.device import DeviceInfo, DeviceKind, DeviceLink
 from bombarda.domain.errors import DeviceUnavailable, PortError
 from bombarda.domain.identity import DeviceId, PackageName
 from bombarda.domain.installed_app import InstalledApp
+from bombarda.domain.intent import IntentSpec
 from bombarda.infrastructure.platforms.android.driver import AndroidDriver
 from tests.fakes.adb_transport import FakeAdbDevice, FakeAdbTransport, getprop
 
@@ -277,10 +278,13 @@ async def test_names_the_task_of_each_operation_still_missing() -> None:
     driver = AndroidDriver(FakeAdbTransport())
     device, app = DeviceId("SERIAL1"), PackageName("com.example.app")
 
-    with pytest.raises(NotImplementedError, match="M3"):
-        await driver.execute(device, app, LaunchAppCommand(), {})
-    with pytest.raises(NotImplementedError, match="M3"):
-        await driver.is_running(device, app)
+    for command, task in (
+        (KillProcessCommand(), "M3"),
+        (SendIntentCommand(IntentSpec(action="android.intent.action.VIEW")), "M3"),
+        (BackCommand(), "M4"),
+    ):
+        with pytest.raises(NotImplementedError, match=task):
+            await driver.execute(device, app, command, {})
 
 
 @pytest.mark.asyncio

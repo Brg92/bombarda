@@ -33,6 +33,13 @@ class FakeAdbDevice:
     install_answer: tuple[int, str] = (0, "Success\n")
     install_failure: PortError | None = None
     lost_in_install: bool = False
+    resolved: str = "No activity found\n"  # what `resolve-activity` says
+    activities: str = "No activity found\n"  # what `query-activities` says
+    # What `start -W` says; `None` when it does not answer.
+    started: str | None = "Starting: Intent { }\nStatus: ok\n"
+    lost_in_start: bool = False
+    stopped: str = ""  # what `am force-stop` says
+    pids: str = ""
     # Copying this path fails, and the device stops answering if `lost_in_pull`.
     unreadable: str | None = None
     lost_in_pull: bool = False
@@ -52,6 +59,7 @@ class FakeAdbTransport:
         self.started_with: list[str] = []
         self.read: list[str] = []
         self.installed: list[tuple[str, str, list[Path], float]] = []  # adb, serial, files, timeout
+        self.acted: list[str] = []  # the starts and stops, in order
         self._devices = devices
         self._answers = answers
         self._adb = adb
@@ -120,6 +128,27 @@ class FakeAdbTransport:
                 device.failure = DeviceUnavailable(f"device {serial} cannot be reached")
             raise CaptureFailed(f"{remote} could not be copied: connection lost")
         local.write_bytes(content)
+
+    def resolve_launcher(self, serial: str, package: str) -> str:
+        return self._answering(serial).resolved
+
+    def launcher_activities(self, serial: str, package: str) -> str:
+        return self._answering(serial).activities
+
+    def start_activity(self, serial: str, component: str) -> str | None:
+        device = self._answering(serial)
+        self.acted.append(f"start {component}")
+        if device.started is None and device.lost_in_start:
+            device.failure = DeviceUnavailable(f"device {serial} cannot be reached")
+        return device.started
+
+    def force_stop(self, serial: str, package: str) -> str:
+        device = self._answering(serial)
+        self.acted.append(f"stop {package}")
+        return device.stopped
+
+    def pidof(self, serial: str, package: str) -> str:
+        return self._answering(serial).pids
 
     def _answering(self, serial: str) -> FakeAdbDevice:
         device = self._find(serial)
