@@ -45,6 +45,7 @@
 | D-38 | NB | Install, launch and stop of the app | Closed → [ADR-0040](adr/0040-apk-install-launch-rules.md) |
 | D-39 | NB | How the splits of an `.apks` archive are selected | Closed → [ADR-0041](adr/0041-apks-split-selection.md) |
 | D-40 | NB | Devices that are not ready, the adb server port and one `aapt2` lookup | Closed → [ADR-0042](adr/0042-milestone-2-hardening.md) |
+| D-41 | NB | Interactive choice of the device and the app | Closed → [ADR-0043](adr/0043-interactive-target-selection.md) |
 | D-42 | NB | Android devices without USB access | Closed → [ADR-0044](adr/0044-devices-without-usb-access.md) |
 
 ---
@@ -273,6 +274,12 @@
 **Options:** for `list`: show those devices in its answer, or improve the warnings; for a blank port: an error, or unset; for `aapt2`: one lookup, or two kept alike.
 **Proposal:** in the answer, an error, and one lookup; amend ADR-0038 rather than change the signals of `doctor`.
 **Outcome:** accepted — see [ADR-0042](adr/0042-milestone-2-hardening.md).
+
+### D-41 — Interactive choice of the device and the app
+**Problem:** the specification asks for an interactive choice of the app without saying what happens outside a terminal; a blocking read would not be interrupted by the signals that `run` handles; and nothing says how a run made by choosing is repeated.
+**Options:** outside a terminal, refuse or read the pipe; read with a blocking call, on a thread or through the event loop; numbered lines with a filter, or an arrow-key menu with a new dependency.
+**Proposal:** refuse, read through the event loop, numbered lines, and a printed command that repeats the run.
+**Outcome:** accepted — see [ADR-0043](adr/0043-interactive-target-selection.md).
 
 ### D-42 — Android devices without USB access
 **Problem:** the check of the USB permissions of `doctor` relies on the state `no permissions` of `adb`, and `adb` 37.0.3 was seen not to list such a device at all.

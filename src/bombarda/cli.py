@@ -6,10 +6,12 @@ assembled, from the flags (spec §4.B, ADR-0036).
 """
 
 import asyncio
+import codecs
 import contextlib
 import logging
 import os
 import secrets
+import shlex
 import signal
 import sys
 from collections.abc import Callable, Coroutine, Generator, Mapping, Sequence
@@ -18,7 +20,7 @@ from datetime import timedelta
 from functools import partial
 from pathlib import Path
 from types import MappingProxyType
-from typing import Annotated, Any, NoReturn, TextIO, TypeVar
+from typing import Annotated, Any, NoReturn, Protocol, TextIO, TypeVar
 
 import typer
 from typer.core import TyperGroup
@@ -31,6 +33,7 @@ from bombarda.application.doctor import (
 )
 from bombarda.application.list_targets import DeviceListing, find_targets
 from bombarda.application.session_device import session_device
+from bombarda.application.target_selection import SelectionFailed, select_app
 from bombarda.config import (
     ConfigError,
     FileConfig,
@@ -40,6 +43,7 @@ from bombarda.config import (
     one_line,
     select_model,
 )
+from bombarda.domain.device import DeviceInfo
 from bombarda.domain.diagnostics import AdbDeviceState, CheckStatus
 from bombarda.domain.errors import InvariantViolation, PortError
 from bombarda.domain.identity import DeviceId, PackageName
@@ -74,6 +78,7 @@ _Result = TypeVar("_Result")
 _MODEL_VARIABLE = "BOMBARDA_MODEL"
 _PLATFORM = "android"
 _APK_SUFFIXES = (".apk", ".apks")
+_READ_SIZE = 4096  # bytes, a whole line of a terminal
 _MAX_DURATION_MINUTES = 24 * 60
 
 # The factory of each platform that `--platform` can name: constructors, so that nothing is
@@ -169,17 +174,24 @@ def validate_run_flags(
     file_config: FileConfig | None = None,
     config_path: Path | None = None,
     draw_seed: Callable[[], int] = _draw_seed,
+    interactive: bool = True,
 ) -> RunOptions:
     """Check the flags of `run` and turn them into the settings of a session (ADR-0032).
 
     `environment_model` is the value of BOMBARDA_MODEL, `file_config` what the configuration file
     at `config_path` sets (ADR-0034), and `draw_seed` provides the seed when none is given. The
-    file is not read here. Raise `FlagError` or `InvariantViolation` on the first input refused.
+    file is not read here. `interactive` says whether the app can be asked for (ADR-0043). Raise
+    `FlagError` or `InvariantViolation` on the first input refused.
     """
     if flags.apk is not None and flags.package is not None:
         raise FlagError("--apk and --package cannot be used together")
     if flags.ci and flags.apk is None and flags.package is None:
         raise FlagError("--ci needs --apk or --package: the app cannot be chosen interactively")
+    if not interactive and flags.apk is None and flags.package is None:
+        raise FlagError(
+            "no app given and this is not an interactive terminal: pass --package or --apk "
+            "(see `bombarda list`)"
+        )
     if flags.apk is not None:
         _check_apk(flags.apk)
     package = None if flags.package is None else PackageName(flags.package)
@@ -230,6 +242,19 @@ def validate_run_flags(
         no_redact=flags.no_redact,
         virtual_device=file_config.avd,
     )
+
+
+def _is_terminal(stream: TextIO | None) -> bool:
+    """Whether a standard stream is a terminal; it may be missing or closed."""
+    try:
+        return stream is not None and stream.isatty()
+    except ValueError:  # closed
+        return False
+
+
+def _is_interactive(*, ci: bool) -> bool:
+    """Whether the user can be asked: only `--ci` and the two terminals decide (ADR-0043)."""
+    return not ci and _is_terminal(sys.stdin) and _is_terminal(sys.stdout)
 
 
 def _check_apk(apk: Path) -> None:
@@ -365,12 +390,15 @@ def render_listing(listing: DeviceListing) -> str:
     Nothing is wrapped or cut, and text from the device is escaped so that it stays on its line
     (ADR-0038).
     """
-    device = listing.device
-    traits = (f"API {device.os_api_level}", device.kind.value, device.link.value)
-    lines = [one_line(f"{device.id.value}: {', '.join((device.model, *traits))}")]
+    lines = [_device_heading(listing.device)]
     if listing.error is None:
         lines += _app_lines(listing.apps)
     return "\n".join(lines)
+
+
+def _device_heading(device: DeviceInfo) -> str:
+    traits = (f"API {device.os_api_level}", device.kind.value, device.link.value)
+    return one_line(f"{device.id.value}: {', '.join((device.model, *traits))}")
 
 
 def render_not_ready(device: AdbDeviceState) -> str:
@@ -381,8 +409,13 @@ def render_not_ready(device: AdbDeviceState) -> str:
 def _app_lines(apps: Sequence[InstalledApp]) -> list[str]:
     if not apps:
         return ["  No third-party apps"]
+    return [f"  {row}" for row in _app_rows(apps)]
+
+
+def _app_rows(apps: Sequence[InstalledApp]) -> list[str]:
+    """The package and the version of each app, in two columns."""
     width = max(len(app.package.value) for app in apps)
-    return [f"  {app.package.value:<{width}}  {_version(app)}" for app in apps]
+    return [f"{app.package.value:<{width}}  {_version(app)}" for app in apps]
 
 
 def _version(app: InstalledApp) -> str:
@@ -390,16 +423,82 @@ def _version(app: InstalledApp) -> str:
     return name if app.version_code is None else f"{name} ({app.version_code})"
 
 
-async def _use_session_device(dependencies: RunDependencies) -> None:
-    """Take the device of the session, say which one, and release it (ADR-0038).
+async def _use_session_device(
+    dependencies: RunDependencies, flags: RunFlags, chooser: "TerminalChooser | None"
+) -> None:
+    """Take the device of the session, choose the app, and release the device.
 
-    An emulator started for it is stopped on release. The session itself comes with M3-8.
+    With a `chooser`, the user picks what the flags leave open (ADR-0043). An emulator started
+    for the session is stopped on release, also when no app is chosen (ADR-0038). The session
+    itself comes with M3-8.
     """
+    options = dependencies.options
     async with session_device(
-        dependencies.driver, dependencies.launcher, dependencies.options.device
+        dependencies.driver, dependencies.launcher, options.device, chooser
     ) as chosen:
         origin = "started by Bombarda, which stops it" if chosen.owned else "already connected"
         typer.echo(f"Using:      {one_line(chosen.id.value)} ({origin})")
+        if chooser is None:
+            return
+        app = None
+        if options.apk is None and options.package is None:
+            app = await select_app(dependencies.driver, chosen.id, chooser)
+            typer.echo(f"Target:     installed app {app.value}")
+        if app is None and not chooser.chose_device:
+            return
+        command = repeat_command(
+            flags,
+            seed=options.session.seed,
+            device=None if chosen.owned else chosen.id,
+            package=options.package if app is None else app,
+        )
+        typer.echo(f"Repeat with: {command}")
+        if chosen.owned:
+            message = "-d is left out of that line: a started emulator gets a new serial"
+            typer.echo(f"Note: {message}", err=True)
+        if flags.api_base is not None:
+            message = (
+                "--api-base is left out of that line, as it may hold credentials: add it again"
+            )
+            typer.echo(f"Note: {message}", err=True)
+
+
+def repeat_command(
+    flags: RunFlags, *, seed: Seed, device: DeviceId | None, package: PackageName | None
+) -> str:
+    """The command line that runs the same session without a question (ADR-0043 f).
+
+    It holds what was typed, what was chosen and the seed, and never `--api-base`, which may
+    hold credentials.
+    """
+    arguments = ["bombarda"]
+    values = (
+        ("-d", None if device is None else device.value),
+        ("-p", None if package is None else package.value),
+        ("-a", flags.apk),
+        ("--duration", flags.duration),
+        ("--seed", seed.value),
+        ("--model", flags.model),
+        ("--config", flags.config),
+        ("--mapping", flags.mapping),
+        ("--source", flags.source),
+        ("--out", flags.out),
+    )
+    for name, value in values:
+        if value is not None:
+            arguments += [name, str(value)]
+    switches = (
+        ("--maxima", flags.maxima),
+        ("--blind", flags.blind),
+        ("--save", flags.save),
+        ("--polite", flags.polite),
+        ("--wipe", flags.wipe),
+        ("--no-pin", flags.no_pin),
+        ("--no-redact", flags.no_redact),
+    )
+    arguments += [name for name, typed in switches if typed]
+    # A path that is not valid UTF-8 cannot be printed as it is, as in the summary.
+    return one_line(shlex.join(arguments)).encode(errors="backslashreplace").decode()
 
 
 def summarize(options: RunOptions) -> str:
@@ -490,6 +589,153 @@ def _logging_to_stderr(shown: _LogFilter | None = None) -> Generator[None]:
     finally:
         project.setLevel(level)
         root.removeHandler(handler)
+
+
+class LineReader:
+    """Reads the lines typed at a terminal without blocking the event loop (ADR-0043 d).
+
+    A stop signal cancels the wait at once, which `input` would not let it do. What follows a
+    line is kept for the next one. The settings of the terminal are not changed.
+    """
+
+    def __init__(self, descriptor: int) -> None:
+        self._descriptor = descriptor
+        self._decoder = codecs.getincrementaldecoder("utf-8")(errors="replace")
+        self._pending = ""
+
+    async def read_line(self) -> str | None:
+        """The next line without its end, or `None` at the end of the input."""
+        while "\n" not in self._pending:
+            await _readable(self._descriptor)
+            try:
+                typed = os.read(self._descriptor, _READ_SIZE)
+            except BlockingIOError:
+                continue
+            except OSError:  # a terminal that is gone
+                typed = b""
+            if not typed:
+                self._decoder.reset()
+                self._pending = ""
+                return None
+            self._pending += self._decoder.decode(typed)
+        line, _, self._pending = self._pending.partition("\n")
+        return line
+
+
+async def _readable(descriptor: int) -> None:
+    """Wait until `descriptor` has something to read, or has reached its end."""
+    loop = asyncio.get_running_loop()
+    ready: asyncio.Future[None] = loop.create_future()
+
+    def wake() -> None:
+        if not ready.done():
+            ready.set_result(None)
+
+    loop.add_reader(descriptor, wake)
+    try:
+        await ready
+    finally:
+        loop.remove_reader(descriptor)
+
+
+class Lines(Protocol):
+    """Where the answers of the user come from."""
+
+    async def read_line(self) -> str | None:
+        """The next line without its end, or `None` when there is none."""
+        ...
+
+
+def _terminal_lines() -> Lines:
+    return LineReader(sys.stdin.fileno())
+
+
+class TerminalChooser:
+    """Asks for the device and the app with numbered lines on standard output (ADR-0043 e).
+
+    `open_lines` is called at the first question, so that a run that asks nothing reads nothing.
+    """
+
+    def __init__(self, open_lines: Callable[[], Lines]) -> None:
+        self._open_lines = open_lines
+        self._lines: Lines | None = None
+        self.chose_device = False
+
+    async def choose_device(self, devices: Sequence[DeviceInfo]) -> DeviceId:
+        for number, device in enumerate(devices, start=1):
+            typer.echo(f"{number}) {_device_heading(device)}")
+        typer.echo(
+            "Not listed? `bombarda list` and `bombarda doctor` say why a device is not ready."
+        )
+        while True:
+            answer = await self._ask(f"Device [1-{len(devices)}]: ")
+            number = _number_up_to(answer, len(devices))
+            if number is not None:
+                self.chose_device = True
+                return devices[number - 1].id
+            typer.echo(f"Type a number from 1 to {len(devices)}.")
+
+    async def choose_app(self, device: DeviceId, apps: Sequence[InstalledApp]) -> PackageName:
+        count = len(apps)
+        digits = len(str(count))
+        rows = [f"{number:>{digits}}) {row}" for number, row in enumerate(_app_rows(apps), start=1)]
+        typer.echo(
+            f"{_plural(count, 'third-party app')} on {one_line(device.value)}: "
+            "type part of a package name to filter."
+        )
+        typer.echo("\n".join(rows))
+        while True:
+            answer = await self._ask(f"App [1-{count}]: ")
+            if not answer or (answer.isascii() and answer.isdigit()):
+                number = _number_up_to(answer, count)
+                if number is not None:
+                    return apps[number - 1].package
+                typer.echo(f"Type a number from 1 to {count}, or part of a package name.")
+                continue
+            found = _matching(apps, answer)
+            if len(found) == 1:
+                return apps[found[0]].package
+            if found:
+                typer.echo("\n".join(rows[index] for index in found))
+            else:
+                typer.echo(one_line(f"No package name contains {answer!r}."))
+
+    async def _ask(self, prompt: str) -> str:
+        if self._lines is None:
+            self._lines = self._open_lines()
+        typer.echo(prompt, nl=False)
+        try:
+            line = await self._lines.read_line()
+        except asyncio.CancelledError:
+            _end_the_line()
+            raise
+        if line is None:
+            _end_the_line()
+            raise SelectionFailed("no choice made: the input ended")
+        return line.strip()
+
+
+def _end_the_line() -> None:
+    """Leave the line of a prompt that got no answer; the terminal may be gone."""
+    with contextlib.suppress(OSError):
+        typer.echo()
+
+
+def _number_up_to(answer: str, highest: int) -> int | None:
+    """The number from 1 to `highest` that `answer` is, if it is one."""
+    if not (answer.isascii() and answer.isdigit()):
+        return None
+    number = int(answer)
+    return number if 1 <= number <= highest else None
+
+
+def _matching(apps: Sequence[InstalledApp], text: str) -> list[int]:
+    """Where the apps that `text` names are: the exact package, or all that contain it."""
+    for index, app in enumerate(apps):
+        if app.package.value == text:
+            return [index]
+    wanted = text.casefold()
+    return [index for index, app in enumerate(apps) if wanted in app.package.value.casefold()]
 
 
 async def _cancel_on_signal(
@@ -592,7 +838,10 @@ def run(
         typer.Option(
             "--package",
             "-p",
-            help="Package name of an app already on the device. Not with --apk.",
+            help=(
+                "Package name of an app already on the device. Not with --apk. Without both, "
+                "chosen from a list in a terminal."
+            ),
             rich_help_panel=_TARGET,
         ),
     ] = None,
@@ -601,7 +850,10 @@ def run(
         typer.Option(
             "--device",
             "-d",
-            help="Serial of the target device or emulator. Needed when several are ready.",
+            help=(
+                "Serial of the target device or emulator. When several are ready and it is "
+                "not given, chosen from a list in a terminal, and an error elsewhere."
+            ),
             rich_help_panel=_TARGET,
         ),
     ] = None,
@@ -759,8 +1011,9 @@ def run(
 ) -> None:
     """Start a test session (the default command).
 
-    For now the flags are checked, the session printed and its device taken, starting an emulator
-    when none is ready: running the session is not implemented yet.
+    In a terminal, the app and the device that are not given are chosen from lists. For now the
+    flags are checked, the session printed and its device taken, starting an emulator when none
+    is ready: running the session is not implemented yet.
     """
     flags = RunFlags(
         apk=apk,
@@ -784,6 +1037,7 @@ def run(
         ci=ci,
         no_redact=no_redact,
     )
+    interactive = _is_interactive(ci=flags.ci)
     try:
         # The file is read before the flags are validated, once `--config` is known to be one.
         if flags.config is not None:
@@ -795,15 +1049,19 @@ def run(
             environment_model=os.environ.get(_MODEL_VARIABLE),
             file_config=file_config,
             config_path=config_path,
+            interactive=interactive,
         )
         dependencies = compose(options)
     except (ConfigError, FlagError, InvariantViolation, PortError) as error:
         _fail(str(error))
     typer.echo(summarize(dependencies.options))
+    chooser = TerminalChooser(_terminal_lines) if interactive else None
     try:
-        _run_async(partial(_use_session_device, dependencies))
+        _run_async(partial(_use_session_device, dependencies, flags, chooser))
     except PortError as error:
         _fail(str(error))
+    except SelectionFailed as error:
+        _fail(one_line(str(error)))
     _not_implemented("run", "M3-8")
 
 

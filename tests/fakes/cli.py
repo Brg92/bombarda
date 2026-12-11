@@ -19,3 +19,23 @@ def use_platform(
     platforms = {"android": make_factory}
     monkeypatch.setattr(cli, "compose", partial(compose, platforms=platforms))
     monkeypatch.setattr(cli, "compose_listing", partial(compose_listing, platforms))
+
+
+def use_terminal(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Make the commands see a terminal, which the test runner is not."""
+
+    def is_terminal(stream: object) -> bool:
+        return True
+
+    monkeypatch.setattr(cli, "_is_terminal", is_terminal)
+
+
+class ScriptedLines:
+    """The lines a user types, one for each question; `None` ends the input."""
+
+    def __init__(self, *lines: str | None) -> None:
+        self._lines = list(lines)
+
+    async def read_line(self) -> str | None:
+        assert self._lines, "one question more than there are answers"
+        return self._lines.pop(0)
