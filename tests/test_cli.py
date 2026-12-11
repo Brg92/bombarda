@@ -37,12 +37,11 @@ def test_run_is_not_implemented_yet(args: list[str]) -> None:
     assert "`bombarda run` is not implemented yet (backlog M3-8)." in result.stderr
 
 
-@pytest.mark.parametrize(("command", "backlog"), [("doctor", "M2-4"), ("list", "M2-1 and M2-2")])
-def test_service_commands_are_not_implemented_yet(command: str, backlog: str) -> None:
-    result = _invoke(command)
+def test_doctor_is_not_implemented_yet() -> None:
+    result = _invoke("doctor")
 
     assert result.exit_code == 2
-    assert f"`bombarda {command}` is not implemented yet (backlog {backlog})." in result.stderr
+    assert "`bombarda doctor` is not implemented yet (backlog M2-4)." in result.stderr
 
 
 @pytest.mark.parametrize("help_option", ["--help", "-h"])

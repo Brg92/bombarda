@@ -5,9 +5,13 @@ It is also the composition root, the one place where the dependencies of a comma
 assembled, from the flags (spec §4.B, ADR-0036).
 """
 
+import asyncio
+import contextlib
+import logging
 import os
 import secrets
-from collections.abc import Callable, Mapping
+import sys
+from collections.abc import Callable, Generator, Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import timedelta
 from pathlib import Path
@@ -17,6 +21,7 @@ from typing import Annotated, Any, NoReturn
 import typer
 from typer.core import TyperGroup
 
+from bombarda.application.list_targets import DeviceListing, list_targets
 from bombarda.config import (
     ConfigError,
     FileConfig,
@@ -27,6 +32,7 @@ from bombarda.config import (
 )
 from bombarda.domain.errors import InvariantViolation, PortError
 from bombarda.domain.identity import DeviceId, PackageName
+from bombarda.domain.installed_app import InstalledApp
 from bombarda.domain.ports import (
     DeviceDriver,
     EmulatorLauncher,
@@ -325,6 +331,37 @@ def compose(options: RunOptions, platforms: Platforms = DEFAULT_PLATFORMS) -> Ru
     )
 
 
+def compose_listing(platforms: Platforms = DEFAULT_PLATFORMS) -> DeviceDriver:
+    """Assemble what `list` needs, the driver of the only platform, with no device contact."""
+    return platforms[_PLATFORM](PlatformSettings()).device_driver()
+
+
+def render_listing(listing: DeviceListing) -> str:
+    """Describe a device and its apps, one on each line with the package name first.
+
+    Nothing is wrapped or cut, and text from the device is escaped so that it stays on its line
+    (ADR-0038).
+    """
+    device = listing.device
+    traits = (f"API {device.os_api_level}", device.kind.value, device.link.value)
+    lines = [one_line(f"{device.id.value}: {', '.join((device.model, *traits))}")]
+    if listing.error is None:
+        lines += _app_lines(listing.apps)
+    return "\n".join(lines)
+
+
+def _app_lines(apps: Sequence[InstalledApp]) -> list[str]:
+    if not apps:
+        return ["  No third-party apps"]
+    width = max(len(app.package.value) for app in apps)
+    return [f"  {app.package.value:<{width}}  {_version(app)}" for app in apps]
+
+
+def _version(app: InstalledApp) -> str:
+    name = "-" if app.version_name is None else one_line(app.version_name)
+    return name if app.version_code is None else f"{name} ({app.version_code})"
+
+
 def summarize(options: RunOptions) -> str:
     """Describe the session that the options resolve to, one setting on each line."""
     if options.apk is not None:
@@ -372,6 +409,34 @@ app = typer.Typer(
     # Local variables in a traceback could hold API keys or credentials.
     pretty_exceptions_show_locals=False,
 )
+
+
+class _OneLineFormatter(logging.Formatter):
+    """One line for each record, without a traceback."""
+
+    def format(self, record: logging.LogRecord) -> str:
+        message = one_line(record.getMessage())
+        if record.levelno >= logging.ERROR:
+            return f"Error: {message}"
+        if record.levelno >= logging.WARNING:
+            return f"Warning: {message}"
+        return message
+
+
+@contextlib.contextmanager
+def _logging_to_stderr() -> Generator[None]:
+    """Show on stderr the warnings of anyone and what Bombarda reports (ADR-0038)."""
+    handler = logging.StreamHandler(sys.stderr)
+    handler.setFormatter(_OneLineFormatter())
+    root, project = logging.getLogger(), logging.getLogger("bombarda")
+    level = project.level
+    root.addHandler(handler)
+    project.setLevel(logging.INFO)
+    try:
+        yield
+    finally:
+        project.setLevel(level)
+        root.removeHandler(handler)
 
 
 def _default_config_path() -> Path:
@@ -624,6 +689,25 @@ def doctor() -> None:
 
 
 @app.command("list")
-def list_targets() -> None:
-    """List the connected devices and their third-party apps."""
-    _not_implemented("list", "M2-1 and M2-2")
+def list_command() -> None:
+    """List the ready devices and their third-party apps."""
+    try:
+        driver = compose_listing()
+        with _logging_to_stderr():
+            listings = asyncio.run(list_targets(driver))
+    except PortError as error:
+        _fail(str(error))
+    if not listings:
+        typer.echo(
+            "No device is ready. Connect one, or start a session with `bombarda run`, "
+            "which starts an emulator."
+        )
+        return
+    for position, listing in enumerate(listings):
+        if position:
+            typer.echo()
+        typer.echo(render_listing(listing))
+        if listing.error is not None:
+            typer.echo(one_line(f"Error: {listing.device.id.value}: {listing.error}"), err=True)
+    if any(listing.error is not None for listing in listings):
+        raise typer.Exit(_EXIT_ERROR)
