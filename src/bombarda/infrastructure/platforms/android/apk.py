@@ -89,7 +89,7 @@ def check_archive(apk: Path) -> None:
         raise InstallFailed(f"{apk.name} is not an APK: {error}") from error
     if _MANIFEST not in names:
         if "toc.pb" in names:
-            raise InstallFailed(f"{apk.name} is a set of APKs (.apks), which cannot be installed")
+            raise InstallFailed(f"{apk.name} is a set of APKs (.apks): give it without other files")
         raise InstallFailed(
             f"{apk.name} is not an APK: it has no {_MANIFEST} (.xapk and .apkm are not supported)"
         )
