@@ -40,6 +40,7 @@
 | D-33 | NB | Automatic start of an emulator | Closed → [ADR-0035](adr/0035-emulator-autostart.md) |
 | D-34 | NB | Composition root and platform factory | Closed → [ADR-0036](adr/0036-composition-root-and-platform-factory.md) |
 | D-35 | NB | Third-party app listing and basic metadata | Closed → [ADR-0037](adr/0037-third-party-app-listing.md) |
+| D-36 | NB | `list`, emulator start and signals in the command line | Closed → [ADR-0038](adr/0038-list-emulator-start-and-signals.md) |
 
 ---
 
@@ -234,3 +235,9 @@
 **Options:** (a) a domain value `InstalledApp` with version name and code, returned by `list_apps`; (b) keep `list_apps` and add a second port method for the metadata; (c) package names only, and amend the backlog.
 **Proposal:** (a), for the apps that `pm list packages -3` shows for the current user.
 **Outcome:** accepted — see [ADR-0037](adr/0037-third-party-app-listing.md).
+
+### D-36 — `list`, emulator start and signals in the command line
+**Problem:** nothing says whether `bombarda list` starts an emulator; the specification takes the first of several devices while ADR-0012 asks or fails; the `[emulator] avd` key of ADR-0035 is not defined; and `SIGTERM` or `SIGHUP` leave a started emulator running.
+**Options:** for `list`: report only what is connected, or start an emulator; for several devices: fail and list them, or take the first; for signals: handlers of Bombarda for all three, or the `SIGINT` handling of `asyncio`, where a second Ctrl+C abandons the teardown.
+**Proposal:** report only, fail and list them, and handlers of Bombarda for all three, with later signals ignored during the teardown.
+**Outcome:** accepted — see [ADR-0038](adr/0038-list-emulator-start-and-signals.md).
