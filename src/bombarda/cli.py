@@ -5,18 +5,26 @@ It is also the composition root, the one place where the dependencies of a comma
 assembled, from the flags (spec §4.B, ADR-0036).
 """
 
+import asyncio
+import contextlib
+import logging
 import os
 import secrets
-from collections.abc import Callable, Mapping
+import signal
+import sys
+from collections.abc import Callable, Coroutine, Generator, Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import timedelta
+from functools import partial
 from pathlib import Path
 from types import MappingProxyType
-from typing import Annotated, Any, NoReturn
+from typing import Annotated, Any, NoReturn, TextIO, TypeVar
 
 import typer
 from typer.core import TyperGroup
 
+from bombarda.application.list_targets import DeviceListing, list_targets
+from bombarda.application.session_device import session_device
 from bombarda.config import (
     ConfigError,
     FileConfig,
@@ -27,16 +35,29 @@ from bombarda.config import (
 )
 from bombarda.domain.errors import InvariantViolation, PortError
 from bombarda.domain.identity import DeviceId, PackageName
-from bombarda.domain.ports import DeviceDriver, PlatformFactory
+from bombarda.domain.installed_app import InstalledApp
+from bombarda.domain.ports import (
+    DeviceDriver,
+    EmulatorLauncher,
+    PlatformFactory,
+)
 from bombarda.domain.seed import Seed
 from bombarda.domain.session_config import IntensityProfile, NavigationMode, SessionConfig
+from bombarda.infrastructure.platforms import PlatformSettings
 from bombarda.infrastructure.platforms.android.factory import AndroidPlatformFactory
 
 # Exit code of a tool or configuration error (ADR-0024). The commands that are not implemented
 # yet use it too, so that a CI job never passes on one of them (ADR-0032).
 _EXIT_ERROR = 2
 
+# The signals that end the work of a command, which then exits 128 plus their number (ADR-0024).
+_STOP_SIGNALS = (signal.SIGHUP, signal.SIGINT, signal.SIGTERM)
+
 _HELP_OPTIONS = ("-h", "--help")
+
+_logger = logging.getLogger(__name__)
+
+_Result = TypeVar("_Result")
 
 _MODEL_VARIABLE = "BOMBARDA_MODEL"
 _PLATFORM = "android"
@@ -45,9 +66,8 @@ _MAX_DURATION_MINUTES = 24 * 60
 
 # The factory of each platform that `--platform` can name: constructors, so that nothing is
 # shared between two commands.
-DEFAULT_PLATFORMS: Mapping[str, Callable[[], PlatformFactory]] = MappingProxyType(
-    {_PLATFORM: AndroidPlatformFactory}
-)
+Platforms = Mapping[str, Callable[[PlatformSettings], PlatformFactory]]
+DEFAULT_PLATFORMS: Platforms = MappingProxyType({_PLATFORM: AndroidPlatformFactory})
 
 # Panels of `bombarda run --help`. Intensity and navigation are the two axes of ADR-0004.
 _TARGET = "Target"
@@ -123,6 +143,7 @@ class RunOptions:
     no_pin: bool
     ci: bool
     no_redact: bool
+    virtual_device: str | None  # of the configuration file
 
 
 def _draw_seed() -> int:
@@ -155,9 +176,8 @@ def validate_run_flags(
         raise FlagError(f"--platform {flags.platform!r} is not supported yet, only {_PLATFORM}")
 
     intensity = IntensityProfile.MAXIMA if flags.maxima else IntensityProfile.LIGHT
-    model, api_base = _llm_settings(
-        flags, environment_model, file_config or FileConfig(), config_path
-    )
+    file_config = file_config or FileConfig()
+    model, api_base = _llm_settings(flags, environment_model, file_config, config_path)
     session = SessionConfig(
         intensity=intensity,
         navigation=NavigationMode.BLIND if flags.blind else NavigationMode.LLM,
@@ -196,6 +216,7 @@ def validate_run_flags(
         no_pin=flags.no_pin,
         ci=flags.ci,
         no_redact=flags.no_redact,
+        virtual_device=file_config.avd,
     )
 
 
@@ -299,12 +320,10 @@ class RunDependencies:
     options: RunOptions
     platform: PlatformFactory
     driver: DeviceDriver
+    launcher: EmulatorLauncher
 
 
-def compose(
-    options: RunOptions,
-    platforms: Mapping[str, Callable[[], PlatformFactory]] = DEFAULT_PLATFORMS,
-) -> RunDependencies:
+def compose(options: RunOptions, platforms: Platforms = DEFAULT_PLATFORMS) -> RunDependencies:
     """Assemble the dependencies of a `run`, without contacting any device (ADR-0036).
 
     Raise `FlagError` for a platform with no factory in `platforms`, and `PortError` when an
@@ -313,8 +332,56 @@ def compose(
     make_factory = platforms.get(options.platform)
     if make_factory is None:
         raise FlagError(f"--platform {options.platform!r} is not supported yet")
-    factory = make_factory()
-    return RunDependencies(options=options, platform=factory, driver=factory.device_driver())
+    factory = make_factory(PlatformSettings(virtual_device=options.virtual_device))
+    return RunDependencies(
+        options=options,
+        platform=factory,
+        driver=factory.device_driver(),
+        launcher=factory.emulator_launcher(),
+    )
+
+
+def compose_listing(platforms: Platforms = DEFAULT_PLATFORMS) -> DeviceDriver:
+    """Assemble what `list` needs, the driver of the only platform, with no device contact."""
+    return platforms[_PLATFORM](PlatformSettings()).device_driver()
+
+
+def render_listing(listing: DeviceListing) -> str:
+    """Describe a device and its apps, one on each line with the package name first.
+
+    Nothing is wrapped or cut, and text from the device is escaped so that it stays on its line
+    (ADR-0038).
+    """
+    device = listing.device
+    traits = (f"API {device.os_api_level}", device.kind.value, device.link.value)
+    lines = [one_line(f"{device.id.value}: {', '.join((device.model, *traits))}")]
+    if listing.error is None:
+        lines += _app_lines(listing.apps)
+    return "\n".join(lines)
+
+
+def _app_lines(apps: Sequence[InstalledApp]) -> list[str]:
+    if not apps:
+        return ["  No third-party apps"]
+    width = max(len(app.package.value) for app in apps)
+    return [f"  {app.package.value:<{width}}  {_version(app)}" for app in apps]
+
+
+def _version(app: InstalledApp) -> str:
+    name = "-" if app.version_name is None else one_line(app.version_name)
+    return name if app.version_code is None else f"{name} ({app.version_code})"
+
+
+async def _use_session_device(dependencies: RunDependencies) -> None:
+    """Take the device of the session, say which one, and release it (ADR-0038).
+
+    An emulator started for it is stopped on release. The session itself comes with M3-8.
+    """
+    async with session_device(
+        dependencies.driver, dependencies.launcher, dependencies.options.device
+    ) as chosen:
+        origin = "started by Bombarda, which stops it" if chosen.owned else "already connected"
+        typer.echo(f"Using:      {one_line(chosen.id.value)} ({origin})")
 
 
 def summarize(options: RunOptions) -> str:
@@ -366,6 +433,99 @@ app = typer.Typer(
 )
 
 
+class _OneLineFormatter(logging.Formatter):
+    """One line for each record, without a traceback."""
+
+    def format(self, record: logging.LogRecord) -> str:
+        message = one_line(record.getMessage())
+        if record.levelno >= logging.ERROR:
+            return f"Error: {message}"
+        if record.levelno >= logging.WARNING:
+            return f"Warning: {message}"
+        return message
+
+
+@contextlib.contextmanager
+def _logging_to_stderr() -> Generator[None]:
+    """Show on stderr the warnings of anyone and what Bombarda reports (ADR-0038)."""
+    handler = logging.StreamHandler(sys.stderr)
+    handler.setFormatter(_OneLineFormatter())
+    root, project = logging.getLogger(), logging.getLogger("bombarda")
+    level = project.level
+    root.addHandler(handler)
+    project.setLevel(logging.INFO)
+    try:
+        yield
+    finally:
+        project.setLevel(level)
+        root.removeHandler(handler)
+
+
+async def _cancel_on_signal(
+    work: Callable[[], Coroutine[Any, Any, _Result]], received: list[int]
+) -> _Result:
+    """Run `work` and cancel it on the first stop signal, which is added to `received`.
+
+    Later ones do nothing, so that the teardown of the work can end (ADR-0038).
+    """
+    loop = asyncio.get_running_loop()
+    task = asyncio.current_task()
+    assert task is not None
+
+    def stop(number: int) -> None:
+        if not received:
+            received.append(number)
+            task.cancel()
+
+    # A signal ignored from the start stays ignored, so that `nohup` keeps working.
+    handled = [number for number in _STOP_SIGNALS if signal.getsignal(number) != signal.SIG_IGN]
+    for number in handled:
+        loop.add_signal_handler(number, stop, number)
+    try:
+        return await work()
+    finally:
+        for number in handled:
+            loop.remove_signal_handler(number)
+
+
+def _run_async(work: Callable[[], Coroutine[Any, Any, _Result]]) -> _Result:
+    """Run the asynchronous work of a command, with its logging (ADR-0038).
+
+    A stop signal cancels the work, whose teardown runs, and the command exits 128 plus the
+    number of the signal: the signal wins over an error and over the result (ADR-0024).
+    """
+    received: list[int] = []
+    with _logging_to_stderr():
+        try:
+            result = asyncio.run(_cancel_on_signal(work, received))
+        except (asyncio.CancelledError, Exception) as error:
+            if not received:
+                raise
+            if not isinstance(error, asyncio.CancelledError):
+                _logger.error("%s", error)
+        else:
+            if not received:
+                return result
+    # After SIGHUP the terminal may be gone.
+    with contextlib.suppress(OSError):
+        typer.echo(f"Interrupted by {signal.Signals(received[0]).name}", err=True)
+    for stream in (sys.stdout, sys.stderr):
+        _discard_if_gone(stream)
+    raise typer.Exit(128 + received[0])
+
+
+def _discard_if_gone(stream: TextIO) -> None:
+    """Send what a stream still holds to the null device when it cannot be written.
+
+    When its last flush fails, Python exits 120 instead of the status of the command.
+    """
+    try:
+        stream.flush()
+    except OSError:
+        with contextlib.suppress(OSError), Path(os.devnull).open("wb") as null:
+            os.dup2(null.fileno(), stream.fileno())
+
+
 def _default_config_path() -> Path:
     try:
         home = Path.home()
@@ -408,7 +568,7 @@ def run(
         typer.Option(
             "--device",
             "-d",
-            help="Serial of the target device or emulator.",
+            help="Serial of the target device or emulator. Needed when several are ready.",
             rich_help_panel=_TARGET,
         ),
     ] = None,
@@ -566,7 +726,8 @@ def run(
 ) -> None:
     """Start a test session (the default command).
 
-    For now the flags are checked and the session printed: running it is not implemented yet.
+    For now the flags are checked, the session printed and its device taken, starting an emulator
+    when none is ready: running the session is not implemented yet.
     """
     flags = RunFlags(
         apk=apk,
@@ -606,6 +767,10 @@ def run(
     except (ConfigError, FlagError, InvariantViolation, PortError) as error:
         _fail(str(error))
     typer.echo(summarize(dependencies.options))
+    try:
+        _run_async(partial(_use_session_device, dependencies))
+    except PortError as error:
+        _fail(str(error))
     _not_implemented("run", "M3-8")
 
 
@@ -616,6 +781,24 @@ def doctor() -> None:
 
 
 @app.command("list")
-def list_targets() -> None:
-    """List the connected devices and their third-party apps."""
-    _not_implemented("list", "M2-1 and M2-2")
+def list_command() -> None:
+    """List the ready devices and their third-party apps."""
+    try:
+        driver = compose_listing()
+        listings = _run_async(partial(list_targets, driver))
+    except PortError as error:
+        _fail(str(error))
+    if not listings:
+        typer.echo(
+            "No device is ready. Connect one, or start a session with `bombarda run`, "
+            "which starts an emulator."
+        )
+        return
+    for position, listing in enumerate(listings):
+        if position:
+            typer.echo()
+        typer.echo(render_listing(listing))
+        if listing.error is not None:
+            typer.echo(one_line(f"Error: {listing.device.id.value}: {listing.error}"), err=True)
+    if any(listing.error is not None for listing in listings):
+        raise typer.Exit(_EXIT_ERROR)

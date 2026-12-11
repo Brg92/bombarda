@@ -9,11 +9,19 @@ cover test collection and fixtures of every scope too. A test that needs one set
 
 Every test also gets a home and a configuration directory of its own, so that none reads the
 configuration of the developer running it (ADR-0034).
+
+No test gets the Android adapters from the factory unless a device or an AVD was named for the
+opt-in tests, so that a test that forgets its fakes cannot reach the phone or start an emulator.
+A test of what the factory builds, which does no I/O, opts out with the `real_android_adapters`
+marker. Subprocesses are not covered.
 """
 
 import os
+from typing import NoReturn
 
 import pytest
+
+from bombarda.infrastructure.platforms.android.factory import AndroidPlatformFactory
 
 for _name in [name for name in os.environ if name.startswith("GIT_")]:
     del os.environ[_name]
@@ -27,3 +35,30 @@ def isolated_user_configuration(
     home = tmp_path_factory.mktemp("home")
     monkeypatch.setenv("HOME", str(home))
     monkeypatch.setenv("XDG_CONFIG_HOME", str(home / ".config"))
+
+
+def _refuse_real_adapter(factory: AndroidPlatformFactory) -> NoReturn:
+    pytest.fail(
+        "a test asked for a real Android adapter: use fakes, or name a device or an AVD with "
+        "BOMBARDA_TEST_DEVICE or BOMBARDA_TEST_AVD"
+    )
+
+
+def pytest_configure(config: pytest.Config) -> None:
+    config.addinivalue_line(
+        "markers",
+        "real_android_adapters: lets the test build the adapters of AndroidPlatformFactory",
+    )
+
+
+@pytest.fixture(autouse=True)
+def no_real_android_adapters(
+    request: pytest.FixtureRequest, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Make `AndroidPlatformFactory` fail the test instead of building an adapter."""
+    if os.environ.get("BOMBARDA_TEST_DEVICE") or os.environ.get("BOMBARDA_TEST_AVD"):
+        return
+    if request.node.get_closest_marker("real_android_adapters"):
+        return
+    for method in ("device_driver", "emulator_launcher"):
+        monkeypatch.setattr(AndroidPlatformFactory, method, _refuse_real_adapter)

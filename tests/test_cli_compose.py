@@ -5,28 +5,29 @@ import os
 import socket
 import subprocess
 import sys
-from collections.abc import Callable
 from dataclasses import replace
-from functools import partial
 from typing import NoReturn
 
 import pytest
 from typer.testing import CliRunner
 
-from bombarda import cli
 from bombarda.cli import (
     DEFAULT_PLATFORMS,
     FlagError,
+    Platforms,
     RunFlags,
     RunOptions,
     app,
     compose,
     validate_run_flags,
 )
+from bombarda.config import FileConfig
 from bombarda.domain.errors import PortError
 from bombarda.domain.ports import PlatformFactory
+from bombarda.infrastructure.platforms import PlatformSettings
 from bombarda.infrastructure.platforms.android.driver import AndroidDriver
 from bombarda.infrastructure.platforms.android.factory import AndroidPlatformFactory
+from tests.fakes.cli import use_platform
 from tests.fakes.embedded_adb import forbid_embedded_adb
 from tests.fakes.platform import FakePlatformFactory
 
@@ -50,9 +51,10 @@ def _forbid_device_contact(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(subprocess.Popen, "__init__", _refused)
 
 
-def _inject(monkeypatch: pytest.MonkeyPatch, make_factory: Callable[[], PlatformFactory]) -> None:
-    """Make `run` assemble from `make_factory` instead of the Android platform."""
-    monkeypatch.setattr(cli, "compose", partial(compose, platforms={"android": make_factory}))
+@pytest.fixture(autouse=True)
+def fake_platform(monkeypatch: pytest.MonkeyPatch) -> None:
+    """No device is connected, and the emulator is a fake one."""
+    use_platform(monkeypatch, lambda _: FakePlatformFactory())
 
 
 def _bombarda(*args: str, **environment: str) -> subprocess.CompletedProcess[str]:
@@ -83,7 +85,7 @@ def test_android_is_the_only_platform() -> None:
 
 def test_the_platform_selects_the_factory() -> None:
     android, other = FakePlatformFactory(), FakePlatformFactory()
-    platforms = {"android": lambda: android, "other": lambda: other}
+    platforms: Platforms = {"android": lambda _: android, "other": lambda _: other}
 
     assert compose(_options(), platforms).platform is android
     assert compose(replace(_options(), platform="other"), platforms).platform is other
@@ -93,10 +95,27 @@ def test_the_options_and_the_driver_are_passed_on() -> None:
     factory = FakePlatformFactory()
     options = _options()
 
-    dependencies = compose(options, {"android": lambda: factory})
+    dependencies = compose(options, {"android": lambda _: factory})
 
     assert dependencies.options is options
     assert dependencies.driver is factory.driver
+    assert dependencies.launcher is factory.launcher
+
+
+def test_the_configured_avd_reaches_the_factory() -> None:
+    given: list[PlatformSettings] = []
+
+    def make_factory(settings: PlatformSettings) -> PlatformFactory:
+        given.append(settings)
+        return FakePlatformFactory()
+
+    options = validate_run_flags(
+        RunFlags(blind=True, package="com.example.app"), file_config=FileConfig(avd="Pixel")
+    )
+
+    compose(options, {"android": make_factory})
+
+    assert given == [PlatformSettings(virtual_device="Pixel")]
 
 
 def test_a_platform_without_a_factory_is_refused() -> None:
@@ -104,6 +123,7 @@ def test_a_platform_without_a_factory_is_refused() -> None:
         compose(_options(), {})
 
 
+@pytest.mark.real_android_adapters
 def test_the_default_platform_is_assembled_without_device_contact(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -115,6 +135,7 @@ def test_the_default_platform_is_assembled_without_device_contact(
     assert isinstance(dependencies.driver, AndroidDriver)
 
 
+@pytest.mark.real_android_adapters
 def test_two_compositions_share_nothing() -> None:
     first, second = compose(_options()), compose(_options())
 
@@ -128,33 +149,25 @@ def test_two_compositions_share_nothing() -> None:
 def test_run_assembles_its_dependencies(monkeypatch: pytest.MonkeyPatch) -> None:
     made: list[FakePlatformFactory] = []
 
-    def make_factory() -> PlatformFactory:
+    def make_factory(settings: PlatformSettings) -> PlatformFactory:
         made.append(FakePlatformFactory())
         return made[-1]
 
-    _inject(monkeypatch, make_factory)
+    use_platform(monkeypatch, make_factory)
 
     result = _RUNNER.invoke(app, _RUN)
 
     assert result.exit_code == 2
     assert len(made) == 1
     assert "Target:     installed app com.example.app" in result.stdout
-    assert result.stderr == _STUB
-
-
-def test_run_does_not_contact_the_device(monkeypatch: pytest.MonkeyPatch) -> None:
-    _forbid_device_contact(monkeypatch)
-
-    result = _RUNNER.invoke(app, _RUN)
-
-    assert result.stderr == _STUB
+    assert result.stderr == f"no device is ready: starting an emulator\n{_STUB}"
 
 
 def test_a_failed_assembly_is_one_line_and_exits_2(monkeypatch: pytest.MonkeyPatch) -> None:
-    def make_factory() -> PlatformFactory:
+    def make_factory(settings: PlatformSettings) -> PlatformFactory:
         raise PortError("the adapter cannot be made")
 
-    _inject(monkeypatch, make_factory)
+    use_platform(monkeypatch, make_factory)
 
     result = _RUNNER.invoke(app, _RUN)
 

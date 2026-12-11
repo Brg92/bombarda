@@ -10,6 +10,8 @@ from bombarda.domain.ports import PlatformFactory
 from bombarda.infrastructure.platforms.android.factory import AndroidPlatformFactory
 from tests.contracts.platform_factory import PlatformFactoryContract
 
+pytestmark = pytest.mark.real_android_adapters  # built, never used on a device
+
 
 class TestAndroidPlatformFactory(PlatformFactoryContract):
     @pytest.fixture

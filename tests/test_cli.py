@@ -8,11 +8,19 @@ import pytest
 from typer.testing import CliRunner, Result
 
 from bombarda.cli import app
+from tests.fakes.cli import use_platform
+from tests.fakes.platform import FakePlatformFactory
 
 # Typer styles its help when it runs under GitHub Actions: drop the escape codes, and keep the
 # lines wide enough that no phrase is wrapped.
 _ANSI = re.compile(r"\x1b\[[0-9;]*m")
 _RUNNER = CliRunner(env={"COLUMNS": "200", "NO_COLOR": "1", "BOMBARDA_MODEL": None})
+
+
+@pytest.fixture(autouse=True)
+def fake_platform(monkeypatch: pytest.MonkeyPatch) -> None:
+    """No device is connected, and the emulator is a fake one."""
+    use_platform(monkeypatch, lambda _: FakePlatformFactory())
 
 
 def _invoke(*args: str) -> Result:
@@ -37,12 +45,11 @@ def test_run_is_not_implemented_yet(args: list[str]) -> None:
     assert "`bombarda run` is not implemented yet (backlog M3-8)." in result.stderr
 
 
-@pytest.mark.parametrize(("command", "backlog"), [("doctor", "M2-4"), ("list", "M2-1 and M2-2")])
-def test_service_commands_are_not_implemented_yet(command: str, backlog: str) -> None:
-    result = _invoke(command)
+def test_doctor_is_not_implemented_yet() -> None:
+    result = _invoke("doctor")
 
     assert result.exit_code == 2
-    assert f"`bombarda {command}` is not implemented yet (backlog {backlog})." in result.stderr
+    assert "`bombarda doctor` is not implemented yet (backlog M2-4)." in result.stderr
 
 
 @pytest.mark.parametrize("help_option", ["--help", "-h"])

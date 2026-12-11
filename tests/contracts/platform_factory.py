@@ -8,7 +8,7 @@ from typing import NoReturn
 
 import pytest
 
-from bombarda.domain.ports import DeviceDriver, PlatformFactory
+from bombarda.domain.ports import DeviceDriver, EmulatorLauncher, PlatformFactory
 
 
 def _refused(*args: object, **kwargs: object) -> NoReturn:
@@ -26,7 +26,13 @@ class PlatformFactoryContract(ABC):
     def test_returns_the_same_driver_at_every_call(self, factory: PlatformFactory) -> None:
         assert factory.device_driver() is factory.device_driver()
 
-    def test_making_the_driver_connects_nowhere_and_starts_no_process(
+    def test_makes_an_emulator_launcher(self, factory: PlatformFactory) -> None:
+        assert isinstance(factory.emulator_launcher(), EmulatorLauncher)
+
+    def test_returns_the_same_launcher_at_every_call(self, factory: PlatformFactory) -> None:
+        assert factory.emulator_launcher() is factory.emulator_launcher()
+
+    def test_making_the_adapters_connects_nowhere_and_starts_no_process(
         self, factory: PlatformFactory, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         monkeypatch.setattr(socket.socket, "connect", _refused)
@@ -34,3 +40,4 @@ class PlatformFactoryContract(ABC):
         monkeypatch.setattr(subprocess.Popen, "__init__", _refused)
 
         factory.device_driver()
+        factory.emulator_launcher()

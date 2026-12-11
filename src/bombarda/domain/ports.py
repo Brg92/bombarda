@@ -156,3 +156,10 @@ class PlatformFactory(ABC):
 
         Raise `PortError` when it cannot be made.
         """
+
+    @abstractmethod
+    def emulator_launcher(self) -> EmulatorLauncher:
+        """Return the launcher of the platform, the same one at every call.
+
+        Raise `PortError` when it cannot be made.
+        """
