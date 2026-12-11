@@ -198,6 +198,25 @@ class HostDiagnostics(ABC):
         """The running emulators that Bombarda started, one for each."""
 
 
+class LlmEndpointProbe(ABC):
+    """Ask a model server on this host what it serves, without sending a prompt (ADR-0038).
+
+    Both methods raise `PortError` when the server does not answer, and for a URL that is not of
+    this host or that holds credentials: no request leaves the host.
+    """
+
+    @abstractmethod
+    async def ollama_models(self, base_url: str) -> Sequence[str]:
+        """The names of the models of the Ollama server at `base_url`.
+
+        Raises `PortError` too when what answers is not an Ollama server.
+        """
+
+    @abstractmethod
+    async def http_status(self, url: str) -> int:
+        """The status with which a `GET` of `url` is answered, a redirect included."""
+
+
 class PlatformFactory(ABC):
     """Make the adapters of one platform (ADR-0036).
 
