@@ -205,5 +205,6 @@ def test_a_failed_assembly_is_one_line_and_exits_2(monkeypatch: pytest.MonkeyPat
     assert result.stderr == "Error: the adapter cannot be made\n"
 
 
+@pytest.mark.real_android_adapters
 def test_list_assembles_the_android_driver_without_device_contact() -> None:
     assert isinstance(compose_listing(), AndroidDriver)

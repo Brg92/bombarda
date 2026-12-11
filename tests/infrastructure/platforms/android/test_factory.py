@@ -23,6 +23,8 @@ from bombarda.infrastructure.platforms.android.transport import emulator as tran
 from tests.fakes.embedded_adb import forbid_embedded_adb
 from tests.fakes.emulator_host import SDK, FakeEmulatorAdb, FakeEmulatorHost
 
+pytestmark = pytest.mark.real_android_adapters  # built, never used on a device
+
 _DRIVER_MODULE = "bombarda.infrastructure.platforms.android.driver"
 
 

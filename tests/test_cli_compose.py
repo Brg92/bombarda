@@ -122,6 +122,7 @@ def test_a_platform_without_a_factory_is_refused() -> None:
         compose(_options(), {})
 
 
+@pytest.mark.real_android_adapters
 def test_the_default_platform_is_assembled_without_device_contact(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -133,6 +134,7 @@ def test_the_default_platform_is_assembled_without_device_contact(
     assert isinstance(dependencies.driver, AndroidDriver)
 
 
+@pytest.mark.real_android_adapters
 def test_two_compositions_share_nothing() -> None:
     first, second = compose(_options()), compose(_options())
 
