@@ -106,7 +106,7 @@ These checks do not depend on the environment. They ran with the phone and the e
 
 | # | Finding | Proposal |
 |---|---|---|
-| 1 | The description of `uv run bombarda run --help` is wrapped by hand at odd places ("For now the" / "flags are checked…" on separate short lines). Cosmetic, but the first thing a user reads. It changes source code, so it is not fixed here | Proposed M3 item **M3-13**: write the description of `run` as a single paragraph that Typer wraps, and review the other commands for the same fault (0.25) |
-| 2 | No test installs an `.apks` on a device: the contract tests use `app.apk` and `base-master.apk`, and the archives of the `.apks` tests are only read. Check 4b was a one-off script | Proposed M3 item **M3-14**: add an `.apks` of the test app to the `DeviceDriver` contract (install, list the installed splits, start), so that it runs on the next real device; the archive needs a committed fixture or a build step (0.5). The same task can move the manual check 4b into the suite |
+| 1 | The description of `uv run bombarda run --help` is wrapped by hand at odd places ("For now the" / "flags are checked…" on separate short lines). Cosmetic, but the first thing a user reads. It changes source code, so it is not fixed here | Backlog item **[M3-13](02-backlog.md)** (0.5): write the description of `run` as a single paragraph that Typer wraps, review the other commands for the same fault, and test that no help holds a line break inside a sentence |
+| 2 | No test installs an `.apks` on a device: the contract tests use `app.apk` and `base-master.apk`, and the archives of the `.apks` tests are only read. Check 4b was a one-off script | Backlog item **[M3-14](02-backlog.md)** (1): add an `.apks` of the test app to the `DeviceDriver` contract, opt-in like the rest of it (install, check the installed splits, start), so that it runs on the next real device; the archive needs a committed fixture or a build step. It turns check 4b into a test |
 
-Both are proposals: neither is in [the backlog](02-backlog.md) yet.
+Both are in the [backlog](02-backlog.md) under M3.
