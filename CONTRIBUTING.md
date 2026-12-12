@@ -21,6 +21,7 @@ All repository content is written in **English**: documentation, ADRs, code, com
 | [docs/04-risks.md](docs/04-risks.md) | Risk register. |
 | [docs/05-spikes.md](docs/05-spikes.md) | Time-boxed technical experiments. |
 | [docs/adr/](docs/adr/) | Architecture Decision Records. |
+| [docs/08-manual-tests.md](docs/08-manual-tests.md) | Manual tests on a real device and an emulator, recorded at each milestone exit. |
 
 ### Recording a decision
 1. Copy [docs/adr/0000-template.md](docs/adr/0000-template.md) to the next number (`0002-short-title.md`).

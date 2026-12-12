@@ -69,7 +69,7 @@ M0 ─► M1 ─► M2 ─► M3 ─┬─► M4 ─► M5 ─┐
 - `bombarda doctor`: checks for `adb`, `aapt2`, `retrace`, udev permissions, configured LLM model and endpoint, suggesting a local model when Ollama is detected ([ADR-0018](adr/0018-no-default-llm.md)); Java, required by R8 `retrace` for `--mapping` (17 or later, spike S-10) and by the optional `bundletool` fallback.
 - Interactive selection when no target or device is given; one device per session ([ADR-0012](adr/0012-single-device-per-session.md)).
 - Install from `--apk` (single `.apk`, device splits, `.apks` without `bundletool`, [ADR-0009](adr/0009-package-formats.md)) and app launch.
-- **Exit:** manual tests documented on 1 physical device + 1 emulator.
+- **Exit:** manual tests documented on 1 physical device + 1 emulator, in [08-manual-tests.md](08-manual-tests.md#milestone-2--device-reconnaissance).
 
 ### M3 — Blind end-to-end
 - `static_mapper`: exported components, intent filters, deep links, stack detection (Flutter/RN/Compose/WebView).
