@@ -2,7 +2,7 @@
 
 Thanks for your interest in Bombarda. This document describes how work is organized, how to name branches and commits, and how changes are reviewed.
 
-> **Current phase: Milestone 2 (device reconnaissance).** Milestone 0 was closed on 2026-12-09 and Milestone 1 on 2026-12-10. See [docs/01-work-plan.md](docs/01-work-plan.md).
+> **Current phase: Milestone 3 (blind end-to-end).** Milestone 0 was closed on 2026-12-09, Milestone 1 on 2026-12-10 and Milestone 2 on 2026-12-12. See [docs/01-work-plan.md](docs/01-work-plan.md).
 
 ---
 
@@ -21,6 +21,7 @@ All repository content is written in **English**: documentation, ADRs, code, com
 | [docs/04-risks.md](docs/04-risks.md) | Risk register. |
 | [docs/05-spikes.md](docs/05-spikes.md) | Time-boxed technical experiments. |
 | [docs/adr/](docs/adr/) | Architecture Decision Records. |
+| [docs/08-manual-tests.md](docs/08-manual-tests.md) | Manual tests on a real device and an emulator, recorded at each milestone exit. |
 
 ### Recording a decision
 1. Copy [docs/adr/0000-template.md](docs/adr/0000-template.md) to the next number (`0002-short-title.md`).

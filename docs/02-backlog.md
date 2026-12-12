@@ -53,6 +53,8 @@
 - ☐ **M3-10** End-to-end test on the Dummy app (1)
 - ☐ **M3-11** Build `fixtures/dummy-app/` with the M3 catalog entries (including FLOOD-01) and CTRL-01; first task of M3 (1.5)
 - ☐ **M3-12** Check the device-to-host clock conversion and the 5 s settle window on a physical device; evaluate `am start -W` (SM-1, SM-12 of the [state machine](07-state-machine.md)) (0.5)
+- ☐ **M3-13** Write the description of `run` in `src/bombarda/cli.py` so that `bombarda run --help` shows it as one paragraph: today its docstring is wrapped by hand and the help breaks lines in odd places. Look at the descriptions of `doctor`, `list` and every option for the same fault, and add a test that the help of each command holds no line break inside a sentence. Found by the M2 exit tests ([08-manual-tests.md](08-manual-tests.md#milestone-2--device-reconnaissance)) (0.5)
+- ☐ **M3-14** Install an `.apks` of the test app in the `DeviceDriver` contract, opt-in with `BOMBARDA_TEST_DEVICE` like the rest of it: install it, check that only the splits chosen for the device are on it and that the app starts, then uninstall it. The archive is a committed fixture with its checksum or is built by the test, which is decided with the task ([ADR-0040](adr/0040-apk-install-launch-rules.md), [fixtures/install-app](../fixtures/install-app/README.md)). It turns check 4b of the M2 exit tests, a one-off script, into a test that runs on the next device ([08-manual-tests.md](08-manual-tests.md#milestone-2--device-reconnaissance)) (1)
 
 ## M4 — Deterministic UI chaos
 - ☐ **M4-1** uiautomator2 `ui_adapter` → `UINode`, following [ADR-0025](adr/0025-ui-tree-rules.md): password text dropped, configured values masked, one dump source per session, an empty `WebView` dumped again (1)

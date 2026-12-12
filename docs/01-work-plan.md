@@ -1,6 +1,6 @@
 # Work Plan — Bombarda v0.1
 
-> Status: **active**. Milestone 0 was closed by the maintainer on 2026-12-09 and Milestone 1 on 2026-12-10. Decisions are recorded as ADRs ([adr/](adr/), ADR-0001 … ADR-0044); the architecture spikes S-01, S-03, S-06, S-07 and S-09 are done ([05-spikes.md](05-spikes.md)); the crash catalog, domain model, state machine and disclaimer are written. Milestone 1 delivered the toolchain, required CI, the pure domain, the minimal ports, the event bus, the architecture contracts and the golden samples. Milestone 2 (device reconnaissance) is next.
+> Status: **active**. Milestone 0 was closed by the maintainer on 2026-12-09, Milestone 1 on 2026-12-10 and Milestone 2 on 2026-12-12. Decisions are recorded as ADRs ([adr/](adr/), ADR-0001 … ADR-0044); the architecture spikes S-01, S-03, S-06, S-07 and S-09 are done ([05-spikes.md](05-spikes.md)); the crash catalog, domain model, state machine and disclaimer are written. Milestone 1 delivered the toolchain, required CI, the pure domain, the minimal ports, the event bus, the architecture contracts and the golden samples. Milestone 2 delivered `doctor`, `list`, device enumeration, the automatic start of a headless emulator, the install of an APK, of the splits of a device and of an `.apks` archive, the interactive choice of the device and the app, and the configuration file. Milestone 3 (blind end-to-end) is next.
 
 References: [Specification](00-specification.md) · [Backlog](02-backlog.md) · [Open decisions](03-open-decisions.md) · [Risks](04-risks.md) · [Spikes](05-spikes.md) · [ADR](adr/)
 
@@ -40,13 +40,13 @@ M0 ─► M1 ─► M2 ─► M3 ─┬─► M4 ─► M5 ─┐
                       └─► M6 ───────┴─► M7
 ```
 
-**Estimates.** The person-days in the [backlog](02-backlog.md) are a reference, not a commitment. The actual time spent on M0 and M1 is recorded when each closes, and the estimates of M2 and later are recalibrated from it before M2 starts. M0: 2026-12-07 → 2026-12-09, about 2 calendar days; executed largely by automated sessions; maintainer time went to decisions, reviews and merges. M1: 2026-12-09 → 2026-12-10, about 1 calendar day against 6.5 estimated person-days; same execution model as M0. Recalibration for M2 and later: the person-days stay as a measure of relative size and are not scaled, because the speed-up observed in M0 and M1 applies to code and documents, while M2 onwards add manual tests on a physical device and an emulator that automated sessions do not shorten.
+**Estimates.** The person-days in the [backlog](02-backlog.md) are a reference, not a commitment. The actual time spent on M0 and M1 is recorded when each closes, and the estimates of M2 and later are recalibrated from it before M2 starts. M0: 2026-12-07 → 2026-12-09, about 2 calendar days; executed largely by automated sessions; maintainer time went to decisions, reviews and merges. M1: 2026-12-09 → 2026-12-10, about 1 calendar day against 6.5 estimated person-days; same execution model as M0. M2: 2026-12-10 → 2026-12-12, about 2 calendar days against 11.5 estimated person-days; the code took much less than estimated, 18 pull requests (#35 to #52) merged on 2026-12-10 and 2026-12-11, while the exit tests needed the maintainer's hands on a phone and the tasks M2-13 to M2-15, 2.5 of the 11.5 person-days, were added during the milestone. Recalibration for M2 and later: the person-days stay as a measure of relative size and are not scaled, because the speed-up observed in M0 and M1 applies to code and documents, while M2 onwards add manual tests on a physical device and an emulator that automated sessions do not shorten.
 
 ---
 
 ## 3. Milestone Details
 
-### M0 — Decision foundations *(current phase)*
+### M0 — Decision foundations
 - Answer the questions in [03-open-decisions.md](03-open-decisions.md) and turn the answers into ADRs.
 - Run the architecture spikes S-01, S-03, S-06, S-07 and S-09 in [05-spikes.md](05-spikes.md) (manual `adb` experiments, no product code) *(done)*; the other spikes run at the start of the milestone that needs them.
 - Define the **test target app** (see §4): without it no milestone is verifiable *(crash catalog done)*.
@@ -69,7 +69,7 @@ M0 ─► M1 ─► M2 ─► M3 ─┬─► M4 ─► M5 ─┐
 - `bombarda doctor`: checks for `adb`, `aapt2`, `retrace`, udev permissions, configured LLM model and endpoint, suggesting a local model when Ollama is detected ([ADR-0018](adr/0018-no-default-llm.md)); Java, required by R8 `retrace` for `--mapping` (17 or later, spike S-10) and by the optional `bundletool` fallback.
 - Interactive selection when no target or device is given; one device per session ([ADR-0012](adr/0012-single-device-per-session.md)).
 - Install from `--apk` (single `.apk`, device splits, `.apks` without `bundletool`, [ADR-0009](adr/0009-package-formats.md)) and app launch.
-- **Exit:** manual tests documented on 1 physical device + 1 emulator.
+- **Exit:** manual tests documented on 1 physical device + 1 emulator, in [08-manual-tests.md](08-manual-tests.md#milestone-2--device-reconnaissance). All are in place; the maintainer declared M2 closed on 2026-12-12.
 
 ### M3 — Blind end-to-end
 - `static_mapper`: exported components, intent filters, deep links, stack detection (Flutter/RN/Compose/WebView).

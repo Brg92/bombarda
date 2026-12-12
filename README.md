@@ -2,7 +2,7 @@
 
 > Hybrid adversarial engine (AI + deterministic chaos) that makes "vibe-coded" Android mobile apps crash and isolates every crash in a reproducible report.
 
-**Project status:** 🏗️ *Building* — Milestone 0 closed on 2026-12-09 and Milestone 1 (skeleton and minimal domain) on 2026-12-10; Milestone 2 (device reconnaissance) is next. The plan is in [docs/01-work-plan.md](docs/01-work-plan.md).
+**Project status:** 🏗️ *Building* — Milestone 0 closed on 2026-12-09, Milestone 1 (skeleton and minimal domain) on 2026-12-10 and Milestone 2 (device reconnaissance) on 2026-12-12; Milestone 3 (blind end-to-end) is next. The plan is in [docs/01-work-plan.md](docs/01-work-plan.md).
 
 ---
 
