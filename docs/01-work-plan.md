@@ -46,7 +46,7 @@ M0 ─► M1 ─► M2 ─► M3 ─┬─► M4 ─► M5 ─┐
 
 ## 3. Milestone Details
 
-### M0 — Decision foundations *(current phase)*
+### M0 — Decision foundations
 - Answer the questions in [03-open-decisions.md](03-open-decisions.md) and turn the answers into ADRs.
 - Run the architecture spikes S-01, S-03, S-06, S-07 and S-09 in [05-spikes.md](05-spikes.md) (manual `adb` experiments, no product code) *(done)*; the other spikes run at the start of the milestone that needs them.
 - Define the **test target app** (see §4): without it no milestone is verifiable *(crash catalog done)*.
