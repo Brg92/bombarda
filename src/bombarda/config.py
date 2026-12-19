@@ -16,6 +16,8 @@ from urllib.parse import urlsplit
 from pydantic import BaseModel, ConfigDict, ValidationError, field_validator
 from pydantic_core import ErrorDetails
 
+from bombarda.domain.text import one_line
+
 # Where the file is, under the configuration directory of the user.
 _DEFAULT_NAME = Path("bombarda", "config.toml")
 
@@ -87,14 +89,6 @@ def is_http_url(url: str) -> bool:
     except ValueError:
         return False
     return parts.scheme in ("http", "https") and bool(parts.hostname)
-
-
-def one_line(text: str) -> str:
-    """Escape what would break a message over lines or cannot be printed, as in a path."""
-    return "".join(
-        character if character.isprintable() else character.encode("unicode_escape").decode()
-        for character in text
-    )
 
 
 def default_config_path(environ: Mapping[str, str], home: Path) -> Path:

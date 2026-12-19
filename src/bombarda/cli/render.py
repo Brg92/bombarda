@@ -10,13 +10,13 @@ import typer
 from bombarda.application.doctor import DoctorReport
 from bombarda.application.list_targets import DeviceListing
 from bombarda.cli.flags import RunFlags, RunOptions
-from bombarda.config import one_line
 from bombarda.domain.device import DeviceInfo
 from bombarda.domain.diagnostics import AdbDeviceState, CheckStatus
 from bombarda.domain.identity import DeviceId, PackageName
 from bombarda.domain.installed_app import InstalledApp
 from bombarda.domain.seed import Seed
 from bombarda.domain.session_config import NavigationMode
+from bombarda.domain.text import one_line
 
 
 def render_listing(listing: DeviceListing) -> str:

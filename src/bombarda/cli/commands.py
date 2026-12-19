@@ -41,8 +41,9 @@ from bombarda.cli.render import (
     use_color,
 )
 from bombarda.cli.signals import run_async
-from bombarda.config import ConfigError, load_config, one_line
+from bombarda.config import ConfigError, load_config
 from bombarda.domain.errors import InvariantViolation, PortError
+from bombarda.domain.text import one_line
 from bombarda.infrastructure.llm.probe import HttpEndpointProbe
 
 # Exit code of a tool or configuration error (ADR-0024). The commands that are not implemented

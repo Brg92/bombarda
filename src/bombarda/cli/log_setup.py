@@ -6,7 +6,7 @@ import logging
 import sys
 from collections.abc import Callable, Generator
 
-from bombarda.config import one_line
+from bombarda.domain.text import one_line
 from bombarda.infrastructure.platforms import NOT_READY_RECORD
 
 

@@ -18,7 +18,6 @@ from bombarda.config import (
     FileConfig,
     default_config_path,
     load_config,
-    one_line,
     select_model,
 )
 from bombarda.domain.ports import (
@@ -28,6 +27,7 @@ from bombarda.domain.ports import (
     LlmEndpointProbe,
     PlatformFactory,
 )
+from bombarda.domain.text import one_line
 from bombarda.infrastructure.platforms import PlatformSettings
 from bombarda.infrastructure.platforms.android.factory import AndroidPlatformFactory
 

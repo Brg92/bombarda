@@ -13,10 +13,10 @@ import typer
 
 from bombarda.application.target_selection import SelectionFailed
 from bombarda.cli.render import app_rows, device_heading, plural
-from bombarda.config import one_line
 from bombarda.domain.device import DeviceInfo
 from bombarda.domain.identity import DeviceId, PackageName
 from bombarda.domain.installed_app import InstalledApp
+from bombarda.domain.text import one_line
 
 _READ_SIZE = 4096  # bytes, a whole line of a terminal
 
