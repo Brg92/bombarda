@@ -26,7 +26,7 @@ public class MainActivity extends Activity {
         findViewById(R.id.flood_01).setOnClickListener(view -> floodThenCrash());
     }
 
-    /** ANR-01: the main thread sleeps 10 s; any input event in that time raises an ANR. */
+    /** ANR-01: the main thread sleeps 10 s; the README says which input events raise the ANR. */
     private static void blockMainThread() {
         Log.i(DummyApplication.TAG, "ANR-01: blocking the main thread for 10 s");
         SystemClock.sleep(10_000);

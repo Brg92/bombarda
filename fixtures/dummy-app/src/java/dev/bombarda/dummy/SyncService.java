@@ -9,7 +9,7 @@ import android.util.Log;
 /**
  * INT-04: reads the action of its start intent without a null check, so a start without an
  * action throws a NullPointerException. Any action is accepted and the service stops at once.
- * START_NOT_STICKY keeps the system from restarting it after the crash, which would crash again.
+ * Android 16 still restarts it once for the unfinished start: two crashes per trigger (ADR-0046).
  */
 public class SyncService extends Service {
     static final String ACTION_SYNC = "dev.bombarda.dummy.action.SYNC";
