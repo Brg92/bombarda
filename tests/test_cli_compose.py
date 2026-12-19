@@ -11,7 +11,8 @@ from typing import NoReturn
 import pytest
 from typer.testing import CliRunner
 
-from bombarda.cli import DEFAULT_PLATFORMS, Platforms, app, compose
+from bombarda.cli import app
+from bombarda.cli.compose import DEFAULT_PLATFORMS, Platforms, compose
 from bombarda.cli.flags import FlagError, RunFlags, RunOptions, validate_run_flags
 from bombarda.config import FileConfig
 from bombarda.domain.errors import PortError

@@ -8,7 +8,8 @@ import pytest
 from typer.testing import CliRunner, Result
 
 from bombarda import cli
-from bombarda.cli import app, compose_listing
+from bombarda.cli import app
+from bombarda.cli.compose import compose_listing
 from bombarda.domain.diagnostics import NO_USB_ACCESS, AdbDeviceState
 from bombarda.domain.errors import DeviceUnavailable, PortError
 from bombarda.domain.identity import DeviceId, PackageName

@@ -8,26 +8,30 @@ assembled, from the flags (spec §4.B, ADR-0036).
 import asyncio
 import os
 import sys
-from collections.abc import Callable, Mapping
-from dataclasses import dataclass
 from functools import partial
 from pathlib import Path
-from types import MappingProxyType
 from typing import Annotated, Any, NoReturn
 
 import typer
 from typer.core import TyperGroup
 
-from bombarda.application.doctor import ConfigState, DoctorCheckUseCase, ModelChoice
 from bombarda.application.list_targets import find_targets
 from bombarda.application.session_device import session_device
 from bombarda.application.target_selection import SelectionFailed, select_app
+from bombarda.cli.compose import (
+    DEFAULT_PLATFORMS,
+    RunDependencies,
+    compose,
+    compose_doctor,
+    compose_listing,
+    doctor_inputs,
+    user_config_path,
+)
 from bombarda.cli.flags import (
     MODEL_VARIABLE,
     PLATFORM,
     FlagError,
     RunFlags,
-    RunOptions,
     check_config,
     validate_run_flags,
 )
@@ -42,25 +46,9 @@ from bombarda.cli.render import (
     use_color,
 )
 from bombarda.cli.signals import run_async
-from bombarda.config import (
-    ConfigError,
-    FileConfig,
-    default_config_path,
-    load_config,
-    one_line,
-    select_model,
-)
+from bombarda.config import ConfigError, load_config, one_line
 from bombarda.domain.errors import InvariantViolation, PortError
-from bombarda.domain.ports import (
-    DeviceDriver,
-    EmulatorLauncher,
-    HostDiagnostics,
-    LlmEndpointProbe,
-    PlatformFactory,
-)
 from bombarda.infrastructure.llm.probe import HttpEndpointProbe
-from bombarda.infrastructure.platforms import PlatformSettings
-from bombarda.infrastructure.platforms.android.factory import AndroidPlatformFactory
 
 # Exit code of a tool or configuration error (ADR-0024). The commands that are not implemented
 # yet use it too, so that a CI job never passes on one of them (ADR-0032).
@@ -70,11 +58,6 @@ _EXIT_INTERRUPTED = 130  # Ctrl+C (ADR-0024)
 
 _HELP_OPTIONS = ("-h", "--help")
 
-
-# The factory of each platform that `--platform` can name: constructors, so that nothing is
-# shared between two commands.
-Platforms = Mapping[str, Callable[[PlatformSettings], PlatformFactory]]
-DEFAULT_PLATFORMS: Platforms = MappingProxyType({PLATFORM: AndroidPlatformFactory})
 
 # Panels of `bombarda run --help`. Intensity and navigation are the two axes of ADR-0004.
 _TARGET = "Target"
@@ -95,46 +78,6 @@ _HELP = "\n\n".join(
         "See bombarda run --help for every flag.",
     )
 )
-
-
-@dataclass(frozen=True)
-class RunDependencies:
-    """What a `run` is assembled from.
-
-    It holds only what exists and has a consumer: the session context, the event bus, the LLM
-    adapter and the reporter are added by the tasks that first use them.
-    """
-
-    options: RunOptions
-    platform: PlatformFactory
-    driver: DeviceDriver
-    launcher: EmulatorLauncher
-
-
-def compose(options: RunOptions, platforms: Platforms = DEFAULT_PLATFORMS) -> RunDependencies:
-    """Assemble the dependencies of a `run`, without contacting any device (ADR-0036).
-
-    Raise `FlagError` for a platform with no factory in `platforms`, and `PortError` when an
-    adapter cannot be made.
-    """
-    make_factory = platforms.get(options.platform)
-    if make_factory is None:
-        raise FlagError(f"--platform {options.platform!r} is not supported yet")
-    factory = make_factory(PlatformSettings(virtual_device=options.virtual_device))
-    return RunDependencies(
-        options=options,
-        platform=factory,
-        driver=factory.device_driver(),
-        launcher=factory.emulator_launcher(),
-    )
-
-
-def compose_listing(
-    platforms: Platforms = DEFAULT_PLATFORMS,
-) -> tuple[DeviceDriver, HostDiagnostics]:
-    """Assemble what `list` needs from the only platform, with no device contact."""
-    factory = platforms[PLATFORM](PlatformSettings())
-    return factory.device_driver(), factory.host_diagnostics()
 
 
 async def _use_session_device(
@@ -195,14 +138,6 @@ app = typer.Typer(
     # Local variables in a traceback could hold API keys or credentials.
     pretty_exceptions_show_locals=False,
 )
-
-
-def _default_config_path() -> Path:
-    try:
-        home = Path.home()
-    except RuntimeError:  # neither HOME nor an entry for the user
-        home = Path("/")
-    return default_config_path(os.environ, home)
 
 
 def _fail(message: str) -> NoReturn:
@@ -434,7 +369,7 @@ def run(
         # The file is read before the flags are validated, once `--config` is known to be one.
         if flags.config is not None:
             check_config(flags.config)
-        config_path = _default_config_path() if flags.config is None else flags.config
+        config_path = user_config_path() if flags.config is None else flags.config
         file_config = load_config(config_path, explicit=flags.config is not None)
         options = validate_run_flags(
             flags,
@@ -457,28 +392,6 @@ def run(
     _not_implemented("run", "M3-8")
 
 
-def compose_doctor(platforms: Platforms, models: LlmEndpointProbe) -> DoctorCheckUseCase:
-    """Assemble what `doctor` runs, without looking at anything yet."""
-    factory = platforms[PLATFORM](PlatformSettings())
-    return DoctorCheckUseCase(factory.host_diagnostics(), models)
-
-
-def _doctor_inputs(config: Path | None) -> tuple[ConfigState, ModelChoice]:
-    """What the configuration file and the environment give a session without `--model`."""
-    path = _default_config_path() if config is None else config
-    error = ""
-    try:
-        file_config = load_config(path, explicit=config is not None)
-    except ConfigError as refused:
-        file_config, error = FileConfig(), str(refused)
-    try:
-        found = path.is_file()
-    except OSError:
-        found = False
-    choice = ModelChoice(*select_model(os.environ.get(MODEL_VARIABLE), file_config))
-    return ConfigState(one_line(str(path)), found, error), choice
-
-
 @app.command()
 def doctor(
     config: Annotated[
@@ -498,7 +411,7 @@ def doctor(
         if config is not None:
             check_config(config)
         use_case = compose_doctor(DEFAULT_PLATFORMS, HttpEndpointProbe())
-        state, choice = _doctor_inputs(config)
+        state, choice = doctor_inputs(config)
         report = asyncio.run(use_case.run(state, choice, os.environ))
     except (FlagError, PortError) as error:
         _fail(str(error))

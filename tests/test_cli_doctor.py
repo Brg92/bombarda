@@ -11,6 +11,7 @@ from typer.testing import CliRunner, Result
 
 from bombarda import cli
 from bombarda.application.doctor import DoctorReport
+from bombarda.cli.compose import DEFAULT_PLATFORMS, compose_doctor
 from bombarda.cli.render import render_report, use_color
 from bombarda.domain.diagnostics import (
     AdbDeviceState,
@@ -268,6 +269,6 @@ def test_a_remote_server_is_named_and_not_started(monkeypatch: pytest.MonkeyPatc
 
 @pytest.mark.real_android_adapters
 def test_composing_contacts_nothing() -> None:
-    use_case = cli.compose_doctor(cli.DEFAULT_PLATFORMS, FakeLlmEndpointProbe())
+    use_case = compose_doctor(DEFAULT_PLATFORMS, FakeLlmEndpointProbe())
 
     assert use_case is not None
