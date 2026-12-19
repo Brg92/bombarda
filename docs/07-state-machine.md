@@ -238,7 +238,7 @@ The end of the log stream is a normal event (S-01: `logcat` exits with status 25
 
 1. **Restart** the stream from the timestamp of the last line read (`-T`). S-01 recovered this way a crash that happened with no reader attached.
 2. **De-duplicate** what the restart replays, by kind, process, PID and device timestamp.
-3. **Report the gap**: its start (last line read), its end (first line after the restart) and how many crashes were recovered from system records. The application publishes `CrashStreamGap`.
+3. **Report the gap**: its start (last line read), its end (first line after the restart) and how many crashes were recovered after the restart, from the replayed logs, from system records or from `exit-info` (ADR-0050). The application publishes `CrashStreamGap`.
 4. **Reconcile** with what the system registered: `am_crash` and `am_anr` in the `events` buffer, and `exit-info` where it exists (Android 11 and later, S-03). A system record with no matching report becomes a `CrashEvent` with source `SYSTEM_EVENT` and no stack.
 5. If the stream cannot be restarted (3 consecutive attempts), raise `DeviceUnavailable` (T23).
 
