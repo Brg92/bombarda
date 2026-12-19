@@ -47,6 +47,7 @@
 | D-40 | NB | Devices that are not ready, the adb server port and one `aapt2` lookup | Closed → [ADR-0042](adr/0042-milestone-2-hardening.md) |
 | D-41 | NB | Interactive choice of the device and the app | Closed → [ADR-0043](adr/0043-interactive-target-selection.md) |
 | D-42 | NB | Android devices without USB access | Closed → [ADR-0044](adr/0044-devices-without-usb-access.md) |
+| D-43 | NB | The command line as a package | Closed → [ADR-0045](adr/0045-command-line-package.md) |
 
 ---
 
@@ -286,3 +287,9 @@
 **Options:** (a) look for the ADB interface of the USB devices in sysfs and ask whether the node can be opened; (b) a list of vendor ids; (c) check that `udev` rules exist.
 **Proposal:** (a), a heuristic of Linux, in `doctor` and `list`, as a warning.
 **Outcome:** accepted — see [ADR-0044](adr/0044-devices-without-usb-access.md).
+
+### D-43 — The command line as a package
+**Problem:** §7 of the specification and [ADR-0036](adr/0036-composition-root-and-platform-factory.md) keep the command line and its composition root in one file, `cli.py`, which holds about 1,180 lines and seven concerns before the session loop of M3-8 is added to it.
+**Options:** (a) keep one file; (b) a package with one module for each concern and the composition root in a module of its own; (c) a package with the composition root in its `__init__.py`.
+**Proposal:** (b), with no contract between the modules of the package yet.
+**Outcome:** accepted — see [ADR-0045](adr/0045-command-line-package.md).
