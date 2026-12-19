@@ -70,6 +70,7 @@ from bombarda.infrastructure.platforms.android.packages import (
 from bombarda.infrastructure.platforms.android.selection import select_apks
 from bombarda.infrastructure.platforms.android.server import AdbServer, ensure_server
 from bombarda.infrastructure.platforms.android.transport.aapt2 import Aapt2Transport
+from bombarda.infrastructure.platforms.android.transport.process import run_blocking
 
 _logger = logging.getLogger(__name__)
 
@@ -198,7 +199,7 @@ class AndroidDriver(DeviceDriver):
         return parse_device_spec(properties, configuration, density)
 
     async def _install_files(self, device: DeviceId, files: tuple[Path, ...]) -> PackageName:
-        expected, size = await asyncio.to_thread(self._read_set, files)
+        expected, size = await run_blocking(self._read_set, files)
         await self._reach(device)
         adb = await asyncio.to_thread(self._transport.system_adb)
         if adb is None:

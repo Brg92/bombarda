@@ -6,7 +6,6 @@ string tables of the DEX files with `dex.py`. Every file of the artifact is read
 splits. Nothing is run on a device.
 """
 
-import asyncio
 import logging
 import re
 import zipfile
@@ -44,6 +43,7 @@ from bombarda.infrastructure.platforms.android.stacks import (
     detect_stacks,
     dex_marks,
 )
+from bombarda.infrastructure.platforms.android.transport.process import run_blocking
 from bombarda.infrastructure.platforms.android.xmltree import (
     MalformedXmlTree,
     XmlElement,
@@ -96,7 +96,7 @@ class AndroidStaticAnalyzer(StaticAnalyzer):
         self._limits = limits or AnalysisLimits()
 
     async def analyze(self, artifact: AppArtifact) -> AppMetadata:
-        return await asyncio.to_thread(self._analyze, artifact)
+        return await run_blocking(self._analyze, artifact)
 
     def _analyze(self, artifact: AppArtifact) -> AppMetadata:
         archives = [self._archive(path) for path in (artifact.base, *artifact.splits)]
