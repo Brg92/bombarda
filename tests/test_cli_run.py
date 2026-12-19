@@ -12,8 +12,9 @@ import pytest
 from typer.testing import CliRunner, Result
 
 from bombarda import cli
-from bombarda.cli import app, summarize
+from bombarda.cli import app
 from bombarda.cli.flags import FlagError, RunFlags, RunOptions, validate_run_flags
+from bombarda.cli.render import summarize
 from bombarda.config import FileConfig
 from bombarda.domain.errors import InvariantViolation
 from bombarda.domain.identity import DeviceId, PackageName

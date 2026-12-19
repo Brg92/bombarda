@@ -9,11 +9,9 @@ import asyncio
 import codecs
 import contextlib
 import os
-import shlex
 import sys
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
-from datetime import timedelta
 from functools import partial
 from pathlib import Path
 from types import MappingProxyType
@@ -22,13 +20,8 @@ from typing import Annotated, Any, NoReturn, Protocol, TextIO
 import typer
 from typer.core import TyperGroup
 
-from bombarda.application.doctor import (
-    ConfigState,
-    DoctorCheckUseCase,
-    DoctorReport,
-    ModelChoice,
-)
-from bombarda.application.list_targets import DeviceListing, find_targets
+from bombarda.application.doctor import ConfigState, DoctorCheckUseCase, ModelChoice
+from bombarda.application.list_targets import find_targets
 from bombarda.application.session_device import session_device
 from bombarda.application.target_selection import SelectionFailed, select_app
 from bombarda.cli.flags import (
@@ -41,6 +34,17 @@ from bombarda.cli.flags import (
     validate_run_flags,
 )
 from bombarda.cli.log_setup import not_in_the_listing
+from bombarda.cli.render import (
+    app_rows,
+    device_heading,
+    plural,
+    render_listing,
+    render_not_ready,
+    render_report,
+    repeat_command,
+    summarize,
+    use_color,
+)
 from bombarda.cli.signals import run_async
 from bombarda.config import (
     ConfigError,
@@ -51,7 +55,6 @@ from bombarda.config import (
     select_model,
 )
 from bombarda.domain.device import DeviceInfo
-from bombarda.domain.diagnostics import AdbDeviceState, CheckStatus
 from bombarda.domain.errors import InvariantViolation, PortError
 from bombarda.domain.identity import DeviceId, PackageName
 from bombarda.domain.installed_app import InstalledApp
@@ -62,8 +65,6 @@ from bombarda.domain.ports import (
     LlmEndpointProbe,
     PlatformFactory,
 )
-from bombarda.domain.seed import Seed
-from bombarda.domain.session_config import NavigationMode
 from bombarda.infrastructure.llm.probe import HttpEndpointProbe
 from bombarda.infrastructure.platforms import PlatformSettings
 from bombarda.infrastructure.platforms.android.factory import AndroidPlatformFactory
@@ -158,45 +159,6 @@ def compose_listing(
     return factory.device_driver(), factory.host_diagnostics()
 
 
-def render_listing(listing: DeviceListing) -> str:
-    """Describe a device and its apps, one on each line with the package name first.
-
-    Nothing is wrapped or cut, and text from the device is escaped so that it stays on its line
-    (ADR-0038).
-    """
-    lines = [_device_heading(listing.device)]
-    if listing.error is None:
-        lines += _app_lines(listing.apps)
-    return "\n".join(lines)
-
-
-def _device_heading(device: DeviceInfo) -> str:
-    traits = (f"API {device.os_api_level}", device.kind.value, device.link.value)
-    return one_line(f"{device.id.value}: {', '.join((device.model, *traits))}")
-
-
-def render_not_ready(device: AdbDeviceState) -> str:
-    """A device that cannot be used yet, its state and what to do, on one line."""
-    return one_line(f"{device.serial}: not ready ({device.state_name}): {device.hint}")
-
-
-def _app_lines(apps: Sequence[InstalledApp]) -> list[str]:
-    if not apps:
-        return ["  No third-party apps"]
-    return [f"  {row}" for row in _app_rows(apps)]
-
-
-def _app_rows(apps: Sequence[InstalledApp]) -> list[str]:
-    """The package and the version of each app, in two columns."""
-    width = max(len(app.package.value) for app in apps)
-    return [f"{app.package.value:<{width}}  {_version(app)}" for app in apps]
-
-
-def _version(app: InstalledApp) -> str:
-    name = "-" if app.version_name is None else one_line(app.version_name)
-    return name if app.version_code is None else f"{name} ({app.version_code})"
-
-
 async def _use_session_device(
     dependencies: RunDependencies, flags: RunFlags, chooser: "TerminalChooser | None"
 ) -> None:
@@ -235,73 +197,6 @@ async def _use_session_device(
                 "--api-base is left out of that line, as it may hold credentials: add it again"
             )
             typer.echo(f"Note: {message}", err=True)
-
-
-def repeat_command(
-    flags: RunFlags, *, seed: Seed, device: DeviceId | None, package: PackageName | None
-) -> str:
-    """The command line that runs the same session without a question (ADR-0043 f).
-
-    It holds what was typed, what was chosen and the seed, and never `--api-base`, which may
-    hold credentials.
-    """
-    arguments = ["bombarda"]
-    values = (
-        ("-d", None if device is None else device.value),
-        ("-p", None if package is None else package.value),
-        ("-a", flags.apk),
-        ("--duration", flags.duration),
-        ("--seed", seed.value),
-        ("--model", flags.model),
-        ("--config", flags.config),
-        ("--mapping", flags.mapping),
-        ("--source", flags.source),
-        ("--out", flags.out),
-    )
-    for name, value in values:
-        if value is not None:
-            arguments += [name, str(value)]
-    switches = (
-        ("--maxima", flags.maxima),
-        ("--blind", flags.blind),
-        ("--save", flags.save),
-        ("--polite", flags.polite),
-        ("--wipe", flags.wipe),
-        ("--no-pin", flags.no_pin),
-        ("--no-redact", flags.no_redact),
-    )
-    arguments += [name for name, typed in switches if typed]
-    # A path that is not valid UTF-8 cannot be printed as it is, as in the summary.
-    return one_line(shlex.join(arguments)).encode(errors="backslashreplace").decode()
-
-
-def summarize(options: RunOptions) -> str:
-    """Describe the session that the options resolve to, one setting on each line."""
-    if options.apk is not None:
-        target = f"APK file {options.apk}"
-    elif options.package is not None:
-        target = f"installed app {options.package.value}"
-    else:
-        target = "chosen interactively"
-    session = options.session
-    navigation = (
-        "blind, no LLM calls"
-        if session.navigation is NavigationMode.BLIND
-        else f"LLM, model {session.model}"
-    )
-    minutes = session.active_duration // timedelta(minutes=1)
-    summary = "\n".join(
-        (
-            f"Target:     {target}",
-            f"Device:     {options.device.value if options.device else 'detected automatically'}",
-            f"Intensity:  {session.intensity.value}",
-            f"Navigation: {navigation}",
-            f"Duration:   {minutes} min of active time",
-            f"Seed:       {session.seed.value}",
-        )
-    )
-    # A path or an argument that is not valid UTF-8 cannot be printed as it is.
-    return summary.encode(errors="backslashreplace").decode()
 
 
 class _RunByDefault(TyperGroup):
@@ -396,7 +291,7 @@ class TerminalChooser:
 
     async def choose_device(self, devices: Sequence[DeviceInfo]) -> DeviceId:
         for number, device in enumerate(devices, start=1):
-            typer.echo(f"{number}) {_device_heading(device)}")
+            typer.echo(f"{number}) {device_heading(device)}")
         typer.echo(
             "Not listed? `bombarda list` and `bombarda doctor` say why a device is not ready."
         )
@@ -411,9 +306,9 @@ class TerminalChooser:
     async def choose_app(self, device: DeviceId, apps: Sequence[InstalledApp]) -> PackageName:
         count = len(apps)
         digits = len(str(count))
-        rows = [f"{number:>{digits}}) {row}" for number, row in enumerate(_app_rows(apps), start=1)]
+        rows = [f"{number:>{digits}}) {row}" for number, row in enumerate(app_rows(apps), start=1)]
         typer.echo(
-            f"{_plural(count, 'third-party app')} on {one_line(device.value)}: "
+            f"{plural(count, 'third-party app')} on {one_line(device.value)}: "
             "type part of a package name to filter."
         )
         typer.echo("\n".join(rows))
@@ -731,45 +626,10 @@ def run(
     _not_implemented("run", "M3-8")
 
 
-_STATUS_COLORS = {
-    CheckStatus.OK: typer.colors.GREEN,
-    CheckStatus.WARNING: typer.colors.YELLOW,
-    CheckStatus.ERROR: typer.colors.RED,
-}
-_STATUS_WIDTH = 7
-_NAME_WIDTH = 10
-_ADVICE_INDENT = " " * (_STATUS_WIDTH + _NAME_WIDTH + 4)
-
-
 def compose_doctor(platforms: Platforms, models: LlmEndpointProbe) -> DoctorCheckUseCase:
     """Assemble what `doctor` runs, without looking at anything yet."""
     factory = platforms[PLATFORM](PlatformSettings())
     return DoctorCheckUseCase(factory.host_diagnostics(), models)
-
-
-def render_report(report: DoctorReport, *, color: bool) -> str:
-    """One line for each check, the fix under it when there is one, and the count."""
-    lines: list[str] = []
-    for result in report.results:
-        status = f"{result.status.value:<{_STATUS_WIDTH}}"
-        if color:
-            status = typer.style(status, fg=_STATUS_COLORS[result.status])
-        # What programs and devices say can hold anything: it is escaped to stay on its line.
-        lines.append(f"{status}  {result.name:<{_NAME_WIDTH}}  {one_line(result.detail)}")
-        if result.advice:
-            lines.append(f"{_ADVICE_INDENT}{one_line(result.advice)}")
-    errors, warnings = report.count(CheckStatus.ERROR), report.count(CheckStatus.WARNING)
-    lines.append(f"{_plural(errors, 'error')}, {_plural(warnings, 'warning')}")
-    return "\n".join(lines)
-
-
-def _plural(count: int, noun: str) -> str:
-    return f"{count} {noun}" if count == 1 else f"{count} {noun}s"
-
-
-def _use_color(*, terminal: bool, environ: Mapping[str, str]) -> bool:
-    """Colour is for a terminal, and `NO_COLOR` turns it off (https://no-color.org)."""
-    return terminal and not environ.get("NO_COLOR")
 
 
 def _doctor_inputs(config: Path | None) -> tuple[ConfigState, ModelChoice]:
@@ -813,7 +673,7 @@ def doctor(
         _fail(str(error))
     except KeyboardInterrupt:
         raise typer.Exit(_EXIT_INTERRUPTED) from None
-    color = _use_color(terminal=sys.stdout.isatty(), environ=os.environ)
+    color = use_color(terminal=sys.stdout.isatty(), environ=os.environ)
     typer.echo(render_report(report, color=color), color=color)
     if report.failed:
         raise typer.Exit(_EXIT_ERROR)
