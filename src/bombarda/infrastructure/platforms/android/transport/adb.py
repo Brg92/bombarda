@@ -106,17 +106,21 @@ class AdbTransport:
         return shutil.which("adb")
 
     def start_server(self, adb: str) -> None:
+        """Start the adb server with `adb`. Call it with `run_blocking` (ADR-0053).
+
+        The client forks the server, which must outlive it and Bombarda (ADR-0033, ADR-0044):
+        it runs in the session of its own that `adb` gives it. So the client has no session of
+        its own here, and a stop or a timeout ends the client alone, never a group that could
+        hold the server.
+        """
+        command = [adb, "-P", str(self.server_port), "start-server"]
         try:
             # The output is discarded: a pipe could be kept open by the server left running.
-            subprocess.run(
-                [adb, "-P", str(self.server_port), "start-server"],
-                check=True,
-                timeout=_START_TIMEOUT_SECONDS,
-                stdin=subprocess.DEVNULL,
-                stdout=subprocess.DEVNULL,
-                stderr=subprocess.DEVNULL,
+            run = run_program(
+                command, timeout=_START_TIMEOUT_SECONDS, capture=False, own_session=False
             )
-        except (OSError, subprocess.SubprocessError) as error:
+            run.check(command, _START_TIMEOUT_SECONDS)
+        except (OSError, ValueError, subprocess.SubprocessError) as error:
             raise PortError(f"the adb server could not be started: {error}") from error
 
     def list_devices(self) -> list[ListedDevice]:

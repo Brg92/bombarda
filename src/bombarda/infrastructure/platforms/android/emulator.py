@@ -32,6 +32,7 @@ from bombarda.infrastructure.platforms.android.requirements import (
 )
 from bombarda.infrastructure.platforms.android.server import AdbServer, ensure_server
 from bombarda.infrastructure.platforms.android.transport.adb import ListedDevice
+from bombarda.infrastructure.platforms.android.transport.process import run_blocking
 
 _logger = logging.getLogger(__name__)
 
@@ -155,7 +156,7 @@ class AndroidEmulatorLauncher(EmulatorLauncher):
         binary = await asyncio.to_thread(self._binary)
         await asyncio.to_thread(self._check_acceleration)
         await ensure_server(self._adb)
-        avd = self._avd(parse_avd_list(await asyncio.to_thread(self._host.list_avds, binary)))
+        avd = self._avd(parse_avd_list(await run_blocking(self._host.list_avds, binary)))
         taken: set[int] = set()
         for _ in range(self._timeouts.attempts):
             port = await self._free_port(taken)
@@ -322,7 +323,7 @@ class _StartedEmulator(RunningEmulator):
         if adb is None:
             return False
         try:
-            await asyncio.to_thread(
+            await run_blocking(
                 self._host.kill_emulator, adb, self._adb.server_port, self.device.value
             )
         except PortError as error:

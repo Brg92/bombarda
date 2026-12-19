@@ -10,6 +10,7 @@ from typing import Protocol
 
 from bombarda.domain.errors import PortError
 from bombarda.domain.hosts import is_loopback
+from bombarda.infrastructure.platforms.android.transport.process import run_blocking
 
 PORT_VARIABLE = "ANDROID_ADB_SERVER_PORT"
 
@@ -58,6 +59,6 @@ async def ensure_server(transport: AdbServer) -> None:
     if adb is None:
         raise PortError(f"{failure}: {advice}")
     try:
-        await asyncio.to_thread(transport.start_server, adb)
+        await run_blocking(transport.start_server, adb)
     except PortError as error:
         raise PortError(f"{failure}: {advice} ({error})") from error
