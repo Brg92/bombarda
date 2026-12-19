@@ -1,0 +1,126 @@
+--------- beginning of system
+12-19 13:06:51.352  2001  6124 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=dev.bombarda.dummy/.ProfileActivity} from uid 2000
+--------- beginning of main
+12-19 13:06:51.358  2001  4957 W InputReader: Device has associated, but no associated display id.
+12-19 13:06:51.358  2001  4957 I chatty  : uid=1000(system) Binder:2001_14 identical 18 lines
+12-19 13:06:51.358  2001  4957 W InputReader: Device has associated, but no associated display id.
+12-19 13:06:51.359  2001  2052 E system_server: Invalid ID 0x00000000.
+12-19 13:06:51.370  1730  1730 D Zygote  : Forked child process 10497
+12-19 13:06:51.372 10497 10497 I .bombarda.dumm: Late-enabling -Xcheck:jni
+12-19 13:06:51.377 10497 10497 E .bombarda.dumm: Unknown bits set in runtime_flags: 0x8000
+12-19 13:06:51.377 10497 10497 W .bombarda.dumm: Unexpected CPU variant for X86 using defaults: x86_64
+12-19 13:06:51.386  2001  2058 I ActivityManager: Start proc 10497:dev.bombarda.dummy/u0a147 for activity {dev.bombarda.dummy/dev.bombarda.dummy.ProfileActivity}
+12-19 13:06:51.388  1749  7879 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 8298496
+12-19 13:06:51.394  2001  6124 W InputReader: Device has associated, but no associated display id.
+12-19 13:06:51.402  2001  6124 I chatty  : uid=1000(system) Binder:2001_17 identical 28 lines
+12-19 13:06:51.402  2001  6124 W InputReader: Device has associated, but no associated display id.
+12-19 13:06:51.419  2001  2052 W InputReader: Device has associated, but no associated display id.
+12-19 13:06:51.419  2001  2052 I chatty  : uid=1000(system) android.anim identical 8 lines
+12-19 13:06:51.419  2001  2052 W InputReader: Device has associated, but no associated display id.
+12-19 13:06:51.420 10497 10497 E Dummy   : LOW-01: settings not loaded, using defaults
+12-19 13:06:51.420 10497 10497 E Dummy   : java.lang.IllegalStateException: LOW-01: no settings stored yet
+12-19 13:06:51.420 10497 10497 E Dummy   : 	at dev.bombarda.dummy.DummyApplication.loadSettings(DummyApplication.java:33)
+12-19 13:06:51.420 10497 10497 E Dummy   : 	at dev.bombarda.dummy.DummyApplication.logCaughtException(DummyApplication.java:26)
+12-19 13:06:51.420 10497 10497 E Dummy   : 	at dev.bombarda.dummy.DummyApplication.onCreate(DummyApplication.java:19)
+12-19 13:06:51.420 10497 10497 E Dummy   : 	at android.app.Instrumentation.callApplicationOnCreate(Instrumentation.java:1182)
+12-19 13:06:51.420 10497 10497 E Dummy   : 	at android.app.ActivityThread.handleBindApplication(ActivityThread.java:6460)
+12-19 13:06:51.420 10497 10497 E Dummy   : 	at android.app.ActivityThread.access$1300(ActivityThread.java:219)
+12-19 13:06:51.420 10497 10497 E Dummy   : 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:1859)
+12-19 13:06:51.420 10497 10497 E Dummy   : 	at android.os.Handler.dispatchMessage(Handler.java:107)
+12-19 13:06:51.420 10497 10497 E Dummy   : 	at android.os.Looper.loop(Looper.java:214)
+12-19 13:06:51.420 10497 10497 E Dummy   : 	at android.app.ActivityThread.main(ActivityThread.java:7356)
+12-19 13:06:51.420 10497 10497 E Dummy   : 	at java.lang.reflect.Method.invoke(Native Method)
+12-19 13:06:51.420 10497 10497 E Dummy   : 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:492)
+12-19 13:06:51.420 10497 10497 E Dummy   : 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:930)
+12-19 13:06:51.420  2001  2052 W InputReader: Device has associated, but no associated display id.
+12-19 13:06:51.420  2001  2052 I chatty  : uid=1000(system) android.anim identical 8 lines
+12-19 13:06:51.420  2001  2052 W InputReader: Device has associated, but no associated display id.
+12-19 13:06:51.420 10497 10497 I Dummy   : LOW-02: settings file present: false
+12-19 13:06:51.421  1749  7879 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 5312512
+12-19 13:06:51.422 10497 10497 D StrictMode: StrictMode policy violation; ~duration=2 ms: android.os.strictmode.DiskReadViolation
+12-19 13:06:51.422 10497 10497 D StrictMode: 	at android.os.StrictMode$AndroidBlockGuardPolicy.onReadFromDisk(StrictMode.java:1556)
+12-19 13:06:51.422 10497 10497 D StrictMode: 	at libcore.io.BlockGuardOs.access(BlockGuardOs.java:69)
+12-19 13:06:51.422 10497 10497 D StrictMode: 	at libcore.io.ForwardingOs.access(ForwardingOs.java:73)
+12-19 13:06:51.422 10497 10497 D StrictMode: 	at android.app.ActivityThread$AndroidOs.access(ActivityThread.java:7246)
+12-19 13:06:51.422 10497 10497 D StrictMode: 	at java.io.UnixFileSystem.checkAccess(UnixFileSystem.java:281)
+12-19 13:06:51.422 10497 10497 D StrictMode: 	at java.io.File.exists(File.java:815)
+12-19 13:06:51.422 10497 10497 D StrictMode: 	at dev.bombarda.dummy.DummyApplication.readDiskOnMainThread(DummyApplication.java:47)
+12-19 13:06:51.422 10497 10497 D StrictMode: 	at dev.bombarda.dummy.DummyApplication.onCreate(DummyApplication.java:20)
+12-19 13:06:51.422 10497 10497 D StrictMode: 	at android.app.Instrumentation.callApplicationOnCreate(Instrumentation.java:1182)
+12-19 13:06:51.422 10497 10497 D StrictMode: 	at android.app.ActivityThread.handleBindApplication(ActivityThread.java:6460)
+12-19 13:06:51.422 10497 10497 D StrictMode: 	at android.app.ActivityThread.access$1300(ActivityThread.java:219)
+12-19 13:06:51.422 10497 10497 D StrictMode: 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:1859)
+12-19 13:06:51.422 10497 10497 D StrictMode: 	at android.os.Handler.dispatchMessage(Handler.java:107)
+12-19 13:06:51.422 10497 10497 D StrictMode: 	at android.os.Looper.loop(Looper.java:214)
+12-19 13:06:51.422 10497 10497 D StrictMode: 	at android.app.ActivityThread.main(ActivityThread.java:7356)
+12-19 13:06:51.422 10497 10497 D StrictMode: 	at java.lang.reflect.Method.invoke(Native Method)
+12-19 13:06:51.422 10497 10497 D StrictMode: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:492)
+12-19 13:06:51.422 10497 10497 D StrictMode: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:930)
+12-19 13:06:51.426  1769  1846 E SurfaceFlinger: ro.sf.lcd_density must be defined as a build property
+12-19 13:06:51.427  1769  1846 E SurfaceFlinger: ro.sf.lcd_density must be defined as a build property
+12-19 13:06:51.427  1749  7879 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 8298496
+12-19 13:06:51.428 10497 10529 D libEGL  : Emulator has host GPU support, qemu.gles is set to 1.
+12-19 13:06:51.428 10497 10529 W libc    : Unable to set property "qemu.gles" to "1": connection failed; errno=13 (Permission denied)
+12-19 13:06:51.445 10497 10529 D libEGL  : loaded /vendor/lib64/egl/libEGL_emulation.so
+12-19 13:06:51.446 10497 10529 D libEGL  : loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
+12-19 13:06:51.420 10497 10497 W RenderThread: type=1400 audit(0.0:190): avc: denied { write } for name="property_service" dev="tmpfs" ino=8412 scontext=u:r:untrusted_app:s0:c147,c256,c512,c768 tcontext=u:object_r:property_socket:s0 tclass=sock_file permissive=0 app=dev.bombarda.dummy
+12-19 13:06:51.447 10497 10529 D libEGL  : loaded /vendor/lib64/egl/libGLESv2_emulation.so
+12-19 13:06:51.451 10497 10497 D AndroidRuntime: Shutting down VM
+--------- beginning of crash
+12-19 13:06:51.451 10497 10497 E AndroidRuntime: FATAL EXCEPTION: main
+12-19 13:06:51.451 10497 10497 E AndroidRuntime: Process: dev.bombarda.dummy, PID: 10497
+12-19 13:06:51.451 10497 10497 E AndroidRuntime: java.lang.RuntimeException: Unable to start activity ComponentInfo{dev.bombarda.dummy/dev.bombarda.dummy.ProfileActivity}: java.lang.NullPointerException: Attempt to invoke virtual method 'java.lang.String java.lang.String.trim()' on a null object reference
+12-19 13:06:51.451 10497 10497 E AndroidRuntime: 	at android.app.ActivityThread.performLaunchActivity(ActivityThread.java:3270)
+12-19 13:06:51.451 10497 10497 E AndroidRuntime: 	at android.app.ActivityThread.handleLaunchActivity(ActivityThread.java:3409)
+12-19 13:06:51.451 10497 10497 E AndroidRuntime: 	at android.app.servertransaction.LaunchActivityItem.execute(LaunchActivityItem.java:83)
+12-19 13:06:51.451 10497 10497 E AndroidRuntime: 	at android.app.servertransaction.TransactionExecutor.executeCallbacks(TransactionExecutor.java:135)
+12-19 13:06:51.451 10497 10497 E AndroidRuntime: 	at android.app.servertransaction.TransactionExecutor.execute(TransactionExecutor.java:95)
+12-19 13:06:51.451 10497 10497 E AndroidRuntime: 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:2016)
+12-19 13:06:51.451 10497 10497 E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:107)
+12-19 13:06:51.451 10497 10497 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:214)
+12-19 13:06:51.451 10497 10497 E AndroidRuntime: 	at android.app.ActivityThread.main(ActivityThread.java:7356)
+12-19 13:06:51.451 10497 10497 E AndroidRuntime: 	at java.lang.reflect.Method.invoke(Native Method)
+12-19 13:06:51.451 10497 10497 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:492)
+12-19 13:06:51.451 10497 10497 E AndroidRuntime: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:930)
+12-19 13:06:51.451 10497 10497 E AndroidRuntime: Caused by: java.lang.NullPointerException: Attempt to invoke virtual method 'java.lang.String java.lang.String.trim()' on a null object reference
+12-19 13:06:51.451 10497 10497 E AndroidRuntime: 	at dev.bombarda.dummy.ProfileActivity.onCreate(ProfileActivity.java:17)
+12-19 13:06:51.451 10497 10497 E AndroidRuntime: 	at android.app.Activity.performCreate(Activity.java:7802)
+12-19 13:06:51.451 10497 10497 E AndroidRuntime: 	at android.app.Activity.performCreate(Activity.java:7791)
+12-19 13:06:51.451 10497 10497 E AndroidRuntime: 	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1299)
+12-19 13:06:51.451 10497 10497 E AndroidRuntime: 	at android.app.ActivityThread.performLaunchActivity(ActivityThread.java:3245)
+12-19 13:06:51.451 10497 10497 E AndroidRuntime: 	... 11 more
+12-19 13:06:51.452  2001  2521 W ActivityTaskManager:   Force finishing activity dev.bombarda.dummy/.ProfileActivity
+12-19 13:06:51.453  2001  2521 W InputReader: Device has associated, but no associated display id.
+12-19 13:06:51.454  2001  2049 I ActivityManager: Showing crash dialog for package dev.bombarda.dummy u0
+12-19 13:06:51.458  2001 10530 I DropBoxManagerService: add tag=data_app_crash isTagEnabled=true flags=0x2
+12-19 13:06:51.459  2001  2057 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.DROPBOX_ENTRY_ADDED flg=0x10 (has extras) } to com.google.android.gms/.stats.service.DropBoxEntryAddedReceiver
+12-19 13:06:51.459  2001  2057 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.DROPBOX_ENTRY_ADDED flg=0x10 (has extras) } to com.google.android.gms/.chimera.GmsIntentOperationService$PersistentTrustedReceiver
+12-19 13:06:51.453  2001  2521 I chatty  : uid=1000(system) Binder:2001_8 identical 8 lines
+12-19 13:06:51.453  2001  2521 W InputReader: Device has associated, but no associated display id.
+12-19 13:06:51.473  2001  7365 D HostConnection: HostConnection::get() New Host Connection established 0x75d909758ca0, tid 7365
+12-19 13:06:51.476  2001  7365 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_1 
+12-19 13:06:51.478  2001  7365 W OpenGLRenderer: Failed to choose config with EGL_SWAP_BEHAVIOR_PRESERVED, retrying without...
+12-19 13:06:51.478  2001  7365 D EGL_emulation: eglCreateContext: 0x75d9097592e0: maj 3 min 1 rcv 4
+12-19 13:06:51.479  2001  7365 D EGL_emulation: eglMakeCurrent: 0x75d9097592e0: ver 3 1 (tinfo 0x75d909507740)
+12-19 13:06:51.479  2001  7365 E eglCodecCommon: glUtilsParamSize: unknow param 0x000082da
+12-19 13:06:51.480  2001  7365 E eglCodecCommon: glUtilsParamSize: unknow param 0x000082da
+12-19 13:06:51.483  1749  7879 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 3215360
+12-19 13:06:51.484  1749  7879 I chatty  : uid=1000(system) HwBinder:1749_3 identical 1 line
+12-19 13:06:51.484  1749  7879 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 3215360
+12-19 13:06:51.485  2001  7365 D EGL_emulation: eglMakeCurrent: 0x75d9097592e0: ver 3 1 (tinfo 0x75d909507740)
+12-19 13:06:51.953  2001  2051 W ActivityTaskManager: Activity top resumed state loss timeout for ActivityRecord{6400b42 u0 dev.bombarda.dummy/.ProfileActivity t135 f}
+12-19 13:06:51.953  2001  2051 W ActivityTaskManager: Activity pause timeout for ActivityRecord{6400b42 u0 dev.bombarda.dummy/.ProfileActivity t135 f}
+12-19 13:06:51.954  2001  2051 W InputReader: Device has associated, but no associated display id.
+12-19 13:06:52.499  2543  3498 E ActivityThread: Failed to find provider info for com.google.android.apps.wellbeing.api
+12-19 13:06:51.956  2001  2051 I chatty  : uid=1000(system) android.display identical 58 lines
+12-19 13:06:51.956  2001  2051 W InputReader: Device has associated, but no associated display id.
+12-19 13:06:53.465  2713 10327 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-19 13:06:53.465  2713 10365 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-19 13:06:53.468  2713 10366 I LogUtils: [Places]: ?: PlacesBleScanner stop() [CONTEXT service_id=253 ]
+12-19 13:06:53.468  2713  2713 I BeaconBle: Scan : No clients left, canceling alarm. [CONTEXT service_id=111 ]
+12-19 13:06:53.469  2713  2713 I BeaconBle: Scan canceled successfully. [CONTEXT service_id=111 ]
+12-19 13:06:53.471  2713 10366 I PlacesLogger: [PlaceInferenceEngine]: [anon] Changed inference mode: 0 [CONTEXT service_id=253 ]
+12-19 13:06:53.474  2713  3569 W GCoreFlp: No location to return for getLastLocation()
+12-19 13:06:53.508  2713 10536 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-19 13:06:53.508  2713 10365 I LogUtils: [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-19 13:06:53.530  2713  2713 I GeofencerStateMachine: removeGeofences: removeRequest=RemoveGeofencingRequest[REMOVE_BY_PENDING_INTENT pendingIntent=PendingIntent[creatorPackage=com.google.android.gms], packageName=com.google.android.gms]

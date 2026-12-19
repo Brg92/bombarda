@@ -1,0 +1,126 @@
+--------- beginning of events
+12-19 12:47:31.038   759   849 I commit_sys_config_file: [settings-2-0,1]
+12-19 12:47:32.045   759   849 I commit_sys_config_file: [settings-2-0,2]
+12-19 12:47:32.682   759   860 I input_interaction: Interaction with: [5676855 dev.bombarda.dummy/dev.bombarda.dummy.MainActivity,PointerEventDispatcher0,[Gesture Monitor] swipe-up,[Gesture Monitor] edge-swipe], on displayId 0
+12-19 12:47:32.714  9994 10049 I liblog  : 513
+12-19 12:47:32.714  9994 10049 I liblog  : 3
+12-19 12:47:32.727  9994 10048 I liblog  : 135
+12-19 12:47:32.749  9994 10049 I liblog  : 153
+12-19 12:47:32.749  9994 10049 I liblog  : 1
+12-19 12:47:32.759  9994 10052 I liblog  : 244
+12-19 12:47:32.775  9994 10052 I liblog  : 23
+12-19 12:47:32.775  9994 10052 I liblog  : 3
+12-19 12:47:32.784  9994 10048 I liblog  : 426
+12-19 12:47:32.784  9994 10048 I liblog  : 2
+12-19 12:47:32.785  9994 10051 I liblog  : 30
+12-19 12:47:32.794  9994 10052 I liblog  : 540
+12-19 12:47:32.794  9994 10052 I liblog  : 1
+12-19 12:47:32.813  9994 10049 I liblog  : 1742
+12-19 12:47:32.813  9994 10049 I liblog  : 2
+12-19 12:47:32.828  9994 10049 I liblog  : 335
+12-19 12:47:32.828  9994 10049 I liblog  : 1
+12-19 12:47:32.838  9994 10048 I liblog  : 1
+12-19 12:47:32.850  9994 10052 I liblog  : 280
+12-19 12:47:32.858  9994 10051 I liblog  : 26
+12-19 12:47:32.858  9994 10051 I liblog  : 1
+12-19 12:47:32.858  9994 10051 I liblog  : 1
+12-19 12:47:32.858  9994 10051 I liblog  : 1
+12-19 12:47:32.867  9994 10052 I liblog  : 777
+12-19 12:47:32.868  9994 10052 I liblog  : 1
+12-19 12:47:32.872  9994 10052 I liblog  : 322
+12-19 12:47:32.872  9994 10052 I liblog  : 3
+12-19 12:47:32.880  9994 10052 I liblog  : 5
+12-19 12:47:32.880  9994 10052 I liblog  : 1
+12-19 12:47:32.884  9994 10049 I liblog  : 315
+12-19 12:47:32.884  9994 10049 I liblog  : 2
+12-19 12:47:32.904  9994 10049 I liblog  : 434
+12-19 12:47:32.904  9994 10049 I liblog  : 1
+12-19 12:47:32.917  9994 10049 I liblog  : 577
+12-19 12:47:32.917  9994 10049 I liblog  : 1
+12-19 12:47:32.925  9994 10049 I liblog  : 1859
+12-19 12:47:32.925  9994 10049 I liblog  : 6
+12-19 12:47:32.925  9994 10049 I liblog  : 1
+12-19 12:47:32.936  9994 10052 I liblog  : 525
+12-19 12:47:32.944  9994 10049 I liblog  : 251
+12-19 12:47:32.944  9994 10049 I liblog  : 3
+12-19 12:47:32.960  9994 10048 I liblog  : 307
+12-19 12:47:32.965  9994 10049 I liblog  : 75
+12-19 12:47:32.965  9994 10049 I liblog  : 4
+12-19 12:47:32.976  9994 10052 I liblog  : 54
+12-19 12:47:32.976  9994 10052 I liblog  : 1
+12-19 12:47:32.986  9994 10052 I liblog  : 639
+12-19 12:47:32.986  9994 10049 I liblog  : 45
+12-19 12:47:32.987  9994 10052 I liblog  : 72
+12-19 12:47:32.987  9994 10052 I liblog  : 1
+12-19 12:47:32.991  9994 10052 I liblog  : 248
+12-19 12:47:32.997  9994 10049 I liblog  : 65
+12-19 12:47:32.997  9994 10049 I liblog  : 2
+12-19 12:47:33.010  9994 10051 I liblog  : 222
+12-19 12:47:33.018  9994 10051 I liblog  : 10
+12-19 12:47:33.035  9994 10049 I liblog  : 244
+12-19 12:47:33.035  9994 10049 I liblog  : 5
+12-19 12:47:33.035  9994 10049 I liblog  : 4
+12-19 12:47:33.035  9994 10049 I liblog  : 3
+12-19 12:47:33.035  9994 10049 I liblog  : 3
+12-19 12:47:33.035  9994 10049 I liblog  : 1
+12-19 12:47:33.035  9994 10048 I liblog  : 70
+12-19 12:47:33.035  9994 10048 I liblog  : 4
+12-19 12:47:33.035  9994 10048 I liblog  : 1
+12-19 12:47:33.035  9994 10048 I liblog  : 1
+12-19 12:47:33.041  9994 10052 I liblog  : 174
+12-19 12:47:33.057  9994 10048 I liblog  : 924
+12-19 12:47:33.060  9994 10048 I liblog  : 634
+12-19 12:47:33.060  9994 10048 I liblog  : 2
+12-19 12:47:33.065  9994 10048 I liblog  : 495
+12-19 12:47:33.065  9994 10048 I liblog  : 1
+12-19 12:47:33.070  9994 10052 I liblog  : 166
+12-19 12:47:33.070  9994 10052 I liblog  : 2
+12-19 12:47:33.086  9994 10049 I liblog  : 590
+12-19 12:47:33.086  9994 10049 I liblog  : 5
+12-19 12:47:33.089  9994 10052 I liblog  : 184
+12-19 12:47:33.098  9994 10048 I liblog  : 363
+12-19 12:47:33.098  9994 10048 I liblog  : 1
+12-19 12:47:33.112  9994 10051 I liblog  : 246
+12-19 12:47:33.112  9994 10051 I liblog  : 2
+12-19 12:47:33.114  9994 10051 I liblog  : 385
+12-19 12:47:33.140  9994 10051 I liblog  : 453
+12-19 12:47:33.145  9994 10048 I liblog  : 33
+12-19 12:47:33.145  9994 10048 I liblog  : 98
+12-19 12:47:33.167  9994 10052 I liblog  : 643
+12-19 12:47:33.167  9994 10052 I liblog  : 1
+12-19 12:47:33.168  9994 10048 I liblog  : 62
+12-19 12:47:33.181  9994 10048 I liblog  : 209
+12-19 12:47:33.182  9994 10052 I liblog  : 447
+12-19 12:47:33.182  9994 10052 I liblog  : 1
+12-19 12:47:33.192  9994 10048 I liblog  : 421
+12-19 12:47:33.192  9994 10048 I liblog  : 102
+12-19 12:47:33.195   759   988 I am_crash: [9994,0,dev.bombarda.dummy,816332358,java.lang.IllegalStateException,FLOOD-01: uncaught exception during a log flood,MainActivity.java,52,0]
+12-19 12:47:33.195  9994 10049 I liblog  : 492
+12-19 12:47:33.200   759   988 I wm_finish_activity: [0,2841192,47,dev.bombarda.dummy/.MainActivity,force-crash]
+12-19 12:47:33.200   759   988 I wm_task_moved: [43,43,0,1,4]
+12-19 12:47:33.200   759   988 I wm_task_to_front: [0,43,0]
+12-19 12:47:33.200   759   988 I wm_pause_activity: [0,2841192,dev.bombarda.dummy/.MainActivity,userLeaving=false,finish]
+12-19 12:47:33.201  9994 10048 I liblog  : 426
+12-19 12:47:33.204   759   988 I sysui_multi_action: [757,316,758,4,759,-1]
+12-19 12:47:33.219   759  1745 I am_proc_died: [0,9994,dev.bombarda.dummy,0,2]
+12-19 12:47:33.221   759  1745 I am_uid_stopped: 10228
+12-19 12:47:33.223   759  1745 I wm_set_resumed_activity: [0,dev.bombarda.testapp/.MainActivity,resumeTopActivity - onActivityStateChanged]
+12-19 12:47:33.224   759  1745 I wm_resume_activity: [0,235457771,43,dev.bombarda.testapp/.MainActivity]
+12-19 12:47:33.225  9737  9737 I wm_on_restart_called: [235457771,dev.bombarda.testapp.MainActivity,performRestart,0]
+12-19 12:47:33.225  9737  9737 I wm_on_start_called: [235457771,dev.bombarda.testapp.MainActivity,handleStartActivity,0]
+12-19 12:47:33.225  9737  9737 I wm_on_resume_called: [235457771,dev.bombarda.testapp.MainActivity,RESUME_ACTIVITY,0]
+12-19 12:47:33.242   759   782 I input_focus: [Focus request eeb0da2 dev.bombarda.testapp/dev.bombarda.testapp.MainActivity,reason=UpdateInputWindows]
+12-19 12:47:33.243  9737  9737 I viewroot_draw_event: [VRI[MainActivity],Start draw after previous draw not visible]
+12-19 12:47:33.257  9737  9737 I viewroot_draw_event: [VRI[MainActivity],reportDrawFinished seqId=0]
+12-19 12:47:33.295   759   860 I input_focus: [Focus entering eeb0da2 dev.bombarda.testapp/dev.bombarda.testapp.MainActivity,reason=Window became focusable. Previous reason: NO_WINDOW]
+12-19 12:47:33.700  9737  9737 I wm_on_top_resumed_gained_called: [235457771,dev.bombarda.testapp.MainActivity,topStateChangedWhenResumed]
+12-19 12:47:33.796   759  1745 I wm_task_removed: [47,47,0,removeChild, last child = ActivityRecord{2841192 u0 dev.bombarda.dummy/.MainActivity t-1 f}} in Task{c715e81 #47 type=standard A=10228:dev.bombarda.dummy}]
+12-19 12:47:37.219   759   850 I am_freeze: [6982,com.google.android.documentsui]
+12-19 12:47:37.220   759   850 I am_freeze: [3193,com.android.chrome]
+12-19 12:47:37.220   759   850 I am_freeze: [1983,com.android.vending]
+12-19 12:47:37.221   759   850 I am_freeze: [2264,com.android.vending:background]
+12-19 12:47:37.232   759   850 I am_compact: [2264,com.android.vending:background,ANON,113964,85768,27500,54128,-5504,-1536,-3968,3968,11,FULL,3276557,905,19,300976,-136]
+12-19 12:47:37.246   759   850 I am_freeze: [1376,com.google.android.permissioncontroller]
+12-19 12:47:37.255   759   850 I am_compact: [1376,com.google.android.permissioncontroller,ANON,101784,74584,26520,34692,-6400,-3456,-2944,2816,9,FULL,3276570,905,19,301112,-172]
+12-19 12:47:37.269   759   813 I commit_sys_config_file: [package-user-0,3]
+12-19 12:47:38.879  3544  9276 I c2dm    : [-1,,4,3]

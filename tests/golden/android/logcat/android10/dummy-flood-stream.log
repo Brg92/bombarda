@@ -1,0 +1,278 @@
+--------- beginning of main
+12-19 13:05:23.267  9660  9660 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-19 13:05:23.268  9660  9660 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_apex_image"
+12-19 13:05:23.268  9660  9660 I AndroidRuntime: Using default boot image
+12-19 13:05:23.268  9660  9660 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.disable_lock_profiling"
+12-19 13:05:23.268  9660  9660 I AndroidRuntime: Leaving lock profiling enabled
+12-19 13:05:23.268  9660  9660 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_generational_cc"
+12-19 13:05:23.269  9660  9660 I app_process: Core platform API reporting enabled, enforcing=false
+12-19 13:05:23.260  9660  9660 W app_process: type=1400 audit(0.0:122): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=8318 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+12-19 13:05:23.293  9660  9660 D ICU     : Time zone APEX file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+12-19 13:05:23.295  9660  9660 W app_process: Unexpected CPU variant for X86 using defaults: x86_64
+12-19 13:05:23.296  9660  9660 I app_process: The ClassLoaderContext is a special shared library.
+12-19 13:05:23.297  9660  9660 I app_process: The ClassLoaderContext is a special shared library.
+12-19 13:05:23.303  9660  9660 W app_process: JNI RegisterNativeMethods: attempt to register 0 native methods for android.media.AudioAttributes
+12-19 13:05:23.305  9660  9660 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+--------- beginning of system
+12-19 13:05:23.309  2001  2001 V SettingsProvider: Notifying for 0: content://settings/secure/accessibility_enabled
+12-19 13:05:24.318  9660  9660 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@a1a2; boundsInParent: Rect(0, 0 - 0, 147); boundsInScreen: Rect(1080, 63 - 1080, 210); packageName: dev.bombarda.dummy; className: android.widget.LinearLayout; text: null; error: null; maxTextLength: -1; contentDescription: null; tooltipText: null; viewIdResName: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]
+12-19 13:05:24.318  9660  9660 W AccessibilityNodeInfoDumper: Fetch time: 1ms
+12-19 13:05:24.318  2001  3096 W WindowManager: removeWindowToken: Attempted to remove non-existing token: android.os.Binder@1002aad
+12-19 13:05:24.319  2001  2001 V SettingsProvider: Notifying for 0: content://settings/secure/accessibility_enabled
+12-19 13:05:24.321  9660  9660 D AndroidRuntime: Shutting down VM
+12-19 13:05:24.402  9679  9679 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-19 13:05:24.390  9679  9679 W app_process: type=1400 audit(0.0:125): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=8318 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+12-19 13:05:24.403  9679  9679 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_generational_cc"
+12-19 13:05:24.404  9679  9679 I app_process: Core platform API reporting enabled, enforcing=false
+12-19 13:05:24.430  9679  9679 D ICU     : Time zone APEX file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+12-19 13:05:24.432  9679  9679 W app_process: Unexpected CPU variant for X86 using defaults: x86_64
+12-19 13:05:24.433  9679  9679 I app_process: The ClassLoaderContext is a special shared library.
+12-19 13:05:24.439  9679  9679 W app_process: JNI RegisterNativeMethods: attempt to register 0 native methods for android.media.AudioAttributes
+12-19 13:05:24.440  9679  9679 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-19 13:05:24.444  9679  9679 D AndroidRuntime: Shutting down VM
+12-19 13:05:24.463  9613  9693 I DummyFlood: FLOOD-01 thread 0 line 0
+12-19 13:05:24.463  9613  9693 I DummyFlood: FLOOD-01 thread 0 line 1
+12-19 13:05:24.463  9613  9693 I DummyFlood: FLOOD-01 thread 0 line 2
+12-19 13:05:24.463  9613  9693 I DummyFlood: FLOOD-01 thread 0 line 3
+12-19 13:05:24.463  9613  9693 I DummyFlood: FLOOD-01 thread 0 line 4
+12-19 13:05:24.463  9613  9693 I DummyFlood: FLOOD-01 thread 0 line 5
+12-19 13:05:24.463  9613  9693 I DummyFlood: FLOOD-01 thread 0 line 6
+12-19 13:05:24.463  9613  9695 I DummyFlood: FLOOD-01 thread 2 line 0
+12-19 13:05:24.463  9613  9693 I DummyFlood: FLOOD-01 thread 0 line 7
+12-19 13:05:24.463  9613  9693 I DummyFlood: FLOOD-01 thread 0 line 8
+12-19 13:05:24.463  9613  9695 I DummyFlood: FLOOD-01 thread 2 line 1
+12-19 13:05:24.463  9613  9695 I DummyFlood: FLOOD-01 thread 2 line 2
+12-19 13:05:24.463  9613  9693 I DummyFlood: FLOOD-01 thread 0 line 9
+12-19 13:05:24.463  9613  9693 I DummyFlood: FLOOD-01 thread 0 line 10
+12-19 13:05:24.463  9613  9695 I DummyFlood: FLOOD-01 thread 2 line 3
+12-19 13:05:24.463  9613  9693 I DummyFlood: FLOOD-01 thread 0 line 11
+12-19 13:05:24.463  9613  9695 I DummyFlood: FLOOD-01 thread 2 line 4
+12-19 13:05:24.463  9613  9693 I DummyFlood: FLOOD-01 thread 0 line 12
+12-19 13:05:24.463  9613  9695 I DummyFlood: FLOOD-01 thread 2 line 5
+12-19 13:05:24.463  9613  9695 I DummyFlood: FLOOD-01 thread 2 line 6
+12-19 13:05:24.463  9613  9693 I DummyFlood: FLOOD-01 thread 0 line 13
+12-19 13:05:24.463  9613  9693 I DummyFlood: FLOOD-01 thread 0 line 14
+12-19 13:05:24.463  9613  9695 I DummyFlood: FLOOD-01 thread 2 line 7
+12-19 13:05:24.463  9613  9693 I DummyFlood: FLOOD-01 thread 0 line 15
+12-19 13:05:24.463  9613  9693 I DummyFlood: FLOOD-01 thread 0 line 16
+12-19 13:05:24.463  9613  9695 I DummyFlood: FLOOD-01 thread 2 line 8
+12-19 13:05:24.463  9613  9693 I DummyFlood: FLOOD-01 thread 0 line 17
+12-19 13:05:24.463  9613  9695 I DummyFlood: FLOOD-01 thread 2 line 9
+12-19 13:05:24.463  9613  9693 I DummyFlood: FLOOD-01 thread 0 line 18
+12-19 13:05:24.463  9613  9695 I DummyFlood: FLOOD-01 thread 2 line 10
+12-19 13:05:24.463  9613  9695 I DummyFlood: FLOOD-01 thread 2 line 11
+12-19 13:05:24.463  9613  9693 I DummyFlood: FLOOD-01 thread 0 line 19
+12-19 13:05:24.463  9613  9693 I DummyFlood: FLOOD-01 thread 0 line 20
+12-19 13:05:24.463  9613  9695 I DummyFlood: FLOOD-01 thread 2 line 12
+12-19 13:05:24.463  9613  9693 I DummyFlood: FLOOD-01 thread 0 line 21
+12-19 13:05:24.463  9613  9695 I DummyFlood: FLOOD-01 thread 2 line 13
+12-19 13:05:24.463  9613  9693 I DummyFlood: FLOOD-01 thread 0 line 22
+12-19 13:05:24.463  9613  9693 I DummyFlood: FLOOD-01 thread 0 line 23
+12-19 13:05:24.463  9613  9695 I DummyFlood: FLOOD-01 thread 2 line 14
+12-19 13:05:24.463  9613  9693 I DummyFlood: FLOOD-01 thread 0 line 24
+12-19 13:05:24.463  9613  9695 I DummyFlood: FLOOD-01 thread 2 line 15
+12-19 13:05:24.463  9613  9693 I DummyFlood: FLOOD-01 thread 0 line 25
+12-19 13:05:24.463  9613  9693 I DummyFlood: FLOOD-01 thread 0 line 26
+12-19 13:05:24.463  9613  9695 I DummyFlood: FLOOD-01 thread 2 line 16
+12-19 13:05:24.463  9613  9695 I DummyFlood: FLOOD-01 thread 2 line 17
+12-19 13:05:24.463  9613  9693 I DummyFlood: FLOOD-01 thread 0 line 27
+12-19 13:05:24.463  9613  9693 I DummyFlood: FLOOD-01 thread 0 line 28
+12-19 13:05:24.463  9613  9695 I DummyFlood: FLOOD-01 thread 2 line 18
+12-19 13:05:24.463  9613  9693 I DummyFlood: FLOOD-01 thread 0 line 29
+12-19 13:05:24.463  9613  9695 I DummyFlood: FLOOD-01 thread 2 line 19
+12-19 13:05:24.463  9613  9693 I DummyFlood: FLOOD-01 thread 0 line 30
+12-19 13:05:24.463  9613  9695 I DummyFlood: FLOOD-01 thread 2 line 20
+12-19 13:05:24.463  9613  9693 I DummyFlood: FLOOD-01 thread 0 line 31
+12-19 13:05:24.463  9613  9693 I DummyFlood: FLOOD-01 thread 0 line 32
+12-19 13:05:24.463  9613  9695 I DummyFlood: FLOOD-01 thread 2 line 21
+12-19 13:05:24.463  9613  9695 I DummyFlood: FLOOD-01 thread 2 line 22
+12-19 13:05:24.463  9613  9693 I DummyFlood: FLOOD-01 thread 0 line 33
+12-19 13:05:24.463  9613  9695 I DummyFlood: FLOOD-01 thread 2 line 23
+12-19 13:05:24.463  9613  9693 I DummyFlood: FLOOD-01 thread 0 line 34
+12-19 13:05:24.463  9613  9695 I DummyFlood: FLOOD-01 thread 2 line 24
+12-19 13:05:24.463  9613  9695 I DummyFlood: FLOOD-01 thread 2 line 25
+12-19 13:05:24.463  9613  9693 I DummyFlood: FLOOD-01 thread 0 line 35
+12-19 13:05:24.463  9613  9693 I DummyFlood: FLOOD-01 thread 0 line 36
+12-19 13:05:24.463  9613  9695 I DummyFlood: FLOOD-01 thread 2 line 26
+12-19 13:05:24.463  9613  9695 I DummyFlood: FLOOD-01 thread 2 line 27
+12-19 13:05:24.463  9613  9693 I DummyFlood: FLOOD-01 thread 0 line 37
+12-19 13:05:24.463  9613  9695 I DummyFlood: FLOOD-01 thread 2 line 28
+12-19 13:05:24.463  9613  9695 I DummyFlood: FLOOD-01 thread 2 line 29
+12-19 13:05:24.463  9613  9693 I DummyFlood: FLOOD-01 thread 0 line 38
+12-19 13:05:24.463  9613  9693 I DummyFlood: FLOOD-01 thread 0 line 39
+12-19 13:05:24.463  9613  9695 I DummyFlood: FLOOD-01 thread 2 line 30
+12-19 13:05:24.463  9613  9693 I DummyFlood: FLOOD-01 thread 0 line 40
+12-19 13:05:24.463  9613  9695 I DummyFlood: FLOOD-01 thread 2 line 31
+12-19 13:05:24.463  9613  9693 I DummyFlood: FLOOD-01 thread 0 line 41
+12-19 13:05:24.463  9613  9695 I DummyFlood: FLOOD-01 thread 2 line 32
+12-19 13:05:24.463  9613  9693 I DummyFlood: FLOOD-01 thread 0 line 42
+12-19 13:05:24.463  9613  9695 I DummyFlood: FLOOD-01 thread 2 line 33
+12-19 13:05:24.463  9613  9693 I DummyFlood: FLOOD-01 thread 0 line 43
+12-19 13:05:24.463  9613  9695 I DummyFlood: FLOOD-01 thread 2 line 34
+12-19 13:05:24.463  9613  9695 I DummyFlood: FLOOD-01 thread 2 line 35
+12-19 13:05:24.463  9613  9693 I DummyFlood: FLOOD-01 thread 0 line 44
+12-19 13:05:24.463  9613  9695 I DummyFlood: FLOOD-01 thread 2 line 36
+12-19 13:05:24.463  9613  9693 I DummyFlood: FLOOD-01 thread 0 line 45
+12-19 13:05:24.463  9613  9695 I DummyFlood: FLOOD-01 thread 2 line 37
+12-19 13:05:24.464  9613  9695 I DummyFlood: FLOOD-01 thread 2 line 38
+12-19 13:05:24.464  9613  9693 I DummyFlood: FLOOD-01 thread 0 line 46
+12-19 13:05:24.464  9613  9693 I DummyFlood: FLOOD-01 thread 0 line 47
+12-19 13:05:24.464  9613  9695 I DummyFlood: FLOOD-01 thread 2 line 39
+12-19 13:05:24.464  9613  9695 I DummyFlood: FLOOD-01 thread 2 line 40
+12-19 13:05:24.464  9613  9693 I DummyFlood: FLOOD-01 thread 0 line 48
+12-19 13:05:24.464  9613  9695 I DummyFlood: FLOOD-01 thread 2 line 41
+12-19 13:05:24.464  9613  9693 I DummyFlood: FLOOD-01 thread 0 line 49
+12-19 13:05:24.464  9613  9695 I DummyFlood: FLOOD-01 thread 2 line 42
+12-19 13:05:24.464  9613  9693 I DummyFlood: FLOOD-01 thread 0 line 50
+12-19 13:05:24.464  9613  9695 I DummyFlood: FLOOD-01 thread 2 line 43
+12-19 13:05:24.464  9613  9695 I DummyFlood: FLOOD-01 thread 2 line 44
+12-19 13:05:24.464  9613  9695 I DummyFlood: FLOOD-01 thread 2 line 45
+12-19 13:05:24.464  9613  9695 I DummyFlood: FLOOD-01 thread 2 line 46
+12-19 13:05:24.464  9613  9695 I DummyFlood: FLOOD-01 thread 2 line 47
+12-19 13:05:24.464  9613  9695 I DummyFlood: FLOOD-01 thread 2 line 48
+12-19 13:05:24.466  1737  8649 W audio_hw_generic: Not supplying enough data to HAL, expected position 691410 , only wrote 691406
+12-19 13:05:24.958  9613  9694 I DummyFlood: FLOOD-01 thread 1 line 13915
+12-19 13:05:24.958  9613  9694 I DummyFlood: FLOOD-01 thread 1 line 13916
+12-19 13:05:24.958  9613  9696 I DummyFlood: FLOOD-01 thread 3 line 24935
+12-19 13:05:24.958  9613  9696 I DummyFlood: FLOOD-01 thread 3 line 24936
+12-19 13:05:24.958  9613  9694 I DummyFlood: FLOOD-01 thread 1 line 13917
+12-19 13:05:24.958  9613  9694 I DummyFlood: FLOOD-01 thread 1 line 13918
+12-19 13:05:24.958  9613  9696 I DummyFlood: FLOOD-01 thread 3 line 24937
+12-19 13:05:24.958  9613  9696 I DummyFlood: FLOOD-01 thread 3 line 24938
+12-19 13:05:24.958  9613  9694 I DummyFlood: FLOOD-01 thread 1 line 13919
+12-19 13:05:24.958  9613  9694 I DummyFlood: FLOOD-01 thread 1 line 13920
+12-19 13:05:24.958  9613  9696 I DummyFlood: FLOOD-01 thread 3 line 24939
+12-19 13:05:24.958  9613  9696 I DummyFlood: FLOOD-01 thread 3 line 24940
+12-19 13:05:24.958  9613  9694 I DummyFlood: FLOOD-01 thread 1 line 13921
+12-19 13:05:24.958  9613  9694 I DummyFlood: FLOOD-01 thread 1 line 13922
+12-19 13:05:24.958  9613  9696 I DummyFlood: FLOOD-01 thread 3 line 24941
+12-19 13:05:24.958  9613  9696 I DummyFlood: FLOOD-01 thread 3 line 24942
+12-19 13:05:24.958  9613  9694 I DummyFlood: FLOOD-01 thread 1 line 13923
+12-19 13:05:24.958  9613  9694 I DummyFlood: FLOOD-01 thread 1 line 13924
+12-19 13:05:24.958  9613  9696 I DummyFlood: FLOOD-01 thread 3 line 24943
+12-19 13:05:24.958  9613  9696 I DummyFlood: FLOOD-01 thread 3 line 24944
+12-19 13:05:24.958  9613  9694 I DummyFlood: FLOOD-01 thread 1 line 13925
+12-19 13:05:24.958  9613  9694 I DummyFlood: FLOOD-01 thread 1 line 13926
+12-19 13:05:24.958  9613  9696 I DummyFlood: FLOOD-01 thread 3 line 24945
+12-19 13:05:24.958  9613  9696 I DummyFlood: FLOOD-01 thread 3 line 24946
+12-19 13:05:24.958  9613  9694 I DummyFlood: FLOOD-01 thread 1 line 13927
+12-19 13:05:24.958  9613  9694 I DummyFlood: FLOOD-01 thread 1 line 13928
+12-19 13:05:24.958  9613  9696 I DummyFlood: FLOOD-01 thread 3 line 24947
+12-19 13:05:24.958  9613  9696 I DummyFlood: FLOOD-01 thread 3 line 24948
+12-19 13:05:24.958  9613  9694 I DummyFlood: FLOOD-01 thread 1 line 13929
+12-19 13:05:24.958  9613  9694 I DummyFlood: FLOOD-01 thread 1 line 13930
+12-19 13:05:24.958  9613  9696 I DummyFlood: FLOOD-01 thread 3 line 24949
+12-19 13:05:24.958  9613  9696 I DummyFlood: FLOOD-01 thread 3 line 24950
+12-19 13:05:24.958  9613  9694 I DummyFlood: FLOOD-01 thread 1 line 13931
+12-19 13:05:24.958  9613  9694 I DummyFlood: FLOOD-01 thread 1 line 13932
+12-19 13:05:24.958  9613  9696 I DummyFlood: FLOOD-01 thread 3 line 24951
+12-19 13:05:24.958  9613  9696 I DummyFlood: FLOOD-01 thread 3 line 24952
+12-19 13:05:24.958  9613  9694 I DummyFlood: FLOOD-01 thread 1 line 13933
+12-19 13:05:24.958  9613  9694 I DummyFlood: FLOOD-01 thread 1 line 13934
+12-19 13:05:24.958  9613  9696 I DummyFlood: FLOOD-01 thread 3 line 24953
+12-19 13:05:24.958  9613  9696 I DummyFlood: FLOOD-01 thread 3 line 24954
+12-19 13:05:24.958  9613  9694 I DummyFlood: FLOOD-01 thread 1 line 13935
+12-19 13:05:24.958  9613  9694 I DummyFlood: FLOOD-01 thread 1 line 13936
+12-19 13:05:24.958  9613  9696 I DummyFlood: FLOOD-01 thread 3 line 24955
+12-19 13:05:24.958  9613  9696 I DummyFlood: FLOOD-01 thread 3 line 24956
+12-19 13:05:24.958  9613  9694 I DummyFlood: FLOOD-01 thread 1 line 13937
+12-19 13:05:24.958  9613  9694 I DummyFlood: FLOOD-01 thread 1 line 13938
+12-19 13:05:24.958  9613  9696 I DummyFlood: FLOOD-01 thread 3 line 24957
+12-19 13:05:24.958  9613  9696 I DummyFlood: FLOOD-01 thread 3 line 24958
+12-19 13:05:24.958  9613  9694 I DummyFlood: FLOOD-01 thread 1 line 13939
+12-19 13:05:24.958  9613  9694 I DummyFlood: FLOOD-01 thread 1 line 13940
+12-19 13:05:24.958  9613  9696 I DummyFlood: FLOOD-01 thread 3 line 24959
+12-19 13:05:24.958  9613  9696 I DummyFlood: FLOOD-01 thread 3 line 24960
+12-19 13:05:24.958  9613  9694 I DummyFlood: FLOOD-01 thread 1 line 13941
+12-19 13:05:24.958  9613  9696 I DummyFlood: FLOOD-01 thread 3 line 24961
+12-19 13:05:24.958  9613  9694 I DummyFlood: FLOOD-01 thread 1 line 13942
+12-19 13:05:24.958  9613  9694 I DummyFlood: FLOOD-01 thread 1 line 13943
+12-19 13:05:24.958  9613  9696 I DummyFlood: FLOOD-01 thread 3 line 24962
+12-19 13:05:24.958  9613  9696 I DummyFlood: FLOOD-01 thread 3 line 24963
+12-19 13:05:24.958  9613  9694 I DummyFlood: FLOOD-01 thread 1 line 13944
+12-19 13:05:24.958  9613  9694 I DummyFlood: FLOOD-01 thread 1 line 13945
+12-19 13:05:24.958  9613  9696 I DummyFlood: FLOOD-01 thread 3 line 24964
+12-19 13:05:24.958  9613  9696 I DummyFlood: FLOOD-01 thread 3 line 24965
+12-19 13:05:24.958  9613  9694 I DummyFlood: FLOOD-01 thread 1 line 13946
+12-19 13:05:24.958  9613  9694 I DummyFlood: FLOOD-01 thread 1 line 13947
+12-19 13:05:24.958  9613  9696 I DummyFlood: FLOOD-01 thread 3 line 24966
+12-19 13:05:24.958  9613  9696 I DummyFlood: FLOOD-01 thread 3 line 24967
+12-19 13:05:24.958  9613  9694 I DummyFlood: FLOOD-01 thread 1 line 13948
+12-19 13:05:24.958  9613  9694 I DummyFlood: FLOOD-01 thread 1 line 13949
+12-19 13:05:24.958  9613  9696 I DummyFlood: FLOOD-01 thread 3 line 24968
+12-19 13:05:24.958  9613  9696 I DummyFlood: FLOOD-01 thread 3 line 24969
+12-19 13:05:24.958  9613  9694 I DummyFlood: FLOOD-01 thread 1 line 13950
+12-19 13:05:24.958  9613  9694 I DummyFlood: FLOOD-01 thread 1 line 13951
+12-19 13:05:24.958  9613  9696 I DummyFlood: FLOOD-01 thread 3 line 24970
+12-19 13:05:24.958  9613  9696 I DummyFlood: FLOOD-01 thread 3 line 24971
+12-19 13:05:24.958  9613  9694 I DummyFlood: FLOOD-01 thread 1 line 13952
+12-19 13:05:24.958  9613  9694 I DummyFlood: FLOOD-01 thread 1 line 13953
+12-19 13:05:24.958  9613  9696 I DummyFlood: FLOOD-01 thread 3 line 24972
+12-19 13:05:24.958  9613  9696 I DummyFlood: FLOOD-01 thread 3 line 24973
+12-19 13:05:24.958  9613  9694 I DummyFlood: FLOOD-01 thread 1 line 13954
+12-19 13:05:24.958  9613  9694 I DummyFlood: FLOOD-01 thread 1 line 13955
+12-19 13:05:24.958  9613  9696 I DummyFlood: FLOOD-01 thread 3 line 24974
+12-19 13:05:24.958  9613  9696 I DummyFlood: FLOOD-01 thread 3 line 24975
+12-19 13:05:24.958  9613  9694 I DummyFlood: FLOOD-01 thread 1 line 13956
+12-19 13:05:24.958  9613  9694 I DummyFlood: FLOOD-01 thread 1 line 13957
+12-19 13:05:24.958  9613  9696 I DummyFlood: FLOOD-01 thread 3 line 24976
+12-19 13:05:24.958  9613  9694 I DummyFlood: FLOOD-01 thread 1 line 13958
+12-19 13:05:24.958  9613  9696 I DummyFlood: FLOOD-01 thread 3 line 24977
+12-19 13:05:24.958  9613  9696 I DummyFlood: FLOOD-01 thread 3 line 24978
+12-19 13:05:24.958  9613  9694 I DummyFlood: FLOOD-01 thread 1 line 13959
+12-19 13:05:24.958  9613  9694 I DummyFlood: FLOOD-01 thread 1 line 13960
+12-19 13:05:24.958  9613  9696 I DummyFlood: FLOOD-01 thread 3 line 24979
+12-19 13:05:24.958  9613  9696 I DummyFlood: FLOOD-01 thread 3 line 24980
+12-19 13:05:24.958  9613  9694 I DummyFlood: FLOOD-01 thread 1 line 13961
+12-19 13:05:24.958  9613  9694 I DummyFlood: FLOOD-01 thread 1 line 13962
+12-19 13:05:24.958  9613  9696 I DummyFlood: FLOOD-01 thread 3 line 24981
+12-19 13:05:24.958  9613  9696 I DummyFlood: FLOOD-01 thread 3 line 24982
+12-19 13:05:24.958  9613  9694 I DummyFlood: FLOOD-01 thread 1 line 13963
+12-19 13:05:24.958  9613  9694 I DummyFlood: FLOOD-01 thread 1 line 13964
+12-19 13:05:24.958  9613  9696 I DummyFlood: FLOOD-01 thread 3 line 24983
+12-19 13:05:24.958  9613  9696 I DummyFlood: FLOOD-01 thread 3 line 24984
+12-19 13:05:24.965  2001  8934 W ActivityTaskManager:   Force finishing activity dev.bombarda.dummy/.MainActivity
+12-19 13:05:24.965  2001  8934 W InputReader: Device has associated, but no associated display id.
+12-19 13:05:24.968  2001  9697 I DropBoxManagerService: add tag=data_app_crash isTagEnabled=true flags=0x2
+12-19 13:05:24.969  2001  2057 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.DROPBOX_ENTRY_ADDED flg=0x10 (has extras) } to com.google.android.gms/.stats.service.DropBoxEntryAddedReceiver
+12-19 13:05:24.969  2001  2057 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.DROPBOX_ENTRY_ADDED flg=0x10 (has extras) } to com.google.android.gms/.chimera.GmsIntentOperationService$PersistentTrustedReceiver
+12-19 13:05:24.966  2001  8934 I chatty  : uid=1000(system) Binder:2001_1E identical 8 lines
+12-19 13:05:24.966  2001  8934 W InputReader: Device has associated, but no associated display id.
+12-19 13:05:25.008  2001  2122 W InputDispatcher: channel 'ba84d01 dev.bombarda.dummy/dev.bombarda.dummy.MainActivity (server)' ~ Consumer closed input channel or an error occurred.  events=0x9
+12-19 13:05:25.009  2001  2122 E InputDispatcher: channel 'ba84d01 dev.bombarda.dummy/dev.bombarda.dummy.MainActivity (server)' ~ Channel is unrecoverably broken and will be disposed!
+12-19 13:05:25.009  1730  1730 I Zygote  : Process 9613 exited due to signal 9 (Killed)
+12-19 13:05:25.009  2001  3090 I ActivityManager: Process dev.bombarda.dummy (pid 9613) has died: vis+99 TOP 
+12-19 13:05:25.009  2001  2059 I libprocessgroup: Successfully killed process cgroup uid 10147 pid 9613 in 0ms
+12-19 13:05:25.010  2001  4748 I WindowManager: WIN DEATH: Window{ba84d01 u0 dev.bombarda.dummy/dev.bombarda.dummy.MainActivity}
+12-19 13:05:25.010  2001  4748 W InputDispatcher: Attempted to unregister already unregistered input channel 'ba84d01 dev.bombarda.dummy/dev.bombarda.dummy.MainActivity (server)'
+12-19 13:05:25.011  2001  3090 W InputReader: Device has associated, but no associated display id.
+12-19 13:05:25.015  2001  2051 W ActivityManager: setHasOverlayUi called on unknown pid: 9613
+12-19 13:05:25.013  2001  3090 I chatty  : uid=1000(system) Binder:2001_10 identical 18 lines
+12-19 13:05:25.013  2001  3090 W InputReader: Device has associated, but no associated display id.
+12-19 13:05:25.030  1749  7879 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 8298496
+12-19 13:05:25.032  2001  2001 W ActivityManager: Unable to start service Intent { act=android.service.appprediction.AppPredictionService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiPredictionService } U=0: not found
+12-19 13:05:25.032  2001  2001 W RemoteAppPredictionService: could not bind to Intent { act=android.service.appprediction.AppPredictionService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiPredictionService } using flags 67108865
+12-19 13:05:25.032  1749  7879 I chatty  : uid=1000(system) HwBinder:1749_3 identical 1 line
+12-19 13:05:25.032  1749  7879 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 8298496
+12-19 13:05:25.033  2967  3556 D EGL_emulation: eglMakeCurrent: 0xe191bf80: ver 3 1 (tinfo 0xc40cd530)
+12-19 13:05:25.046  2967  2967 W ThreadPoolDumper: Queue length for executor EventBus is now 11. Perhaps some tasks are too long, or the pool is too small.
+12-19 13:05:25.048  2967  3445 W SessionLifecycleManager: Handover failed. Creating new session controller.
+12-19 13:05:25.052  1749  7879 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 8298496
+12-19 13:05:25.053  1749  7879 I chatty  : uid=1000(system) HwBinder:1749_3 identical 1 line
+12-19 13:05:25.053  1749  7879 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 8298496
+12-19 13:05:25.055  2543  3150 D EGL_emulation: eglMakeCurrent: 0x75d90d820520: ver 3 1 (tinfo 0x75d957010360)
+12-19 13:05:25.094  2967  3445 I MicroDetectionWorker: #startMicroDetector [speakerMode: 0]
+12-19 13:05:25.095  2967  3445 I AudioController: Created new AudioSource
+12-19 13:05:25.096  2967  3445 I MicroDetectionWorker: onReady
+12-19 13:05:25.099  2967  8924 I MicroRecognitionRunner: Starting detection.
+12-19 13:05:25.100  2967  8924 I MultipleReaderAudioSrc: Using micInputStream
+12-19 13:05:25.100  2967  7621 I MicrophoneInputStream: mic_starting  SR : 16000 CC : 16 SO : 1999
+12-19 13:05:25.123  1762  9701 I AudioFlinger: AudioFlinger's thread 0x7cdb5d2a5540 tid=9701 ready to run
+12-19 13:05:25.125  2967  7621 I MicrophoneInputStream: mic_started  SR : 16000 CC : 16 SO : 1999
+12-19 13:05:25.125  2001  4748 I AudioService.RecordingActivityMonitor: rec update riid:223 uid:10122 session:209 src:HOTWORD pack:com.google.android.googlequicksearchbox
+12-19 13:05:25.160  2967  3445 I MicroDetectionWorker: onReady
+12-19 13:05:25.466  2001  2051 W ActivityTaskManager: Activity top resumed state loss timeout for ActivityRecord{c965b17 u0 dev.bombarda.dummy/.MainActivity t-1 f}
+12-19 13:05:27.599  1737  1867 W audio_hw_generic: Not supplying enough data to HAL, expected position 965866 , only wrote 829555
+12-19 13:05:29.717  2001  2050 I DropBoxManagerService: add tag=system_server_strictmode isTagEnabled=true flags=0x2
+12-19 13:05:29.721  2001  2050 I chatty  : uid=1000(system) android.io identical 6 lines
+12-19 13:05:29.721  2001  2050 I DropBoxManagerService: add tag=system_server_strictmode isTagEnabled=true flags=0x2

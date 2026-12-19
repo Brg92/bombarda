@@ -1,0 +1,112 @@
+12-19 13:05:22.728  2001  2056 I sysui_multi_action: [757,1717,758,1,759,0]
+12-19 13:05:22.728  2001  2056 I sysui_multi_action: [757,1717,758,2,759,0]
+12-19 13:05:22.728  2001  2056 I sysui_multi_action: [757,1717,758,3,759,0]
+12-19 13:05:23.260  9660  9660 I auditd  : type=1400 audit(0.0:122): avc: denied { read } for comm="app_process" name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=8318 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+12-19 13:05:23.550  2001  2118 I commit_sys_config_file: [settings-2-0,2]
+12-19 13:05:24.390  9679  9679 I auditd  : type=1400 audit(0.0:125): avc: denied { read } for comm="app_process" name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=8318 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+12-19 13:05:24.475  9613  9693 I liblog  : 1345
+12-19 13:05:24.475  9613  9693 I liblog  : 7
+12-19 13:05:24.508  9613  9695 I liblog  : 5922
+12-19 13:05:24.530  9613  9693 I liblog  : 4377
+12-19 13:05:24.530  9613  9695 I liblog  : 4
+12-19 13:05:24.537  9613  9695 I liblog  : 1241
+12-19 13:05:24.537  9613  9693 I liblog  : 1
+12-19 13:05:24.548  9613  9693 I liblog  : 1382
+12-19 13:05:24.570  2001  2118 I commit_sys_config_file: [settings-2-0,11]
+12-19 13:05:24.575  9613  9693 I liblog  : 5743
+12-19 13:05:24.592  9613  9696 I liblog  : 2235
+12-19 13:05:24.592  9613  9693 I liblog  : 2
+12-19 13:05:24.610  9613  9696 I liblog  : 2132
+12-19 13:05:24.610  9613  9696 I liblog  : 34
+12-19 13:05:24.610  9613  9693 I liblog  : 1
+12-19 13:05:24.610  9613  9696 I liblog  : 1
+12-19 13:05:24.623  9613  9696 I liblog  : 1151
+12-19 13:05:24.643  9613  9694 I liblog  : 2532
+12-19 13:05:24.642  9613  9696 I liblog  : 1
+12-19 13:05:24.658  9613  9693 I liblog  : 1220
+12-19 13:05:24.658  9613  9693 I liblog  : 4
+12-19 13:05:24.666  9613  9695 I liblog  : 214
+12-19 13:05:24.666  9613  9695 I liblog  : 1
+12-19 13:05:24.668  9613  9693 I liblog  : 147
+12-19 13:05:24.676  9613  9694 I liblog  : 1356
+12-19 13:05:24.692  9613  9693 I liblog  : 1638
+12-19 13:05:24.703  9613  9696 I liblog  : 735
+12-19 13:05:24.703  9613  9694 I liblog  : 2
+12-19 13:05:24.718  9613  9693 I liblog  : 2735
+12-19 13:05:24.718  9613  9693 I liblog  : 2
+12-19 13:05:24.719  9613  9695 I liblog  : 87
+12-19 13:05:24.719  9613  9695 I liblog  : 19
+12-19 13:05:24.742  9613  9693 I liblog  : 2238
+12-19 13:05:24.744  9613  9693 I liblog  : 222
+12-19 13:05:24.744  9613  9695 I liblog  : 2
+12-19 13:05:24.744  9613  9693 I liblog  : 171
+12-19 13:05:24.745  9613  9696 I liblog  : 88
+12-19 13:05:24.745  9613  9693 I liblog  : 153
+12-19 13:05:24.753  9613  9693 I liblog  : 614
+12-19 13:05:24.753  9613  9696 I liblog  : 2
+12-19 13:05:24.764  9613  9696 I liblog  : 2692
+12-19 13:05:24.776  9613  9693 I liblog  : 1540
+12-19 13:05:24.776  9613  9695 I liblog  : 13
+12-19 13:05:24.795  9613  9696 I liblog  : 1642
+12-19 13:05:24.795  9613  9695 I liblog  : 3
+12-19 13:05:24.808  9613  9693 I liblog  : 1620
+12-19 13:05:24.837  9613  9693 I liblog  : 1878
+12-19 13:05:24.840  9613  9696 I liblog  : 205
+12-19 13:05:24.840  9613  9693 I liblog  : 2
+12-19 13:05:24.851  9613  9696 I liblog  : 329
+12-19 13:05:24.851  9613  9693 I liblog  : 2
+12-19 13:05:24.859  9613  9693 I liblog  : 1491
+12-19 13:05:24.868  9613  9696 I liblog  : 260
+12-19 13:05:24.876  9613  9695 I liblog  : 905
+12-19 13:05:24.880  9613  9696 I liblog  : 158
+12-19 13:05:24.880  9613  9694 I liblog  : 2
+12-19 13:05:24.888  9613  9695 I liblog  : 214
+12-19 13:05:24.897  9613  9695 I liblog  : 3612
+12-19 13:05:24.902  9613  9693 I liblog  : 316
+12-19 13:05:24.902  9613  9693 I liblog  : 6
+12-19 13:05:24.909  9613  9696 I liblog  : 591
+12-19 13:05:24.917  9613  9695 I liblog  : 1056
+12-19 13:05:24.917  9613  9695 I liblog  : 1
+12-19 13:05:24.923  9613  9693 I liblog  : 652
+12-19 13:05:24.924  9613  9695 I liblog  : 2
+12-19 13:05:24.930  9613  9695 I liblog  : 161
+12-19 13:05:24.935  9613  9696 I liblog  : 472
+12-19 13:05:24.927  9613  9693 I liblog  : 361
+12-19 13:05:24.951  9613  9695 I liblog  : 5137
+12-19 13:05:24.951  9613  9696 I liblog  : 1
+12-19 13:05:24.951  9613  9694 I liblog  : 2
+12-19 13:05:24.953  9613  9695 I liblog  : 310
+12-19 13:05:24.953  9613  9694 I liblog  : 1
+12-19 13:05:24.953  9613  9696 I liblog  : 41
+12-19 13:05:24.953  9613  9695 I liblog  : 106
+12-19 13:05:24.954  9613  9695 I liblog  : 42
+12-19 13:05:24.955  9613  9696 I liblog  : 319
+12-19 13:05:24.955  9613  9695 I liblog  : 3
+12-19 13:05:24.955  9613  9694 I liblog  : 107
+12-19 13:05:24.956  9613  9694 I liblog  : 297
+12-19 13:05:24.956  9613  9695 I liblog  : 1
+12-19 13:05:24.956  9613  9696 I liblog  : 20
+12-19 13:05:24.956  9613  9695 I liblog  : 2
+12-19 13:05:24.964  2001  8934 I am_crash: [9613,0,dev.bombarda.dummy,816332358,java.lang.IllegalStateException,FLOOD-01: uncaught exception during a log flood,MainActivity.java,52]
+12-19 13:05:24.965  2001  8934 I am_finish_activity: [0,211180311,129,dev.bombarda.dummy/.MainActivity,force-crash]
+12-19 13:05:24.965  2001  8934 I am_focused_stack: [0,0,0,25,finishActivity adjustFocus]
+12-19 13:05:24.965  2001  8934 I wm_task_moved: [104,0,2147483647]
+12-19 13:05:24.965  2001  8934 I am_set_resumed_activity: [0,com.google.android.apps.nexuslauncher/.NexusLauncherActivity,finishActivity adjustFocus]
+12-19 13:05:24.965  2001  8934 I am_set_resumed_activity: [0,com.google.android.apps.nexuslauncher/.NexusLauncherActivity,finishActivity]
+12-19 13:05:24.966  2001  8934 I am_pause_activity: [0,211180311,dev.bombarda.dummy/.MainActivity,userLeaving=false]
+12-19 13:05:24.967  2001  2051 I sysui_multi_action: [757,803,799,window_time_0,802,5]
+12-19 13:05:24.967  2001  8934 I sysui_multi_action: [757,316,758,4,759,-1]
+12-19 13:05:25.009  2001  3090 I am_proc_died: [0,9613,dev.bombarda.dummy,199,2]
+12-19 13:05:25.009  2001  3090 I am_uid_stopped: 10147
+12-19 13:05:25.012  2001  3090 I wm_task_removed: [129,removeAppToken: last token]
+12-19 13:05:25.012  2001  3090 I am_remove_task: [129,25]
+12-19 13:05:25.012  2001  3090 I wm_task_removed: [129,removeTask]
+12-19 13:05:25.012  2001  3090 I wm_stack_removed: 25
+12-19 13:05:25.013  2001  3090 I am_set_resumed_activity: [0,com.google.android.apps.nexuslauncher/.NexusLauncherActivity,resumeTopActivityInnerLocked]
+12-19 13:05:25.013  2001  3090 I am_resume_activity: [0,268097591,104,com.google.android.apps.nexuslauncher/.NexusLauncherActivity]
+12-19 13:05:25.030  2543  2543 I am_on_restart_called: [0,com.google.android.apps.nexuslauncher.NexusLauncherActivity,performRestartActivity]
+12-19 13:05:25.030  2543  2543 I am_on_start_called: [0,com.google.android.apps.nexuslauncher.NexusLauncherActivity,handleStartActivity]
+12-19 13:05:25.030  2543  2543 I am_on_resume_called: [0,com.google.android.apps.nexuslauncher.NexusLauncherActivity,RESUME_ACTIVITY]
+12-19 13:05:25.466  2543  2543 I am_on_top_resumed_gained_called: [0,com.google.android.apps.nexuslauncher.NexusLauncherActivity,topStateChangedWhenResumed]
+12-19 13:05:29.716  2001  2051 I commit_sys_config_file: [warnings-config,2]
+12-19 13:05:29.992  2001  2069 I commit_sys_config_file: [package-user-0,3]

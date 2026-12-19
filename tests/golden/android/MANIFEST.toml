@@ -1,14 +1,17 @@
 # Golden corpus of the Android adapters (ADR-0019): device output recorded by the spikes of
-# docs/05-spikes.md, from throwaway apps with fake data on emulators with no accounts.
+# docs/05-spikes.md and by backlog tasks, from throwaway apps or the dummy app of
+# fixtures/dummy-app/ with fake data, on emulators with no accounts.
 #
 # One [[file]] entry per file in this directory, except this one:
 #   path       relative to this directory
 #   spike      spike that recorded the file
+#   task       backlog task that recorded the file; each entry has exactly one of spike and task
 #   android    Android release
 #   device     device type
 #   tool       command that produced the file
 #   scenario   UI dumps only: form, login, variants, canvas, sparse, busy or page
-#   source     unfiltered logcat only: raw run file of the spike, and the part of it taken
+#   source     unfiltered logcat only: raw run file of the spike, and the part of it taken; for a
+#              task, what was triggered
 #   redaction  how the file differs from what the device produced, capture-script filtering included
 #
 # Package names are the ones of the stock emulator images and are kept.
@@ -1520,4 +1523,220 @@ android = "16"
 device = "x86_64 emulator, Google Play image, user build"
 tool = "uiautomator2"
 scenario = "page"
+redaction = "none"
+
+[[file]]
+path = "logcat/android10/dummy-anr-events.log"
+task = "M3-11"
+android = "10"
+device = "x86_64 emulator, google_apis image, userdebug build"
+tool = "logcat -v threadtime -b events -T <device time before the trigger>, read live"
+source = "ANR-01 button tapped, then two KEYCODE_BACK events sent at once during the block"
+redaction = "none"
+
+[[file]]
+path = "logcat/android10/dummy-anr-stream.log"
+task = "M3-11"
+android = "10"
+device = "x86_64 emulator, google_apis image, userdebug build"
+tool = "logcat -v threadtime -b crash,main,system -T <device time before the trigger>, read live"
+source = "ANR-01 button tapped, then two KEYCODE_BACK events sent at once during the block"
+redaction = "none"
+
+[[file]]
+path = "logcat/android10/dummy-flood-events.log"
+task = "M3-11"
+android = "10"
+device = "x86_64 emulator, google_apis image, userdebug build"
+tool = "logcat -v threadtime -b events -T <device time before the trigger>, read live"
+source = "FLOOD-01 button tapped; its stack trace never reached the log (missing from the crash buffer too); try 1 of 20"
+redaction = "cut to the lines from the reader start to 6 s after the am_crash record"
+
+[[file]]
+path = "logcat/android10/dummy-flood-stream.log"
+task = "M3-11"
+android = "10"
+device = "x86_64 emulator, google_apis image, userdebug build"
+tool = "logcat -v threadtime -b crash,main,system -T <device time before the trigger>, read live"
+source = "FLOOD-01 button tapped; its stack trace never reached the log (missing from the crash buffer too); try 1 of 20"
+redaction = "cut to the lines from the reader start to 6 s after the am_crash record; of the 14874 DummyFlood lines in that window the first 100 and the last 100 are kept, 14674 removed"
+
+[[file]]
+path = "logcat/android10/dummy-java-events.log"
+task = "M3-11"
+android = "10"
+device = "x86_64 emulator, google_apis image, userdebug build"
+tool = "logcat -v threadtime -b events -T <device time before the trigger>, read live"
+source = "INT-01: am start -S of ProfileActivity without the extra name"
+redaction = "none"
+
+[[file]]
+path = "logcat/android10/dummy-java-stream.log"
+task = "M3-11"
+android = "10"
+device = "x86_64 emulator, google_apis image, userdebug build"
+tool = "logcat -v threadtime -b crash,main,system -T <device time before the trigger>, read live"
+source = "INT-01: am start -S of ProfileActivity without the extra name"
+redaction = "none"
+
+[[file]]
+path = "logcat/android10/dummy-low-events.log"
+task = "M3-11"
+android = "10"
+device = "x86_64 emulator, google_apis image, userdebug build"
+tool = "logcat -v threadtime -b events -T <device time before the trigger>, read live"
+source = "one cold launch of the dummy app: LOW-01 and LOW-02"
+redaction = "none"
+
+[[file]]
+path = "logcat/android10/dummy-low-stream.log"
+task = "M3-11"
+android = "10"
+device = "x86_64 emulator, google_apis image, userdebug build"
+tool = "logcat -v threadtime -b crash,main,system -T <device time before the trigger>, read live"
+source = "one cold launch of the dummy app: LOW-01 and LOW-02"
+redaction = "none"
+
+[[file]]
+path = "logcat/android10/dummy-native-events.log"
+task = "M3-11"
+android = "10"
+device = "x86_64 emulator, google_apis image, userdebug build"
+tool = "logcat -v threadtime -b events -T <device time before the trigger>, read live"
+source = "NAT-01 button tapped"
+redaction = "none"
+
+[[file]]
+path = "logcat/android10/dummy-native-stream.log"
+task = "M3-11"
+android = "10"
+device = "x86_64 emulator, google_apis image, userdebug build"
+tool = "logcat -v threadtime -b crash,main,system -T <device time before the trigger>, read live"
+source = "NAT-01 button tapped"
+redaction = "none"
+
+[[file]]
+path = "logcat/android10/dummy-other-app-events.log"
+task = "M3-11"
+android = "10"
+device = "x86_64 emulator, google_apis image, userdebug build"
+tool = "logcat -v threadtime -b events -T <device time before the trigger>, read live"
+source = "INT-01 of the dummy app while dev.bombarda.testapp is in the foreground: a crash of another app for a sentinel watching the test app"
+redaction = "none"
+
+[[file]]
+path = "logcat/android10/dummy-other-app-stream.log"
+task = "M3-11"
+android = "10"
+device = "x86_64 emulator, google_apis image, userdebug build"
+tool = "logcat -v threadtime -b crash,main,system -T <device time before the trigger>, read live"
+source = "INT-01 of the dummy app while dev.bombarda.testapp is in the foreground: a crash of another app for a sentinel watching the test app"
+redaction = "none"
+
+[[file]]
+path = "logcat/android16/dummy-anr-events.log"
+task = "M3-11"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "logcat -v threadtime -b events -T <device time before the trigger>, read live"
+source = "ANR-01 button tapped, then two KEYCODE_BACK events during the block"
+redaction = "none"
+
+[[file]]
+path = "logcat/android16/dummy-anr-stream.log"
+task = "M3-11"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "logcat -v threadtime -b crash,main,system -T <device time before the trigger>, read live"
+source = "ANR-01 button tapped, then two KEYCODE_BACK events during the block"
+redaction = "none"
+
+[[file]]
+path = "logcat/android16/dummy-flood-events.log"
+task = "M3-11"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "logcat -v threadtime -b events -T <device time before the trigger>, read live"
+source = "FLOOD-01 button tapped; its stack trace never reached the log (missing from the crash buffer too); try 3 of 20"
+redaction = "cut to the lines from the reader start to 6 s after the am_crash record"
+
+[[file]]
+path = "logcat/android16/dummy-flood-stream.log"
+task = "M3-11"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "logcat -v threadtime -b crash,main,system -T <device time before the trigger>, read live"
+source = "FLOOD-01 button tapped; its stack trace never reached the log (missing from the crash buffer too); try 3 of 20"
+redaction = "cut to the lines from the reader start to 6 s after the am_crash record; of the 134557 DummyFlood lines in that window the first 100 and the last 100 are kept, 134357 removed"
+
+[[file]]
+path = "logcat/android16/dummy-java-events.log"
+task = "M3-11"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "logcat -v threadtime -b events -T <device time before the trigger>, read live"
+source = "INT-01: am start -S of ProfileActivity without the extra name"
+redaction = "none"
+
+[[file]]
+path = "logcat/android16/dummy-java-stream.log"
+task = "M3-11"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "logcat -v threadtime -b crash,main,system -T <device time before the trigger>, read live"
+source = "INT-01: am start -S of ProfileActivity without the extra name"
+redaction = "none"
+
+[[file]]
+path = "logcat/android16/dummy-low-events.log"
+task = "M3-11"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "logcat -v threadtime -b events -T <device time before the trigger>, read live"
+source = "one cold launch of the dummy app: LOW-01 and LOW-02"
+redaction = "none"
+
+[[file]]
+path = "logcat/android16/dummy-low-stream.log"
+task = "M3-11"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "logcat -v threadtime -b crash,main,system -T <device time before the trigger>, read live"
+source = "one cold launch of the dummy app: LOW-01 and LOW-02"
+redaction = "none"
+
+[[file]]
+path = "logcat/android16/dummy-native-events.log"
+task = "M3-11"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "logcat -v threadtime -b events -T <device time before the trigger>, read live"
+source = "NAT-01 button tapped"
+redaction = "none"
+
+[[file]]
+path = "logcat/android16/dummy-native-stream.log"
+task = "M3-11"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "logcat -v threadtime -b crash,main,system -T <device time before the trigger>, read live"
+source = "NAT-01 button tapped"
+redaction = "none"
+
+[[file]]
+path = "logcat/android16/dummy-other-app-events.log"
+task = "M3-11"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "logcat -v threadtime -b events -T <device time before the trigger>, read live"
+source = "INT-01 of the dummy app while dev.bombarda.testapp is in the foreground: a crash of another app for a sentinel watching the test app"
+redaction = "none"
+
+[[file]]
+path = "logcat/android16/dummy-other-app-stream.log"
+task = "M3-11"
+android = "16"
+device = "x86_64 emulator, Google Play image, user build"
+tool = "logcat -v threadtime -b crash,main,system -T <device time before the trigger>, read live"
+source = "INT-01 of the dummy app while dev.bombarda.testapp is in the foreground: a crash of another app for a sentinel watching the test app"
 redaction = "none"

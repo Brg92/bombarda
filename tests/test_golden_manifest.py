@@ -17,9 +17,13 @@ MANIFEST = ANDROID / "MANIFEST.toml"
 MAX_BYTES = 1_000_000
 
 
-def _listed_paths() -> list[str]:
+def _entries() -> list[dict[str, str]]:
     with MANIFEST.open("rb") as stream:
-        return [entry["path"] for entry in tomllib.load(stream)["file"]]
+        return tomllib.load(stream)["file"]
+
+
+def _listed_paths() -> list[str]:
+    return [entry["path"] for entry in _entries()]
 
 
 def test_manifest_and_directory_list_the_same_files() -> None:
@@ -35,6 +39,13 @@ def test_manifest_and_directory_list_the_same_files() -> None:
 
 def test_no_file_is_listed_twice() -> None:
     assert [path for path, count in Counter(_listed_paths()).items() if count > 1] == []
+
+
+def test_every_file_names_one_spike_or_one_task() -> None:
+    both_or_none = [
+        entry["path"] for entry in _entries() if ("spike" in entry) == ("task" in entry)
+    ]
+    assert both_or_none == []
 
 
 def test_no_golden_file_is_larger_than_one_megabyte() -> None:

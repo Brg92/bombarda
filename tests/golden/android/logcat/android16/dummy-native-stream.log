@@ -1,0 +1,483 @@
+--------- beginning of main
+12-19 12:45:41.424  9575  9575 I AndroidRuntime: Leaving lock profiling enabled
+12-19 12:45:41.425  9575  9575 I app_process: Using CollectorTypeCMC GC.
+12-19 12:45:41.464  9575  9575 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-19 12:45:41.469  9575  9575 D nativeloader: Load libicu_jni.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-19 12:45:41.469  9575  9575 D app_process: u_setTimeZoneFilesDirectory("/apex/com.android.tzdata/etc/tz/versioned/9/icu") succeeded. 
+12-19 12:45:41.470  9575  9575 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt76l.dat
+12-19 12:45:41.470  9575  9575 D nativeloader: Load libjavacore.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-19 12:45:41.470  9575  9575 D nativeloader: Load libopenjdk.so using APEX ns com_android_art for caller /apex/com.android.art/javalib/core-oj.jar: ok
+12-19 12:45:41.471  9575  9575 I app_process: Priority-to-niceness mapping: 19, 16, 13, 10, 0, -2, -4, -5, -6, -8
+12-19 12:45:41.471  9575  9575 W app_process: Unexpected CPU variant for x86: x86_64.
+12-19 12:45:41.471  9575  9575 W app_process: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, alderlake, default
+12-19 12:45:41.472  9575  9575 W app_process: ClassLoaderContext shared library size mismatch. Expected=2, found=0 (PCL[]{PCL[/system/framework/android.test.base.jar*1947731759]#PCL[/system/framework/android.test.mock.jar*3673435773]} | PCL[])
+12-19 12:45:41.472  9575  9575 W app_process: ClassLoaderContext classpath size mismatch. expected=0, found=1 (PCL[]{PCL[/system/framework/android.test.runner.jar*3527284906]{PCL[/system/framework/android.test.base.jar*1947731759]#PCL[/system/framework/android.test.mock.jar*3673435773]}#PCL[/system/framework/android.test.base.jar*1947731759]} | PCL[/system/framework/android.test.runner.jar*3527284906])
+12-19 12:45:41.482  9575  9575 D nativeloader: Load libframework-connectivity-tiramisu-jni.so using APEX ns com_android_tethering for caller /apex/com.android.tethering/javalib/framework-connectivity-t.jar: ok
+12-19 12:45:41.482  9575  9575 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-19 12:45:41.485  9575  9575 I AconfigPackage: android.media.swcodec.flags is mapped to com.android.media.swcodec
+12-19 12:45:41.485  9575  9575 I AconfigPackage: com.android.permission.flags is mapped to com.android.permission
+12-19 12:45:41.485  9575  9575 I AconfigPackage: com.android.permissioncontroller.flags is mapped to com.android.permission
+12-19 12:45:41.485  9575  9575 I AconfigPackage: com.android.icu is mapped to com.android.i18n
+12-19 12:45:41.485  9575  9575 I AconfigPackage: com.android.appsearch.flags is mapped to com.android.appsearch
+12-19 12:45:41.485  9575  9575 I AconfigPackage: android.uprobestats.mainline.flags is mapped to com.android.uprobestats
+12-19 12:45:41.485  9575  9575 I AconfigPackage: com.android.crashrecovery.flags is mapped to com.android.crashrecovery
+12-19 12:45:41.485  9575  9575 I AconfigPackage: android.provider.flags is mapped to com.android.configinfrastructure
+12-19 12:45:41.485  9575  9575 I AconfigPackage: com.android.server.deviceconfig is mapped to com.android.configinfrastructure
+12-19 12:45:41.485  9575  9575 I AconfigPackage: com.android.compos.flags is mapped to com.android.compos
+12-19 12:45:41.485  9575  9575 I AconfigPackage: com.android.art.flags is mapped to com.android.art
+12-19 12:45:41.485  9575  9575 I AconfigPackage: com.android.art.rw.flags is mapped to com.android.art
+12-19 12:45:41.485  9575  9575 I AconfigPackage: com.android.libcore is mapped to com.android.art
+12-19 12:45:41.485  9575  9575 I AconfigPackage: com.android.telephony.flags is mapped to com.android.telephonycore
+12-19 12:45:41.485  9575  9575 I AconfigPackage: com.android.media.extractor.flags is mapped to com.android.media
+12-19 12:45:41.485  9575  9575 I AconfigPackage: com.android.media.mainline.flags is mapped to com.android.media
+12-19 12:45:41.485  9575  9575 I AconfigPackage: com.android.wifi.flags is mapped to com.android.wifi
+12-19 12:45:41.485  9575  9575 I AconfigPackage: com.android.org.conscrypt.flags is mapped to com.android.conscrypt
+12-19 12:45:41.485  9575  9575 I AconfigPackage: com.android.org.conscrypt.net.flags is mapped to com.android.conscrypt
+12-19 12:45:41.485  9575  9575 I AconfigPackage: com.android.healthfitness.flags is mapped to com.android.healthfitness
+12-19 12:45:41.485  9575  9575 I AconfigPackage: com.android.ipsec.flags is mapped to com.android.ipsec
+12-19 12:45:41.485  9575  9575 I AconfigPackage: com.android.nfc.module.flags is mapped to com.android.nfcservices
+12-19 12:45:41.486  9575  9575 I AconfigPackage: com.android.adservices.ondevicepersonalization.flags is mapped to com.android.ondevicepersonalization
+12-19 12:45:41.486  9575  9575 I AconfigPackage: com.android.adbd.flags is mapped to com.android.adbd
+12-19 12:45:41.486  9575  9575 I AconfigPackage: com.android.bluetooth.flags is mapped to com.android.bt
+12-19 12:45:41.486  9575  9575 I AconfigPackage: com.android.devicelock.flags is mapped to com.android.devicelock
+12-19 12:45:41.486  9575  9575 I AconfigPackage: android.os.profiling is mapped to com.android.profiling
+12-19 12:45:41.486  9575  9575 I AconfigPackage: android.os.profiling.anomaly.flags is mapped to com.android.profiling
+12-19 12:45:41.486  9575  9575 I AconfigPackage: com.android.os.statsd.flags is mapped to com.android.os.statsd
+12-19 12:45:41.486  9575  9575 I AconfigPackage: com.android.rkpd.flags is mapped to com.android.rkpd
+12-19 12:45:41.486  9575  9575 I AconfigPackage: com.android.cellbroadcastreceiver.flags is mapped to com.android.cellbroadcast
+12-19 12:45:41.486  9575  9575 I AconfigPackage: com.android.adservices.flags is mapped to com.android.adservices
+12-19 12:45:41.486  9575  9575 I AconfigPackage: com.android.sdksandbox.flags is mapped to com.android.adservices
+12-19 12:45:41.486  9575  9575 I AconfigPackage: com.android.uwb.flags is mapped to com.android.uwb
+12-19 12:45:41.486  9575  9575 I AconfigPackage: com.android.ranging.flags is mapped to com.android.uwb
+12-19 12:45:41.486  9575  9575 I AconfigPackage: android.graphics.pdf.flags is mapped to com.android.mediaprovider
+12-19 12:45:41.486  9575  9575 I AconfigPackage: com.android.providers.media.flags is mapped to com.android.mediaprovider
+12-19 12:45:41.486  9575  9575 I AconfigPackage: android.graphics.pdf.flags.readonly is mapped to com.android.mediaprovider
+12-19 12:45:41.486  9575  9575 I AconfigPackage: com.android.tethering.mainline.beta is mapped to com.android.tethering
+12-19 12:45:41.486  9575  9575 I AconfigPackage: android.net.http is mapped to com.android.tethering
+12-19 12:45:41.486  9575  9575 I AconfigPackage: com.android.tethering.readonly.flags is mapped to com.android.tethering
+12-19 12:45:41.486  9575  9575 I AconfigPackage: android.net.vcn is mapped to com.android.tethering
+12-19 12:45:41.486  9575  9575 I AconfigPackage: com.android.net.flags is mapped to com.android.tethering
+12-19 12:45:41.486  9575  9575 I AconfigPackage: com.android.tethering.beta.test is mapped to com.android.tethering
+12-19 12:45:41.486  9575  9575 I AconfigPackage: com.android.nearby.flags is mapped to com.android.tethering
+12-19 12:45:41.486  9575  9575 I AconfigPackage: com.android.net.ct.flags is mapped to com.android.tethering
+12-19 12:45:41.486  9575  9575 I AconfigPackage: com.android.net.thread.flags is mapped to com.android.tethering
+12-19 12:45:41.486  9575  9575 I AconfigPackage: com.android.system.virtualmachine.flags is mapped to com.android.virt
+12-19 12:45:41.486  9575  9575 E FeatureFlagsImplExport: android.os.flagging.AconfigStorageReadException: ERROR_PACKAGE_NOT_FOUND: package android.xr cannot be found on the device
+12-19 12:45:41.487  9575  9575 D UiAutomationConnection: Created on user UserHandle{0}
+12-19 12:45:41.487  9575  9575 I UiAutomation: Initialized for user 0 on display 0
+12-19 12:45:41.487  9575  9575 W UiAutomation: Created with deprecatead constructor, assumes DEFAULT_DISPLAY
+--------- beginning of system
+12-19 12:45:41.487   759   974 D AccessibilityManagerService: changeCurrentUserForTestAutomationIfNeededLocked(0): ignoring because device doesn't support visible background users
+12-19 12:45:41.487   759   974 I UiAutomationManager: Registering UiTestAutomationService (id=com.android.server.accessibility/UiAutomation, flags=0x0) when called by user 0
+12-19 12:45:41.487   759   974 V AccessibilityManagerService: onUserStateChangedLocked for userId: 0, forceUpdate: false
+12-19 12:45:41.488   759   974 V AccessibilityUserState: updateShortcutTargets: type:accessibility_shortcut_target_service, current:{}, new:{}
+12-19 12:45:41.488   759   974 V AccessibilityUserState: updateShortcutTargets: type:accessibility_button_targets, current:{}, new:{}
+12-19 12:45:41.488   759   974 V AccessibilityUserState: updateShortcutTargets: type:accessibility_gesture_targets, current:{}, new:{}
+12-19 12:45:41.488   759   974 V AccessibilityUserState: updateShortcutTargets: type:accessibility_qs_targets, current:{}, new:{}
+12-19 12:45:41.488   759   974 V AccessibilityUserState: updateShortcutTargets: type:accessibility_key_gesture_targets, current:{}, new:{}
+12-19 12:45:41.488   759   974 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-19 12:45:41.488  1662  2289 I AiAiEcho: Settings changed for uri: content://settings/secure/accessibility_enabled
+12-19 12:45:41.488  1662  1874 I AiAiEcho: Predicting[0]:  [CONTEXT sampling_count=5 ]
+12-19 12:45:41.488  1662  1874 I AiAiEcho: EchoTargets: 
+12-19 12:45:41.488  1662  1874 I AiAiEcho: Filtered by AiAi flag check: 
+12-19 12:45:41.488  1662  1874 I AiAiEcho: [CONTEXT ratelimit_period="10 SECONDS" ]
+12-19 12:45:41.488   759   759 W libbinder.IPCThreadState: Sending oneway calls to frozen process.
+12-19 12:45:41.488   759   759 W libbinder.IPCThreadState: Sending oneway calls to frozen process.
+12-19 12:45:41.488   759   759 W libbinder.IPCThreadState: Sending oneway calls to frozen process.
+12-19 12:45:41.488   759   759 W libbinder.IPCThreadState: Sending oneway calls to frozen process.
+12-19 12:45:41.488   759   759 W libbinder.IPCThreadState: Sending oneway calls to frozen process.
+12-19 12:45:41.488   759   759 W libbinder.IPCThreadState: Sending oneway calls to frozen process.
+12-19 12:45:41.488  1662  1874 I AiAiEcho: #remoteViewsTwiddler: feature disabled.
+12-19 12:45:41.488   759   759 W libbinder.IPCThreadState: Sending oneway calls to frozen process.
+12-19 12:45:41.488   759   759 W libbinder.IPCThreadState: Sending oneway calls to frozen process.
+12-19 12:45:41.488   759   759 W libbinder.IPCThreadState: Sending oneway calls to frozen process.
+12-19 12:45:41.488   759   759 W libbinder.IPCThreadState: Sending oneway calls to frozen process.
+12-19 12:45:41.488   759   759 W libbinder.IPCThreadState: Sending oneway calls to frozen process.
+12-19 12:45:41.489   759   759 W libbinder.IPCThreadState: Sending oneway calls to frozen process.
+12-19 12:45:41.489   759   759 W libbinder.IPCThreadState: Sending oneway calls to frozen process.
+12-19 12:45:41.489   759   759 W libbinder.IPCThreadState: Sending oneway calls to frozen process.
+12-19 12:45:41.489   759   759 W libbinder.IPCThreadState: Sending oneway calls to frozen process.
+12-19 12:45:41.489   759   759 W libbinder.IPCThreadState: Sending oneway calls to frozen process.
+12-19 12:45:41.489  1662  1874 I AiAiEcho: Predicting[0]:  [CONTEXT sampling_count=5 ]
+12-19 12:45:41.489   759   759 W libbinder.IPCThreadState: Sending oneway calls to frozen process.
+12-19 12:45:41.489   759   759 W libbinder.IPCThreadState: Sending oneway calls to frozen process.
+12-19 12:45:41.489  1662  1874 I AiAiEcho: EchoTargets: 
+12-19 12:45:41.489  1662  1874 I AiAiEcho: Filtered by AiAi flag check: 
+12-19 12:45:41.489  1662  1874 I AiAiEcho: [CONTEXT ratelimit_period="10 SECONDS" ]
+12-19 12:45:41.489   759   759 W libbinder.IPCThreadState: Sending oneway calls to frozen process.
+12-19 12:45:41.489   759   759 W libbinder.IPCThreadState: Sending oneway calls to frozen process.
+12-19 12:45:41.489   759   759 W libbinder.IPCThreadState: Sending oneway calls to frozen process.
+12-19 12:45:41.489   759   759 W libbinder.IPCThreadState: Sending oneway calls to frozen process.
+12-19 12:45:41.489   759   759 W libbinder.IPCThreadState: Sending oneway calls to frozen process.
+12-19 12:45:41.489   759   759 W libbinder.IPCThreadState: Sending oneway calls to frozen process.
+12-19 12:45:41.489  1662  1874 I AiAiEcho: #remoteViewsTwiddler: feature disabled.
+12-19 12:45:41.489   759   759 D BatterySaverPolicy: accessibility changed to true, updating policy.
+12-19 12:45:41.489  1662  1874 I AiAiEcho: Predicting[0]:  [CONTEXT sampling_count=5 ]
+12-19 12:45:41.489  1662  1874 I AiAiEcho: EchoTargets: 
+12-19 12:45:41.489  1662  1874 I AiAiEcho: Filtered by AiAi flag check: 
+12-19 12:45:41.489  1662  1874 I AiAiEcho: [CONTEXT ratelimit_period="10 SECONDS" ]
+12-19 12:45:41.489  1662  1874 I AiAiEcho: #remoteViewsTwiddler: feature disabled.
+12-19 12:45:41.489  1662  1874 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface ambientcue with targets# 0 (types=[])
+12-19 12:45:41.490  1662  1874 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0 (types=[])
+12-19 12:45:41.490   759  1821 V AccessibilityManagerService: onUserStateChangedLocked for userId: 0, forceUpdate: false
+12-19 12:45:41.490  1662  1874 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+12-19 12:45:41.490  1001  1193 I AmbientCueRepository: Receiving SmartSpace targets # 0
+12-19 12:45:41.490   759  1821 V AccessibilityUserState: updateShortcutTargets: type:accessibility_shortcut_target_service, current:{}, new:{}
+12-19 12:45:41.490   759  1821 V AccessibilityUserState: updateShortcutTargets: type:accessibility_button_targets, current:{}, new:{}
+12-19 12:45:41.490   759  1821 V AccessibilityUserState: updateShortcutTargets: type:accessibility_gesture_targets, current:{}, new:{}
+12-19 12:45:41.490   759  1821 V AccessibilityUserState: updateShortcutTargets: type:accessibility_qs_targets, current:{}, new:{}
+12-19 12:45:41.490   759  1821 V AccessibilityUserState: updateShortcutTargets: type:accessibility_key_gesture_targets, current:{}, new:{}
+12-19 12:45:41.490   759  1821 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-19 12:45:41.491   759   759 W libbinder.IPCThreadState: Sending oneway calls to frozen process.
+12-19 12:45:41.491   759   759 W libbinder.IPCThreadState: Sending oneway calls to frozen process.
+12-19 12:45:41.491   759   759 W libbinder.IPCThreadState: Sending oneway calls to frozen process.
+12-19 12:45:41.491   759   759 W libbinder.IPCThreadState: Sending oneway calls to frozen process.
+12-19 12:45:41.491   759   759 W libbinder.IPCThreadState: Sending oneway calls to frozen process.
+12-19 12:45:41.491   759   759 W libbinder.IPCThreadState: Sending oneway calls to frozen process.
+12-19 12:45:41.491   759   759 W libbinder.IPCThreadState: Sending oneway calls to frozen process.
+12-19 12:45:41.491   759   759 W libbinder.IPCThreadState: Sending oneway calls to frozen process.
+12-19 12:45:41.491   759   759 W libbinder.IPCThreadState: Sending oneway calls to frozen process.
+12-19 12:45:41.491   759   759 W libbinder.IPCThreadState: Sending oneway calls to frozen process.
+12-19 12:45:41.491   759   759 W libbinder.IPCThreadState: Sending oneway calls to frozen process.
+12-19 12:45:41.491  1001  1001 W SsPagerDots: Total number of pages invalid: 0. Assuming 1 page.
+12-19 12:45:41.491   759  1995 D AccessibilityManagerService: .getAccessibilityShortcutTargets {shortcutType=32, userId=0}
+12-19 12:45:41.492   759   759 W libbinder.IPCThreadState: Sending oneway calls to frozen process.
+12-19 12:45:41.492   759   759 W libbinder.IPCThreadState: Sending oneway calls to frozen process.
+12-19 12:45:41.492   759   759 W libbinder.IPCThreadState: Sending oneway calls to frozen process.
+12-19 12:45:41.492   759   759 W libbinder.IPCThreadState: Sending oneway calls to frozen process.
+12-19 12:45:41.492   759   759 W libbinder.IPCThreadState: Sending oneway calls to frozen process.
+12-19 12:45:41.493  1662  2289 I AiAiEcho: Settings changed for uri: content://settings/secure/accessibility_enabled
+12-19 12:45:41.493  1662  1874 I AiAiEcho: Predicting[0]:  [CONTEXT sampling_count=5 ]
+12-19 12:45:41.493  1662  1874 I AiAiEcho: EchoTargets: 
+12-19 12:45:41.493  1662  1874 I AiAiEcho: Filtered by AiAi flag check: 
+12-19 12:45:41.493  1662  1874 I AiAiEcho: [CONTEXT ratelimit_period="10 SECONDS" ]
+12-19 12:45:41.493  1662  1874 I AiAiEcho: #remoteViewsTwiddler: feature disabled.
+12-19 12:45:41.493  1662  1874 I AiAiEcho: Predicting[0]:  [CONTEXT sampling_count=5 ]
+12-19 12:45:41.493  1662  1874 I AiAiEcho: EchoTargets: 
+12-19 12:45:41.493  1662  1874 I AiAiEcho: Filtered by AiAi flag check: 
+12-19 12:45:41.493  1662  1874 I AiAiEcho: [CONTEXT ratelimit_period="10 SECONDS" ]
+12-19 12:45:41.493  1662  1874 I AiAiEcho: #remoteViewsTwiddler: feature disabled.
+12-19 12:45:41.494  1662  1874 I AiAiEcho: Predicting[0]:  [CONTEXT sampling_count=5 ]
+12-19 12:45:41.494  1662  1874 I AiAiEcho: EchoTargets: 
+12-19 12:45:41.494  1662  1874 I AiAiEcho: Filtered by AiAi flag check: 
+12-19 12:45:41.494  1662  1874 I AiAiEcho: [CONTEXT ratelimit_period="10 SECONDS" ]
+12-19 12:45:41.494  1662  1874 I AiAiEcho: #remoteViewsTwiddler: feature disabled.
+12-19 12:45:41.494  1662  1874 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface ambientcue with targets# 0 (types=[])
+12-19 12:45:41.494  1662  1874 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0 (types=[])
+12-19 12:45:41.494  1001  1001 W SsPagerDots: Total number of pages invalid: 0. Assuming 1 page.
+12-19 12:45:41.494  1662  1874 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+12-19 12:45:41.497  1001  1193 I AmbientCueRepository: Receiving SmartSpace targets # 0
+12-19 12:45:41.500  1376  1397 D AccessibilitySourceService: enabled a11y services count 0
+12-19 12:45:41.500  1376  1397 D AccessibilitySourceService: a11y source sending 0 issue to sc
+12-19 12:45:41.500   759  1995 D SafetySourceDataValidat: No cert check requested for package com.google.android.permissioncontroller
+12-19 12:45:42.494  9575  9575 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@9df3; boundsInParent: Rect(0, 0 - 0, 147); boundsInScreen: Rect(1080, 63 - 1080, 210); boundsInWindow: Rect(1080, 63 - 1080, 210); packageName: dev.bombarda.dummy; className: android.widget.LinearLayout; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; granularScrollingSupported: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-19 12:45:42.494  9575  9575 W AccessibilityNodeInfoDumper: Fetch time: 1ms
+12-19 12:45:42.494   759  1821 V AccessibilityManagerService: onUserStateChangedLocked for userId: 0, forceUpdate: false
+12-19 12:45:42.495   759  1821 V AccessibilityUserState: updateShortcutTargets: type:accessibility_shortcut_target_service, current:{}, new:{}
+12-19 12:45:42.495   759  1821 V AccessibilityUserState: updateShortcutTargets: type:accessibility_button_targets, current:{}, new:{}
+12-19 12:45:42.495   759  1821 V AccessibilityUserState: updateShortcutTargets: type:accessibility_gesture_targets, current:{}, new:{}
+12-19 12:45:42.495   759  1821 V AccessibilityUserState: updateShortcutTargets: type:accessibility_qs_targets, current:{}, new:{}
+12-19 12:45:42.495   759  1821 V AccessibilityUserState: updateShortcutTargets: type:accessibility_key_gesture_targets, current:{}, new:{}
+12-19 12:45:42.495   759  1821 W MagnificationConnectionManager: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-19 12:45:42.495   759  1821 D AccessibilityManagerService: restoreCurrentUserForTestAutomationIfNeededLocked(): ignoring because device doesn't support visible background users
+12-19 12:45:42.495   759   759 W libbinder.IPCThreadState: Sending oneway calls to frozen process.
+12-19 12:45:42.495   759   759 W libbinder.IPCThreadState: Sending oneway calls to frozen process.
+12-19 12:45:42.495   759   759 W libbinder.IPCThreadState: Sending oneway calls to frozen process.
+12-19 12:45:42.495  1662  2289 I AiAiEcho: Settings changed for uri: content://settings/secure/accessibility_enabled
+12-19 12:45:42.495   759   759 W libbinder.IPCThreadState: Sending oneway calls to frozen process.
+12-19 12:45:42.495   759   759 W libbinder.IPCThreadState: Sending oneway calls to frozen process.
+12-19 12:45:42.495   759   759 W libbinder.IPCThreadState: Sending oneway calls to frozen process.
+12-19 12:45:42.495   759   759 W libbinder.IPCThreadState: Sending oneway calls to frozen process.
+12-19 12:45:42.495  9575  9575 D AndroidRuntime: Shutting down VM
+12-19 12:45:42.495  9575  9585 W libbinder.IPCThreadState: call to talkWithDriver in joinThreadPool returned error: -9 (Bad file descriptor), FD: -1
+12-19 12:45:42.495  9575  9584 W libbinder.IPCThreadState: call to talkWithDriver in joinThreadPool returned error: -9 (Bad file descriptor), FD: -1
+12-19 12:45:42.495   759   759 W libbinder.IPCThreadState: Sending oneway calls to frozen process.
+12-19 12:45:42.495  1662  1874 I AiAiEcho: Predicting[0]:  [CONTEXT sampling_count=5 ]
+12-19 12:45:42.495  1662  1874 I AiAiEcho: EchoTargets: 
+12-19 12:45:42.495  1662  1874 I AiAiEcho: Filtered by AiAi flag check: 
+12-19 12:45:42.495  1662  1874 I AiAiEcho: [CONTEXT ratelimit_period="10 SECONDS" ]
+12-19 12:45:42.495   759   759 W libbinder.IPCThreadState: Sending oneway calls to frozen process.
+12-19 12:45:42.495   759   759 W libbinder.IPCThreadState: Sending oneway calls to frozen process.
+12-19 12:45:42.495   759   759 W libbinder.IPCThreadState: Sending oneway calls to frozen process.
+12-19 12:45:42.495  1662  1874 I AiAiEcho: #remoteViewsTwiddler: feature disabled.
+12-19 12:45:42.495   759   759 W libbinder.IPCThreadState: Sending oneway calls to frozen process.
+12-19 12:45:42.495   759   759 W libbinder.IPCThreadState: Sending oneway calls to frozen process.
+12-19 12:45:42.495   759   759 W libbinder.IPCThreadState: Sending oneway calls to frozen process.
+12-19 12:45:42.495   759   759 W libbinder.IPCThreadState: Sending oneway calls to frozen process.
+12-19 12:45:42.495  1662  1874 I AiAiEcho: Predicting[0]:  [CONTEXT sampling_count=5 ]
+12-19 12:45:42.495  1662  1874 I AiAiEcho: EchoTargets: 
+12-19 12:45:42.495  1662  1874 I AiAiEcho: Filtered by AiAi flag check: 
+12-19 12:45:42.495  1662  1874 I AiAiEcho: [CONTEXT ratelimit_period="10 SECONDS" ]
+12-19 12:45:42.495  1662  1874 I AiAiEcho: #remoteViewsTwiddler: feature disabled.
+12-19 12:45:42.495   759   759 W libbinder.IPCThreadState: Sending oneway calls to frozen process.
+12-19 12:45:42.496  1662  1874 I AiAiEcho: Predicting[0]:  [CONTEXT sampling_count=5 ]
+12-19 12:45:42.496  1662  1874 I AiAiEcho: EchoTargets: 
+12-19 12:45:42.496  1662  1874 I AiAiEcho: Filtered by AiAi flag check: 
+12-19 12:45:42.496  1662  1874 I AiAiEcho: [CONTEXT ratelimit_period="10 SECONDS" ]
+12-19 12:45:42.496  1662  1874 I AiAiEcho: #remoteViewsTwiddler: feature disabled.
+12-19 12:45:42.496  1662  1874 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface ambientcue with targets# 0 (types=[])
+12-19 12:45:42.496   759   759 W libbinder.IPCThreadState: Sending oneway calls to frozen process.
+12-19 12:45:42.496   759   759 W libbinder.IPCThreadState: Sending oneway calls to frozen process.
+12-19 12:45:42.496   759   759 W libbinder.IPCThreadState: Sending oneway calls to frozen process.
+12-19 12:45:42.496   759   759 W libbinder.IPCThreadState: Sending oneway calls to frozen process.
+12-19 12:45:42.496   759   759 W libbinder.IPCThreadState: Sending oneway calls to frozen process.
+12-19 12:45:42.496   759   759 W libbinder.IPCThreadState: Sending oneway calls to frozen process.
+12-19 12:45:42.496   759   759 W libbinder.IPCThreadState: Sending oneway calls to frozen process.
+12-19 12:45:42.496   759   759 W libbinder.IPCThreadState: Sending oneway calls to frozen process.
+12-19 12:45:42.496  1662  1874 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0 (types=[])
+12-19 12:45:42.496   759   759 D BatterySaverPolicy: accessibility changed to false, updating policy.
+12-19 12:45:42.496  1001  1193 I AmbientCueRepository: Receiving SmartSpace targets # 0
+12-19 12:45:42.496  1662  1874 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+12-19 12:45:42.497  1001  1001 W SsPagerDots: Total number of pages invalid: 0. Assuming 1 page.
+12-19 12:45:42.719   759   900 I HalDevMgr: bestIfaceCreationProposal is null, requestIface=STA, existingIface=[name=wlan0 type=STA]
+12-19 12:45:42.853   759   906 D InetDiagMessage: Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET, states=14
+12-19 12:45:42.854   759   906 D InetDiagMessage: Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET6, states=14
+12-19 12:45:42.854   759   906 D InetDiagMessage: Destroyed live tcp sockets for uids={10162} in 1ms
+12-19 12:45:42.854   759   906 D InetDiagMessage: Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET, states=14
+12-19 12:45:42.854   759   906 D InetDiagMessage: Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET6, states=14
+12-19 12:45:42.854   759   906 D InetDiagMessage: Destroyed live tcp sockets for uids={20162} in 0ms
+12-19 12:45:42.936  3544  3544 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS xflg=0x4 pkg=com.google.android.gms }
+12-19 12:45:43.362  9541  9541 D nativeloader: Load /data/app/~~EqcCct8bGwmfVfm5FuFRTA==/dev.bombarda.dummy-uVYXR_-3Jb5VreyfKDmtXQ==/lib/x86_64/libdummy.so using class loader ns clns-9 (caller=/data/app/~~EqcCct8bGwmfVfm5FuFRTA==/dev.bombarda.dummy-uVYXR_-3Jb5VreyfKDmtXQ==/base.apk): ok
+12-19 12:45:43.362   759  2083 W AS.PlaybackActivityMon: No piid assigned for invalid/internal port id 15
+--------- beginning of crash
+12-19 12:45:43.362  9541  9541 F libc    : Fatal signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x0 in tid 9541 (.bombarda.dummy), pid 9541 (.bombarda.dummy)
+12-19 12:45:43.363   600   732 D AudioFlinger: mixer(0x70955eb61790) throttle end: throttle time(32)
+12-19 12:45:43.389  9601  9601 I crash_dump64: obtaining output fd from tombstoned, type: kDebuggerdTombstoneProto
+12-19 12:45:43.389   316   316 I tombstoned: received crash request for pid 9541
+12-19 12:45:43.390  9601  9601 I crash_dump64: performing dump of process 9541 (target tid = 9541)
+12-19 12:45:43.408   600   732 D AudioFlinger: mixer(0x70955eb61790) throttle end: throttle time(32)
+12-19 12:45:43.627  9601  9601 F DEBUG   : *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** ***
+12-19 12:45:43.627  9601  9601 F DEBUG   : Build fingerprint: 'google/sdk_gphone64_x86_64/emu64xa:16/BE4B.251210.005/14574095:user/release-keys'
+12-19 12:45:43.627  9601  9601 F DEBUG   : Kernel Release: '6.12.38-android16-5-gbb9513914902-ab13996879'
+12-19 12:45:43.627  9601  9601 F DEBUG   : Revision: '0'
+12-19 12:45:43.627  9601  9601 F DEBUG   : ABI: 'x86_64'
+12-19 12:45:43.627  9601  9601 F DEBUG   : Timestamp: 2026-12-19 12:45:43.395601625+0100
+12-19 12:45:43.627  9601  9601 F DEBUG   : Process uptime: 7s
+12-19 12:45:43.627  9601  9601 F DEBUG   : Executable: /system/bin/app_process64
+12-19 12:45:43.627  9601  9601 F DEBUG   : Cmdline: dev.bombarda.dummy
+12-19 12:45:43.627  9601  9601 F DEBUG   : pid: 9541, tid: 9541, name: .bombarda.dummy  >>> dev.bombarda.dummy <<<
+12-19 12:45:43.627  9601  9601 F DEBUG   : uid: 10228
+12-19 12:45:43.627  9601  9601 F DEBUG   : signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x0000000000000000 (read)
+12-19 12:45:43.627  9601  9601 F DEBUG   : Cause: null pointer dereference
+12-19 12:45:43.627  9601  9601 F DEBUG   :     rax 0000000000000000  rbx 000079268c402010  rcx 00000000fc412730  rdx 0000000070cfab88
+12-19 12:45:43.627  9601  9601 F DEBUG   :     r8  00000000021cc918  r9  0000000070dba998  r10 fffffffffffff4cd  r11 0000792752f7a1f0
+12-19 12:45:43.627  9601  9601 F DEBUG   :     r12 0000000000000000  r13 000079268c4020b8  r14 00007ffddcbda208  r15 000079268c402010
+12-19 12:45:43.627  9601  9601 F DEBUG   :     rdi 00007925ec40e810  rsi 0000792380024e80
+12-19 12:45:43.627  9601  9601 F DEBUG   :     rbp 00007ffddcbd9ce0  rsp 00007ffddcbd9cc8  rip 00007923fa0ac65a  err 0000000000000004
+12-19 12:45:43.627  9601  9601 F DEBUG   : 84 total frames
+12-19 12:45:43.627  9601  9601 F DEBUG   : backtrace:
+12-19 12:45:43.627  9601  9601 F DEBUG   :       #00 pc 000000000000065a  /data/app/~~EqcCct8bGwmfVfm5FuFRTA==/dev.bombarda.dummy-uVYXR_-3Jb5VreyfKDmtXQ==/lib/x86_64/libdummy.so (Java_dev_bombarda_dummy_NativeCrash_nativeReadTarget+10)
+12-19 12:45:43.627  9601  9601 F DEBUG   :       #01 pc 000000000022cbeb  /apex/com.android.art/lib64/libart.so (art_quick_generic_jni_trampoline+219) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+12-19 12:45:43.627  9601  9601 F DEBUG   :       #02 pc 0000000000212516  /apex/com.android.art/lib64/libart.so (art_quick_invoke_static_stub+806) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+12-19 12:45:43.627  9601  9601 F DEBUG   :       #03 pc 0000000000466505  /apex/com.android.art/lib64/libart.so (art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*)+261) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+12-19 12:45:43.627  9601  9601 F DEBUG   :       #04 pc 000000000060e00c  /apex/com.android.art/lib64/libart.so (bool art::interpreter::DoCall<false>(art::ArtMethod*, art::Thread*, art::ShadowFrame&, art::Instruction const*, unsigned short, bool, art::JValue*)+2396) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+12-19 12:45:43.627  9601  9601 F DEBUG   :       #05 pc 000000000023506f  /apex/com.android.art/lib64/libart.so (void art::interpreter::ExecuteSwitchImplCpp<false>(art::interpreter::SwitchImplContext*)+16383) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+12-19 12:45:43.627  9601  9601 F DEBUG   :       #06 pc 0000000000210c35  /apex/com.android.art/lib64/libart.so (ExecuteSwitchImplAsm+5) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+12-19 12:45:43.627  9601  9601 F DEBUG   :       #07 pc 0000000000001e8c  /data/app/~~EqcCct8bGwmfVfm5FuFRTA==/dev.bombarda.dummy-uVYXR_-3Jb5VreyfKDmtXQ==/base.apk (offset 0x1000) (dev.bombarda.dummy.NativeCrash.trigger+0)
+12-19 12:45:43.627  9601  9601 F DEBUG   :       #08 pc 000000000060520e  /apex/com.android.art/lib64/libart.so (art::interpreter::Execute(art::Thread*, art::CodeItemDataAccessor const&, art::ShadowFrame&, art::JValue, bool, bool) (.__uniq.112435418011751916792819755956732575238)+478) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+12-19 12:45:43.627  9601  9601 F DEBUG   :       #09 pc 000000000060d276  /apex/com.android.art/lib64/libart.so (art::interpreter::ArtInterpreterToInterpreterBridge(art::Thread*, art::CodeItemDataAccessor const&, art::ShadowFrame*, art::JValue*)+102) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+12-19 12:45:43.627  9601  9601 F DEBUG   :       #10 pc 000000000060dff1  /apex/com.android.art/lib64/libart.so (bool art::interpreter::DoCall<false>(art::ArtMethod*, art::Thread*, art::ShadowFrame&, art::Instruction const*, unsigned short, bool, art::JValue*)+2369) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+12-19 12:45:43.627  9601  9601 F DEBUG   :       #11 pc 000000000023506f  /apex/com.android.art/lib64/libart.so (void art::interpreter::ExecuteSwitchImplCpp<false>(art::interpreter::SwitchImplContext*)+16383) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+12-19 12:45:43.627  9601  9601 F DEBUG   :       #12 pc 0000000000210c35  /apex/com.android.art/lib64/libart.so (ExecuteSwitchImplAsm+5) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+12-19 12:45:43.627  9601  9601 F DEBUG   :       #13 pc 0000000000001db0  /data/app/~~EqcCct8bGwmfVfm5FuFRTA==/dev.bombarda.dummy-uVYXR_-3Jb5VreyfKDmtXQ==/base.apk (offset 0x1000) (dev.bombarda.dummy.MainActivity.lambda$onCreate$1+0)
+12-19 12:45:43.627  9601  9601 F DEBUG   :       #14 pc 000000000060520e  /apex/com.android.art/lib64/libart.so (art::interpreter::Execute(art::Thread*, art::CodeItemDataAccessor const&, art::ShadowFrame&, art::JValue, bool, bool) (.__uniq.112435418011751916792819755956732575238)+478) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+12-19 12:45:43.627  9601  9601 F DEBUG   :       #15 pc 000000000060d276  /apex/com.android.art/lib64/libart.so (art::interpreter::ArtInterpreterToInterpreterBridge(art::Thread*, art::CodeItemDataAccessor const&, art::ShadowFrame*, art::JValue*)+102) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+12-19 12:45:43.627  9601  9601 F DEBUG   :       #16 pc 000000000060dff1  /apex/com.android.art/lib64/libart.so (bool art::interpreter::DoCall<false>(art::ArtMethod*, art::Thread*, art::ShadowFrame&, art::Instruction const*, unsigned short, bool, art::JValue*)+2369) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+12-19 12:45:43.627  9601  9601 F DEBUG   :       #17 pc 000000000023506f  /apex/com.android.art/lib64/libart.so (void art::interpreter::ExecuteSwitchImplCpp<false>(art::interpreter::SwitchImplContext*)+16383) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+12-19 12:45:43.627  9601  9601 F DEBUG   :       #18 pc 0000000000210c35  /apex/com.android.art/lib64/libart.so (ExecuteSwitchImplAsm+5) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+12-19 12:45:43.627  9601  9601 F DEBUG   :       #19 pc 0000000000001bf8  /data/app/~~EqcCct8bGwmfVfm5FuFRTA==/dev.bombarda.dummy-uVYXR_-3Jb5VreyfKDmtXQ==/base.apk (offset 0x1000) (dev.bombarda.dummy.MainActivity$$ExternalSyntheticLambda3.onClick+0)
+12-19 12:45:43.627  9601  9601 F DEBUG   :       #20 pc 000000000060520e  /apex/com.android.art/lib64/libart.so (art::interpreter::Execute(art::Thread*, art::CodeItemDataAccessor const&, art::ShadowFrame&, art::JValue, bool, bool) (.__uniq.112435418011751916792819755956732575238)+478) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+12-19 12:45:43.627  9601  9601 F DEBUG   :       #21 pc 000000000060d276  /apex/com.android.art/lib64/libart.so (art::interpreter::ArtInterpreterToInterpreterBridge(art::Thread*, art::CodeItemDataAccessor const&, art::ShadowFrame*, art::JValue*)+102) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+12-19 12:45:43.627  9601  9601 F DEBUG   :       #22 pc 000000000060dff1  /apex/com.android.art/lib64/libart.so (bool art::interpreter::DoCall<false>(art::ArtMethod*, art::Thread*, art::ShadowFrame&, art::Instruction const*, unsigned short, bool, art::JValue*)+2369) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+12-19 12:45:43.627  9601  9601 F DEBUG   :       #23 pc 0000000000234c36  /apex/com.android.art/lib64/libart.so (void art::interpreter::ExecuteSwitchImplCpp<false>(art::interpreter::SwitchImplContext*)+15302) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+12-19 12:45:43.627  9601  9601 F DEBUG   :       #24 pc 0000000000210c35  /apex/com.android.art/lib64/libart.so (ExecuteSwitchImplAsm+5) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+12-19 12:45:43.627  9601  9601 F DEBUG   :       #25 pc 00000000002b065c  /system/framework/framework.jar (offset 0x1be7000) (android.view.View.performClick+0)
+12-19 12:45:43.627  9601  9601 F DEBUG   :       #26 pc 000000000060520e  /apex/com.android.art/lib64/libart.so (art::interpreter::Execute(art::Thread*, art::CodeItemDataAccessor const&, art::ShadowFrame&, art::JValue, bool, bool) (.__uniq.112435418011751916792819755956732575238)+478) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+12-19 12:45:43.627  9601  9601 F DEBUG   :       #27 pc 00000000009d1834  /apex/com.android.art/lib64/libart.so (artQuickToInterpreterBridge+772) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+12-19 12:45:43.627  9601  9601 F DEBUG   :       #28 pc 000000000022cd7c  /apex/com.android.art/lib64/libart.so (art_quick_to_interpreter_bridge+140) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+12-19 12:45:43.627  9601  9601 F DEBUG   :       #29 pc 0000000000209889  /apex/com.android.art/lib64/libart.so (nterp_helper+3837) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+12-19 12:45:43.627  9601  9601 F DEBUG   :       #30 pc 00000000002b06b2  /system/framework/framework.jar (offset 0x1be7000) (android.view.View.performClickInternal+6)
+12-19 12:45:43.627  9601  9601 F DEBUG   :       #31 pc 0000000000209824  /apex/com.android.art/lib64/libart.so (nterp_helper+3736) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+12-19 12:45:43.627  9601  9601 F DEBUG   :       #32 pc 00000000002ab3f0  /system/framework/framework.jar (offset 0x1be7000) (android.view.View.-$$Nest$mperformClickInternal+0)
+12-19 12:45:43.627  9601  9601 F DEBUG   :       #33 pc 0000000000212516  /apex/com.android.art/lib64/libart.so (art_quick_invoke_static_stub+806) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+12-19 12:45:43.627  9601  9601 F DEBUG   :       #34 pc 0000000000466505  /apex/com.android.art/lib64/libart.so (art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*)+261) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+12-19 12:45:43.627  9601  9601 F DEBUG   :       #35 pc 000000000060e00c  /apex/com.android.art/lib64/libart.so (bool art::interpreter::DoCall<false>(art::ArtMethod*, art::Thread*, art::ShadowFrame&, art::Instruction const*, unsigned short, bool, art::JValue*)+2396) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+12-19 12:45:43.627  9601  9601 F DEBUG   :       #36 pc 000000000023506f  /apex/com.android.art/lib64/libart.so (void art::interpreter::ExecuteSwitchImplCpp<false>(art::interpreter::SwitchImplContext*)+16383) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+12-19 12:45:43.627  9601  9601 F DEBUG   :       #37 pc 0000000000210c35  /apex/com.android.art/lib64/libart.so (ExecuteSwitchImplAsm+5) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+12-19 12:45:43.627  9601  9601 F DEBUG   :       #38 pc 000000000027fcd0  /system/framework/framework.jar (offset 0x1be7000) (android.view.View$PerformClick.run+0)
+12-19 12:45:43.627  9601  9601 F DEBUG   :       #39 pc 000000000060520e  /apex/com.android.art/lib64/libart.so (art::interpreter::Execute(art::Thread*, art::CodeItemDataAccessor const&, art::ShadowFrame&, art::JValue, bool, bool) (.__uniq.112435418011751916792819755956732575238)+478) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+12-19 12:45:43.627  9601  9601 F DEBUG   :       #40 pc 00000000009d1834  /apex/com.android.art/lib64/libart.so (artQuickToInterpreterBridge+772) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+12-19 12:45:43.627  9601  9601 F DEBUG   :       #41 pc 000000000022cd7c  /apex/com.android.art/lib64/libart.so (art_quick_to_interpreter_bridge+140) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+12-19 12:45:43.627  9601  9601 F DEBUG   :       #42 pc 000000000014f5ec  [anon_shmem:dalvik-jit-code-cache] (offset 0x2000000) (android.os.Handler.handleCallback+156)
+12-19 12:45:43.627  9601  9601 F DEBUG   :       #43 pc 000000000006e85f  [anon_shmem:dalvik-jit-code-cache] (offset 0x2000000) (android.os.Handler.dispatchMessage+159)
+12-19 12:45:43.627  9601  9601 F DEBUG   :       #44 pc 000000000006e6f9  [anon_shmem:dalvik-jit-code-cache] (offset 0x2000000) (android.os.Looper.dispatchMessage+153)
+12-19 12:45:43.627  9601  9601 F DEBUG   :       #45 pc 000000000006784f  [anon_shmem:dalvik-jit-code-cache] (offset 0x2000000) (android.os.Looper.loopOnce+1535)
+12-19 12:45:43.627  9601  9601 F DEBUG   :       #46 pc 0000000000212516  /apex/com.android.art/lib64/libart.so (art_quick_invoke_static_stub+806) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+12-19 12:45:43.627  9601  9601 F DEBUG   :       #47 pc 0000000000466505  /apex/com.android.art/lib64/libart.so (art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*)+261) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+12-19 12:45:43.627  9601  9601 F DEBUG   :       #48 pc 000000000060e00c  /apex/com.android.art/lib64/libart.so (bool art::interpreter::DoCall<false>(art::ArtMethod*, art::Thread*, art::ShadowFrame&, art::Instruction const*, unsigned short, bool, art::JValue*)+2396) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+12-19 12:45:43.627  9601  9601 F DEBUG   :       #49 pc 000000000023506f  /apex/com.android.art/lib64/libart.so (void art::interpreter::ExecuteSwitchImplCpp<false>(art::interpreter::SwitchImplContext*)+16383) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+12-19 12:45:43.627  9601  9601 F DEBUG   :       #50 pc 0000000000210c35  /apex/com.android.art/lib64/libart.so (ExecuteSwitchImplAsm+5) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+12-19 12:45:43.627  9601  9601 F DEBUG   :       #51 pc 0000000000287780  /system/framework/framework.jar (offset 0x12c2000) (android.os.Looper.loop+0)
+12-19 12:45:43.627  9601  9601 F DEBUG   :       #52 pc 000000000060520e  /apex/com.android.art/lib64/libart.so (art::interpreter::Execute(art::Thread*, art::CodeItemDataAccessor const&, art::ShadowFrame&, art::JValue, bool, bool) (.__uniq.112435418011751916792819755956732575238)+478) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+12-19 12:45:43.627  9601  9601 F DEBUG   :       #53 pc 000000000060d276  /apex/com.android.art/lib64/libart.so (art::interpreter::ArtInterpreterToInterpreterBridge(art::Thread*, art::CodeItemDataAccessor const&, art::ShadowFrame*, art::JValue*)+102) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+12-19 12:45:43.627  9601  9601 F DEBUG   :       #54 pc 000000000060dff1  /apex/com.android.art/lib64/libart.so (bool art::interpreter::DoCall<false>(art::ArtMethod*, art::Thread*, art::ShadowFrame&, art::Instruction const*, unsigned short, bool, art::JValue*)+2369) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+12-19 12:45:43.627  9601  9601 F DEBUG   :       #55 pc 000000000023506f  /apex/com.android.art/lib64/libart.so (void art::interpreter::ExecuteSwitchImplCpp<false>(art::interpreter::SwitchImplContext*)+16383) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+12-19 12:45:43.627  9601  9601 F DEBUG   :       #56 pc 0000000000210c35  /apex/com.android.art/lib64/libart.so (ExecuteSwitchImplAsm+5) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+12-19 12:45:43.627  9601  9601 F DEBUG   :       #57 pc 00000000001f60ac  /system/framework/framework.jar (offset 0x6000) (android.app.ActivityThread.main+0)
+12-19 12:45:43.627  9601  9601 F DEBUG   :       #58 pc 000000000060520e  /apex/com.android.art/lib64/libart.so (art::interpreter::Execute(art::Thread*, art::CodeItemDataAccessor const&, art::ShadowFrame&, art::JValue, bool, bool) (.__uniq.112435418011751916792819755956732575238)+478) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+12-19 12:45:43.627  9601  9601 F DEBUG   :       #59 pc 00000000009d1834  /apex/com.android.art/lib64/libart.so (artQuickToInterpreterBridge+772) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+12-19 12:45:43.627  9601  9601 F DEBUG   :       #60 pc 000000000022cd7c  /apex/com.android.art/lib64/libart.so (art_quick_to_interpreter_bridge+140) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+12-19 12:45:43.627  9601  9601 F DEBUG   :       #61 pc 0000000000212516  /apex/com.android.art/lib64/libart.so (art_quick_invoke_static_stub+806) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+12-19 12:45:43.627  9601  9601 F DEBUG   :       #62 pc 0000000000466505  /apex/com.android.art/lib64/libart.so (art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*)+261) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+12-19 12:45:43.627  9601  9601 F DEBUG   :       #63 pc 00000000008bbaf9  /apex/com.android.art/lib64/libart.so (_jobject* art::InvokeMethod<(art::PointerSize)8>(art::ScopedObjectAccessAlreadyRunnable const&, _jobject*, _jobject*, _jobject*, unsigned long)+2121) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+12-19 12:45:43.627  9601  9601 F DEBUG   :       #64 pc 000000000080631a  /apex/com.android.art/lib64/libart.so (art::Method_invoke(_JNIEnv*, _jobject*, _jobject*, _jobjectArray*) (.__uniq.165753521025965369065708152063621506277)+42) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+12-19 12:45:43.627  9601  9601 F DEBUG   :       #65 pc 000000000022cbeb  /apex/com.android.art/lib64/libart.so (art_quick_generic_jni_trampoline+219) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+12-19 12:45:43.627  9601  9601 F DEBUG   :       #66 pc 00000000002121b4  /apex/com.android.art/lib64/libart.so (art_quick_invoke_stub+756) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+12-19 12:45:43.627  9601  9601 F DEBUG   :       #67 pc 00000000004664be  /apex/com.android.art/lib64/libart.so (art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*)+190) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+12-19 12:45:43.627  9601  9601 F DEBUG   :       #68 pc 000000000060e00c  /apex/com.android.art/lib64/libart.so (bool art::interpreter::DoCall<false>(art::ArtMethod*, art::Thread*, art::ShadowFrame&, art::Instruction const*, unsigned short, bool, art::JValue*)+2396) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+12-19 12:45:43.627  9601  9601 F DEBUG   :       #69 pc 0000000000233b49  /apex/com.android.art/lib64/libart.so (void art::interpreter::ExecuteSwitchImplCpp<false>(art::interpreter::SwitchImplContext*)+10969) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+12-19 12:45:43.627  9601  9601 F DEBUG   :       #70 pc 0000000000210c35  /apex/com.android.art/lib64/libart.so (ExecuteSwitchImplAsm+5) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+12-19 12:45:43.627  9601  9601 F DEBUG   :       #71 pc 00000000002f9734  /system/framework/framework.jar (offset 0x24a9000) (com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run+0)
+12-19 12:45:43.627  9601  9601 F DEBUG   :       #72 pc 000000000060520e  /apex/com.android.art/lib64/libart.so (art::interpreter::Execute(art::Thread*, art::CodeItemDataAccessor const&, art::ShadowFrame&, art::JValue, bool, bool) (.__uniq.112435418011751916792819755956732575238)+478) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+12-19 12:45:43.627  9601  9601 F DEBUG   :       #73 pc 00000000009d1834  /apex/com.android.art/lib64/libart.so (artQuickToInterpreterBridge+772) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+12-19 12:45:43.627  9601  9601 F DEBUG   :       #74 pc 000000000022cd7c  /apex/com.android.art/lib64/libart.so (art_quick_to_interpreter_bridge+140) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+12-19 12:45:43.627  9601  9601 F DEBUG   :       #75 pc 00000000007f8834  /system/framework/x86_64/boot-framework.oat (com.android.internal.os.ZygoteInit.main+2644) (BuildId: a03f7c2dcc9d0c6df6dbc71947588ad764ab0817)
+12-19 12:45:43.627  9601  9601 F DEBUG   :       #76 pc 0000000000212516  /apex/com.android.art/lib64/libart.so (art_quick_invoke_static_stub+806) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+12-19 12:45:43.627  9601  9601 F DEBUG   :       #77 pc 0000000000466505  /apex/com.android.art/lib64/libart.so (art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*)+261) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+12-19 12:45:43.627  9601  9601 F DEBUG   :       #78 pc 00000000008bc616  /apex/com.android.art/lib64/libart.so (art::JValue art::InvokeWithVarArgs<_jmethodID*>(art::ScopedObjectAccessAlreadyRunnable const&, _jobject*, _jmethodID*, __va_list_tag*)+518) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+12-19 12:45:43.627  9601  9601 F DEBUG   :       #79 pc 000000000074aa2a  /apex/com.android.art/lib64/libart.so (art::JNI<true>::CallStaticVoidMethodV(_JNIEnv*, _jclass*, _jmethodID*, __va_list_tag*)+602) (BuildId: 443d8619760adcc9570ec4eb148f8292)
+12-19 12:45:43.627  9601  9601 F DEBUG   :       #80 pc 00000000000ff89e  /system/lib64/libandroid_runtime.so (_JNIEnv::CallStaticVoidMethod(_jclass*, _jmethodID*, ...)+126) (BuildId: 14e015f8c02f7488e89f9924409b56fb)
+12-19 12:45:43.627  9601  9601 F DEBUG   :       #81 pc 0000000000129c36  /system/lib64/libandroid_runtime.so (android::AndroidRuntime::start(char const*, android::Vector<android::String8> const&, bool)+966) (BuildId: 14e015f8c02f7488e89f9924409b56fb)
+12-19 12:45:43.627  9601  9601 F DEBUG   :       #82 pc 0000000000004718  /system/bin/app_process64 (main+1656) (BuildId: b1abef2e84bd27e96c7561f307bf0a42)
+12-19 12:45:43.627  9601  9601 F DEBUG   :       #83 pc 0000000000064415  /apex/com.android.runtime/lib64/bionic/libc.so (__libc_init+117) (BuildId: 3f8afd2a8485f380e843af6d787a9af4)
+12-19 12:45:43.636   316   316 E tombstoned: Tombstone written to: tombstone_08
+12-19 12:45:43.637   759   845 I BootReceiver: Filtering tombstone file: tombstone_08.pb
+12-19 12:45:43.637   759  9606 I DropBoxManagerService: add tag=data_app_native_crash isTagEnabled=true flags=0x6
+12-19 12:45:43.638   759   845 I BootReceiver: Generated tombstone file: tombstone_08.pb9217652858957552399.pb.tmp
+12-19 12:45:43.638   759   845 I BootReceiver: Adding tombstone tombstone_08.pb9217652858957552399.pb.tmp to dropbox
+12-19 12:45:43.639   759   845 I DropBoxManagerService: add tag=SYSTEM_TOMBSTONE_PROTO_WITH_HEADERS isTagEnabled=true flags=0x4
+12-19 12:45:43.639   759  9605 W ActivityTaskManager:   Force finishing activity dev.bombarda.dummy/.MainActivity
+12-19 12:45:43.639   759  9605 W TransitionChain: Combining AR.finish-force-crash into #78(CLOSE|R|0x10) from finishTopCrash
+12-19 12:45:43.640   759   845 I BootReceiver: Adding text tombstone version of tombstone_08.pb9217652858957552399.pb.tmp to dropbox
+12-19 12:45:43.640   609  1219 I libbinder.BpBinder: onLastStrongRef automatically unlinking death recipients for descriptor: '(not cached)'
+12-19 12:45:43.642  1001  1082 V WindowManagerShell: Transition requested (#78): android.os.BinderProxy@ee9512a TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=41 effectiveUid=10228 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=dev.bombarda.dummy/.MainActivity } baseActivity=ComponentInfo{dev.bombarda.dummy/dev.bombarda.dummy.MainActivity} topActivity=ComponentInfo{dev.bombarda.dummy/dev.bombarda.dummy.MainActivity} origActivity=null realActivity=ComponentInfo{dev.bombarda.dummy/dev.bombarda.dummy.MainActivity} numActivities=1 lastActiveTime=3171062 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.os.BinderProxy@439812f} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 0 - 0, 0) topActivityInfo=ActivityInfo{8e8b1b dev.bombarda.dummy.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isTopActivityNoDisplay=false isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false isActivityStackTransparent=false lastNonFullscreenBounds=null capturedLink=null capturedLinkTimestamp=0 requestedVisibleTypes=503 topActivityRequestOpenInBrowserEducationTimestamp=0 appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false isLeafTask= true eligibleForLetterboxEducation= false isLetterboxEducationEnabled= true isLetterboxDoubleTapEnabled= false eligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 topActivityAppBounds=Rect(0, 0 - 1080, 2400) isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false hasMinAspectRatioOverride=false topActivityLetterboxBounds=null cameraCompatTaskInfo=CameraCompatTaskInfo { cameraCompatMode=undefinedundefined} topNonResizableActivityAspectRatio=-1.0} topActivityMainWindowFrame=null isAppBubble=false}, pipChange = null, remoteTransition = null, displayChange = null, requestedLocation = null, userChange = null, windowingLayerChange = null, flags = 16, debugId = 78 }
+12-19 12:45:43.642  1001  1082 V ShellDesktopMode: DesktopTasksController: handleRequest request=TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=41 effectiveUid=10228 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=dev.bombarda.dummy/.MainActivity } baseActivity=ComponentInfo{dev.bombarda.dummy/dev.bombarda.dummy.MainActivity} topActivity=ComponentInfo{dev.bombarda.dummy/dev.bombarda.dummy.MainActivity} origActivity=null realActivity=ComponentInfo{dev.bombarda.dummy/dev.bombarda.dummy.MainActivity} numActivities=1 lastActiveTime=3171062 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.os.BinderProxy@439812f} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 0 - 0, 0) topActivityInfo=ActivityInfo{8e8b1b dev.bombarda.dummy.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isTopActivityNoDisplay=false isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false isActivityStackTransparent=false lastNonFullscreenBounds=null capturedLink=null capturedLinkTimestamp=0 requestedVisibleTypes=503 topActivityRequestOpenInBrowserEducationTimestamp=0 appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false isLeafTask= true eligibleForLetterboxEducation= false isLetterboxEducationEnabled= true isLetterboxDoubleTapEnabled= false eligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 topActivityAppBounds=Rect(0, 0 - 1080, 2400) isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false hasMinAspectRatioOverride=false topActivityLetterboxBounds=null cameraCompatTaskInfo=CameraCompatTaskInfo { cameraCompatMode=undefinedundefined} topNonResizableActivityAspectRatio=-1.0} topActivityMainWindowFrame=null isAppBubble=false}, pipChange = null, remoteTransition = null, displayChange = null, requestedLocation = null, userChange = null, windowingLayerChange = null, flags = 16, debugId = 78 }
+12-19 12:45:43.642  1001  1082 V ShellDesktopMode: DesktopTasksController: skipping handleRequest reason=triggerTask's display doesn't support desktop mode
+12-19 12:45:43.644  1139  1139 D b/417220811: invalidateLoadedTasks - previous requestLoadId: -1
+12-19 12:45:43.657   759   860 W InputDispatcher: channel '4773574 dev.bombarda.dummy/dev.bombarda.dummy.MainActivity' ~ Consumer closed input channel or an error occurred.  events=0x9
+12-19 12:45:43.657   759   860 E InputDispatcher: channel '4773574 dev.bombarda.dummy/dev.bombarda.dummy.MainActivity' ~ Channel is unrecoverably broken and will be disposed!
+12-19 12:45:43.657   759   860 I WindowManager: WINDOW DIED Window{4773574 u0 dev.bombarda.dummy/dev.bombarda.dummy.MainActivity}
+12-19 12:45:43.658   624   624 I adbd    : Remote process closed the socket (on MSG_PEEK)
+12-19 12:45:43.658   759  2083 I WindowManager: WIN DEATH: Window{4773574 u0 dev.bombarda.dummy/dev.bombarda.dummy.MainActivity EXITING}
+12-19 12:45:43.658   759   988 I ImeTracker: dev.bombarda.dummy:f2945549: onRequestHide at ORIGIN_SERVER reason HIDE_REMOVE_CLIENT fromUser false
+12-19 12:45:43.658   759   988 I ImeTracker: dev.bombarda.dummy:f2945549: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-19 12:45:43.658   759  1822 I ActivityManager: Process dev.bombarda.dummy (pid 9541) has died: fg  TOP 
+12-19 12:45:43.659   547   547 I Zygote  : Process 9541 exited due to signal 11 (Segmentation fault)
+12-19 12:45:43.659   759  1822 D CompatChangeReporter: Compat change id reported: 151861875; UID 10228; state: ENABLED
+12-19 12:45:43.659   759  1822 W TransitionChain: Combining appDied into #78(CLOSE|R|0x10) from finishTopCrash
+12-19 12:45:43.660   759   790 I libprocessgroup: Removed cgroup /sys/fs/cgroup/apps/uid_10228/pid_9541
+12-19 12:45:43.661   759   781 W ActivityManager: setHasOverlayUi called on unknown pid: 9541
+12-19 12:45:43.661   759   957 D BackgroundInstallControlService: Package event received: 0
+12-19 12:45:43.661   759   957 D BackgroundInstallControlService: Package event received: 0
+12-19 12:45:43.661   759   957 D BackgroundInstallControlService: Package event received: 0
+12-19 12:45:43.661   759   957 D BackgroundInstallControlService: Package event received: 0
+12-19 12:45:43.675   609   609 E SurfaceFlinger: [dev.bombarda.dummy/dev.bombarda.dummy.MainActivity#902] writeReleaseFence failed. error 32 (Broken pipe)
+12-19 12:45:43.675   759   781 V WindowManager: Unknown focus tokens, dropping reportFocusChanged
+12-19 12:45:43.695  1001  1557 V WindowManagerShell: onTransitionReady(transaction=3259880184108)
+12-19 12:45:43.696  1001  1082 V WindowManagerShell: onTransitionReady (#78) android.os.BinderProxy@ee9512a: {id=78 t=CLOSE f=0x10 trk=0 r=[0@Point(0, 0)] c=[
+12-19 12:45:43.696  1001  1082 V WindowManagerShell:         {m=TO_FRONT f=MOVE_TO_TOP leash=Surface(name=Task=37#816)/@0xcf5a4b8 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) epz=Point(1080, 2400) d=0 taskParent=-1 winMode=1 userId=0},
+12-19 12:45:43.696  1001  1082 V WindowManagerShell:         {m=CLOSE f=NONE leash=Surface(name=Task=41#892)/@0xb176291 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) epz=Point(1080, 2400) d=0 taskParent=-1 winMode=1 userId=0}
+12-19 12:45:43.696  1001  1082 V WindowManagerShell:     ]}
+12-19 12:45:43.696  1001  1082 V WindowManagerShell: Playing animation for (#78) android.os.BinderProxy@ee9512a@0
+12-19 12:45:43.696  1001  1082 V ShellRecents: RecentsTransitionHandler.startAnimation: no controller found
+12-19 12:45:43.696  1001  1082 V ShellDesktopMode: DesktopMixedTransitionHandler: No pending desktop transition
+12-19 12:45:43.696  1001  1082 V WindowManagerShell: Transition doesn't have explicit remote, search filters for match for {id=78 t=CLOSE f=0x10 trk=0 r=[0@Point(0, 0)] c=[{m=TO_FRONT f=MOVE_TO_TOP leash=Surface(name=Task=37#816)/@0xcf5a4b8 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) epz=Point(1080, 2400) d=0 taskParent=-1 winMode=1 userId=0},{m=CLOSE f=NONE leash=Surface(name=Task=41#892)/@0xb176291 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) epz=Point(1080, 2400) d=0 taskParent=-1 winMode=1 userId=0}]}
+12-19 12:45:43.696  1001  1082 V WindowManagerShell:  Checking filter Pair{{types=[] flags=0x0] notFlags=0x0 checks=[{atype=undefined independent=true modes=[CLOSE,TO_BACK] flags=IN_TASK_WITH_EMBEDDED_ACTIVITY mustBeTask=false order=ANY topActivity=null launchCookie=null taskFragmentToken=android.os.BinderProxy@4837bae windowingMode=undefined isCrossDisplayMove=false}]} RemoteTransition { remoteTransition = android.window.IRemoteTransition$Stub$Proxy@23edd4f, appThread = android.app.IApplicationThread$Stub$Proxy@64c7cdc, debugName = overlayBackTransition }}
+12-19 12:45:43.696  1001  1082 V WindowManagerShell:  Checking filter Pair{{types=[] flags=0x0] notFlags=0x0 checks=[{atype=dream independent=true modes=[OPEN,TO_FRONT] flags=NONE mustBeTask=false order=ANY topActivity=null launchCookie=null windowingMode=undefined isCrossDisplayMove=false},{atype=home independent=true modes=[CLOSE,TO_BACK] flags=NONE mustBeTask=false order=ANY topActivity=null launchCookie=null windowingMode=undefined isCrossDisplayMove=false}]} RemoteTransition { remoteTransition = android.window.IRemoteTransition$Stub$Proxy@ac461e5, appThread = android.app.IApplicationThread$Stub$Proxy@78fa4ba, debugName = LauncherToDream }}
+12-19 12:45:43.696  1001  1082 V WindowManagerShell:  Checking filter Pair{{types=[] flags=0x0] notFlags=0x100 checks=[{atype=home independent=true modes=[OPEN,TO_FRONT] flags=NONE mustBeTask=false order=TOP topActivity=ComponentInfo{com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity} launchCookie=null windowingMode=undefined isCrossDisplayMove=false},{atype=standard independent=true modes=[CLOSE,TO_BACK] flags=NONE mustBeTask=false order=ANY topActivity=null launchCookie=null windowingMode=undefined isCrossDisplayMove=false},{NOT atype=undefined independent=true modes=[] flags=NONE mustBeTask=true order=ANY topActivity=null launchCookie=null customAnim=true windowingMode=undefined isCrossDisplayMove=false}]} RemoteTransition { remoteTransition = android.window.IRemoteTransition$Stub$Proxy@e35ff6b, appThread = android.app.IApplicationThread$Stub$Proxy@8928ac8, debugName = QuickstepLaunchHome }}
+12-19 12:45:43.696  1001  1082 V WindowManagerShell:  Checking filter Pair{{types=[OPEN,TO_FRONT] flags=0x0] notFlags=0x0 checks=[{atype=standard independent=true modes=[OPEN,TO_FRONT] flags=NONE mustBeTask=true order=ANY topActivity=null launchCookie=null windowingMode=freeform isCrossDisplayMove=false}]} RemoteTransition { remoteTransition = android.window.IRemoteTransition$Stub$Proxy@10f3ac7, appThread = null, debugName = DesktopWindowLimitUnminimize }}
+12-19 12:45:43.696  1001  1082 V WindowManagerShell:  Delegate animation for (#78) to null
+12-19 12:45:43.696  1001  1082 V WindowManagerShell: start default transition animation, info = {id=78 t=CLOSE f=0x10 trk=0 r=[0@Point(0, 0)] c=[{m=TO_FRONT f=MOVE_TO_TOP leash=Surface(name=Task=37#816)/@0xcf5a4b8 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) epz=Point(1080, 2400) d=0 taskParent=-1 winMode=1 userId=0},{m=CLOSE f=NONE leash=Surface(name=Task=41#892)/@0xb176291 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) epz=Point(1080, 2400) d=0 taskParent=-1 winMode=1 userId=0}]}
+12-19 12:45:43.697  1001  1082 V WindowManagerShell: loadAnimation: anim=android.view.animation.AnimationSet@bbc5464 animAttr=0xb type=CLOSE isEntrance=false
+12-19 12:45:43.697  1001  1082 V WindowManagerShell: loadAnimation: anim=android.view.animation.AnimationSet@e26db82 animAttr=0xa type=CLOSE isEntrance=true
+12-19 12:45:43.697  1001  1082 V WindowManagerShell:  animated by com.android.wm.shell.transition.DefaultTransitionHandler@e8528c
+12-19 12:45:43.715   759   778 V WindowManager: Sent Transition (#78) createdAt=12-19 12:45:43.639 via request=TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=41 effectiveUid=10228 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=dev.bombarda.dummy/.MainActivity } baseActivity=ComponentInfo{dev.bombarda.dummy/dev.bombarda.dummy.MainActivity} topActivity=ComponentInfo{dev.bombarda.dummy/dev.bombarda.dummy.MainActivity} origActivity=null realActivity=ComponentInfo{dev.bombarda.dummy/dev.bombarda.dummy.MainActivity} numActivities=1 lastActiveTime=3171062 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{e22df0a Task{46f1950 #41 type=standard A=10228:dev.bombarda.dummy}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 0 - 0, 0) topActivityInfo=ActivityInfo{8a337b dev.bombarda.dummy.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isTopActivityNoDisplay=false isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false isActivityStackTransparent=false lastNonFullscreenBounds=null capturedLink=null capturedLinkTimestamp=0 requestedVisibleTypes=503 topActivityRequestOpenInBrowserEducationTimestamp=0 appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false isLeafTask= true eligibleForLetterboxEducation= false isLetterboxEducationEnabled= true isLetterboxDoubleTapEnabled= false eligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 topActivityAppBounds=Rect(0, 0 - 1080, 2400) isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false hasMinAspectRatioOverride=false topActivityLetterboxBounds=null cameraCompatTaskInfo=CameraCompatTaskInfo { cameraCompatMode=undefinedundefined} topNonResizableActivityAspectRatio=-1.0} topActivityMainWindowFrame=null isAppBubble=false}, pipChange = null, remoteTransition = null, displayChange = null, requestedLocation = null, userChange = null, windowingLayerChange = null, flags = 16, debugId = 78 }
+12-19 12:45:43.715   759   778 V WindowManager:     startWCT=WindowContainerTransaction { changes= {} hops= [] errorCallbackToken=null taskFragmentOrganizer=null }
+12-19 12:45:43.715   759   778 V WindowManager:     info={id=78 t=CLOSE f=0x10 trk=0 r=[0@Point(0, 0)] c=[
+12-19 12:45:43.715   759   778 V WindowManager:         {WCT{RemoteToken{fd2ca77 Task{d3dc0 #37 type=standard A=10229:dev.bombarda.testapp}}} m=TO_FRONT f=MOVE_TO_TOP leash=Surface(name=Task=37#816)/@0x3ea7b11 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) epz=Point(1080, 2400) d=0 taskParent=-1 winMode=1 userId=0},
+12-19 12:45:43.715   759   778 V WindowManager:         {WCT{RemoteToken{e22df0a Task{46f1950 #41 type=standard A=10228:dev.bombarda.dummy}}} m=CLOSE f=NONE leash=Surface(name=Task=41#892)/@0xcdcf05f sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) epz=Point(1080, 2400) d=0 taskParent=-1 winMode=1 userId=0}
+12-19 12:45:43.715   759   778 V WindowManager:     ]}
+12-19 12:45:43.729  1631  1631 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():2057 
+12-19 12:45:43.730  1631  1631 I Module  : DeviceLockedStatusModuleProvider$Module.updateDeviceLockedStatus():100 repeatCheckTimes = 0, locked = false
+12-19 12:45:43.730  1631  1631 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1318 onStartInput(EditorInfo{EditorInfo{packageName=dev.bombarda.testapp, inputType=1, inputTypeString=Normal[], enableLearning=true, autoCorrection=true, autoComplete=true, imeOptions=6, privateImeOptions=null, actionName=DONE, actionLabel=null, initialSelStart=0, initialSelEnd=0, initialCapsMode=0, label=null, fieldId=-1, fieldName=null, extras=Bundle[mParcelledData.dataSize=168], hintText=non-empty, hintLocales=[]}}, false)
+12-19 12:45:43.731  1631  1631 I Module  : DeviceLockedStatusModuleProvider$Module.updateDeviceLockedStatus():100 repeatCheckTimes = 1, locked = false
+12-19 12:45:43.731   759  2083 W PackageConfigPersister: App-specific configuration not found for packageName: dev.bombarda.testapp and userId: 0
+12-19 12:45:43.731   759  1822 I ImeTracker: system_server:24b1fcc5: onRequestHide at ORIGIN_SERVER reason IME_REQUESTED_CHANGED_LISTENER fromUser false
+12-19 12:45:43.732   759   781 I ImeTracker: system_server:24b1fcc5: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-19 12:45:43.743   759   845 I BootReceiver: Copying /data/tombstones/tombstone_08.pb9217652858957552399.pb.tmp2277518814353536114.pb.txt.tmp to DropBox (SYSTEM_TOMBSTONE)
+12-19 12:45:43.743   759   845 I DropBoxManagerService: add tag=SYSTEM_TOMBSTONE isTagEnabled=true flags=0x6
+12-19 12:45:44.140   759   781 W ActivityTaskManager: Activity top resumed state loss timeout for ActivityRecord{56169235 u0 dev.bombarda.dummy/.MainActivity t41 f} isExiting}
+12-19 12:45:44.145  3544  9612 I DropBoxUtil: (REDACTED) Reading dropbox entry with tag %s and timestamp %d
+12-19 12:45:44.224  1001  1082 V WindowManagerShell: Transition animation finished (aborted=false), notifying core (#78) android.os.BinderProxy@ee9512a@0
+12-19 12:45:44.226   759   778 V WindowManager: Finish Transition (#78): created at 12-19 12:45:43.639 collect-started=0.02ms request-sent=0.144ms started=2.945ms ready=21.175ms sent=54.255ms commit=30.748ms finished=586.341ms
+12-19 12:45:44.228   759  1822 E libbinder.IPCThreadState: Binder transaction failure. id: 593184, cmd: BR_DEAD_REPLY (29189), error: -22 (Invalid argument)
+12-19 12:45:44.228   759  1822 W ActivityManager: pid 759 system sent binder code 7 with flags 1 and got error -32
+12-19 12:45:44.228   759  1822 W WindowManager: Exception thrown during dispatchAppVisibility Window{4773574 u0 dev.bombarda.dummy/dev.bombarda.dummy.MainActivity EXITING}
+12-19 12:45:44.228   759  1822 W WindowManager: android.os.DeadObjectException
+12-19 12:45:44.228   759  1822 W WindowManager: 	at android.os.BinderProxy.transactNative(Native Method)
+12-19 12:45:44.228   759  1822 W WindowManager: 	at android.os.BinderProxy.transact(BinderProxy.java:599)
+12-19 12:45:44.228   759  1822 W WindowManager: 	at android.view.IWindow$Stub$Proxy.dispatchAppVisibility(IWindow.java:535)
+12-19 12:45:44.228   759  1822 W WindowManager: 	at com.android.server.wm.WindowState.sendAppVisibilityToClients(WindowState.java:3266)
+12-19 12:45:44.228   759  1822 W WindowManager: 	at com.android.server.wm.WindowContainer.sendAppVisibilityToClients(WindowContainer.java:1218)
+12-19 12:45:44.228   759  1822 W WindowManager: 	at com.android.server.wm.WindowToken.setClientVisible(WindowToken.java:394)
+12-19 12:45:44.228   759  1822 W WindowManager: 	at com.android.server.wm.ActivityRecord.commitVisibility(ActivityRecord.java:5626)
+12-19 12:45:44.228   759  1822 W WindowManager: 	at com.android.server.wm.Transition.finishTransition(Transition.java:1500)
+12-19 12:45:44.228   759  1822 W WindowManager: 	at com.android.server.wm.TransitionController.finishTransition(TransitionController.java:1096)
+12-19 12:45:44.228   759  1822 W WindowManager: 	at com.android.server.wm.WindowOrganizerController.finishTransition(WindowOrganizerController.java:518)
+12-19 12:45:44.228   759  1822 W WindowManager: 	at android.window.IWindowOrganizerController$Stub.onTransact(IWindowOrganizerController.java:270)
+12-19 12:45:44.228   759  1822 W WindowManager: 	at com.android.server.wm.WindowOrganizerController.onTransact(WindowOrganizerController.java:233)
+12-19 12:45:44.228   759  1822 W WindowManager: 	at android.os.Binder.execTransactInternal(Binder.java:1478)
+12-19 12:45:44.228   759  1822 W WindowManager: 	at android.os.Binder.execTransact(Binder.java:1418)
+12-19 12:45:44.228   759  1822 W Process : Unable to open /proc/9541/status
+12-19 12:45:44.232  1001  1082 V WindowManagerShell: Track 0 became idle
+12-19 12:45:44.232  1001  1082 V WindowManagerShell: All active transition animations finished
+12-19 12:45:44.232  1139  1139 D RecentsView: onTaskRemoved: 41, not handling task stack changes
+12-19 12:45:44.232  1139  1139 D RecentsView: onTaskRemoved: 41, not handling task stack changes
+12-19 12:45:44.233   759   978 W ImageReader_JNI: Unable to acquire a buffer item, very likely client tried to acquire more than maxImages buffers
+12-19 12:45:44.241  1001  1082 V ShellTaskOrganizer: Task vanished taskId=41
+12-19 12:45:44.241  1001  1082 V ShellTaskOrganizer: Fullscreen Task Vanished: #41
+12-19 12:45:44.241  1001  1082 V ShellDesktopMode: Task Vanished: #41 closed=true
+12-19 12:45:44.241  1001  1082 D ShellDesktopMode: AppToWebRepository: Task 41 is vanishing. Removing task data from repository
+12-19 12:45:44.241  1001  1082 V AppCompat: SingleSurfaceLetterboxController: []
+12-19 12:45:44.242  1001  1082 V AppCompat: MultiSurfaceLetterboxController: []
+12-19 12:45:44.242  1001  1082 V AppCompat: LetterboxInputController: []
+12-19 12:45:44.242  1001  1082 V AppCompat: RoundedCornersLetterboxController: {}
+12-19 12:45:44.242  1139  1139 D b/417220811: invalidateLoadedTasks - previous requestLoadId: -1
+12-19 12:45:44.274   609   609 E BpTransactionCompletedListener: Failed to transact (-32)
+12-19 12:45:45.723   759   900 I HalDevMgr: bestIfaceCreationProposal is null, requestIface=STA, existingIface=[name=wlan0 type=STA]
+12-19 12:45:46.271  1137  1282 D SatelliteController: iisInCarrierRoamingNbIotNtn: satellite is disabled
+12-19 12:45:46.272  1137  1282 D SatelliteController: getCarrierRoamingNtnConnectType: Falling back to global carrier config connect type: 0
+12-19 12:45:46.400   555  5604 D android.hardware.audio@7.1-impl.ranchu: threadLoop: entering standby, frames: 2011712
+12-19 12:45:46.400   555  5604 D android.hardware.audio@7.1-impl.ranchu: ~TinyalsaSink: joining consumeThread
+12-19 12:45:46.415   555  9598 D android.hardware.audio@7.1-impl.ranchu: consumeThread: exiting
+12-19 12:45:46.415   555  5604 D android.hardware.audio@7.1-impl.ranchu: ~TinyalsaSink: stopping PCM stream
+12-19 12:45:47.144   759  1753 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+12-19 12:45:47.856   759   850 D ActivityManager: freezing 3193 com.android.chrome
+12-19 12:45:47.857   759   850 D ActivityManager: freezing 1983 com.android.vending
+12-19 12:45:47.857   759   850 D ActivityManager: freezing 2264 com.android.vending:background
+12-19 12:45:47.857   759   850 D ActivityManager: freezing 6982 com.google.android.documentsui
+12-19 12:45:47.858   759   906 D InetDiagMessage: Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET, states=14
+12-19 12:45:47.858   759   906 D InetDiagMessage: Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET6, states=14
+12-19 12:45:47.858   759   906 D InetDiagMessage: Destroyed live tcp sockets for uids={10162} in 1ms
+12-19 12:45:47.873   759   906 D InetDiagMessage: Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET, states=14
+12-19 12:45:47.873   759   906 D InetDiagMessage: Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET6, states=14
+12-19 12:45:47.873   759   906 D InetDiagMessage: Destroyed live tcp sockets for uids={10153} in 1ms
+12-19 12:45:47.884   759   850 D ActivityManager: freezing 1376 com.google.android.permissioncontroller
+12-19 12:45:47.885   759   906 D InetDiagMessage: Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET, states=14
+12-19 12:45:47.885   759   906 D InetDiagMessage: Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET6, states=14
+12-19 12:45:47.885   759   906 D InetDiagMessage: Destroyed live tcp sockets for uids={10110} in 1ms
+12-19 12:45:47.885   759   906 D InetDiagMessage: Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET, states=14
+12-19 12:45:47.886   759   906 D InetDiagMessage: Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET6, states=14
+12-19 12:45:47.886   759   906 D InetDiagMessage: Destroyed live tcp sockets for uids={10216} in 1ms
+12-19 12:45:48.346   283  9425 I keystore2: system/security/keystore2/watchdog/src/lib.rs:371 - Watchdog thread idle -> terminating. Have a great day.
+12-19 12:45:48.728   759   900 I HalDevMgr: bestIfaceCreationProposal is null, requestIface=STA, existingIface=[name=wlan0 type=STA]

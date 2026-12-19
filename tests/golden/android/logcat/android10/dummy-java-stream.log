@@ -1,0 +1,205 @@
+--------- beginning of main
+12-19 13:05:48.889  9819  9819 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@a1b0; boundsInParent: Rect(0, 0 - 0, 147); boundsInScreen: Rect(1080, 63 - 1080, 210); packageName: dev.bombarda.dummy; className: android.widget.LinearLayout; text: null; error: null; maxTextLength: -1; contentDescription: null; tooltipText: null; viewIdResName: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]
+12-19 13:05:48.889  9819  9819 W AccessibilityNodeInfoDumper: Fetch time: 1ms
+--------- beginning of system
+12-19 13:05:48.890  2001  3090 W WindowManager: removeWindowToken: Attempted to remove non-existing token: android.os.Binder@a85fd3c
+12-19 13:05:48.890  2001  2001 V SettingsProvider: Notifying for 0: content://settings/secure/accessibility_enabled
+12-19 13:05:48.893  9819  9819 D AndroidRuntime: Shutting down VM
+12-19 13:05:48.933  2001  3090 I ActivityManager: Force stopping dev.bombarda.dummy appid=10147 user=0: clear data
+12-19 13:05:48.933  2001  3090 I ActivityManager: Killing 9784:dev.bombarda.dummy/u0a147 (adj 0): stop dev.bombarda.dummy
+12-19 13:05:48.933  2001  3090 W ActivityTaskManager: Force removing ActivityRecord{dd1824e u0 dev.bombarda.dummy/.MainActivity t130 f}: app died, no saved state
+12-19 13:05:48.934  2001  3090 W InputReader: Device has associated, but no associated display id.
+12-19 13:05:48.940  2001  3090 I ConditionProviders: Disallowing condition provider dev.bombarda.dummy
+12-19 13:05:48.937  2001  3090 I chatty  : uid=1000(system) Binder:2001_10 identical 18 lines
+12-19 13:05:48.937  2001  3090 W InputReader: Device has associated, but no associated display id.
+12-19 13:05:48.940  1793  1793 I keystore: clear_uid 10147
+12-19 13:05:48.941  2001  2057 I ActivityManager: Force stopping dev.bombarda.dummy appid=10147 user=-1: clearApplicationUserData
+12-19 13:05:48.945  2389  2389 D CarrierSvcBindHelper: No carrier app for: 0
+12-19 13:05:48.946  1749  7879 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 8298496
+12-19 13:05:48.947  2713  2713 I GeofencerStateMachine: removeGeofences: removeRequest=RemoveGeofencingRequest[REMOVE_ALL packageName=dev.bombarda.dummy]
+12-19 13:05:48.952  4219  4219 I CarrierServices: [2] RcsAutoStartReceiver.a: enableRcs changed from true to true
+12-19 13:05:48.953  1749  7879 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 8298496
+12-19 13:05:48.954  2967  3556 D EGL_emulation: eglMakeCurrent: 0xe191bf80: ver 3 1 (tinfo 0xc40cd530)
+12-19 13:05:48.955  1749  7879 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 8298496
+12-19 13:05:48.962  1762  1762 D AF::TrackHandle: OpPlayAudio: track:73 usage:13 not muted
+12-19 13:05:48.965  2001  2001 W ActivityManager: Unable to start service Intent { act=android.service.appprediction.AppPredictionService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiPredictionService } U=0: not found
+12-19 13:05:48.965  2001  2001 W RemoteAppPredictionService: could not bind to Intent { act=android.service.appprediction.AppPredictionService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiPredictionService } using flags 67108865
+12-19 13:05:48.966  2001  2051 W ActivityManager: setHasOverlayUi called on unknown pid: 9784
+12-19 13:05:48.967  1762  1762 I chatty  : uid=1041(audioserver) /system/bin/audioserver identical 3 lines
+12-19 13:05:48.968  1762  1762 D AF::TrackHandle: OpPlayAudio: track:73 usage:13 not muted
+12-19 13:05:48.968  1730  1730 I Zygote  : Process 9784 exited due to signal 9 (Killed)
+12-19 13:05:48.968  1749  7879 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 8298496
+12-19 13:05:48.969  1762  1762 D AF::TrackHandle: OpPlayAudio: track:73 usage:13 not muted
+12-19 13:05:48.969  1762  1762 I chatty  : uid=1041(audioserver) /system/bin/audioserver identical 3 lines
+12-19 13:05:48.970  1762  1762 D AF::TrackHandle: OpPlayAudio: track:73 usage:13 not muted
+12-19 13:05:48.970  1749  7879 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 8298496
+12-19 13:05:48.970  1762  1762 D AF::TrackHandle: OpPlayAudio: track:73 usage:13 not muted
+12-19 13:05:48.970  1749  7879 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 8298496
+12-19 13:05:48.970  1762  1762 D AF::TrackHandle: OpPlayAudio: track:73 usage:13 not muted
+12-19 13:05:48.970  1762  1762 D AF::TrackHandle: OpPlayAudio: track:73 usage:13 not muted
+12-19 13:05:48.970  2967  3445 W SessionLifecycleManager: Handover failed. Creating new session controller.
+12-19 13:05:48.970  1762  1762 D AF::TrackHandle: OpPlayAudio: track:73 usage:13 not muted
+12-19 13:05:48.971  1762  1762 D AF::TrackHandle: OpPlayAudio: track:73 usage:13 not muted
+12-19 13:05:48.971  2543  3150 D EGL_emulation: eglMakeCurrent: 0x75d90d820520: ver 3 1 (tinfo 0x75d957010360)
+12-19 13:05:48.971  1762  1762 D AF::TrackHandle: OpPlayAudio: track:73 usage:13 not muted
+12-19 13:05:48.972  3173  9846 I MediaProvider: Begin Intent { act=android.intent.action.PACKAGE_DATA_CLEARED dat=package:dev.bombarda.dummy flg=0x1000010 cmp=com.android.providers.media/.MediaService (has extras) }
+12-19 13:05:48.973  3173  9846 I MediaProvider: End Intent { act=android.intent.action.PACKAGE_DATA_CLEARED dat=package:dev.bombarda.dummy flg=0x1000010 cmp=com.android.providers.media/.MediaService (has extras) }
+12-19 13:05:48.978  2001  2059 I libprocessgroup: Successfully killed process cgroup uid 10147 pid 9784 in 41ms
+12-19 13:05:49.000  2967  3293 W ThreadPoolDumper: Queue length for executor EventBus is now 11. Perhaps some tasks are too long, or the pool is too small.
+12-19 13:05:49.018  2923  5617 I Icing   : doRemovePackageData dev.bombarda.dummy
+12-19 13:05:49.018  6955  6983 I ProvidersCache: Provider returned no roots. Possibly naughty: com.google.android.apps.docs.storage
+12-19 13:05:49.019  2713  9765 I Fitness : FitCleanupIntentOperation received Intent android.intent.action.PACKAGE_DATA_CLEARED [CONTEXT service_id=17 ]
+12-19 13:05:49.029  2967  3445 I MicroDetectionWorker: #startMicroDetector [speakerMode: 0]
+12-19 13:05:49.030  2967  3445 I AudioController: Created new AudioSource
+12-19 13:05:49.032  2967  3445 I MicroDetectionWorker: onReady
+12-19 13:05:49.034  2967  3503 I MicroRecognitionRunner: Starting detection.
+12-19 13:05:49.035  2967  3503 I MultipleReaderAudioSrc: Using micInputStream
+12-19 13:05:49.035  2967  7297 I MicrophoneInputStream: mic_starting  SR : 16000 CC : 16 SO : 1999
+12-19 13:05:49.039  1762  9865 I AudioFlinger: AudioFlinger's thread 0x7cdb5ce7d6c0 tid=9865 ready to run
+12-19 13:05:49.042  2001  3066 I AudioService.RecordingActivityMonitor: rec update riid:231 uid:10122 session:217 src:HOTWORD pack:com.google.android.googlequicksearchbox
+12-19 13:05:49.042  2967  7297 I MicrophoneInputStream: mic_started  SR : 16000 CC : 16 SO : 1999
+12-19 13:05:49.074  2967  3445 I MicroDetectionWorker: onReady
+12-19 13:05:50.000  2001  3099 I ActivityManager: Force stopping dev.bombarda.dummy appid=10147 user=0: from pid 9869
+12-19 13:05:50.002  2389  2389 D CarrierSvcBindHelper: No carrier app for: 0
+12-19 13:05:50.260  2001  3099 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=dev.bombarda.dummy/.ProfileActivity} from uid 2000
+12-19 13:05:50.278  1749  7879 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 8298496
+12-19 13:05:50.307  2001  4748 W InputReader: Device has associated, but no associated display id.
+12-19 13:05:50.307  2001  4748 I chatty  : uid=1000(system) Binder:2001_13 identical 8 lines
+12-19 13:05:50.307  2001  4748 W InputReader: Device has associated, but no associated display id.
+12-19 13:05:50.336  1730  1730 D Zygote  : Forked child process 9872
+12-19 13:05:50.343  2001  2058 I ActivityManager: Start proc 9872:dev.bombarda.dummy/u0a147 for activity {dev.bombarda.dummy/dev.bombarda.dummy.ProfileActivity}
+12-19 13:05:50.345  9872  9872 I .bombarda.dumm: Late-enabling -Xcheck:jni
+12-19 13:05:50.352  9872  9872 E .bombarda.dumm: Unknown bits set in runtime_flags: 0x8000
+12-19 13:05:50.353  9872  9872 W .bombarda.dumm: Unexpected CPU variant for X86 using defaults: x86_64
+12-19 13:05:50.383  2001  2521 W InputReader: Device has associated, but no associated display id.
+12-19 13:05:50.385  2001  2521 I chatty  : uid=1000(system) Binder:2001_8 identical 28 lines
+12-19 13:05:50.385  2001  2521 W InputReader: Device has associated, but no associated display id.
+12-19 13:05:50.387  2001  2052 W InputReader: Device has associated, but no associated display id.
+12-19 13:05:50.387  2001  2052 I chatty  : uid=1000(system) android.anim identical 8 lines
+12-19 13:05:50.387  2001  2052 W InputReader: Device has associated, but no associated display id.
+12-19 13:05:50.409  9872  9872 E Dummy   : LOW-01: settings not loaded, using defaults
+12-19 13:05:50.409  9872  9872 E Dummy   : java.lang.IllegalStateException: LOW-01: no settings stored yet
+12-19 13:05:50.409  9872  9872 E Dummy   : 	at dev.bombarda.dummy.DummyApplication.loadSettings(DummyApplication.java:33)
+12-19 13:05:50.409  9872  9872 E Dummy   : 	at dev.bombarda.dummy.DummyApplication.logCaughtException(DummyApplication.java:26)
+12-19 13:05:50.409  9872  9872 E Dummy   : 	at dev.bombarda.dummy.DummyApplication.onCreate(DummyApplication.java:19)
+12-19 13:05:50.409  9872  9872 E Dummy   : 	at android.app.Instrumentation.callApplicationOnCreate(Instrumentation.java:1182)
+12-19 13:05:50.409  9872  9872 E Dummy   : 	at android.app.ActivityThread.handleBindApplication(ActivityThread.java:6460)
+12-19 13:05:50.409  9872  9872 E Dummy   : 	at android.app.ActivityThread.access$1300(ActivityThread.java:219)
+12-19 13:05:50.409  9872  9872 E Dummy   : 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:1859)
+12-19 13:05:50.409  9872  9872 E Dummy   : 	at android.os.Handler.dispatchMessage(Handler.java:107)
+12-19 13:05:50.409  9872  9872 E Dummy   : 	at android.os.Looper.loop(Looper.java:214)
+12-19 13:05:50.409  9872  9872 E Dummy   : 	at android.app.ActivityThread.main(ActivityThread.java:7356)
+12-19 13:05:50.409  9872  9872 E Dummy   : 	at java.lang.reflect.Method.invoke(Native Method)
+12-19 13:05:50.409  9872  9872 E Dummy   : 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:492)
+12-19 13:05:50.409  9872  9872 E Dummy   : 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:930)
+12-19 13:05:50.409  9872  9872 I Dummy   : LOW-02: settings file present: false
+12-19 13:05:50.409  2967  3445 I MicroDetector: Keeping mic open: false
+12-19 13:05:50.410  2967  9387 I AudioController: internalShutdown
+12-19 13:05:50.410  9872  9872 D StrictMode: StrictMode policy violation; ~duration=1 ms: android.os.strictmode.DiskReadViolation
+12-19 13:05:50.410  9872  9872 D StrictMode: 	at android.os.StrictMode$AndroidBlockGuardPolicy.onReadFromDisk(StrictMode.java:1556)
+12-19 13:05:50.410  9872  9872 D StrictMode: 	at libcore.io.BlockGuardOs.access(BlockGuardOs.java:69)
+12-19 13:05:50.410  9872  9872 D StrictMode: 	at libcore.io.ForwardingOs.access(ForwardingOs.java:73)
+12-19 13:05:50.410  9872  9872 D StrictMode: 	at android.app.ActivityThread$AndroidOs.access(ActivityThread.java:7246)
+12-19 13:05:50.410  9872  9872 D StrictMode: 	at java.io.UnixFileSystem.checkAccess(UnixFileSystem.java:281)
+12-19 13:05:50.410  9872  9872 D StrictMode: 	at java.io.File.exists(File.java:815)
+12-19 13:05:50.410  9872  9872 D StrictMode: 	at dev.bombarda.dummy.DummyApplication.readDiskOnMainThread(DummyApplication.java:47)
+12-19 13:05:50.410  9872  9872 D StrictMode: 	at dev.bombarda.dummy.DummyApplication.onCreate(DummyApplication.java:20)
+12-19 13:05:50.410  9872  9872 D StrictMode: 	at android.app.Instrumentation.callApplicationOnCreate(Instrumentation.java:1182)
+12-19 13:05:50.410  9872  9872 D StrictMode: 	at android.app.ActivityThread.handleBindApplication(ActivityThread.java:6460)
+12-19 13:05:50.410  9872  9872 D StrictMode: 	at android.app.ActivityThread.access$1300(ActivityThread.java:219)
+12-19 13:05:50.410  9872  9872 D StrictMode: 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:1859)
+12-19 13:05:50.410  9872  9872 D StrictMode: 	at android.os.Handler.dispatchMessage(Handler.java:107)
+12-19 13:05:50.410  9872  9872 D StrictMode: 	at android.os.Looper.loop(Looper.java:214)
+12-19 13:05:50.410  9872  9872 D StrictMode: 	at android.app.ActivityThread.main(ActivityThread.java:7356)
+12-19 13:05:50.410  9872  9872 D StrictMode: 	at java.lang.reflect.Method.invoke(Native Method)
+12-19 13:05:50.410  9872  9872 D StrictMode: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:492)
+12-19 13:05:50.410  9872  9872 D StrictMode: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:930)
+12-19 13:05:50.411  2967  3293 I DeviceStateChecker: DeviceStateChecker cancelled
+12-19 13:05:50.413  2967  8271 I MicroRecognitionRunner: Stopping hotword detection.
+12-19 13:05:50.417  1769  2748 E SurfaceFlinger: ro.sf.lcd_density must be defined as a build property
+12-19 13:05:50.417  1769  2748 E SurfaceFlinger: ro.sf.lcd_density must be defined as a build property
+12-19 13:05:50.418  9872  9906 D libEGL  : Emulator has host GPU support, qemu.gles is set to 1.
+12-19 13:05:50.422  9872  9906 W libc    : Unable to set property "qemu.gles" to "1": connection failed; errno=13 (Permission denied)
+12-19 13:05:50.410  9872  9872 W RenderThread: type=1400 audit(0.0:138): avc: denied { write } for name="property_service" dev="tmpfs" ino=8412 scontext=u:r:untrusted_app:s0:c147,c256,c512,c768 tcontext=u:object_r:property_socket:s0 tclass=sock_file permissive=0 app=dev.bombarda.dummy
+12-19 13:05:50.433  2967  9387 I MicrophoneInputStream: mic_close  SR : 16000 CC : 16 SO : 1999
+12-19 13:05:50.433  2967  9387 E AudioSource: Stop listening is called on already closed AudioSource
+12-19 13:05:50.443  2967  3503 I MicroRecognitionRunner: Detection finished
+12-19 13:05:50.445  9872  9906 D libEGL  : loaded /vendor/lib64/egl/libEGL_emulation.so
+12-19 13:05:50.446  9872  9906 D libEGL  : loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
+12-19 13:05:50.447  9872  9872 D AndroidRuntime: Shutting down VM
+--------- beginning of crash
+12-19 13:05:50.447  9872  9872 E AndroidRuntime: FATAL EXCEPTION: main
+12-19 13:05:50.447  9872  9872 E AndroidRuntime: Process: dev.bombarda.dummy, PID: 9872
+12-19 13:05:50.447  9872  9872 E AndroidRuntime: java.lang.RuntimeException: Unable to start activity ComponentInfo{dev.bombarda.dummy/dev.bombarda.dummy.ProfileActivity}: java.lang.NullPointerException: Attempt to invoke virtual method 'java.lang.String java.lang.String.trim()' on a null object reference
+12-19 13:05:50.447  9872  9872 E AndroidRuntime: 	at android.app.ActivityThread.performLaunchActivity(ActivityThread.java:3270)
+12-19 13:05:50.447  9872  9872 E AndroidRuntime: 	at android.app.ActivityThread.handleLaunchActivity(ActivityThread.java:3409)
+12-19 13:05:50.447  9872  9872 E AndroidRuntime: 	at android.app.servertransaction.LaunchActivityItem.execute(LaunchActivityItem.java:83)
+12-19 13:05:50.447  9872  9872 E AndroidRuntime: 	at android.app.servertransaction.TransactionExecutor.executeCallbacks(TransactionExecutor.java:135)
+12-19 13:05:50.447  9872  9872 E AndroidRuntime: 	at android.app.servertransaction.TransactionExecutor.execute(TransactionExecutor.java:95)
+12-19 13:05:50.447  9872  9872 E AndroidRuntime: 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:2016)
+12-19 13:05:50.447  9872  9872 E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:107)
+12-19 13:05:50.447  9872  9872 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:214)
+12-19 13:05:50.447  9872  9872 E AndroidRuntime: 	at android.app.ActivityThread.main(ActivityThread.java:7356)
+12-19 13:05:50.447  9872  9872 E AndroidRuntime: 	at java.lang.reflect.Method.invoke(Native Method)
+12-19 13:05:50.447  9872  9872 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:492)
+12-19 13:05:50.447  9872  9872 E AndroidRuntime: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:930)
+12-19 13:05:50.447  9872  9872 E AndroidRuntime: Caused by: java.lang.NullPointerException: Attempt to invoke virtual method 'java.lang.String java.lang.String.trim()' on a null object reference
+12-19 13:05:50.447  9872  9872 E AndroidRuntime: 	at dev.bombarda.dummy.ProfileActivity.onCreate(ProfileActivity.java:17)
+12-19 13:05:50.447  9872  9872 E AndroidRuntime: 	at android.app.Activity.performCreate(Activity.java:7802)
+12-19 13:05:50.447  9872  9872 E AndroidRuntime: 	at android.app.Activity.performCreate(Activity.java:7791)
+12-19 13:05:50.447  9872  9872 E AndroidRuntime: 	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1299)
+12-19 13:05:50.447  9872  9872 E AndroidRuntime: 	at android.app.ActivityThread.performLaunchActivity(ActivityThread.java:3245)
+12-19 13:05:50.447  9872  9872 E AndroidRuntime: 	... 11 more
+12-19 13:05:50.447  9872  9906 D libEGL  : loaded /vendor/lib64/egl/libGLESv2_emulation.so
+12-19 13:05:50.450  2001  9908 I DropBoxManagerService: add tag=data_app_crash isTagEnabled=true flags=0x2
+12-19 13:05:50.450  2001  2521 W ActivityTaskManager:   Force finishing activity dev.bombarda.dummy/.ProfileActivity
+12-19 13:05:50.450  2001  2521 W InputReader: Device has associated, but no associated display id.
+12-19 13:05:50.455  2001  2049 I ActivityManager: Showing crash dialog for package dev.bombarda.dummy u0
+12-19 13:05:50.455  2001  2057 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.DROPBOX_ENTRY_ADDED flg=0x10 (has extras) } to com.google.android.gms/.stats.service.DropBoxEntryAddedReceiver
+12-19 13:05:50.455  2001  2057 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.DROPBOX_ENTRY_ADDED flg=0x10 (has extras) } to com.google.android.gms/.chimera.GmsIntentOperationService$PersistentTrustedReceiver
+12-19 13:05:50.450  2001  2521 I chatty  : uid=1000(system) Binder:2001_8 identical 8 lines
+12-19 13:05:50.450  2001  2521 W InputReader: Device has associated, but no associated display id.
+12-19 13:05:50.485  2001  7365 D HostConnection: HostConnection::get() New Host Connection established 0x75d909758ca0, tid 7365
+12-19 13:05:50.487  2001  7365 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_1 
+12-19 13:05:50.487  2001  7365 W OpenGLRenderer: Failed to choose config with EGL_SWAP_BEHAVIOR_PRESERVED, retrying without...
+12-19 13:05:50.491  2001  7365 D EGL_emulation: eglCreateContext: 0x75d9097592e0: maj 3 min 1 rcv 4
+12-19 13:05:50.512  2001  7365 D EGL_emulation: eglMakeCurrent: 0x75d9097592e0: ver 3 1 (tinfo 0x75d909507740)
+12-19 13:05:50.522  2001  7365 E eglCodecCommon: glUtilsParamSize: unknow param 0x000082da
+12-19 13:05:50.547  2001  7365 E eglCodecCommon: glUtilsParamSize: unknow param 0x000082da
+12-19 13:05:50.560  1749  7879 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 3215360
+12-19 13:05:50.591  1749  7879 I chatty  : uid=1000(system) HwBinder:1749_3 identical 1 line
+12-19 13:05:50.592  1749  7879 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 3215360
+12-19 13:05:50.592  2001  7365 D EGL_emulation: eglMakeCurrent: 0x75d9097592e0: ver 3 1 (tinfo 0x75d909507740)
+12-19 13:05:50.685  2967  3556 D EGL_emulation: eglMakeCurrent: 0xe191bf80: ver 3 1 (tinfo 0xc40cd530)
+12-19 13:05:50.726  2543  3150 D EGL_emulation: eglMakeCurrent: 0x75d90d820520: ver 3 1 (tinfo 0x75d957010360)
+12-19 13:05:50.732  2001  2049 W Looper  : Slow dispatch took 272ms android.ui h=android.view.Choreographer$FrameHandler c=android.view.Choreographer$FrameDisplayEventReceiver@8e50eb8 m=0
+12-19 13:05:50.732  2001  2049 W Looper  : Slow delivery took 273ms android.ui h=com.android.server.wm.DisplayPolicy$PolicyHandler c=com.android.server.wm.-$$Lambda$DisplayPolicy$qQY9m_Itua9TDy-Nk3zzDxvjEwE@a047292 m=0
+12-19 13:05:50.760  2001  2049 W Looper  : Drained
+12-19 13:05:50.951  2001  2051 W ActivityTaskManager: Activity top resumed state loss timeout for ActivityRecord{acd0e5d u0 dev.bombarda.dummy/.ProfileActivity t131 f}
+12-19 13:05:50.951  2001  2051 W ActivityTaskManager: Activity pause timeout for ActivityRecord{acd0e5d u0 dev.bombarda.dummy/.ProfileActivity t131 f}
+12-19 13:05:50.952  2001  2051 W InputReader: Device has associated, but no associated display id.
+12-19 13:05:50.953  2001  2051 I chatty  : uid=1000(system) android.display identical 8 lines
+12-19 13:05:50.953  2001  2051 W InputReader: Device has associated, but no associated display id.
+12-19 13:05:50.962  2001  3066 W InputReader: Device has associated, but no associated display id.
+12-19 13:05:50.962  2001  3066 I chatty  : uid=1000(system) Binder:2001_C identical 8 lines
+12-19 13:05:50.962  2001  3066 W InputReader: Device has associated, but no associated display id.
+12-19 13:05:50.973  1749  7879 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 8298496
+12-19 13:05:50.979  1749  7879 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 8298496
+12-19 13:05:50.980  2967  3556 D EGL_emulation: eglMakeCurrent: 0xe191bf80: ver 3 1 (tinfo 0xc40cd530)
+12-19 13:05:50.981  1749  7879 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 8298496
+12-19 13:05:50.985  1749  1780 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 8298496
+12-19 13:05:50.992  2543  3150 D EGL_emulation: eglMakeCurrent: 0x75d90d820520: ver 3 1 (tinfo 0x75d957010360)
+12-19 13:05:51.013  2001  2001 W ActivityManager: Unable to start service Intent { act=android.service.appprediction.AppPredictionService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiPredictionService } U=0: not found
+12-19 13:05:51.013  2001  2001 W RemoteAppPredictionService: could not bind to Intent { act=android.service.appprediction.AppPredictionService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiPredictionService } using flags 67108865
+12-19 13:05:50.991  1749  7879 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 8298496
+12-19 13:05:51.015  2967  3445 I MicroDetectionWorker: #startMicroDetector [speakerMode: 0]
+12-19 13:05:51.017  2967  3445 I AudioController: Created new AudioSource
+12-19 13:05:51.024  1749  7879 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 8298496
+12-19 13:05:51.024  2967  3445 I MicroDetectionWorker: onReady
+12-19 13:05:51.025  2967  8924 I MicroRecognitionRunner: Starting detection.
+12-19 13:05:51.025  2967  8924 I MultipleReaderAudioSrc: Using micInputStream
+12-19 13:05:51.025  2967  9387 I MicrophoneInputStream: mic_starting  SR : 16000 CC : 16 SO : 1999
+12-19 13:05:51.036  1762  9912 I AudioFlinger: AudioFlinger's thread 0x7cdb5d2a5e80 tid=9912 ready to run
+12-19 13:05:51.044  2001  3090 I AudioService.RecordingActivityMonitor: rec update riid:239 uid:10122 session:225 src:HOTWORD pack:com.google.android.googlequicksearchbox
+12-19 13:05:51.046  2967  9387 I MicrophoneInputStream: mic_started  SR : 16000 CC : 16 SO : 1999
+12-19 13:05:51.075  2967  3445 I MicroDetectionWorker: onReady
