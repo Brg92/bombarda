@@ -7,9 +7,9 @@ import sys
 import pytest
 from typer.testing import CliRunner
 
-from bombarda import cli
 from bombarda.cli import app
 from bombarda.cli.flags import FlagError, RunFlags, validate_run_flags
+from bombarda.cli.interactive import is_interactive
 from bombarda.infrastructure.platforms import PlatformSettings
 from tests.fakes.cli import use_platform
 from tests.fakes.platform import FakePlatformFactory
@@ -19,8 +19,6 @@ _REFUSED = (
     "no app given and this is not an interactive terminal: pass --package or --apk "
     "(see `bombarda list`)"
 )
-
-_is_interactive = cli._is_interactive  # pyright: ignore[reportPrivateUsage]
 
 
 class _Stream(io.StringIO):
@@ -48,7 +46,7 @@ def test_only_ci_and_the_two_terminals_decide(
     monkeypatch.setattr(sys, "stdin", _Stream(terminal=stdin))
     monkeypatch.setattr(sys, "stdout", _Stream(terminal=stdout))
 
-    assert _is_interactive(ci=ci) is expected
+    assert is_interactive(ci=ci) is expected
 
 
 @pytest.mark.parametrize("gone", ["missing", "closed"])
@@ -61,7 +59,7 @@ def test_a_stream_that_is_gone_is_not_a_terminal(
         stream.close()
     monkeypatch.setattr(sys, "stdin", stream)
 
-    assert _is_interactive(ci=False) is False
+    assert is_interactive(ci=False) is False
 
 
 def test_without_a_terminal_the_app_must_be_given() -> None:

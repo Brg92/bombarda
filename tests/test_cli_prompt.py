@@ -16,7 +16,7 @@ import pytest
 import typer
 
 from bombarda.application.session_device import session_device
-from bombarda.cli import LineReader
+from bombarda.cli.interactive import LineReader
 from bombarda.cli.signals import run_async
 from tests.fakes.device import FakeDevice, device_info
 from tests.fakes.device_driver import FakeDeviceDriver

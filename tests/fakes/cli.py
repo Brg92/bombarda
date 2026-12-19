@@ -7,7 +7,7 @@ from functools import partial
 import pytest
 
 from bombarda import cli
-from bombarda.cli import compose, compose_listing
+from bombarda.cli import compose, compose_listing, interactive
 from bombarda.domain.ports import PlatformFactory
 from bombarda.infrastructure.platforms import PlatformSettings
 
@@ -27,7 +27,7 @@ def use_terminal(monkeypatch: pytest.MonkeyPatch) -> None:
     def is_terminal(stream: object) -> bool:
         return True
 
-    monkeypatch.setattr(cli, "_is_terminal", is_terminal)
+    monkeypatch.setattr(interactive, "_is_terminal", is_terminal)
 
 
 class ScriptedLines:

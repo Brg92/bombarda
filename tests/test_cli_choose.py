@@ -47,7 +47,7 @@ class _Setup:
         use_platform(monkeypatch, lambda _: factory)
         use_terminal(monkeypatch)
         lines = ScriptedLines(*typed)
-        monkeypatch.setattr(cli, "_terminal_lines", lambda: lines)
+        monkeypatch.setattr(cli, "terminal_lines", lambda: lines)
 
 
 def _run(*args: str) -> Result:

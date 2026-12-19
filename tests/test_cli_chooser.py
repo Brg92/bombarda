@@ -8,7 +8,7 @@ from dataclasses import replace
 import pytest
 
 from bombarda.application.target_selection import SelectionFailed
-from bombarda.cli import TerminalChooser
+from bombarda.cli.interactive import TerminalChooser
 from bombarda.domain.identity import DeviceId, PackageName
 from bombarda.domain.installed_app import InstalledApp
 from tests.fakes.cli import ScriptedLines
