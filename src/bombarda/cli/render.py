@@ -1,0 +1,160 @@
+# SPDX-License-Identifier: Apache-2.0
+"""What the commands print: the session, the listing of `list` and the report of `doctor`."""
+
+import shlex
+from collections.abc import Mapping, Sequence
+from datetime import timedelta
+
+import typer
+
+from bombarda.application.doctor import DoctorReport
+from bombarda.application.list_targets import DeviceListing
+from bombarda.cli.flags import RunFlags, RunOptions
+from bombarda.config import one_line
+from bombarda.domain.device import DeviceInfo
+from bombarda.domain.diagnostics import AdbDeviceState, CheckStatus
+from bombarda.domain.identity import DeviceId, PackageName
+from bombarda.domain.installed_app import InstalledApp
+from bombarda.domain.seed import Seed
+from bombarda.domain.session_config import NavigationMode
+
+
+def render_listing(listing: DeviceListing) -> str:
+    """Describe a device and its apps, one on each line with the package name first.
+
+    Nothing is wrapped or cut, and text from the device is escaped so that it stays on its line
+    (ADR-0038).
+    """
+    lines = [device_heading(listing.device)]
+    if listing.error is None:
+        lines += _app_lines(listing.apps)
+    return "\n".join(lines)
+
+
+def device_heading(device: DeviceInfo) -> str:
+    traits = (f"API {device.os_api_level}", device.kind.value, device.link.value)
+    return one_line(f"{device.id.value}: {', '.join((device.model, *traits))}")
+
+
+def render_not_ready(device: AdbDeviceState) -> str:
+    """A device that cannot be used yet, its state and what to do, on one line."""
+    return one_line(f"{device.serial}: not ready ({device.state_name}): {device.hint}")
+
+
+def _app_lines(apps: Sequence[InstalledApp]) -> list[str]:
+    if not apps:
+        return ["  No third-party apps"]
+    return [f"  {row}" for row in app_rows(apps)]
+
+
+def app_rows(apps: Sequence[InstalledApp]) -> list[str]:
+    """The package and the version of each app, in two columns."""
+    width = max(len(app.package.value) for app in apps)
+    return [f"{app.package.value:<{width}}  {_version(app)}" for app in apps]
+
+
+def _version(app: InstalledApp) -> str:
+    name = "-" if app.version_name is None else one_line(app.version_name)
+    return name if app.version_code is None else f"{name} ({app.version_code})"
+
+
+def repeat_command(
+    flags: RunFlags, *, seed: Seed, device: DeviceId | None, package: PackageName | None
+) -> str:
+    """The command line that runs the same session without a question (ADR-0043 f).
+
+    It holds what was typed, what was chosen and the seed, and never `--api-base`, which may
+    hold credentials.
+    """
+    arguments = ["bombarda"]
+    values = (
+        ("-d", None if device is None else device.value),
+        ("-p", None if package is None else package.value),
+        ("-a", flags.apk),
+        ("--duration", flags.duration),
+        ("--seed", seed.value),
+        ("--model", flags.model),
+        ("--config", flags.config),
+        ("--mapping", flags.mapping),
+        ("--source", flags.source),
+        ("--out", flags.out),
+    )
+    for name, value in values:
+        if value is not None:
+            arguments += [name, str(value)]
+    switches = (
+        ("--maxima", flags.maxima),
+        ("--blind", flags.blind),
+        ("--save", flags.save),
+        ("--polite", flags.polite),
+        ("--wipe", flags.wipe),
+        ("--no-pin", flags.no_pin),
+        ("--no-redact", flags.no_redact),
+    )
+    arguments += [name for name, typed in switches if typed]
+    # A path that is not valid UTF-8 cannot be printed as it is, as in the summary.
+    return one_line(shlex.join(arguments)).encode(errors="backslashreplace").decode()
+
+
+def summarize(options: RunOptions) -> str:
+    """Describe the session that the options resolve to, one setting on each line."""
+    if options.apk is not None:
+        target = f"APK file {options.apk}"
+    elif options.package is not None:
+        target = f"installed app {options.package.value}"
+    else:
+        target = "chosen interactively"
+    session = options.session
+    navigation = (
+        "blind, no LLM calls"
+        if session.navigation is NavigationMode.BLIND
+        else f"LLM, model {session.model}"
+    )
+    minutes = session.active_duration // timedelta(minutes=1)
+    summary = "\n".join(
+        (
+            f"Target:     {target}",
+            f"Device:     {options.device.value if options.device else 'detected automatically'}",
+            f"Intensity:  {session.intensity.value}",
+            f"Navigation: {navigation}",
+            f"Duration:   {minutes} min of active time",
+            f"Seed:       {session.seed.value}",
+        )
+    )
+    # A path or an argument that is not valid UTF-8 cannot be printed as it is.
+    return summary.encode(errors="backslashreplace").decode()
+
+
+_STATUS_COLORS = {
+    CheckStatus.OK: typer.colors.GREEN,
+    CheckStatus.WARNING: typer.colors.YELLOW,
+    CheckStatus.ERROR: typer.colors.RED,
+}
+_STATUS_WIDTH = 7
+_NAME_WIDTH = 10
+_ADVICE_INDENT = " " * (_STATUS_WIDTH + _NAME_WIDTH + 4)
+
+
+def render_report(report: DoctorReport, *, color: bool) -> str:
+    """One line for each check, the fix under it when there is one, and the count."""
+    lines: list[str] = []
+    for result in report.results:
+        status = f"{result.status.value:<{_STATUS_WIDTH}}"
+        if color:
+            status = typer.style(status, fg=_STATUS_COLORS[result.status])
+        # What programs and devices say can hold anything: it is escaped to stay on its line.
+        lines.append(f"{status}  {result.name:<{_NAME_WIDTH}}  {one_line(result.detail)}")
+        if result.advice:
+            lines.append(f"{_ADVICE_INDENT}{one_line(result.advice)}")
+    errors, warnings = report.count(CheckStatus.ERROR), report.count(CheckStatus.WARNING)
+    lines.append(f"{plural(errors, 'error')}, {plural(warnings, 'warning')}")
+    return "\n".join(lines)
+
+
+def plural(count: int, noun: str) -> str:
+    return f"{count} {noun}" if count == 1 else f"{count} {noun}s"
+
+
+def use_color(*, terminal: bool, environ: Mapping[str, str]) -> bool:
+    """Colour is for a terminal, and `NO_COLOR` turns it off (https://no-color.org)."""
+    return terminal and not environ.get("NO_COLOR")

@@ -11,6 +11,9 @@ from typer.testing import CliRunner, Result
 
 from bombarda import cli
 from bombarda.application.doctor import DoctorReport
+from bombarda.cli import commands
+from bombarda.cli.compose import DEFAULT_PLATFORMS, compose_doctor
+from bombarda.cli.render import render_report, use_color
 from bombarda.domain.diagnostics import (
     AdbDeviceState,
     AdbServerReport,
@@ -51,8 +54,8 @@ def _use(
     def make_factory(settings: PlatformSettings) -> _Platform:
         return _Platform(diagnostics)
 
-    monkeypatch.setattr(cli, "DEFAULT_PLATFORMS", {"android": make_factory})
-    monkeypatch.setattr(cli, "HttpEndpointProbe", lambda: probe)
+    monkeypatch.setattr(commands, "DEFAULT_PLATFORMS", {"android": make_factory})
+    monkeypatch.setattr(commands, "HttpEndpointProbe", lambda: probe)
     return probe
 
 
@@ -226,14 +229,14 @@ def test_has_no_colour_when_the_output_is_not_a_terminal(
 def test_colours_only_a_terminal_without_no_color(
     terminal: bool, environ: dict[str, str], color: bool
 ) -> None:
-    assert cli._use_color(terminal=terminal, environ=environ) is color  # pyright: ignore[reportPrivateUsage]
+    assert use_color(terminal=terminal, environ=environ) is color
 
 
 def test_colours_the_word_and_keeps_it() -> None:
     report = DoctorReport(tuple(CheckResult("kvm", status, "x", "y") for status in CheckStatus))
 
-    plain = cli.render_report(report, color=False)
-    colored = cli.render_report(report, color=True)
+    plain = render_report(report, color=False)
+    colored = render_report(report, color=True)
 
     assert "\x1b" not in plain
     for status, code in (("ok", "32"), ("warning", "33"), ("error", "31")):
@@ -267,6 +270,6 @@ def test_a_remote_server_is_named_and_not_started(monkeypatch: pytest.MonkeyPatc
 
 @pytest.mark.real_android_adapters
 def test_composing_contacts_nothing() -> None:
-    use_case = cli.compose_doctor(cli.DEFAULT_PLATFORMS, FakeLlmEndpointProbe())
+    use_case = compose_doctor(DEFAULT_PLATFORMS, FakeLlmEndpointProbe())
 
     assert use_case is not None

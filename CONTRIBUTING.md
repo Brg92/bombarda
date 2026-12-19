@@ -80,7 +80,7 @@ All repository content is written in **English**: documentation, ADRs, code, com
 ## 6. Architecture rules
 
 - Clean Architecture + Hexagonal (Ports & Adapters) with a strict **Dependency Rule**: the `domain` package imports no external library and performs no I/O.
-- No global singletons: state lives in an injected `SessionContext`; all wiring happens in the Composition Root (`cli.py`).
+- No global singletons: state lives in an injected `SessionContext`; all wiring happens in the Composition Root (`bombarda.cli.compose`, [ADR-0045](docs/adr/0045-command-line-package.md)).
 - No busy-waiting or arbitrary `sleep` loops: event- and stream-driven via `asyncio`.
 - No stringly-typed data: coordinates, payloads, intents and stacktraces are validated value objects.
 - Work in vertical slices ([ADR-0001](docs/adr/0001-clean-architecture-vertical-slices.md)).

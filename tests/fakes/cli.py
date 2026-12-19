@@ -6,8 +6,8 @@ from functools import partial
 
 import pytest
 
-from bombarda import cli
-from bombarda.cli import compose, compose_listing
+from bombarda.cli import commands, interactive
+from bombarda.cli.compose import compose, compose_listing
 from bombarda.domain.ports import PlatformFactory
 from bombarda.infrastructure.platforms import PlatformSettings
 
@@ -17,8 +17,8 @@ def use_platform(
 ) -> None:
     """Make the commands assemble from `make_factory` instead of the Android platform."""
     platforms = {"android": make_factory}
-    monkeypatch.setattr(cli, "compose", partial(compose, platforms=platforms))
-    monkeypatch.setattr(cli, "compose_listing", partial(compose_listing, platforms))
+    monkeypatch.setattr(commands, "compose", partial(compose, platforms=platforms))
+    monkeypatch.setattr(commands, "compose_listing", partial(compose_listing, platforms))
 
 
 def use_terminal(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -27,7 +27,7 @@ def use_terminal(monkeypatch: pytest.MonkeyPatch) -> None:
     def is_terminal(stream: object) -> bool:
         return True
 
-    monkeypatch.setattr(cli, "_is_terminal", is_terminal)
+    monkeypatch.setattr(interactive, "_is_terminal", is_terminal)
 
 
 class ScriptedLines:

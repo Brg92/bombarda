@@ -1,6 +1,7 @@
 # ADR-0036 — Composition root and platform factory
 
 - **Status:** Accepted
+- **Amended by:** ADR-0045
 - **Date:** 2026-12-10
 - **Originating open decision:** D-34
 

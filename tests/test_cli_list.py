@@ -7,8 +7,8 @@ from functools import partial
 import pytest
 from typer.testing import CliRunner, Result
 
-from bombarda import cli
-from bombarda.cli import app, compose_listing
+from bombarda.cli import app, commands
+from bombarda.cli.compose import compose_listing
 from bombarda.domain.diagnostics import NO_USB_ACCESS, AdbDeviceState
 from bombarda.domain.errors import DeviceUnavailable, PortError
 from bombarda.domain.identity import DeviceId, PackageName
@@ -51,7 +51,7 @@ def _use(
         return Factory()
 
     platforms = {"android": make_factory}
-    monkeypatch.setattr(cli, "compose_listing", partial(compose_listing, platforms))
+    monkeypatch.setattr(commands, "compose_listing", partial(compose_listing, platforms))
 
 
 def _use_adb(monkeypatch: pytest.MonkeyPatch, transport: FakeAdbTransport) -> None:
@@ -73,7 +73,7 @@ def _device(serial: str, *apps: tuple[str, str | None, int | None]) -> FakeDevic
 def test_without_a_device_it_says_so_and_succeeds(monkeypatch: pytest.MonkeyPatch) -> None:
     factory = FakePlatformFactory()
     monkeypatch.setattr(
-        cli, "compose_listing", partial(compose_listing, {"android": lambda _: factory})
+        commands, "compose_listing", partial(compose_listing, {"android": lambda _: factory})
     )
 
     result = _list()
@@ -144,7 +144,7 @@ def test_with_no_ready_device_no_emulator_is_started(monkeypatch: pytest.MonkeyP
     diagnostics = FakeHostDiagnostics(devices=(AdbDeviceState("SERIAL1", "unauthorized"),))
     factory = FakePlatformFactory(diagnostics=diagnostics)
     monkeypatch.setattr(
-        cli, "compose_listing", partial(compose_listing, {"android": lambda _: factory})
+        commands, "compose_listing", partial(compose_listing, {"android": lambda _: factory})
     )
 
     result = _list()
@@ -296,7 +296,7 @@ def test_a_failed_assembly_is_one_line_and_exits_2(monkeypatch: pytest.MonkeyPat
     def refuse() -> DeviceDriver:
         raise PortError("the adapter cannot be made")
 
-    monkeypatch.setattr(cli, "compose_listing", refuse)
+    monkeypatch.setattr(commands, "compose_listing", refuse)
 
     result = _list()
 
