@@ -5,12 +5,11 @@ import logging
 
 import pytest
 
-from bombarda.domain.commands import BackCommand, KillProcessCommand, SendIntentCommand
+from bombarda.domain.commands import BackCommand, KillProcessCommand
 from bombarda.domain.device import DeviceInfo, DeviceKind, DeviceLink
 from bombarda.domain.errors import DeviceUnavailable, PortError
 from bombarda.domain.identity import DeviceId, PackageName
 from bombarda.domain.installed_app import InstalledApp
-from bombarda.domain.intent import IntentSpec
 from bombarda.infrastructure.platforms.android.driver import AndroidDriver
 from tests.fakes.adb_transport import FakeAdbDevice, FakeAdbTransport, getprop
 
@@ -280,7 +279,6 @@ async def test_names_the_task_of_each_operation_still_missing() -> None:
 
     for command, task in (
         (KillProcessCommand(), "M3"),
-        (SendIntentCommand(IntentSpec(action="android.intent.action.VIEW")), "M3"),
         (BackCommand(), "M4"),
     ):
         with pytest.raises(NotImplementedError, match=task):

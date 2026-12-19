@@ -31,6 +31,7 @@ from bombarda.domain.errors import (
 )
 from bombarda.domain.identity import DeviceId, PackageName
 from bombarda.domain.installed_app import InstalledApp
+from bombarda.domain.intent import IntentSpec
 from bombarda.domain.ports import DeviceDriver
 from bombarda.domain.secret import Placeholder, Secret, mask_secrets
 from bombarda.infrastructure.platforms import NOT_READY_RECORD
@@ -53,6 +54,11 @@ from bombarda.infrastructure.platforms.android.install import (
     check_install_output,
     check_installed,
     install_timeout,
+)
+from bombarda.infrastructure.platforms.android.intents import (
+    IntentRefused,
+    intent_arguments,
+    intent_failure,
 )
 from bombarda.infrastructure.platforms.android.lifecycle import (
     no_launcher,
@@ -109,6 +115,8 @@ class Transport(AdbServer, Protocol):
     def launcher_activities(self, serial: str, package: str) -> str: ...
 
     def start_activity(self, serial: str, component: str) -> str | None: ...
+
+    def send_intent(self, serial: str, arguments: Sequence[str]) -> str | None: ...
 
     def force_stop(self, serial: str, package: str) -> str: ...
 
@@ -248,13 +256,19 @@ class AndroidDriver(DeviceDriver):
         command: ActionCommand,
         secrets: Mapping[Placeholder, Secret],
     ) -> CommandResult:
-        """Launch or stop the app. A launch stops it first; neither reports a crash."""
+        """Launch or stop the app, or send it an intent; none of them reports a crash.
+
+        A launch stops the app first. A refused intent is a failed result: a crash is what the
+        sentinel reports, whether the intent causes it or not.
+        """
         match command:
             case LaunchAppCommand():
                 failure = await self._launch(device, app)
             case StopAppCommand():
                 failure = await self._stop(device, app)
-            case SendIntentCommand() | KillProcessCommand():
+            case SendIntentCommand(intent=intent):
+                failure = await self._send_intent(device, app, intent)
+            case KillProcessCommand():
                 raise NotImplementedError("M3")
             case _:
                 raise NotImplementedError("M4")
@@ -305,6 +319,29 @@ class AndroidDriver(DeviceDriver):
             _logger.warning("%s was started but did not draw in time", app.value)
             return None
         return start_failure(answer)
+
+    async def _send_intent(
+        self, device: DeviceId, app: PackageName, intent: IntentSpec
+    ) -> str | None:
+        """Send the intent; why it was not delivered, if so (ADR-0051).
+
+        No answer in time is not a failure: the intent was most likely delivered and its target
+        did not finish, which is for whoever watches the app, as with a launch.
+        """
+        component = intent.component
+        if component is not None and component.package != app:
+            return f"the intent is for {component.package.value}, not for {app.value}"
+        try:
+            arguments = intent_arguments(intent)
+        except IntentRefused as refusal:
+            return str(refusal)
+        await self._ensure_server()
+        answer = await asyncio.to_thread(self._transport.send_intent, device.value, arguments)
+        if answer is None:
+            await self._reach(device)
+            _logger.warning("an intent was sent to %s and nothing answered in time", app.value)
+            return None
+        return intent_failure(answer)
 
     async def _launcher(self, device: DeviceId, app: PackageName) -> str:
         serial, package = device.value, app.value

@@ -46,7 +46,7 @@
 - ☑ **M3-3** Package extraction from device in `-p` mode: `fetch_artifact` copies the files since M2-6 ([ADR-0040](adr/0040-apk-install-launch-rules.md)), so what is left is giving that set to the static mapper; native libraries are in the ABI splits, not in the base ([S-02](05-spikes.md#s-02--split-apks)) (0.5)
 - ☐ **M3-4** `sentinel`: log stream and `events` records (`am_crash`, `am_anr`) merged into one `CrashEvent` per crash (Java, native, ANR, plus non-fatal logged exceptions and StrictMode violations as LOW per [ADR-0015](adr/0015-crash-severity-levels.md)); no PID filter, restart from the last timestamp, gap report, dropbox and `exit-info` as enrichment only (S-01, S-03); no golden sample holds a crash of another app, so record one or build the fixture by hand; the crash is saved by its publisher (the state machine), never by an event bus subscriber ([ADR-0028](adr/0028-event-bus-semantics.md)) (2.5)
 - ☑ **M3-5** Stacktrace deduplication (normalized signature) (1)
-- ☐ **M3-6** `intent_fuzzer` with seeded generator (`--seed`) (2)
+- ☑ **M3-6** `intent_fuzzer` with seeded generator (`--seed`) (2)
 - ☑ **M3-7** Command ring buffer (0.5)
 - ☐ **M3-8** Reduced FSM + `--blind` navigation mode with intensity profiles ([ADR-0004](adr/0004-intensity-and-navigation-axes.md)) + recovery (app restart after crash) (1.5)
 - ☐ **M3-9** Rich summary at end of run (+ seed printout) (0.5)
@@ -73,6 +73,7 @@
 - ☐ **M4-8** Spike S-05: cut the network without losing adb (0.5)
 - ☐ **M4-9** `NavigatorPort` with `NavigationRequest` and `NavigationDecision` ([domain model §5.2](06-domain-model.md#52-arriving-later)); random exploration seeded per step is its first implementation (0.5)
 - ☐ **M4-10** Add the M4 catalog entries and CTRL-02 … CTRL-04 to `fixtures/dummy-app/` (1.5)
+- ☐ **M4-11** Harvest candidate extra keys from the DEX string table the static mapper already reads and give them to the intent fuzzer, so INT-02-like crashes no longer depend on the key dictionary ([ADR-0051](adr/0051-intent-fuzzer-rules.md)) (1)
 
 ## M5 — AI navigation
 - **M5-1** *Moved to M4-9* (`NavigatorPort`); the exchange format is part of M5-2. The ID is retired, not reused
