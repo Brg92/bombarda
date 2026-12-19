@@ -1,10 +1,12 @@
 # SPDX-License-Identifier: Apache-2.0
 """The parsers of what the emulator and the host say."""
 
+import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
 from bombarda.infrastructure.platforms.android.host import (
+    is_bombarda_command,
     parse_avd_list,
     parse_listeners,
     socket_inodes,
@@ -48,3 +50,22 @@ def test_reads_the_sockets_among_open_files() -> None:
     targets = ["/dev/null", "socket:[123]", "pipe:[4]", "socket:[56]", "anon_inode:[eventfd]"]
 
     assert socket_inodes(targets) == {123, 56}
+
+
+@pytest.mark.parametrize(
+    ("arguments", "expected"),
+    [
+        pytest.param(["/home/u/.local/bin/bombarda", "run"], True, id="console-script"),
+        pytest.param(["bombarda"], True, id="console-script-alone"),
+        pytest.param(["/usr/bin/python3", "-m", "bombarda"], True, id="python-m-package"),
+        pytest.param(["python3.11", "-m", "bombarda.cli", "list"], True, id="python-m-cli"),
+        pytest.param(["python3", "-I", "/venv/bin/bombarda", "run"], True, id="python-script"),
+        pytest.param(["python3", "-m", "pytest"], False, id="other-module"),
+        pytest.param(["python3", "/venv/bin/other"], False, id="other-script"),
+        pytest.param(["/usr/bin/adb", "server"], False, id="other-program"),
+        pytest.param(["python3", "-c"], False, id="no-script"),
+        pytest.param([], False, id="empty"),
+    ],
+)
+def test_recognises_a_bombarda_command_line(arguments: list[str], expected: bool) -> None:
+    assert is_bombarda_command(arguments) is expected
