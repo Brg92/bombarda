@@ -8,7 +8,8 @@ import pytest
 from typer.testing import CliRunner
 
 from bombarda import cli
-from bombarda.cli import FlagError, RunFlags, app, validate_run_flags
+from bombarda.cli import app
+from bombarda.cli.flags import FlagError, RunFlags, validate_run_flags
 from bombarda.infrastructure.platforms import PlatformSettings
 from tests.fakes.cli import use_platform
 from tests.fakes.platform import FakePlatformFactory

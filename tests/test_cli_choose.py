@@ -9,7 +9,8 @@ import pytest
 from typer.testing import CliRunner, Result
 
 from bombarda import cli
-from bombarda.cli import RunFlags, app, repeat_command
+from bombarda.cli import app, repeat_command
+from bombarda.cli.flags import RunFlags
 from bombarda.domain.errors import CommandFailed
 from bombarda.domain.identity import DeviceId, PackageName
 from bombarda.domain.installed_app import InstalledApp
