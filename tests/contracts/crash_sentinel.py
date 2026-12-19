@@ -45,6 +45,10 @@ class CrashSentinelHarness(ABC):
     app: PackageName
     permission: str  # a permission `app` holds and that can be revoked
     timeout: float = 5.0  # seconds a crash may take to be yielded
+    # Kinds that the app under test produces on its own at every start. A real app logs
+    # exceptions and StrictMode violations as it launches (ADR-0046); the contract is about
+    # crashes, so its helpers leave these kinds out. A fake app has none.
+    background_kinds: frozenset[CrashKind] = frozenset()
 
     @abstractmethod
     async def crash(self, message: str) -> None:
@@ -148,7 +152,7 @@ class CrashSentinelContract(ABC):
 
     async def test_closing_ends_a_waiting_iteration(self, harness: CrashSentinelHarness) -> None:
         watch = await _open(harness)
-        waiting = asyncio.create_task(_collect(watch.events()))
+        waiting = asyncio.create_task(_collect(harness, watch.events()))
         await asyncio.sleep(0)  # let it start waiting
         assert not waiting.done()
 
@@ -164,7 +168,7 @@ class CrashSentinelContract(ABC):
         await watch.close()
         await watch.close()
 
-        assert await _collect(events) == []
+        assert await _collect(harness, events) == []
 
     async def test_closing_a_watch_leaves_the_others_open(
         self, harness: CrashSentinelHarness
@@ -228,18 +232,26 @@ async def _relaunch(harness: CrashSentinelHarness) -> None:
     await _execute(harness, LaunchAppCommand())
 
 
+def _counts(harness: CrashSentinelHarness, event: CrashEvent | CaptureGap) -> bool:
+    """Whether the contract looks at this item: a crash, and not a gap or background noise."""
+    return isinstance(event, CrashEvent) and event.kind not in harness.background_kinds
+
+
 async def _next(
     harness: CrashSentinelHarness, events: AsyncIterator[CrashEvent | CaptureGap]
 ) -> CrashEvent:
     """The next crash; a gap is not one, and the contract is about crashes."""
     async with asyncio.timeout(harness.timeout):
-        while not isinstance(event := await anext(events), CrashEvent):
-            continue
-        return event
+        while True:
+            event = await anext(events)
+            if isinstance(event, CrashEvent) and _counts(harness, event):
+                return event
 
 
-async def _collect(events: AsyncIterator[CrashEvent | CaptureGap]) -> list[CrashEvent]:
-    return [event async for event in events if isinstance(event, CrashEvent)]
+async def _collect(
+    harness: CrashSentinelHarness, events: AsyncIterator[CrashEvent | CaptureGap]
+) -> list[CrashEvent]:
+    return [e async for e in events if isinstance(e, CrashEvent) and _counts(harness, e)]
 
 
 async def _close_and_drain(
@@ -251,7 +263,7 @@ async def _close_and_drain(
     await harness.settle()
     await watch.close()
     async with asyncio.timeout(harness.timeout):
-        return await _collect(events)
+        return await _collect(harness, events)
 
 
 def _texts(value: object) -> Iterator[str]:
