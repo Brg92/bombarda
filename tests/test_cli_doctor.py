@@ -11,6 +11,7 @@ from typer.testing import CliRunner, Result
 
 from bombarda import cli
 from bombarda.application.doctor import DoctorReport
+from bombarda.cli import commands
 from bombarda.cli.compose import DEFAULT_PLATFORMS, compose_doctor
 from bombarda.cli.render import render_report, use_color
 from bombarda.domain.diagnostics import (
@@ -53,8 +54,8 @@ def _use(
     def make_factory(settings: PlatformSettings) -> _Platform:
         return _Platform(diagnostics)
 
-    monkeypatch.setattr(cli, "DEFAULT_PLATFORMS", {"android": make_factory})
-    monkeypatch.setattr(cli, "HttpEndpointProbe", lambda: probe)
+    monkeypatch.setattr(commands, "DEFAULT_PLATFORMS", {"android": make_factory})
+    monkeypatch.setattr(commands, "HttpEndpointProbe", lambda: probe)
     return probe
 
 

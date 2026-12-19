@@ -211,6 +211,7 @@ def test_warnings_and_what_bombarda_reports_go_to_stderr_one_line_each(
 _BOOTING = """
 import asyncio
 from bombarda import cli
+from bombarda.cli import commands
 from tests.fakes.device import FakeDevice, device_info
 from tests.fakes.emulator_launcher import FakeEmulatorLauncher
 from tests.fakes.platform import FakePlatformFactory
@@ -227,8 +228,8 @@ class Booting(FakeEmulatorLauncher):
 
 
 factory = FakePlatformFactory(launcher=Booting(FakeDevice(device_info("emulator-5554"))))
-compose = cli.compose
-cli.compose = lambda options: compose(options, {"android": lambda settings: factory})
+compose = commands.compose
+commands.compose = lambda options: compose(options, {"android": lambda settings: factory})
 cli.app()
 """
 

@@ -185,6 +185,7 @@ _ASKING = """
 import fcntl
 import termios
 from bombarda import cli
+from bombarda.cli import commands
 from bombarda.domain.identity import PackageName
 from tests.fakes.device import FakeDevice, device_info
 from tests.fakes.device_driver import FakeDeviceDriver
@@ -208,8 +209,8 @@ class Telling(FakeEmulatorLauncher):
 fcntl.ioctl(0, termios.TIOCSCTTY, 0)
 emulator = FakeDevice(device_info("emulator-5554"), apps=[PackageName("com.example.app")])
 factory = FakePlatformFactory(FakeDeviceDriver(emulator), Telling(emulator))
-compose = cli.compose
-cli.compose = lambda options: compose(options, {"android": lambda settings: factory})
+compose = commands.compose
+commands.compose = lambda options: compose(options, {"android": lambda settings: factory})
 cli.app()
 """
 

@@ -11,8 +11,7 @@ from typing import Any
 import pytest
 from typer.testing import CliRunner, Result
 
-from bombarda import cli
-from bombarda.cli import app
+from bombarda.cli import app, commands
 from bombarda.cli.flags import FlagError, RunFlags, RunOptions, validate_run_flags
 from bombarda.cli.render import summarize
 from bombarda.config import FileConfig
@@ -73,7 +72,7 @@ def resolved(monkeypatch: pytest.MonkeyPatch) -> list[RunOptions]:
         caught.append(options)
         return "caught"
 
-    monkeypatch.setattr(cli, "summarize", catch)
+    monkeypatch.setattr(commands, "summarize", catch)
     return caught
 
 

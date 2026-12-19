@@ -8,8 +8,7 @@ from pathlib import Path
 import pytest
 from typer.testing import CliRunner, Result
 
-from bombarda import cli
-from bombarda.cli import app
+from bombarda.cli import app, commands
 from bombarda.cli.flags import RunFlags
 from bombarda.cli.render import repeat_command
 from bombarda.domain.errors import CommandFailed
@@ -47,7 +46,7 @@ class _Setup:
         use_platform(monkeypatch, lambda _: factory)
         use_terminal(monkeypatch)
         lines = ScriptedLines(*typed)
-        monkeypatch.setattr(cli, "terminal_lines", lambda: lines)
+        monkeypatch.setattr(commands, "terminal_lines", lambda: lines)
 
 
 def _run(*args: str) -> Result:
