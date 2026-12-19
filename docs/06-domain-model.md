@@ -805,23 +805,24 @@ class StaticAnalyzer(ABC):
     async def analyze(self, artifact: AppArtifact) -> AppMetadata: ...
 
 class CrashWatch(ABC):                             # one running capture
-    def events(self) -> AsyncIterator[CrashEvent]: ...
+    def events(self) -> AsyncIterator[CrashEvent | CaptureGap]: ...
     async def close(self) -> None: ...             # ends the iterator; safe to call twice
 
 class CrashSentinel(ABC):
     async def open(
         self, device: DeviceId, app: PackageName, secrets: Mapping[Placeholder, Secret]
     ) -> CrashWatch: ...
-    # returns only once capture is active, so no crash caused afterwards can be missed
+    # returns once both streams run from the device clock's instant (`-T`), so no crash caused
+    # afterwards can be missed (ADR-0050)
 ```
 
 Contract of `CrashWatch.events()`: each crash is yielded **once**, even when several data sources report it; it keeps working across app restarts; process deaths requested by a command are not yielded; no yielded event contains a configured secret value; `DeviceUnavailable` is raised if the capture is lost and cannot be resumed.
 
-The end of the underlying log stream is not a loss (S-01): the watch resumes from the last data read, de-duplicates, and reconciles the interval with the system records. It reports each such gap, with its start, end and reconciled count, to the application, which publishes `CrashStreamGap`; how the watch hands the gap over is fixed with the M3 sentinel (M3-4). A crash known only from a system record is yielded with source `SYSTEM_EVENT`, also outside a gap.
+The end of the underlying log stream is not a loss (S-01): the watch resumes from the last data read, de-duplicates, and reconciles the interval with the system records. It hands each such gap over as a `CaptureGap(start, end, reconciled)` in the same iteration, after the crashes it recovered, and the application publishes `CrashStreamGap` from it ([ADR-0050](adr/0050-crash-sentinel-rules.md), M3-8). `reconciled` counts the crashes of the interval recovered after the restart, from the replayed logs, from system records or from `exit-info`. A crash known only from a system record is yielded with source `SYSTEM_EVENT`, also outside a gap.
 
 What S-01 and S-03 fix for the Android sentinel (M3-4), without changing the port:
 
-- **Two signals, always.** It reads the log stream (evidence) and the `events` records `am_crash` and `am_anr` (count) together, and merges them into one event per crash, by process name and time: the PID of a native `am_crash` belongs to the system server. The `events` records carry no stack, and Android 16 appends one more field than Android 10. `WindowManager` can log a second `ANR in` line for one hang, which must not be counted twice.
+- **Two signals, always.** It reads the log stream (evidence) and the `events` records `am_crash` and `am_anr` (count) together, and merges them into one event per crash, by kind, process name and time (1 s of device time; the PID too where both sides have a real one, and the error type for a Java crash): the PID of a native `am_crash` belongs to the system server. The rules of the merge, the grace, the attribution and the gaps are those of [ADR-0050](adr/0050-crash-sentinel-rules.md). The `events` records carry no stack, and Android 16 appends one more field than Android 10. `WindowManager` can log a second `ANR in` line for one hang, which must not be counted twice.
 - **No PID filter.** `--pid` keeps only the process instance it started with and `--uid` drops the ANR report, so the stream is read unfiltered and each event is attributed to the package inside the parser.
 - **Restart with a timestamp.** When `logcat` exits (status 255, nothing on stderr after a connection drop), the stream is restarted with `-T <timestamp of the last line read>`, which recovered a crash provoked while no reader was attached.
 - **Force stop before every relaunch.** See `StopAppCommand` ([§3.4](#34-actioncommand-hierarchy)).
@@ -1108,8 +1109,8 @@ The first draft assumed an answer for every element below. The spikes S-01, S-03
 | `CrashWatch` / `CrashSentinel` | S-01 | A log stream loses no crash over 50 provoked crashes and survives process restarts | **Held at normal log volume** (50 of 50 Java crashes on Android 16 and 10, with a restart between each). **Changed under load**: an app that floods the log loses its own report, while the `events` records keep every crash | Two signals: the log stream is the evidence, `am_crash` and `am_anr` are the count ([§3.5](#35-commandringbuffer-crashevent-and-crashgroup), [§5.1](#51-needed-in-m1)). [ADR-0008](adr/0008-async-core-thread-bridged-adapters.md): its condition is met |
 | Stream restart and gaps | S-01 | The end of the stream is a normal event | **Held**: `logcat` exits with status 255 and nothing on stderr; restarting with `-T <last timestamp>` recovered a crash caused with no reader attached | `CrashStreamGap` and the restart in the `CrashWatch` contract ([§5.1](#51-needed-in-m1), [state machine §5.3](07-state-machine.md#53-crash-stream-end-or-gap)). A gap long enough to overwrite the device buffer, physical USB disconnection and reboot were not tested |
 | Relaunch after a crash | S-01 | A plain start relaunches the app | **Changed**: after repeated crashes the system keeps the dead process behind its error dialog and a plain start is swallowed | Force stop before every launch ([§3.4](#34-actioncommand-hierarchy), [state machine §2.2](07-state-machine.md#22-the-launch-procedure)) |
-| `CrashSentinel.open` returning once capture is active | S-01 | The adapter can tell when the stream is live | **Open**: the throwaway harness did not measure it | Decided with the M3 sentinel (M3-4) |
-| `CrashEvent.occurred_at` | S-01 | Device timestamps convert to host time accurately enough | **Open**: not measured. Startup and crash-loop facts depend on it | Clock offset measured in `BOOTSTRAP` and checked early in M3 (SM-12) |
+| `CrashSentinel.open` returning once capture is active | S-01 | The adapter can tell when the stream is live | **Decided**, not measured: `open` reads the clock of the device and starts both streams with `-T` from that instant, so the replay by `logcat` itself closes the window | [ADR-0050](adr/0050-crash-sentinel-rules.md) d: it returns once both processes run |
+| `CrashEvent.occurred_at` | S-01 | Device timestamps convert to host time accurately enough | **Open**: not measured. The sentinel reports the clock of the device (`-v epoch`) as an aware UTC time, and converting it to host time is not its job | Clock offset measured in `BOOTSTRAP` and checked early in M3 (SM-12); [ADR-0050](adr/0050-crash-sentinel-rules.md) d |
 | `CrashEvent.stack`, `process`, `pid` | S-03 | A non-root device exposes the Java stack, the native signal and an ANR report with process identity | **Held, with limits**: Java, native and ANR are detectable and described without root on both versions, but no single source is complete. The ANR line in the log has no stack; the PID of a native `am_crash` is the system server's | `stack` is optional for ANR and for `SYSTEM_EVENT`, `pid` is optional ([§3.5](#35-commandringbuffer-crashevent-and-crashgroup)); the report documents the limit (R-01) |
 | `NATIVE` detection | S-03 | Native crashes are visible without reading tombstone files | **Held**: the `crash` log buffer carries the signal and the dump of the crashing thread, and `am_crash` names the native crash. Tombstone files are readable by the shell on the Android 16 emulator, not on Android 10 | NAT-01 and the CRITICAL rule apply on both versions. Physical devices and vendor builds were not checked |
 | Expected process deaths | S-03 | Exit information distinguishes a requested kill from a crash | **Partly held**: from Android 11, `exit-info` records a force stop as reason 10 (user requested), distinct from a crash; Android 10 has no `exit-info`. That a requested stop leaves no crash record in the log or `events` was not checked on its own | The watch yields no event for a death the application requested ([§5.1](#51-needed-in-m1)); reconciliation with `exit-info` ignores the stops Bombarda made |
@@ -1179,6 +1180,6 @@ These need a measurement or a decision that this reconciliation does not take; n
 | O-1 | Which traits leave the state hash so that list length, scrolling and a revealed password do not change it (scroll containers, row clickability, the `PASSWORD` attribute) | M4-3, against golden samples of each dump source |
 | O-2 | Whether `NodeSelector` should also match on `hint`, for inputs that have no id, text or description | M4-1 |
 | O-3 | How an opaque screen is remembered by the exploration (it is not a graph node), for example by a region of the screen | M4-4 |
-| O-4 | How enrichment (dropbox, tombstone, `exit-info`) reaches the report: a later record or a delayed event | M3-4 and M6 |
+| O-4 | How enrichment (dropbox, tombstone, `exit-info`) reaches the report: a later record or a delayed event. **Answered for M3-4 by [ADR-0050](adr/0050-crash-sentinel-rules.md) g**: the ANR stack from dropbox is part of the event, which waits up to 5 s for it, and `exit-info` is read after a gap; tombstones and `bugreport` stay with M6 | M6 |
 | O-5 | The dump source of a session (uiautomator2 was faster and handled busy screens) and how its leftovers are removed | M4-1 and M4-7 |
 | O-6 | Whether the LLM adapter constrains a reply to one command or accepts a list | M5-2 |
