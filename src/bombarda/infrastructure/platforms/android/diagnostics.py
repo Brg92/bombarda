@@ -86,6 +86,8 @@ class Machine(EmulatorFiles, Virtualization, Protocol):
 
     def tcp_table(self) -> str: ...
 
+    def tcp6_table(self) -> str: ...
+
     def open_files(self, pid: int) -> list[str]: ...
 
     def process_ids(self) -> list[int]: ...
@@ -291,7 +293,7 @@ class AndroidDiagnostics(HostDiagnostics):
         found: dict[str, tuple[int, int | None]] = {}
         in_use: set[str] = set()
         try:
-            listeners = parse_listeners(self._machine.tcp_table())
+            listeners = parse_listeners(self._machine.tcp_table(), self._machine.tcp6_table())
             for pid in sorted(self._machine.process_ids()):
                 if not is_emulator_process(self._machine.process_name(pid)):
                     continue

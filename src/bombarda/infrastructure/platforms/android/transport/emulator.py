@@ -100,6 +100,13 @@ class EmulatorTransport:
         """The IPv4 TCP sockets of this host, as the kernel lists them."""
         return Path("/proc/net/tcp").read_text(encoding="ascii")
 
+    def tcp6_table(self) -> str:
+        """The IPv6 TCP sockets; empty when the host has no IPv6, which removes the file."""
+        try:
+            return Path("/proc/net/tcp6").read_text(encoding="ascii")
+        except FileNotFoundError:
+            return ""
+
     def open_files(self, pid: int) -> list[str]:
         """What the descriptors of a process point to; empty once it is gone."""
         targets: list[str] = []

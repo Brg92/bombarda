@@ -386,6 +386,16 @@ async def test_a_port_taken_during_the_launch_moves_to_the_next_one(
     assert host.removed == host.directories[:1]
 
 
+@pytest.mark.parametrize("address", ["127.0.0.2", "0.0.0.0"])
+async def test_a_port_taken_on_another_loopback_address_counts_as_taken(address: str) -> None:
+    host = FakeEmulatorHost(raced={5554}, busy_address=address)
+
+    emulator = await _launcher(host).start()
+
+    assert emulator.device == DeviceId("emulator-5556")
+    assert not host.emu_kills
+
+
 async def test_gives_up_after_the_ports_of_three_launches_were_taken() -> None:
     host = FakeEmulatorHost(raced={5554, 5556, 5558, 5560})
 

@@ -9,6 +9,7 @@ from pathlib import PurePosixPath
 
 from bombarda.domain.errors import PortError
 from bombarda.infrastructure.platforms.android.transport.tools import ToolRun
+from tests.fakes import proc_net
 
 SDK = "/sdk"
 ADB = f"{SDK}/platform-tools/adb"
@@ -110,12 +111,12 @@ class FakeMachine:
     def tcp_table(self) -> str:
         if self.unreadable:
             raise PermissionError("/proc/net/tcp")
-        rows = ["  sl  local_address rem_address   st tx_queue rx_queue tr tm->when ... inode"]
-        rows += [
-            f"   0: 0100007F:{port:04X} 00000000:0000 0A 0:0 00:0 0 1000 0 {inode} 1"
-            for port, inode in self.listening.items()
-        ]
-        return "\n".join(rows) + "\n"
+        return proc_net.table(
+            *(proc_net.row("127.0.0.1", port, inode) for port, inode in self.listening.items())
+        )
+
+    def tcp6_table(self) -> str:
+        return proc_net.table()
 
     def open_files(self, pid: int) -> list[str]:
         return list(self.processes[pid].files)
