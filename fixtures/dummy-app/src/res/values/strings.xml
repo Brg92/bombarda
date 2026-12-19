@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<resources>
+    <string name="app_name">Bombarda dummy app</string>
+    <string name="intro">Each button crashes the app in one way listed in the crash catalog.</string>
+    <string name="anr_01">ANR-01: block the main thread for 10 s</string>
+    <string name="nat_01">NAT-01: native null dereference</string>
+    <string name="flood_01">FLOOD-01: flood the log, then crash</string>
+</resources>

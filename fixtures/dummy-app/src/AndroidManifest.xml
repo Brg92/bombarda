@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- The crash target of ADR-0007. Every crash site is listed in ../CRASH-CATALOG.md. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="dev.bombarda.dummy"
+    android:versionCode="1"
+    android:versionName="1.0">
+    <application
+        android:name=".DummyApplication"
+        android:allowBackup="false"
+        android:label="@string/app_name">
+
+        <!-- Launcher: the buttons of ANR-01, NAT-01 and FLOOD-01. -->
+        <activity
+            android:name=".MainActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- INT-01: crashes when the String extra "name" is missing. -->
+        <activity
+            android:name=".ProfileActivity"
+            android:exported="true" />
+
+        <!-- INT-02: crashes when the extra "label" is not a String. -->
+        <activity
+            android:name=".LabelActivity"
+            android:exported="true" />
+
+        <!-- CTRL-01: reads the extras of INT-01 and INT-02 defensively. -->
+        <activity
+            android:name=".SafeProfileActivity"
+            android:exported="true" />
+
+        <!-- INT-05: crashes on a malformed dummy://import URI. -->
+        <activity
+            android:name=".ImportActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="dummy" android:host="import" />
+            </intent-filter>
+        </activity>
+
+        <!-- DL-01 and DL-02: the deep link dummy://item/{id}. -->
+        <activity
+            android:name=".ItemActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="dummy" android:host="item" />
+            </intent-filter>
+        </activity>
+
+        <!-- INT-04: crashes when it is started without an action. -->
+        <service
+            android:name=".SyncService"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="dev.bombarda.dummy.action.SYNC" />
+            </intent-filter>
+        </service>
+    </application>
+</manifest>
