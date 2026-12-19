@@ -52,6 +52,7 @@
 | D-45 | NB | How the static mapper reads an APK | Closed → [ADR-0047](adr/0047-static-mapper-reading-an-apk.md) |
 | D-46 | NB | Crash signature and deduplication rules | Closed → [ADR-0048](adr/0048-crash-signature-rules.md) |
 | D-47 | NB | Rules of the command history | Closed → [ADR-0049](adr/0049-command-history-rules.md) |
+| D-51 | NB | How programs are run and stopped | Closed → [ADR-0053](adr/0053-how-programs-are-run-and-stopped.md) |
 
 ---
 
@@ -321,3 +322,9 @@
 **Options:** order by sequence alone, or by sequence and time; a truncation flag on the buffer, or a computation per crash; a record of an executed command now, or in the report (M6).
 **Proposal:** sequence alone, a flag, and a strict record now, next to the record of a command; `state_before` waits for M4.
 **Outcome:** accepted — see [ADR-0049](adr/0049-command-history-rules.md).
+
+### D-51 — How programs are run and stopped
+**Problem:** every program of the Android transport runs with `subprocess.run` in a worker thread, which a stop signal cannot cancel: `asyncio.run` waits for it, and a timeout kills only the direct child, so a grandchild stays behind. The session loop and the crash sentinel need a dependable way to stop a program the moment the session is cancelled.
+**Options:** blocking transports with a cancellation bridge, or asyncio subprocesses and async transports; a session and a group signal for each program, or the direct child only; 2 s of grace for all programs, or longer for `adb install-multiple`; `adb start-server` like the others, or without a group signal.
+**Proposal:** blocking transports and a bridge (`run_blocking`) that reaches the runner through a `ContextVar`; a session of its own for each program and SIGTERM, then SIGKILL, to its group; 2 s for all; `adb start-server` without a session and a group signal; timeouts and errors unchanged, a cancellation never an error.
+**Outcome:** accepted — see [ADR-0053](adr/0053-how-programs-are-run-and-stopped.md).
