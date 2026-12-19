@@ -96,7 +96,8 @@ class CrashStreamGap(DomainEvent):
     """The crash capture was interrupted and has resumed.
 
     `start` is the last data read before the interruption and `end` the first read after it.
-    `reconciled` counts the crashes of the interval recovered from system records.
+    `reconciled` counts the crashes of the interval recovered after the restart:
+    from the replayed logs, from system records or from the exit information.
     """
 
     start: datetime

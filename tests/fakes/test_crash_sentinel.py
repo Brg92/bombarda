@@ -19,7 +19,7 @@ pytestmark = pytest.mark.asyncio
 
 async def drain(watch: CrashWatch) -> list[CrashEvent]:
     await watch.close()
-    return [event async for event in watch.events()]
+    return [event async for event in watch.events() if isinstance(event, CrashEvent)]
 
 
 async def test_reports_late_and_out_of_order_with_the_chosen_times() -> None:

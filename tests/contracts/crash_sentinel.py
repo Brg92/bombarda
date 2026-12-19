@@ -23,7 +23,7 @@ from bombarda.domain.commands import (
     RevokePermissionCommand,
     StopAppCommand,
 )
-from bombarda.domain.crash import CrashEvent, CrashKind
+from bombarda.domain.crash import CaptureGap, CrashEvent, CrashKind
 from bombarda.domain.errors import DeviceUnavailable
 from bombarda.domain.identity import DeviceId, PackageName
 from bombarda.domain.ports import CrashSentinel, CrashWatch, DeviceDriver
@@ -228,17 +228,24 @@ async def _relaunch(harness: CrashSentinelHarness) -> None:
     await _execute(harness, LaunchAppCommand())
 
 
-async def _next(harness: CrashSentinelHarness, events: AsyncIterator[CrashEvent]) -> CrashEvent:
+async def _next(
+    harness: CrashSentinelHarness, events: AsyncIterator[CrashEvent | CaptureGap]
+) -> CrashEvent:
+    """The next crash; a gap is not one, and the contract is about crashes."""
     async with asyncio.timeout(harness.timeout):
-        return await anext(events)
+        while not isinstance(event := await anext(events), CrashEvent):
+            continue
+        return event
 
 
-async def _collect(events: AsyncIterator[CrashEvent]) -> list[CrashEvent]:
-    return [event async for event in events]
+async def _collect(events: AsyncIterator[CrashEvent | CaptureGap]) -> list[CrashEvent]:
+    return [event async for event in events if isinstance(event, CrashEvent)]
 
 
 async def _close_and_drain(
-    harness: CrashSentinelHarness, watch: CrashWatch, events: AsyncIterator[CrashEvent]
+    harness: CrashSentinelHarness,
+    watch: CrashWatch,
+    events: AsyncIterator[CrashEvent | CaptureGap],
 ) -> list[CrashEvent]:
     """Close the watch and return what it had captured and not yet yielded."""
     await harness.settle()
