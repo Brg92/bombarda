@@ -8,6 +8,7 @@ import pytest
 
 from bombarda.cli import commands, interactive
 from bombarda.cli.compose import compose, compose_listing
+from bombarda.cli.interactive import OverlongLine
 from bombarda.domain.ports import PlatformFactory
 from bombarda.infrastructure.platforms import PlatformSettings
 
@@ -33,9 +34,9 @@ def use_terminal(monkeypatch: pytest.MonkeyPatch) -> None:
 class ScriptedLines:
     """The lines a user types, one for each question; `None` ends the input."""
 
-    def __init__(self, *lines: str | None) -> None:
+    def __init__(self, *lines: str | OverlongLine | None) -> None:
         self._lines = list(lines)
 
-    async def read_line(self) -> str | None:
+    async def read_line(self) -> str | OverlongLine | None:
         assert self._lines, "one question more than there are answers"
         return self._lines.pop(0)
