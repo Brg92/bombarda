@@ -1,6 +1,7 @@
 # ADR-0045 — The command line as a package
 
 - **Status:** Accepted
+- **Amended by:** ADR-0054
 - **Date:** 2026-12-19
 - **Originating open decision:** D-43
 

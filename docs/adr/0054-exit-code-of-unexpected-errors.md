@@ -1,6 +1,6 @@
 # ADR-0054 — Exit code of unexpected errors
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-19
 - **Originating open decision:** D-52
 
@@ -17,7 +17,7 @@ The command line is a package since [ADR-0045](0045-command-line-package.md), wh
 ## Decision
 Option 1.
 
-- `bombarda.cli.main` runs the Typer application. An exception that is an instance of `Exception` and reaches it is reported with Typer's normal traceback, on standard error, and the process exits with code `2`.
+- `bombarda.cli.main` runs the Typer application. An exception that is an instance of `Exception` and reaches it is reported with its traceback, written by `main` to standard error with the `traceback` module and without local variables, and the process exits with code `2`.
 - Everything else passes through untouched: `typer.Exit` and `SystemExit` codes, `KeyboardInterrupt` (`130`) and the `128 + n` codes of signals ([ADR-0038](0038-list-emulator-start-and-signals.md)), and the usage errors Click reports itself (`2`).
 - The console script is `bombarda = "bombarda.cli:main"`, and `src/bombarda/__main__.py` calls `main`, so `python -m bombarda` and `bombarda` behave the same. `bombarda.cli:app` stays the public Typer application (`__all__ = ["app"]`) for the tests and for tools that embed it.
 - No flag, text or code of any command changes.
