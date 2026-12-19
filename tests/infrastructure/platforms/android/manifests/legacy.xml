@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.example.legacy"
+    android:versionCode="1">
+
+    <uses-sdk android:minSdkVersion="9" />
+
+    <application>
+        <provider android:name=".Old" android:authorities="com.example.legacy.old" />
+        <activity android:name=".Start" />
+    </application>
+</manifest>
