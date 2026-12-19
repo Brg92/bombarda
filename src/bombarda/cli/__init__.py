@@ -8,19 +8,17 @@ assembled, from the flags (spec §4.B, ADR-0036).
 import asyncio
 import codecs
 import contextlib
-import logging
 import os
 import secrets
 import shlex
-import signal
 import sys
-from collections.abc import Callable, Coroutine, Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import timedelta
 from functools import partial
 from pathlib import Path
 from types import MappingProxyType
-from typing import Annotated, Any, NoReturn, Protocol, TextIO, TypeVar
+from typing import Annotated, Any, NoReturn, Protocol, TextIO
 
 import typer
 from typer.core import TyperGroup
@@ -34,7 +32,8 @@ from bombarda.application.doctor import (
 from bombarda.application.list_targets import DeviceListing, find_targets
 from bombarda.application.session_device import session_device
 from bombarda.application.target_selection import SelectionFailed, select_app
-from bombarda.cli.log_setup import LogFilter, logging_to_stderr, not_in_the_listing
+from bombarda.cli.log_setup import not_in_the_listing
+from bombarda.cli.signals import run_async
 from bombarda.config import (
     ConfigError,
     FileConfig,
@@ -67,14 +66,9 @@ from bombarda.infrastructure.platforms.android.factory import AndroidPlatformFac
 _EXIT_ERROR = 2
 _EXIT_INTERRUPTED = 130  # Ctrl+C (ADR-0024)
 
-# The signals that end the work of a command, which then exits 128 plus their number (ADR-0024).
-_STOP_SIGNALS = (signal.SIGHUP, signal.SIGINT, signal.SIGTERM)
 
 _HELP_OPTIONS = ("-h", "--help")
 
-_logger = logging.getLogger(__name__)
-
-_Result = TypeVar("_Result")
 
 _MODEL_VARIABLE = "BOMBARDA_MODEL"
 _PLATFORM = "android"
@@ -698,73 +692,6 @@ def _matching(apps: Sequence[InstalledApp], text: str) -> list[int]:
     return [index for index, app in enumerate(apps) if wanted in app.package.value.casefold()]
 
 
-async def _cancel_on_signal(
-    work: Callable[[], Coroutine[Any, Any, _Result]], received: list[int]
-) -> _Result:
-    """Run `work` and cancel it on the first stop signal, which is added to `received`.
-
-    Later ones do nothing, so that the teardown of the work can end (ADR-0038).
-    """
-    loop = asyncio.get_running_loop()
-    task = asyncio.current_task()
-    assert task is not None
-
-    def stop(number: int) -> None:
-        if not received:
-            received.append(number)
-            task.cancel()
-
-    # A signal ignored from the start stays ignored, so that `nohup` keeps working.
-    handled = [number for number in _STOP_SIGNALS if signal.getsignal(number) != signal.SIG_IGN]
-    for number in handled:
-        loop.add_signal_handler(number, stop, number)
-    try:
-        return await work()
-    finally:
-        for number in handled:
-            loop.remove_signal_handler(number)
-
-
-def _run_async(
-    work: Callable[[], Coroutine[Any, Any, _Result]], shown: LogFilter | None = None
-) -> _Result:
-    """Run the asynchronous work of a command, with its logging (ADR-0038).
-
-    A stop signal cancels the work, whose teardown runs, and the command exits 128 plus the
-    number of the signal: the signal wins over an error and over the result (ADR-0024).
-    """
-    received: list[int] = []
-    with logging_to_stderr(shown):
-        try:
-            result = asyncio.run(_cancel_on_signal(work, received))
-        except (asyncio.CancelledError, Exception) as error:
-            if not received:
-                raise
-            if not isinstance(error, asyncio.CancelledError):
-                _logger.error("%s", error)
-        else:
-            if not received:
-                return result
-    # After SIGHUP the terminal may be gone.
-    with contextlib.suppress(OSError):
-        typer.echo(f"Interrupted by {signal.Signals(received[0]).name}", err=True)
-    for stream in (sys.stdout, sys.stderr):
-        _discard_if_gone(stream)
-    raise typer.Exit(128 + received[0])
-
-
-def _discard_if_gone(stream: TextIO) -> None:
-    """Send what a stream still holds to the null device when it cannot be written.
-
-    When its last flush fails, Python exits 120 instead of the status of the command.
-    """
-    try:
-        stream.flush()
-    except OSError:
-        with contextlib.suppress(OSError), Path(os.devnull).open("wb") as null:
-            os.dup2(null.fileno(), stream.fileno())
-
-
 def _default_config_path() -> Path:
     try:
         home = Path.home()
@@ -1017,7 +944,7 @@ def run(
     typer.echo(summarize(dependencies.options))
     chooser = TerminalChooser(_terminal_lines) if interactive else None
     try:
-        _run_async(partial(_use_session_device, dependencies, flags, chooser))
+        run_async(partial(_use_session_device, dependencies, flags, chooser))
     except PortError as error:
         _fail(str(error))
     except SelectionFailed as error:
@@ -1118,7 +1045,7 @@ def list_command() -> None:
     """List the devices, with the third-party apps of the ready ones."""
     try:
         driver, diagnostics = compose_listing()
-        targets = _run_async(partial(find_targets, driver, diagnostics), not_in_the_listing)
+        targets = run_async(partial(find_targets, driver, diagnostics), not_in_the_listing)
     except PortError as error:
         _fail(str(error))
     if not targets.ready:

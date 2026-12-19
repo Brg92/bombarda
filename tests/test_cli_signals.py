@@ -13,14 +13,13 @@ from pathlib import Path
 import pytest
 import typer
 
-from bombarda import cli
 from bombarda.application.session_device import session_device
+from bombarda.cli.signals import run_async
 from bombarda.domain.errors import PortError
 from tests.fakes.device import FakeDevice, device_info
 from tests.fakes.device_driver import FakeDeviceDriver
 from tests.fakes.emulator_launcher import FakeEmulatorLauncher
 
-_run_async = cli._run_async  # pyright: ignore[reportPrivateUsage]
 _SIGNALS = pytest.mark.parametrize(
     ("number", "code"),
     [(signal.SIGHUP, 129), (signal.SIGINT, 130), (signal.SIGTERM, 143)],
@@ -58,7 +57,7 @@ def test_returns_the_result_and_restores_the_handlers() -> None:
 
     before = _handlers()
 
-    assert _run_async(work) == "done"
+    assert run_async(work) == "done"
     assert _handlers() == before
 
 
@@ -76,7 +75,7 @@ def test_a_signal_stops_an_owned_emulator_and_sets_the_exit_code(
     before = _handlers()
 
     with pytest.raises(typer.Exit) as raised:
-        _run_async(work)
+        run_async(work)
 
     assert raised.value.exit_code == code
     assert (launcher.starts, launcher.stops) == (1, 1)
@@ -99,7 +98,7 @@ def test_a_second_signal_does_not_cut_the_teardown_short(number: signal.Signals,
             torn_down.append(True)
 
     with pytest.raises(typer.Exit) as raised:
-        _run_async(work)
+        run_async(work)
 
     assert raised.value.exit_code == code
     assert torn_down == [True]
@@ -114,7 +113,7 @@ def test_a_signal_wins_over_an_error_of_the_teardown(capsys: pytest.CaptureFixtu
             raise PortError("the emulator\nwould not stop")
 
     with pytest.raises(typer.Exit) as raised:
-        _run_async(work)
+        run_async(work)
 
     assert raised.value.exit_code == 143
     assert capsys.readouterr().err == (
@@ -132,7 +131,7 @@ def test_a_signal_wins_over_a_result() -> None:
         return "done"
 
     with pytest.raises(typer.Exit) as raised:
-        _run_async(work)
+        run_async(work)
 
     assert raised.value.exit_code == 143
 
@@ -143,7 +142,7 @@ def test_an_error_without_a_signal_is_not_swallowed(error: Exception) -> None:
         raise error
 
     with pytest.raises(type(error), match=str(error)):
-        _run_async(work)
+        run_async(work)
 
 
 def test_a_cancellation_without_a_signal_is_not_swallowed() -> None:
@@ -151,7 +150,7 @@ def test_a_cancellation_without_a_signal_is_not_swallowed() -> None:
         raise asyncio.CancelledError
 
     with pytest.raises(asyncio.CancelledError):
-        _run_async(work)
+        run_async(work)
 
 
 def test_an_ignored_signal_stays_ignored() -> None:
@@ -162,7 +161,7 @@ def test_an_ignored_signal_stays_ignored() -> None:
         await asyncio.sleep(0.01)
         return "done"
 
-    assert _run_async(work) == "done"
+    assert run_async(work) == "done"
     assert signal.getsignal(signal.SIGHUP) is signal.SIG_IGN
 
 
@@ -179,7 +178,7 @@ def test_a_terminal_that_is_gone_does_not_change_the_exit_code(
         await _until_cancelled()
 
     with pytest.raises(typer.Exit) as raised:
-        _run_async(work)
+        run_async(work)
 
     assert raised.value.exit_code == 129
 
@@ -201,7 +200,7 @@ def test_warnings_and_what_bombarda_reports_go_to_stderr_one_line_each(
 
     handlers, level = list(logging.getLogger().handlers), logging.getLogger("bombarda").level
 
-    _run_async(work)
+    run_async(work)
 
     assert capsys.readouterr().err == ("starting\\nthe emulator\nWarning: careful\nError: failed\n")
     assert logging.getLogger().handlers == handlers

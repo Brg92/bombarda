@@ -15,14 +15,13 @@ from pathlib import Path
 import pytest
 import typer
 
-from bombarda import cli
 from bombarda.application.session_device import session_device
 from bombarda.cli import LineReader
+from bombarda.cli.signals import run_async
 from tests.fakes.device import FakeDevice, device_info
 from tests.fakes.device_driver import FakeDeviceDriver
 from tests.fakes.emulator_launcher import FakeEmulatorLauncher
 
-_run_async = cli._run_async  # pyright: ignore[reportPrivateUsage]
 _SIGNAL_NUMBERS = (signal.SIGHUP, signal.SIGINT, signal.SIGTERM)
 
 
@@ -170,7 +169,7 @@ def test_a_signal_at_a_prompt_cancels_it_and_runs_the_teardown(
     threads = threading.enumerate()
 
     with pytest.raises(typer.Exit) as raised:
-        _run_async(work)
+        run_async(work)
 
     assert raised.value.exit_code == code
     assert (launcher.starts, launcher.stops) == (1, 1)
