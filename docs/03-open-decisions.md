@@ -52,6 +52,7 @@
 | D-45 | NB | How the static mapper reads an APK | Closed → [ADR-0047](adr/0047-static-mapper-reading-an-apk.md) |
 | D-46 | NB | Crash signature and deduplication rules | Closed → [ADR-0048](adr/0048-crash-signature-rules.md) |
 | D-47 | NB | Rules of the command history | Closed → [ADR-0049](adr/0049-command-history-rules.md) |
+| D-50 | NB | How an installed app is mapped from its pulled files | Closed → [ADR-0052](adr/0052-mapping-an-installed-app.md) |
 | D-51 | NB | How programs are run and stopped | Closed → [ADR-0053](adr/0053-how-programs-are-run-and-stopped.md) |
 | D-52 | NB | Exit code of unexpected errors | Closed → [ADR-0054](adr/0054-exit-code-of-unexpected-errors.md) |
 
@@ -323,6 +324,12 @@
 **Options:** order by sequence alone, or by sequence and time; a truncation flag on the buffer, or a computation per crash; a record of an executed command now, or in the report (M6).
 **Proposal:** sequence alone, a flag, and a strict record now, next to the record of a command; `state_before` waits for M4.
 **Outcome:** accepted — see [ADR-0049](adr/0049-command-history-rules.md).
+
+### D-50 — How an installed app is mapped from its pulled files
+**Problem:** in `-p` mode `fetch_artifact` copies the installed set of the app (M2-6), and the static mapper reads an `AppArtifact`. Nothing says how long the pulled files live, where they go, what is checked on the result, what happens on a full disk or on a cancellation, or whether the session sees an event. The set must be given whole: the native libraries are only in the ABI split (S-02).
+**Options:** a plain function that removes the files when it returns, or a context manager that keeps them for the session; a private directory under `TMPDIR`, or a cache under `~/.cache/bombarda`; trust `pm path`, or check the package of the metadata; no size check, or one before the copy; remove the directory on cancellation, or wait for the worker threads; a new domain event, or a log line.
+**Proposal:** a plain function over a private `TMPDIR` directory removed on success, failure and cancellation; the package of the metadata must be the requested one; no size check, with a hint on a full disk; no new event.
+**Outcome:** accepted — see [ADR-0052](adr/0052-mapping-an-installed-app.md).
 
 ### D-51 — How programs are run and stopped
 **Problem:** every program of the Android transport runs with `subprocess.run` in a worker thread, which a stop signal cannot cancel: `asyncio.run` waits for it, and a timeout kills only the direct child, so a grandchild stays behind. The session loop and the crash sentinel need a dependable way to stop a program the moment the session is cancelled.
