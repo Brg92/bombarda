@@ -6,6 +6,7 @@ Every test fails if `adbutils` looks for an `adb` binary of its own (ADR-0031, A
 
 import asyncio
 import gc
+import shlex
 import socket
 import socketserver
 import threading
@@ -16,6 +17,7 @@ from pathlib import Path
 import pytest
 
 from bombarda.domain.errors import DeviceUnavailable, InstallFailed, PortError
+from bombarda.infrastructure.platforms.android.transport import adb as adb_module
 from bombarda.infrastructure.platforms.android.transport import process
 from bombarda.infrastructure.platforms.android.transport.adb import (
     PACKAGE_VERSIONS,
@@ -23,6 +25,7 @@ from bombarda.infrastructure.platforms.android.transport.adb import (
     THIRD_PARTY_PACKAGES,
     AdbTransport,
     ListedDevice,
+    intent_command,
 )
 from bombarda.infrastructure.platforms.android.transport.process import run_blocking
 from tests.fakes.embedded_adb import forbid_embedded_adb
@@ -325,3 +328,31 @@ async def test_cancelling_an_install_ends_adb_before_the_cancellation_goes_on(
 
     assert time.monotonic() - started < 2
     assert not _exists(pid)
+
+
+def test_sends_an_intent_with_every_argument_quoted_under_a_kill_timeout(
+    server: FakeAdbServer,
+) -> None:
+    arguments = ("start", "-n", "a/.B", "--es", "k", "$(touch /data/local/tmp/x); 'q'")
+    server.outputs[intent_command(arguments)] = "Starting: Intent { }\n"
+
+    answer = _transport(server).send_intent("SERIAL1", arguments)
+
+    assert answer == "Starting: Intent { }"
+    (sent,) = server.commands
+    assert sent.startswith("timeout -s KILL 10 cmd activity start ")
+    assert shlex.split(sent) == ["timeout", "-s", "KILL", "10", "cmd", "activity", *arguments]
+
+
+def test_an_intent_that_gets_no_answer_in_time_has_no_answer(
+    server: FakeAdbServer, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(adb_module, "_INTENT_ANSWER_SECONDS", 0.1)
+    server.silent.set()
+
+    assert _transport(server, timeout=0.1).send_intent("SERIAL1", ("start",)) is None
+
+
+def test_an_intent_for_a_device_that_is_gone_is_unavailable(server: FakeAdbServer) -> None:
+    with pytest.raises(DeviceUnavailable, match="not found"):
+        _transport(server).send_intent("GONE", ("start",))

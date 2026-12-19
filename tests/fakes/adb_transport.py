@@ -40,6 +40,9 @@ class FakeAdbDevice:
     # What `start -W` says; `None` when it does not answer.
     started: str | None = "Starting: Intent { }\nStatus: ok\n"
     lost_in_start: bool = False
+    lost_in_intent: bool = False
+    # What `cmd activity` says to an intent; `None` when it does not answer.
+    intent_answer: str | None = "Starting: Intent { }\n"
     stopped: str = ""  # what `am force-stop` says
     pids: str = ""
     # Copying this path fails, and the device stops answering if `lost_in_pull`.
@@ -63,6 +66,7 @@ class FakeAdbTransport:
         self.asked_density: list[str] = []
         self.installed: list[tuple[str, str, list[Path], float]] = []  # adb, serial, files, timeout
         self.acted: list[str] = []  # the starts and stops, in order
+        self.intents: list[tuple[str, tuple[str, ...]]] = []  # serial, arguments
         self._devices = devices
         self._answers = answers
         self._adb = adb
@@ -151,6 +155,13 @@ class FakeAdbTransport:
         if device.started is None and device.lost_in_start:
             device.failure = DeviceUnavailable(f"device {serial} cannot be reached")
         return device.started
+
+    def send_intent(self, serial: str, arguments: Sequence[str]) -> str | None:
+        device = self._answering(serial)
+        self.intents.append((serial, tuple(arguments)))
+        if device.intent_answer is None and device.lost_in_intent:
+            device.failure = DeviceUnavailable(f"device {serial} cannot be reached")
+        return device.intent_answer
 
     def force_stop(self, serial: str, package: str) -> str:
         device = self._answering(serial)
