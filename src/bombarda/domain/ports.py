@@ -249,3 +249,7 @@ class PlatformFactory(ABC):
     @abstractmethod
     def host_diagnostics(self) -> HostDiagnostics:
         """Return what looks at the host for the platform, the same one at every call."""
+
+    @abstractmethod
+    def static_analyzer(self) -> StaticAnalyzer:
+        """Return the static analyzer of the platform, the same one at every call."""
