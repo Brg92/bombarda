@@ -5,7 +5,7 @@ import json
 import math
 from collections.abc import Callable
 from dataclasses import dataclass
-from datetime import timedelta
+from datetime import UTC, datetime, timedelta
 from typing import Any, ClassVar, cast
 
 import pytest
@@ -13,7 +13,16 @@ from hypothesis import given
 from hypothesis import strategies as st
 
 from bombarda.domain import commands
-from bombarda.domain.command_record import SCHEMA_VERSION, from_record, to_record
+from bombarda.domain.command_history import ExecutedCommand
+from bombarda.domain.command_record import (
+    ENTRY_VERSION,
+    SCHEMA_VERSION,
+    executed_from_record,
+    executed_to_record,
+    from_record,
+    to_record,
+)
+from bombarda.domain.command_result import CommandResult, CommandStatus
 from bombarda.domain.commands import (
     ActionCommand,
     BackCommand,
@@ -37,7 +46,7 @@ from bombarda.domain.intent import (
 )
 from bombarda.domain.secret import Placeholder, TextTemplate
 from bombarda.domain.ui_tree import NodeSelector
-from tests.domain.command_strategies import COMMANDS
+from tests.domain.command_strategies import ANY_COMMAND, COMMANDS
 
 
 def is_primitive(value: object) -> bool:
@@ -186,3 +195,107 @@ def test_a_command_without_a_record_format_is_rejected() -> None:
 
     with pytest.raises(InvariantViolation):
         to_record(UnknownCommand())
+
+
+# --- executed commands
+
+NOW = datetime(2026, 12, 19, 10, tzinfo=UTC)
+INSTANTS = st.datetimes(
+    min_value=datetime(2000, 1, 1), max_value=datetime(2100, 1, 1), timezones=st.just(UTC)
+)
+
+
+def executed(
+    sequence: int,
+    command: ActionCommand,
+    started_at: datetime,
+    duration: timedelta,
+    result: CommandResult,
+) -> ExecutedCommand:
+    return ExecutedCommand(sequence, command, started_at, started_at + duration, result)
+
+
+EXECUTED = st.builds(
+    executed,
+    st.integers(min_value=0),
+    ANY_COMMAND,
+    INSTANTS,
+    st.timedeltas(timedelta(), timedelta(minutes=5)),
+    st.builds(CommandResult, st.sampled_from(CommandStatus), st.none() | st.text()),
+)
+
+
+@given(entry=EXECUTED)
+def test_an_executed_command_survives_its_record(entry: ExecutedCommand) -> None:
+    record = executed_to_record(entry)
+
+    assert is_primitive(record)
+    assert executed_from_record(record) == entry
+    assert executed_from_record(json.loads(json.dumps(record))) == entry
+
+
+def test_the_format_of_an_executed_command_record() -> None:
+    entry = ExecutedCommand(
+        7,
+        BackCommand(),
+        NOW,
+        NOW + timedelta(milliseconds=250),
+        CommandResult(CommandStatus.FAILED, "no window"),
+    )
+
+    assert executed_to_record(entry) == {
+        "entry_version": 1,
+        "sequence": 7,
+        "command": {"kind": "back", "schema_version": 1},
+        "started_at": "2026-12-19T10:00:00.000000+00:00",
+        "finished_at": "2026-12-19T10:00:00.250000+00:00",
+        "status": "failed",
+        "detail": "no window",
+    }
+    assert ENTRY_VERSION == SCHEMA_VERSION == 1  # they move independently from here
+
+
+ENTRY = ExecutedCommand(3, TAP, NOW, NOW + timedelta(seconds=1), CommandResult(CommandStatus.DONE))
+
+
+def entry_record() -> dict[str, Any]:
+    decoded: dict[str, Any] = json.loads(json.dumps(executed_to_record(ENTRY)))
+    return decoded
+
+
+ENTRY_CORRUPTIONS: dict[str, Corruption] = {
+    "no version": lambda r: r.pop("entry_version"),
+    "older version": lambda r: r.update(entry_version=0),
+    "newer version": lambda r: r.update(entry_version=2),
+    "version is a boolean": lambda r: r.update(entry_version=True),
+    "command version as entry version": lambda r: r.update(schema_version=r.pop("entry_version")),
+    "missing field": lambda r: r.pop("detail"),
+    "unexpected field": lambda r: r.update(extra=1),
+    "sequence is a string": lambda r: r.update(sequence="3"),
+    "negative sequence": lambda r: r.update(sequence=-1),
+    "command is not a mapping": lambda r: r.update(command=["tap"]),
+    "malformed command": lambda r: r["command"].pop("target"),
+    "unknown command version": lambda r: r["command"].update(schema_version=2),
+    "time is a number": lambda r: r.update(started_at=0),
+    "naive time": lambda r: r.update(started_at="2026-12-19T10:00:00.000000"),
+    "time without microseconds": lambda r: r.update(started_at="2026-12-19T10:00:00+00:00"),
+    "time in Z form": lambda r: r.update(started_at="2026-12-19T10:00:00.000000Z"),
+    "time not in UTC": lambda r: r.update(started_at="2026-12-19T11:00:00.000000+01:00"),
+    "time with a space": lambda r: r.update(started_at="2026-12-19 10:00:00.000000+00:00"),
+    "impossible date": lambda r: r.update(started_at="2026-13-19T10:00:00.000000+00:00"),
+    "finished before it started": lambda r: r.update(
+        finished_at="2026-12-19T09:59:59.999999+00:00"
+    ),
+    "unknown status": lambda r: r.update(status="skipped"),
+    "detail is a number": lambda r: r.update(detail=1),
+}
+
+
+@pytest.mark.parametrize("corrupt", ENTRY_CORRUPTIONS.values(), ids=ENTRY_CORRUPTIONS)
+def test_a_malformed_executed_command_record_is_rejected(corrupt: Corruption) -> None:
+    record = entry_record()
+    assert executed_from_record(record) == ENTRY
+    corrupt(record)
+
+    with pytest.raises(InvariantViolation):
+        executed_from_record(record)
