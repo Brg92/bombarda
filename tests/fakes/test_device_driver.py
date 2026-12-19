@@ -1,11 +1,14 @@
 # SPDX-License-Identifier: Apache-2.0
 """What the fake driver can do beyond the contract, for application tests (state machine §7.2)."""
 
+from pathlib import Path
+
 import pytest
 
+from bombarda.domain.artifact import AppArtifact
 from bombarda.domain.command_result import CommandResult, CommandStatus
 from bombarda.domain.commands import BackCommand, LaunchAppCommand, StopAppCommand
-from bombarda.domain.errors import DeviceUnavailable
+from bombarda.domain.errors import CaptureFailed, DeviceUnavailable
 from bombarda.domain.identity import PackageName
 from bombarda.domain.installed_app import InstalledApp
 from tests.fakes.device import FakeDevice
@@ -69,3 +72,34 @@ async def test_lists_the_apps_with_the_versions_the_device_reports() -> None:
         InstalledApp(APP, "1.0", 1),
         InstalledApp(other, None, None),
     ]
+
+
+async def test_fetches_the_files_given_for_an_app_under_their_names(tmp_path: Path) -> None:
+    source, destination = tmp_path / "source", tmp_path / "destination"
+    source.mkdir()
+    destination.mkdir()
+    base, split = source / "base.apk", source / "split_config.x86_64.apk"
+    base.write_bytes(b"base")
+    split.write_bytes(b"split")
+    fake = FakeDevice(apps=[APP])
+    fake.files[APP] = (base, split)
+
+    artifact = await FakeDeviceDriver(fake).fetch_artifact(fake.info.id, APP, destination)
+
+    assert artifact == AppArtifact(
+        destination / "base.apk", (destination / "split_config.x86_64.apk",)
+    )
+    assert artifact.splits[0].read_bytes() == b"split"
+
+
+async def test_fetches_one_package_file_by_default_and_refuses_an_app_not_installed(
+    tmp_path: Path,
+) -> None:
+    fake = FakeDevice(apps=[APP])
+    driver = FakeDeviceDriver(fake)
+
+    artifact = await driver.fetch_artifact(fake.info.id, APP, tmp_path)
+
+    assert artifact == AppArtifact(tmp_path / f"{APP.value}.apk")
+    with pytest.raises(CaptureFailed):
+        await driver.fetch_artifact(fake.info.id, PackageName("org.example.other"), tmp_path)

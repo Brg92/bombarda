@@ -43,7 +43,7 @@
 ## M3 — Blind end-to-end
 - ☑ **M3-1** `static_mapper`: exported components, intent filters, deep links (1.5)
 - ☑ **M3-2** `static_mapper`: stack detection (Flutter/RN/Compose/WebView) (0.5)
-- ☐ **M3-3** Package extraction from device in `-p` mode: `fetch_artifact` copies the files since M2-6 ([ADR-0040](adr/0040-apk-install-launch-rules.md)), so what is left is giving that set to the static mapper; native libraries are in the ABI splits, not in the base ([S-02](05-spikes.md#s-02--split-apks)) (0.5)
+- ☑ **M3-3** Package extraction from device in `-p` mode: `fetch_artifact` copies the files since M2-6 ([ADR-0040](adr/0040-apk-install-launch-rules.md)), so what is left is giving that set to the static mapper; native libraries are in the ABI splits, not in the base ([S-02](05-spikes.md#s-02--split-apks)) (0.5)
 - ☐ **M3-4** `sentinel`: log stream and `events` records (`am_crash`, `am_anr`) merged into one `CrashEvent` per crash (Java, native, ANR, plus non-fatal logged exceptions and StrictMode violations as LOW per [ADR-0015](adr/0015-crash-severity-levels.md)); no PID filter, restart from the last timestamp, gap report, dropbox and `exit-info` as enrichment only (S-01, S-03); no golden sample holds a crash of another app, so record one or build the fixture by hand; the crash is saved by its publisher (the state machine), never by an event bus subscriber ([ADR-0028](adr/0028-event-bus-semantics.md)) (2.5)
 - ☑ **M3-5** Stacktrace deduplication (normalized signature) (1)
 - ☐ **M3-6** `intent_fuzzer` with seeded generator (`--seed`) (2)
@@ -60,6 +60,7 @@
 - ☑ **M3-17** Make long subprocesses interruptible: `install`, `aapt2`, `retrace` and the other tool calls end their process when the session is cancelled (SIGINT/SIGTERM), so `asyncio.run` never waits on a worker thread; before M3-8 (1)
 - ☑ **M3-18** Terminal and host hardening from the M2 review: `one_line` on every message built from outside data (`_fail`, `summarize`, emulator failure lines), `DeviceId` without non-printable characters, free-space check before unpacking an `.apks`, a bound on `LineReader` lines, `/proc/net/tcp6` and all of `127.0.0.0/8` in the port checks, `is_bombarda_command` with Python options that take an argument (`-W`, `-X`), a `doctor` warning when `config.toml` is readable by others, exit code 2 for unhandled exceptions (moved from M6-7), and the milestone review of `04-risks.md` (1)
 - ☐ **M3-19** Run `doctor` through the signal handling of `run` and `list`, so SIGTERM and SIGHUP cancel its checks, end its child programs (M3-17, ADR-0053) and exit 128 + signal ([ADR-0024](adr/0024-session-end-rules-and-exit-codes.md)); it reverses ADR-0042 4a; before M3-8 (0.5)
+- ☐ **M3-20** Register a Hypothesis settings profile in `tests/conftest.py` with `deadline=None`, loaded for every run: timing deadlines fail at random on a loaded machine (seen in `tests/domain/test_command_history.py`); before M3-8 (0.25)
 
 ## M4 — Deterministic UI chaos
 - ☐ **M4-1** uiautomator2 `ui_adapter` → `UINode`, following [ADR-0025](adr/0025-ui-tree-rules.md): password text dropped, configured values masked, one dump source per session, an empty `WebView` dumped again (1)
