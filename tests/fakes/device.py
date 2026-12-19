@@ -66,6 +66,8 @@ class FakeDevice:
         self.apps = set(apps)
         # Name and code of the apps whose version the device reports.
         self.versions: dict[PackageName, tuple[str | None, int | None]] = {}
+        # The files `fetch_artifact` copies for an app, base first; else one package file.
+        self.files: dict[PackageName, tuple[Path, ...]] = {}
         self.processes: dict[PackageName, ProcessState] = {}
         self.focused_text = ""
         self.connected = True

@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """A `DeviceDriver` over fake devices."""
 
+import shutil
 from collections.abc import Mapping, Sequence
 from pathlib import Path
 
@@ -68,9 +69,14 @@ class FakeDeviceDriver(DeviceDriver):
     async def fetch_artifact(
         self, device: DeviceId, app: PackageName, destination: Path
     ) -> AppArtifact:
-        if app not in find_device(self._devices, device).apps:
+        target = find_device(self._devices, device)
+        if app not in target.apps:
             raise CaptureFailed(f"{app.value} is not installed")
-        return write_package(destination / f"{app.value}.apk", app)
+        files = target.files.get(app)
+        if files is None:
+            return write_package(destination / f"{app.value}.apk", app)
+        copies = [Path(shutil.copy(file, destination / file.name)) for file in files]
+        return AppArtifact(copies[0], tuple(copies[1:]))
 
     async def execute(
         self,
