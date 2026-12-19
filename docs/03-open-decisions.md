@@ -52,6 +52,7 @@
 | D-45 | NB | How the static mapper reads an APK | Closed → [ADR-0047](adr/0047-static-mapper-reading-an-apk.md) |
 | D-46 | NB | Crash signature and deduplication rules | Closed → [ADR-0048](adr/0048-crash-signature-rules.md) |
 | D-47 | NB | Rules of the command history | Closed → [ADR-0049](adr/0049-command-history-rules.md) |
+| D-49 | NB | Rules of the intent fuzzer | Proposed → [ADR-0051](adr/0051-intent-fuzzer-rules.md) |
 | D-50 | NB | How an installed app is mapped from its pulled files | Closed → [ADR-0052](adr/0052-mapping-an-installed-app.md) |
 | D-51 | NB | How programs are run and stopped | Closed → [ADR-0053](adr/0053-how-programs-are-run-and-stopped.md) |
 | D-52 | NB | Exit code of unexpected errors | Closed → [ADR-0054](adr/0054-exit-code-of-unexpected-errors.md) |
@@ -324,6 +325,12 @@
 **Options:** order by sequence alone, or by sequence and time; a truncation flag on the buffer, or a computation per crash; a record of an executed command now, or in the report (M6).
 **Proposal:** sequence alone, a flag, and a strict record now, next to the record of a command; `state_before` waits for M4.
 **Outcome:** accepted — see [ADR-0049](adr/0049-command-history-rules.md).
+
+### D-49 — Rules of the intent fuzzer
+**Problem:** M3-6 needs a seeded, resumable generator of `SendIntentCommand`s and their Android execution. Open: where the generator lives (the specification's tree puts it in the Android infrastructure), how a sequence is ordered and resumed, which mutations make the catalogue and where the non-destructive set of ADR-0022 ends, how extra keys are found when the manifest has none, which sizes and characters are refused, how every argument is kept out of the device shell, and whether MIME types are mutated although `IntentSpec` has no field for them.
+**Options:** (a) the generator in the domain, or in `platforms/android/scripts/`; (b) positions derived from `Seed.derive` with a systematic pass and a random phase, or random draws only; (c) a closed list of named mutations, or a free-form fuzzer; (d) a dictionary of keys, or harvesting from the DEX string table now; (e) bounds on generated values and refusals in the driver; (f) a pure builder with one quoting point in the transport; (g) a MIME mutation with a new record version, or none.
+**Proposal:** the pure generator in the domain; a SHA-256 stream indexed by position, a systematic pass in a seeded order and then a random phase; a closed catalogue with the safe/full boundary of ADR-0051; a key dictionary; 16 KiB values and a 64 KiB command; the builder and one `shlex.quote` point; no MIME mutation.
+**Outcome:** proposed — see [ADR-0051](adr/0051-intent-fuzzer-rules.md).
 
 ### D-50 — How an installed app is mapped from its pulled files
 **Problem:** in `-p` mode `fetch_artifact` copies the installed set of the app (M2-6), and the static mapper reads an `AppArtifact`. Nothing says how long the pulled files live, where they go, what is checked on the result, what happens on a full disk or on a cancellation, or whether the session sees an event. The set must be given whole: the native libraries are only in the ABI split (S-02).

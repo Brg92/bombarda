@@ -1,6 +1,7 @@
 # ADR-0022 — Chaos vectors per intensity profile
 
 - **Status:** Accepted
+- **Amended by:** ADR-0051
 - **Date:** 2026-12-08
 - **Originating open decision:** D-22
 
@@ -28,5 +29,5 @@ The enabled chaos vectors are:
 ## Consequences
 - Amends ADR-0004: the intensity axis now has defined vector sets. The navigation axis does not change them.
 - **Deviation from the specification:** §3.A (`light` also runs non-destructive Intent fuzzing).
-- The boundary between non-destructive and full Intent fuzzing is not fixed here: it is defined with `intent_fuzzer` (M3-6).
+- The boundary between non-destructive and full Intent fuzzing is not fixed here: it is defined with `intent_fuzzer` (M3-6), in [ADR-0051](0051-intent-fuzzer-rules.md).
 - End-to-end tests for catalog entries that need a `maxima`-only vector (for example RACE-01 or PERM-01) must run with `--maxima`.

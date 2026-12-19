@@ -73,6 +73,7 @@
 - ☐ **M4-8** Spike S-05: cut the network without losing adb (0.5)
 - ☐ **M4-9** `NavigatorPort` with `NavigationRequest` and `NavigationDecision` ([domain model §5.2](06-domain-model.md#52-arriving-later)); random exploration seeded per step is its first implementation (0.5)
 - ☐ **M4-10** Add the M4 catalog entries and CTRL-02 … CTRL-04 to `fixtures/dummy-app/` (1.5)
+- ☐ **M4-11** Harvest candidate extra keys from the DEX string table the static mapper already reads and give them to the intent fuzzer, so INT-02-like crashes no longer depend on the key dictionary ([ADR-0051](adr/0051-intent-fuzzer-rules.md)) (1)
 
 ## M5 — AI navigation
 - **M5-1** *Moved to M4-9* (`NavigatorPort`); the exchange format is part of M5-2. The ID is retired, not reused

@@ -122,7 +122,7 @@ Vector sets ([ADR-0022](adr/0022-chaos-vectors-per-intensity.md)):
 - `LIGHT`: `INPUT_FUZZING`, `ROTATION`, `INTENT_FUZZING_SAFE`;
 - `MAXIMA`: those of `LIGHT` plus `NETWORK`, `PERMISSIONS`, `PROCESS_KILL`, `CONCURRENCY`, `INTENT_FUZZING_FULL`.
 
-Where the non-destructive set ends is defined with `intent_fuzzer` (M3-6).
+Where the non-destructive set ends is defined with `intent_fuzzer` (M3-6), in [ADR-0051](adr/0051-intent-fuzzer-rules.md).
 
 ### 2.2 Secrets and text input
 
