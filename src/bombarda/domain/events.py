@@ -9,7 +9,9 @@ from datetime import datetime, timedelta
 from enum import Enum
 
 from bombarda.domain._durations import require_not_negative
+from bombarda.domain._time import require_utc
 from bombarda.domain.app_metadata import AppMetadata
+from bombarda.domain.command_history import ExecutedCommand
 from bombarda.domain.crash import CrashEvent
 from bombarda.domain.device import DeviceInfo
 from bombarda.domain.errors import InvariantViolation
@@ -55,7 +57,7 @@ class DomainEvent:
     at: datetime
 
     def __post_init__(self) -> None:
-        _require_utc(self.at)
+        require_utc(self.at)
 
 
 @dataclass(frozen=True)
@@ -73,6 +75,13 @@ class PhaseChanged(DomainEvent):
 
     previous: SessionPhase | None
     current: SessionPhase
+
+
+@dataclass(frozen=True)
+class CommandExecuted(DomainEvent):
+    """The executor ran a command; the session appends it to its history (ADR-0049)."""
+
+    executed: ExecutedCommand
 
 
 @dataclass(frozen=True)
@@ -96,8 +105,8 @@ class CrashStreamGap(DomainEvent):
 
     def __post_init__(self) -> None:
         super().__post_init__()
-        _require_utc(self.start)
-        _require_utc(self.end)
+        require_utc(self.start)
+        require_utc(self.end)
         if self.end < self.start:
             raise InvariantViolation(
                 f"a gap cannot end before it starts, got {self.start.isoformat()} "
@@ -155,8 +164,3 @@ class SessionEnded(DomainEvent):
                 f"the total time {self.total_time} is shorter than setup {self.setup_time} "
                 f"plus active {self.active_time}"
             )
-
-
-def _require_utc(value: datetime) -> None:
-    if value.utcoffset() != timedelta():
-        raise InvariantViolation(f"a time is timezone-aware and in UTC, got {value.isoformat()}")

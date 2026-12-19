@@ -9,11 +9,15 @@ from enum import Enum
 import pytest
 
 from bombarda.domain.app_metadata import AppMetadata
+from bombarda.domain.command_history import ExecutedCommand
+from bombarda.domain.command_result import CommandResult, CommandStatus
+from bombarda.domain.commands import BackCommand
 from bombarda.domain.crash import CrashEvent, CrashKind, CrashSource
 from bombarda.domain.device import DeviceInfo, DeviceKind, DeviceLink
 from bombarda.domain.errors import InvariantViolation
 from bombarda.domain.events import (
     AppRestarted,
+    CommandExecuted,
     CrashDetected,
     CrashStreamGap,
     DomainEvent,
@@ -63,6 +67,8 @@ CRASH = CrashEvent(
     raw_report="",
 )
 
+EXECUTED = ExecutedCommand(0, BackCommand(), NOW, NOW, CommandResult(CommandStatus.DONE))
+
 NOT_UTC = [
     datetime(2026, 1, 1),  # naive
     datetime(2026, 1, 1, tzinfo=timezone(timedelta(hours=1))),
@@ -94,6 +100,7 @@ EVENTS_AT: list[Callable[[datetime], DomainEvent]] = [
     lambda at: DomainEvent(SESSION, at),
     lambda at: SessionStarted(SESSION, at, CONFIG, DEVICE, APP),
     lambda at: PhaseChanged(SESSION, at, None, SessionPhase.BOOTSTRAP),
+    lambda at: CommandExecuted(SESSION, at, EXECUTED),
     lambda at: CrashDetected(SESSION, at, CRASH),
     lambda at: CrashStreamGap(SESSION, at, NOW, NOW, 0),
     lambda at: AppRestarted(SESSION, at, RestartReason.PLANNED, 1),
@@ -169,6 +176,15 @@ def test_a_total_time_shorter_than_its_parts_is_refused(
 ) -> None:
     with pytest.raises(InvariantViolation):
         SessionEnded(SESSION, NOW, EndReason.ERROR, setup, active, total)
+
+
+def test_an_executed_command_event_carries_the_entry_and_is_immutable() -> None:
+    event = CommandExecuted(SESSION, NOW, EXECUTED)
+
+    assert event.executed is EXECUTED
+    assert event == CommandExecuted(SESSION, NOW, EXECUTED)
+    with pytest.raises(dataclasses.FrozenInstanceError):
+        event.executed = EXECUTED  # pyright: ignore[reportAttributeAccessIssue] - the point of the test
 
 
 def test_a_detected_crash_carries_what_was_observed() -> None:

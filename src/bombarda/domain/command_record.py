@@ -7,15 +7,22 @@ reporting adapter.
 
 A secret never reaches a record: a `TextTemplate` holds placeholders, written by name.
 
+An executed command has a record of its own, the step of a replay (ADR-0049): the record of its
+command, its sequence, its times and its result. Its `entry_version` and the `schema_version` of
+the command it holds move independently.
+
 Reading is strict: a missing, unexpected or mistyped field raises `InvariantViolation`, so a
 record is never replayed as something other than what it says.
 """
 
+import re
 from collections.abc import Mapping
-from datetime import timedelta
+from datetime import UTC, datetime, timedelta
 from enum import Enum
 from typing import TypeVar, cast
 
+from bombarda.domain.command_history import ExecutedCommand
+from bombarda.domain.command_result import CommandResult, CommandStatus
 from bombarda.domain.commands import (
     ActionCommand,
     BackCommand,
@@ -53,6 +60,10 @@ from bombarda.domain.secret import Placeholder, TextTemplate
 from bombarda.domain.ui_tree import NodeSelector
 
 SCHEMA_VERSION = 1
+ENTRY_VERSION = 1
+
+# The one form of a time in a record: microseconds and the UTC offset, so the round trip is exact.
+_INSTANT = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\.[0-9]{6}\+00:00")
 
 _MICROSECOND = timedelta(microseconds=1)
 
@@ -128,7 +139,51 @@ def from_record(record: Mapping[str, object]) -> ActionCommand:
             raise InvariantViolation(f"unknown command kind: {kind!r}")
 
 
+def executed_to_record(entry: ExecutedCommand) -> Mapping[str, object]:
+    """Return the record of an executed command. `executed_from_record` gives back an equal one."""
+    return {
+        "entry_version": ENTRY_VERSION,
+        "sequence": entry.sequence,
+        "command": dict(to_record(entry.command)),
+        "started_at": _instant_record(entry.started_at),
+        "finished_at": _instant_record(entry.finished_at),
+        "status": entry.result.status.value,
+        "detail": entry.result.detail,
+    }
+
+
+def executed_from_record(record: Mapping[str, object]) -> ExecutedCommand:
+    """Return the executed command of a record.
+
+    Raise InvariantViolation if the version is unknown or the record is malformed.
+    """
+    version = _integer(record.get("entry_version"))
+    if version != ENTRY_VERSION:
+        raise InvariantViolation(f"unknown entry version: {version}")
+    sequence, command, started_at, finished_at, status, detail = _fields(
+        record,
+        "entry_version",
+        "sequence",
+        "command",
+        "started_at",
+        "finished_at",
+        "status",
+        "detail",
+    )[1:]
+    return ExecutedCommand(
+        _integer(sequence),
+        from_record(_mapping(command)),
+        _instant(started_at),
+        _instant(finished_at),
+        CommandResult(_member(CommandStatus, status), _optional_string(detail)),
+    )
+
+
 # --- writing
+
+
+def _instant_record(instant: datetime) -> str:
+    return instant.astimezone(UTC).isoformat(timespec="microseconds")
 
 
 def _arguments(command: ActionCommand) -> dict[str, object]:
@@ -233,6 +288,12 @@ def _fields(value: object, *names: str) -> list[object]:
     return [mapping[name] for name in names]
 
 
+def _mapping(value: object) -> Mapping[str, object]:
+    if not isinstance(value, Mapping):
+        raise InvariantViolation(f"expected a mapping, got a {type(value).__name__}")
+    return cast("Mapping[str, object]", value)
+
+
 def _read(record: Mapping[str, object], *arguments: str) -> list[object]:
     """Return the arguments of a command record, which holds nothing else."""
     return _fields(record, "kind", "schema_version", *arguments)[2:]
@@ -258,6 +319,16 @@ def _integer(value: object) -> int:
     if not isinstance(value, int) or isinstance(value, bool):  # bool is a subclass of int
         raise InvariantViolation(f"expected an integer, got a {type(value).__name__}")
     return value
+
+
+def _instant(value: object) -> datetime:
+    text = _string(value)
+    if not _INSTANT.fullmatch(text):
+        raise InvariantViolation(f"expected a UTC time with microseconds, got {text!r}")
+    try:
+        return datetime.fromisoformat(text)
+    except ValueError as error:
+        raise InvariantViolation(f"not a valid time: {text!r}") from error
 
 
 def _member(enum: type[_Member], value: object) -> _Member:

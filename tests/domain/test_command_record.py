@@ -5,7 +5,7 @@ import json
 import math
 from collections.abc import Callable
 from dataclasses import dataclass
-from datetime import timedelta
+from datetime import UTC, datetime, timedelta
 from typing import Any, ClassVar, cast
 
 import pytest
@@ -13,26 +13,24 @@ from hypothesis import given
 from hypothesis import strategies as st
 
 from bombarda.domain import commands
-from bombarda.domain.command_record import SCHEMA_VERSION, from_record, to_record
+from bombarda.domain.command_history import ExecutedCommand
+from bombarda.domain.command_record import (
+    ENTRY_VERSION,
+    SCHEMA_VERSION,
+    executed_from_record,
+    executed_to_record,
+    from_record,
+    to_record,
+)
+from bombarda.domain.command_result import CommandResult, CommandStatus
 from bombarda.domain.commands import (
     ActionCommand,
     BackCommand,
-    BackgroundAppCommand,
-    ClearAppDataCommand,
-    ForegroundAppCommand,
-    GrantPermissionCommand,
     InputTextCommand,
-    KillProcessCommand,
-    LaunchAppCommand,
     LongPressCommand,
-    NetworkState,
     Orientation,
-    RevokePermissionCommand,
     RotateCommand,
     SendIntentCommand,
-    SetNetworkCommand,
-    StopAppCommand,
-    SwipeCommand,
     TapBurstCommand,
     TapCommand,
 )
@@ -43,86 +41,12 @@ from bombarda.domain.intent import (
     ComponentKind,
     ComponentName,
     ExtraType,
-    ExtraValue,
     IntentExtra,
     IntentSpec,
 )
 from bombarda.domain.secret import Placeholder, TextTemplate
 from bombarda.domain.ui_tree import NodeSelector
-
-OPTIONAL_TEXT = st.none() | st.text()
-POINTS = st.builds(Coordinates, st.integers(0, 10_000), st.integers(0, 10_000))
-SELECTORS = st.none() | st.tuples(
-    OPTIONAL_TEXT, OPTIONAL_TEXT, OPTIONAL_TEXT, st.integers(min_value=0)
-).filter(lambda fields: any(fields[:3])).map(lambda fields: NodeSelector(*fields))
-DURATIONS = st.timedeltas(min_value=timedelta(microseconds=1))
-PERMISSIONS = st.text(min_size=1)
-TEMPLATES = st.lists(st.text() | st.sampled_from(Placeholder)).map(
-    lambda parts: TextTemplate(tuple(parts))
-)
-
-# NaN is covered on its own: it is not equal to itself once decoded.
-VALUES: dict[ExtraType, st.SearchStrategy[ExtraValue]] = {
-    ExtraType.STRING: st.text(),
-    ExtraType.BOOLEAN: st.booleans(),
-    ExtraType.INT: st.integers(),
-    ExtraType.LONG: st.integers(),
-    ExtraType.FLOAT: st.floats(allow_nan=False),
-    ExtraType.URI: st.text(),
-    ExtraType.COMPONENT: st.text(),
-    ExtraType.INT_LIST: st.lists(st.integers()).map(tuple),
-    ExtraType.STRING_LIST: st.lists(st.text()).map(tuple),
-    ExtraType.NULL: st.none(),
-}
-EXTRAS = st.one_of(
-    *(
-        st.builds(IntentExtra, st.text(min_size=1), st.just(declared), values)
-        for declared, values in VALUES.items()
-    )
-)
-CLASS_NAMES = st.lists(st.text(alphabet="aZ0_$", min_size=1), min_size=2, max_size=4).map(".".join)
-COMPONENTS = st.builds(
-    ComponentName,
-    st.from_regex(r"[a-z][a-z0-9_]*\.[a-z][a-z0-9_]*", fullmatch=True).map(PackageName),
-    CLASS_NAMES,
-    st.sampled_from(ComponentKind),
-)
-INTENTS = st.tuples(
-    OPTIONAL_TEXT,
-    st.none() | COMPONENTS,
-    OPTIONAL_TEXT,
-    st.lists(EXTRAS, max_size=4, unique_by=lambda extra: extra.key).map(tuple),
-    st.lists(st.text(), max_size=3).map(tuple),
-    st.integers(min_value=0),
-).filter(lambda fields: any(field is not None for field in fields[:3]))
-
-COMMANDS: dict[type[ActionCommand], st.SearchStrategy[ActionCommand]] = {
-    TapCommand: st.builds(TapCommand, POINTS, SELECTORS),
-    TapBurstCommand: st.builds(
-        TapBurstCommand,
-        POINTS,
-        st.integers(min_value=2),
-        st.timedeltas(min_value=timedelta()),
-        SELECTORS,
-    ),
-    LongPressCommand: st.builds(LongPressCommand, POINTS, DURATIONS),
-    SwipeCommand: st.tuples(POINTS, POINTS, DURATIONS)
-    .filter(lambda fields: fields[0] != fields[1])
-    .map(lambda fields: SwipeCommand(*fields)),
-    InputTextCommand: st.builds(InputTextCommand, TEMPLATES, SELECTORS),
-    BackCommand: st.just(BackCommand()),
-    SendIntentCommand: INTENTS.map(lambda fields: SendIntentCommand(IntentSpec(*fields))),
-    RotateCommand: st.builds(RotateCommand, st.sampled_from(Orientation)),
-    SetNetworkCommand: st.builds(SetNetworkCommand, st.sampled_from(NetworkState)),
-    RevokePermissionCommand: st.builds(RevokePermissionCommand, PERMISSIONS),
-    GrantPermissionCommand: st.builds(GrantPermissionCommand, PERMISSIONS),
-    LaunchAppCommand: st.just(LaunchAppCommand()),
-    StopAppCommand: st.just(StopAppCommand()),
-    BackgroundAppCommand: st.just(BackgroundAppCommand()),
-    ForegroundAppCommand: st.just(ForegroundAppCommand()),
-    KillProcessCommand: st.just(KillProcessCommand()),
-    ClearAppDataCommand: st.just(ClearAppDataCommand()),
-}
+from tests.domain.command_strategies import ANY_COMMAND, COMMANDS
 
 
 def is_primitive(value: object) -> bool:
@@ -271,3 +195,107 @@ def test_a_command_without_a_record_format_is_rejected() -> None:
 
     with pytest.raises(InvariantViolation):
         to_record(UnknownCommand())
+
+
+# --- executed commands
+
+NOW = datetime(2026, 12, 19, 10, tzinfo=UTC)
+INSTANTS = st.datetimes(
+    min_value=datetime(2000, 1, 1), max_value=datetime(2100, 1, 1), timezones=st.just(UTC)
+)
+
+
+def executed(
+    sequence: int,
+    command: ActionCommand,
+    started_at: datetime,
+    duration: timedelta,
+    result: CommandResult,
+) -> ExecutedCommand:
+    return ExecutedCommand(sequence, command, started_at, started_at + duration, result)
+
+
+EXECUTED = st.builds(
+    executed,
+    st.integers(min_value=0),
+    ANY_COMMAND,
+    INSTANTS,
+    st.timedeltas(timedelta(), timedelta(minutes=5)),
+    st.builds(CommandResult, st.sampled_from(CommandStatus), st.none() | st.text()),
+)
+
+
+@given(entry=EXECUTED)
+def test_an_executed_command_survives_its_record(entry: ExecutedCommand) -> None:
+    record = executed_to_record(entry)
+
+    assert is_primitive(record)
+    assert executed_from_record(record) == entry
+    assert executed_from_record(json.loads(json.dumps(record))) == entry
+
+
+def test_the_format_of_an_executed_command_record() -> None:
+    entry = ExecutedCommand(
+        7,
+        BackCommand(),
+        NOW,
+        NOW + timedelta(milliseconds=250),
+        CommandResult(CommandStatus.FAILED, "no window"),
+    )
+
+    assert executed_to_record(entry) == {
+        "entry_version": 1,
+        "sequence": 7,
+        "command": {"kind": "back", "schema_version": 1},
+        "started_at": "2026-12-19T10:00:00.000000+00:00",
+        "finished_at": "2026-12-19T10:00:00.250000+00:00",
+        "status": "failed",
+        "detail": "no window",
+    }
+    assert ENTRY_VERSION == SCHEMA_VERSION == 1  # they move independently from here
+
+
+ENTRY = ExecutedCommand(3, TAP, NOW, NOW + timedelta(seconds=1), CommandResult(CommandStatus.DONE))
+
+
+def entry_record() -> dict[str, Any]:
+    decoded: dict[str, Any] = json.loads(json.dumps(executed_to_record(ENTRY)))
+    return decoded
+
+
+ENTRY_CORRUPTIONS: dict[str, Corruption] = {
+    "no version": lambda r: r.pop("entry_version"),
+    "older version": lambda r: r.update(entry_version=0),
+    "newer version": lambda r: r.update(entry_version=2),
+    "version is a boolean": lambda r: r.update(entry_version=True),
+    "command version as entry version": lambda r: r.update(schema_version=r.pop("entry_version")),
+    "missing field": lambda r: r.pop("detail"),
+    "unexpected field": lambda r: r.update(extra=1),
+    "sequence is a string": lambda r: r.update(sequence="3"),
+    "negative sequence": lambda r: r.update(sequence=-1),
+    "command is not a mapping": lambda r: r.update(command=["tap"]),
+    "malformed command": lambda r: r["command"].pop("target"),
+    "unknown command version": lambda r: r["command"].update(schema_version=2),
+    "time is a number": lambda r: r.update(started_at=0),
+    "naive time": lambda r: r.update(started_at="2026-12-19T10:00:00.000000"),
+    "time without microseconds": lambda r: r.update(started_at="2026-12-19T10:00:00+00:00"),
+    "time in Z form": lambda r: r.update(started_at="2026-12-19T10:00:00.000000Z"),
+    "time not in UTC": lambda r: r.update(started_at="2026-12-19T11:00:00.000000+01:00"),
+    "time with a space": lambda r: r.update(started_at="2026-12-19 10:00:00.000000+00:00"),
+    "impossible date": lambda r: r.update(started_at="2026-13-19T10:00:00.000000+00:00"),
+    "finished before it started": lambda r: r.update(
+        finished_at="2026-12-19T09:59:59.999999+00:00"
+    ),
+    "unknown status": lambda r: r.update(status="skipped"),
+    "detail is a number": lambda r: r.update(detail=1),
+}
+
+
+@pytest.mark.parametrize("corrupt", ENTRY_CORRUPTIONS.values(), ids=ENTRY_CORRUPTIONS)
+def test_a_malformed_executed_command_record_is_rejected(corrupt: Corruption) -> None:
+    record = entry_record()
+    assert executed_from_record(record) == ENTRY
+    corrupt(record)
+
+    with pytest.raises(InvariantViolation):
+        executed_from_record(record)

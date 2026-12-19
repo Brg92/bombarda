@@ -41,8 +41,8 @@ A crash of the target app is **data**, never an exception.
 |---|---|
 | M1 | value objects, `mask_secrets`, `AppMetadata`, `UINode`, `CrashEvent`, `ActionCommand`, events (including `SessionPhase` and `PhaseChanged`; all but `CommandExecuted` and `StateChanged`), `SessionContext` (without `history`, `crashes`, `graph` and `screen`), `DeviceDriver`, `CrashSentinel`, `StaticAnalyzer` |
 | M2 | `PlatformFactory`, `EmulatorLauncher`, `RunningEmulator` |
-| M3 | `CrashSignature`, `CrashGroup`, `CommandRingBuffer`, `ExecutedCommand`, `CommandExecuted`, `SessionContext.history` and `SessionContext.crashes` |
-| M4 | `UIAdapter`, `ScreenState`, `StateHash`, `NavigationGraph`, `NavigatorPort` with random exploration, `StateChanged`, `SessionContext.graph` and `SessionContext.screen` |
+| M3 | `CrashSignature`, `CrashGroup`, `CommandRingBuffer`, `ExecutedCommand` (without `state_before`) and its record, `CommandExecuted`, `SessionContext.history` and `SessionContext.crashes` |
+| M4 | `UIAdapter`, `ScreenState`, `StateHash`, `NavigationGraph`, `NavigatorPort` with random exploration, `StateChanged`, `ExecutedCommand.state_before`, `SessionContext.graph` and `SessionContext.screen` |
 | M5 | LLM implementation of `NavigatorPort`, secret placeholders in text input |
 | M6 | severity classification, deobfuscated stack traces |
 
@@ -553,7 +553,7 @@ class KillProcessCommand(ActionCommand): ...    # as the system would, keeping t
 class ClearAppDataCommand(ActionCommand): ...   # --wipe
 ```
 
-Serialization: a pure pair `to_record(command) -> Mapping[str, object]` and `from_record(record) -> ActionCommand` using only primitive values, the `kind` tag and a schema version. Encoding to JSON and writing files belong to the reporting adapter. `from_record(to_record(c)) == c` is a property-based test ([ADR-0019](adr/0019-testing-strategy.md)).
+Serialization: a pure pair `to_record(command) -> Mapping[str, object]` and `from_record(record) -> ActionCommand` using only primitive values, the `kind` tag and a schema version. Encoding to JSON and writing files belong to the reporting adapter. `from_record(to_record(c)) == c` is a property-based test ([ADR-0019](adr/0019-testing-strategy.md)). An executed command ([§3.5](#35-commandringbuffer-crashevent-and-crashgroup)) has a record of its own built on this one.
 
 Some commands kill the process on purpose (stop, kill, clear data, and permission revocation on Android). They must not be reported as crashes.
 
@@ -575,19 +575,24 @@ class ExecutedCommand:
     command: ActionCommand
     started_at: datetime
     finished_at: datetime          # >= started_at; replay reproduces the gaps (races need timing)
-    result: CommandResult
-    state_before: StateHash | None = None
+    result: CommandResult          # a FAILED command stays in the history
+    state_before: StateHash | None = None       # added in M4, with StateHash (ADR-0049)
 
 @dataclass(frozen=True)
 class CommandRingBuffer:
     capacity: int                  # >= 1; SessionConfig.history_size, 100 by default
-    entries: tuple[ExecutedCommand, ...] = ()   # len <= capacity, increasing sequence
-    dropped: int = 0               # >= 0; > 0 means the history is partial
-    # append(entry) -> CommandRingBuffer
-    # until(instant) -> tuple[ExecutedCommand, ...]  : entries started at or before instant
+    entries: tuple[ExecutedCommand, ...] = ()   # len <= capacity, strictly increasing sequence, gaps allowed
+    dropped: int = 0               # >= 0, and 0 when entries is empty
+    # empty(capacity) -> CommandRingBuffer        : classmethod, the history of a new session
+    # truncated -> bool                           : dropped > 0, the history may be partial
+    # append(entry) -> CommandRingBuffer          : drops the oldest when full; rejects a sequence
+    #                                               that does not increase
+    # until(instant) -> tuple[ExecutedCommand, ...]  : entries started at or before instant (UTC)
 ```
 
 Crashes are detected asynchronously, sometimes seconds late (ANR, system reports), so more commands may have run in between. The history attached to a crash is `until(crash.occurred_at)`, not the whole buffer. Chaos vectors send commands through a single executor, one at a time, so the history has one order.
+
+That order is the **sequence**, not the time ([ADR-0049](adr/0049-command-history-rules.md)): the host clock can step back during a session, so times are not ordered between entries and `until` scans every entry. A `CrashOccurrence` takes `history_truncated` from `truncated` when it takes its history. The record of an executed command (`executed_to_record` / `executed_from_record`, next to the record of a command) is the step of a replay: the record of the command, the sequence, both times in one exact UTC form with microseconds, and the result. Its `entry_version` moves independently of the `schema_version` of the command it holds.
 
 ```python
 class CrashSource(Enum):
@@ -683,7 +688,7 @@ Added later:
 
 | Field | Declaration | Milestone |
 |---|---|---|
-| `history` | `history: CommandRingBuffer`, no default, so it goes before `app` | M3 |
+| `history` | `history: CommandRingBuffer`, no default, so it goes before `app`; its capacity is `config.history_size`, replaced on each append | M3 |
 | `crashes` | `crashes: dict[str, CrashGroup] = field(default_factory=dict)`, keyed by signature digest | M3 |
 | `graph` | `graph: NavigationGraph = field(default_factory=NavigationGraph)` | M4 |
 | `screen` | `screen: ScreenState \| None = None` | M4 |

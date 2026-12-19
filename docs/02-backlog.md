@@ -47,7 +47,7 @@
 - ☐ **M3-4** `sentinel`: log stream and `events` records (`am_crash`, `am_anr`) merged into one `CrashEvent` per crash (Java, native, ANR, plus non-fatal logged exceptions and StrictMode violations as LOW per [ADR-0015](adr/0015-crash-severity-levels.md)); no PID filter, restart from the last timestamp, gap report, dropbox and `exit-info` as enrichment only (S-01, S-03); no golden sample holds a crash of another app, so record one or build the fixture by hand; the crash is saved by its publisher (the state machine), never by an event bus subscriber ([ADR-0028](adr/0028-event-bus-semantics.md)) (2.5)
 - ☐ **M3-5** Stacktrace deduplication (normalized signature) (1)
 - ☐ **M3-6** `intent_fuzzer` with seeded generator (`--seed`) (2)
-- ☐ **M3-7** Command ring buffer (0.5)
+- ☑ **M3-7** Command ring buffer (0.5)
 - ☐ **M3-8** Reduced FSM + `--blind` navigation mode with intensity profiles ([ADR-0004](adr/0004-intensity-and-navigation-axes.md)) + recovery (app restart after crash) (1.5)
 - ☐ **M3-9** Rich summary at end of run (+ seed printout) (0.5)
 - ☐ **M3-10** End-to-end test on the Dummy app (1)

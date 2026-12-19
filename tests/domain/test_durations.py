@@ -6,6 +6,7 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
+from bombarda.domain.command_history import CommandRingBuffer
 from bombarda.domain.device import DeviceInfo, DeviceKind, DeviceLink
 from bombarda.domain.errors import InvariantViolation
 from bombarda.domain.events import EndReason, SessionEnded, SessionTimeout
@@ -38,7 +39,12 @@ DURATION_FIELDS: dict[str, Callable[[timedelta], object]] = {
         SESSION, NOW, EndReason.ERROR, ZERO, ZERO, value
     ),
     "SessionContext.active_elapsed": lambda value: SessionContext(
-        SESSION, CONFIG, DEVICE, {}, active_elapsed=value
+        SESSION,
+        CONFIG,
+        DEVICE,
+        {},
+        CommandRingBuffer.empty(CONFIG.history_size),
+        active_elapsed=value,
     ),
 }
 
