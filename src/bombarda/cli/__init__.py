@@ -14,7 +14,7 @@ import secrets
 import shlex
 import signal
 import sys
-from collections.abc import Callable, Coroutine, Generator, Mapping, Sequence
+from collections.abc import Callable, Coroutine, Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import timedelta
 from functools import partial
@@ -34,6 +34,7 @@ from bombarda.application.doctor import (
 from bombarda.application.list_targets import DeviceListing, find_targets
 from bombarda.application.session_device import session_device
 from bombarda.application.target_selection import SelectionFailed, select_app
+from bombarda.cli.log_setup import LogFilter, logging_to_stderr, not_in_the_listing
 from bombarda.config import (
     ConfigError,
     FileConfig,
@@ -58,7 +59,7 @@ from bombarda.domain.ports import (
 from bombarda.domain.seed import Seed
 from bombarda.domain.session_config import IntensityProfile, NavigationMode, SessionConfig
 from bombarda.infrastructure.llm.probe import HttpEndpointProbe
-from bombarda.infrastructure.platforms import NOT_READY_RECORD, PlatformSettings
+from bombarda.infrastructure.platforms import PlatformSettings
 from bombarda.infrastructure.platforms.android.factory import AndroidPlatformFactory
 
 # Exit code of a tool or configuration error (ADR-0024). The commands that are not implemented
@@ -550,47 +551,6 @@ app = typer.Typer(
 )
 
 
-class _OneLineFormatter(logging.Formatter):
-    """One line for each record, without a traceback."""
-
-    def format(self, record: logging.LogRecord) -> str:
-        message = one_line(record.getMessage())
-        if record.levelno >= logging.ERROR:
-            return f"Error: {message}"
-        if record.levelno >= logging.WARNING:
-            return f"Warning: {message}"
-        return message
-
-
-_LogFilter = Callable[[logging.LogRecord], bool]
-
-
-def _not_in_the_listing(record: logging.LogRecord) -> bool:
-    """Whether `list` has to show a record: a device that is not ready is in its answer."""
-    return not hasattr(record, NOT_READY_RECORD)
-
-
-@contextlib.contextmanager
-def _logging_to_stderr(shown: _LogFilter | None = None) -> Generator[None]:
-    """Show on stderr the warnings of anyone and what Bombarda reports (ADR-0038).
-
-    With `shown`, only the records it accepts.
-    """
-    handler = logging.StreamHandler(sys.stderr)
-    handler.setFormatter(_OneLineFormatter())
-    if shown is not None:
-        handler.addFilter(shown)
-    root, project = logging.getLogger(), logging.getLogger("bombarda")
-    level = project.level
-    root.addHandler(handler)
-    project.setLevel(logging.INFO)
-    try:
-        yield
-    finally:
-        project.setLevel(level)
-        root.removeHandler(handler)
-
-
 class LineReader:
     """Reads the lines typed at a terminal without blocking the event loop (ADR-0043 d).
 
@@ -766,7 +726,7 @@ async def _cancel_on_signal(
 
 
 def _run_async(
-    work: Callable[[], Coroutine[Any, Any, _Result]], shown: _LogFilter | None = None
+    work: Callable[[], Coroutine[Any, Any, _Result]], shown: LogFilter | None = None
 ) -> _Result:
     """Run the asynchronous work of a command, with its logging (ADR-0038).
 
@@ -774,7 +734,7 @@ def _run_async(
     number of the signal: the signal wins over an error and over the result (ADR-0024).
     """
     received: list[int] = []
-    with _logging_to_stderr(shown):
+    with logging_to_stderr(shown):
         try:
             result = asyncio.run(_cancel_on_signal(work, received))
         except (asyncio.CancelledError, Exception) as error:
@@ -1158,7 +1118,7 @@ def list_command() -> None:
     """List the devices, with the third-party apps of the ready ones."""
     try:
         driver, diagnostics = compose_listing()
-        targets = _run_async(partial(find_targets, driver, diagnostics), _not_in_the_listing)
+        targets = _run_async(partial(find_targets, driver, diagnostics), not_in_the_listing)
     except PortError as error:
         _fail(str(error))
     if not targets.ready:
