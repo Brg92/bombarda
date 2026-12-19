@@ -53,6 +53,7 @@
 | D-46 | NB | Crash signature and deduplication rules | Closed → [ADR-0048](adr/0048-crash-signature-rules.md) |
 | D-47 | NB | Rules of the command history | Closed → [ADR-0049](adr/0049-command-history-rules.md) |
 | D-51 | NB | How programs are run and stopped | Closed → [ADR-0053](adr/0053-how-programs-are-run-and-stopped.md) |
+| D-52 | NB | Exit code of unexpected errors | Open → [ADR-0054](adr/0054-exit-code-of-unexpected-errors.md) (Proposed) |
 
 ---
 
@@ -328,3 +329,9 @@
 **Options:** blocking transports with a cancellation bridge, or asyncio subprocesses and async transports; a session and a group signal for each program, or the direct child only; 2 s of grace for all programs, or longer for `adb install-multiple`; `adb start-server` like the others, or without a group signal.
 **Proposal:** blocking transports and a bridge (`run_blocking`) that reaches the runner through a `ContextVar`; a session of its own for each program and SIGTERM, then SIGKILL, to its group; 2 s for all; `adb start-server` without a session and a group signal; timeouts and errors unchanged, a cancellation never an error.
 **Outcome:** accepted — see [ADR-0053](adr/0053-how-programs-are-run-and-stopped.md).
+
+### D-52 — Exit code of unexpected errors
+**Problem:** ADR-0024 reads exit code `1` as findings and `2` as a tool error, but an exception that no command catches ends the process with Python's default `1`, so a bug in Bombarda looks like a crash found in the app under test and a `--ci` job reports a finding that does not exist.
+**Options:** (a) a wrapper entry point `bombarda.cli:main` that prints Typer's traceback and exits `2`, plus a `__main__` module; (b) the same wrapper with one escaped line and a debug flag for the traceback; (c) leave `1` and document it.
+**Proposal:** (a): only an unexpected `Exception` is mapped; `typer.Exit`, `SystemExit`, Ctrl-C (`130`) and the `128 + n` signal codes pass through untouched.
+**Outcome:** open — see [ADR-0054](adr/0054-exit-code-of-unexpected-errors.md) (Proposed).
