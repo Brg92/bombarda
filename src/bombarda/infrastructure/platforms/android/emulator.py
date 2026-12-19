@@ -18,6 +18,7 @@ from bombarda.domain.errors import DeviceUnavailable, PortError
 from bombarda.domain.hosts import is_loopback
 from bombarda.domain.identity import DeviceId
 from bombarda.domain.ports import EmulatorLauncher, RunningEmulator
+from bombarda.domain.text import one_line
 from bombarda.infrastructure.platforms.android.detection import parse_getprop
 from bombarda.infrastructure.platforms.android.host import (
     CONSOLE_PORTS,
@@ -291,7 +292,10 @@ class _StartedEmulator(RunningEmulator):
     def failure(self, problem: str) -> str:
         log = self._directory / LOG_NAME
         tail = self._host.read_tail(log, _TAIL_BYTES).splitlines()[-_TAIL_LINES:]
-        return "\n".join([f"the emulator {problem}; its log is {log}", *tail])
+        # The log is the emulator's own text: each line is escaped, and only ours breaks the line.
+        return "\n".join(
+            [f"the emulator {problem}; its log is {one_line(str(log))}", *map(one_line, tail)]
+        )
 
     async def stop(self) -> None:
         try:

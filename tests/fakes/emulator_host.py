@@ -33,6 +33,7 @@ class Behaviour:
     obeys_emu_kill: bool = True
     emu_kill_fails: bool = False
     obeys_terminate: bool = True
+    log: str | None = None  # the tail of the log, instead of the numbered lines
 
 
 class FakeProcess:
@@ -163,6 +164,8 @@ class FakeEmulatorHost:
         return process
 
     def read_tail(self, path: Path, size: int) -> str:
+        if self.behaviour.log is not None:
+            return self.behaviour.log
         return "".join(f"line {number}\n" for number in range(40)) + "ERROR | it broke\n"
 
     def kill_emulator(self, adb: str, server_port: int, serial: str) -> None:

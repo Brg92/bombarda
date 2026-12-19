@@ -130,6 +130,18 @@ async def test_an_emulator_that_exits_fails_at_once_with_its_last_lines() -> Non
     assert not host.emu_kills
 
 
+async def test_the_lines_of_a_failed_emulator_log_cannot_move_the_cursor() -> None:
+    log = "start\n\x1b[2J\x1b[31mred\nEND\x00\u202eevil\nlast\n"
+    host = FakeEmulatorHost(Behaviour(exits_after=3, log=log))
+
+    with pytest.raises(DeviceUnavailable) as raised:
+        await _launcher(host).start()
+
+    lines = str(raised.value).split("\n")
+    assert lines[1:] == ["start", "\\x1b[2J\\x1b[31mred", "END\\x00\\u202eevil", "last"]
+    assert all(line.isprintable() for line in lines)
+
+
 async def test_an_emulator_that_does_not_boot_in_time_is_stopped() -> None:
     host = FakeEmulatorHost(Behaviour(boot_after=1000))
 

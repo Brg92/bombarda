@@ -91,7 +91,7 @@ async def _use_session_device(
         app = None
         if options.apk is None and options.package is None:
             app = await select_app(dependencies.driver, chosen.id, chooser)
-            typer.echo(f"Target:     installed app {app.value}")
+            typer.echo(f"Target:     installed app {one_line(app.value)}")
         if app is None and not chooser.chose_device:
             return
         command = repeat_command(
@@ -112,7 +112,10 @@ async def _use_session_device(
 
 
 def _fail(message: str) -> NoReturn:
-    typer.echo(f"Error: {message}", err=True)
+    # Last line of defence: only "\n" ends a line, as in the multi-line message of an emulator
+    # that did not start; whatever else cannot be printed is escaped, wherever the text came from.
+    first, *rest = (one_line(line) for line in message.split("\n"))
+    typer.echo("\n".join([f"Error: {first}", *rest]), err=True)
     raise typer.Exit(_EXIT_ERROR)
 
 

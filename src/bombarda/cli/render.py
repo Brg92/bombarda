@@ -97,32 +97,35 @@ def repeat_command(
 
 
 def summarize(options: RunOptions) -> str:
-    """Describe the session that the options resolve to, one setting on each line."""
+    """Describe the session that the options resolve to, one setting on each line.
+
+    Every value is escaped, so that a path, a package or a model name cannot add a line or
+    move the cursor.
+    """
     if options.apk is not None:
-        target = f"APK file {options.apk}"
+        target = f"APK file {one_line(str(options.apk))}"
     elif options.package is not None:
-        target = f"installed app {options.package.value}"
+        target = f"installed app {one_line(options.package.value)}"
     else:
         target = "chosen interactively"
     session = options.session
     navigation = (
         "blind, no LLM calls"
         if session.navigation is NavigationMode.BLIND
-        else f"LLM, model {session.model}"
+        else f"LLM, model {one_line(str(session.model))}"
     )
     minutes = session.active_duration // timedelta(minutes=1)
-    summary = "\n".join(
+    device = one_line(options.device.value) if options.device else "detected automatically"
+    return "\n".join(
         (
             f"Target:     {target}",
-            f"Device:     {options.device.value if options.device else 'detected automatically'}",
+            f"Device:     {device}",
             f"Intensity:  {session.intensity.value}",
             f"Navigation: {navigation}",
             f"Duration:   {minutes} min of active time",
             f"Seed:       {session.seed.value}",
         )
     )
-    # A path or an argument that is not valid UTF-8 cannot be printed as it is.
-    return summary.encode(errors="backslashreplace").decode()
 
 
 _STATUS_COLORS = {
