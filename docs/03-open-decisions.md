@@ -48,6 +48,7 @@
 | D-41 | NB | Interactive choice of the device and the app | Closed → [ADR-0043](adr/0043-interactive-target-selection.md) |
 | D-42 | NB | Android devices without USB access | Closed → [ADR-0044](adr/0044-devices-without-usb-access.md) |
 | D-43 | NB | The command line as a package | Closed → [ADR-0045](adr/0045-command-line-package.md) |
+| D-47 | NB | Rules of the command history | Closed → [ADR-0049](adr/0049-command-history-rules.md) |
 
 ---
 
@@ -293,3 +294,9 @@
 **Options:** (a) keep one file; (b) a package with one module for each concern and the composition root in a module of its own; (c) a package with the composition root in its `__init__.py`.
 **Proposal:** (b), with no contract between the modules of the package yet.
 **Outcome:** accepted — see [ADR-0045](adr/0045-command-line-package.md).
+
+### D-47 — Rules of the command history
+**Problem:** the domain model designs the command ring buffer but does not say how its entries are ordered when the host clock steps back, how a crash learns that its history is partial, or in what form an executed command becomes a replay step; `state_before` needs a type that arrives in M4.
+**Options:** order by sequence alone, or by sequence and time; a truncation flag on the buffer, or a computation per crash; a record of an executed command now, or in the report (M6).
+**Proposal:** sequence alone, a flag, and a strict record now, next to the record of a command; `state_before` waits for M4.
+**Outcome:** accepted — see [ADR-0049](adr/0049-command-history-rules.md).
