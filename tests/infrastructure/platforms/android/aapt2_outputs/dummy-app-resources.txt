@@ -1,0 +1,25 @@
+Binary APK
+Package name=dev.bombarda.dummy id=7f
+  type id id=01 entryCount=4
+    resource 0x7f010000 id/anr_01
+      () (id)
+    resource 0x7f010001 id/flood_01
+      () (id)
+    resource 0x7f010002 id/intro
+      () (id)
+    resource 0x7f010003 id/nat_01
+      () (id)
+  type layout id=02 entryCount=1
+    resource 0x7f020000 layout/activity_main
+      () (file) res/layout/activity_main.xml type=XML
+  type string id=03 entryCount=5
+    resource 0x7f030000 string/anr_01
+      () "ANR-01: block the main thread for 10 s"
+    resource 0x7f030001 string/app_name
+      () "Bombarda dummy app"
+    resource 0x7f030002 string/flood_01
+      () "FLOOD-01: flood the log, then crash"
+    resource 0x7f030003 string/intro
+      () "Each button crashes the app in one way listed in the crash catalog."
+    resource 0x7f030004 string/nat_01
+      () "NAT-01: native null dereference"
