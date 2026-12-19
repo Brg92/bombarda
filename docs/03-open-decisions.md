@@ -48,6 +48,7 @@
 | D-41 | NB | Interactive choice of the device and the app | Closed → [ADR-0043](adr/0043-interactive-target-selection.md) |
 | D-42 | NB | Android devices without USB access | Closed → [ADR-0044](adr/0044-devices-without-usb-access.md) |
 | D-43 | NB | The command line as a package | Closed → [ADR-0045](adr/0045-command-line-package.md) |
+| D-46 | NB | Crash signature and deduplication rules | Closed → [ADR-0048](adr/0048-crash-signature-rules.md) |
 | D-47 | NB | Rules of the command history | Closed → [ADR-0049](adr/0049-command-history-rules.md) |
 
 ---
@@ -294,6 +295,12 @@
 **Options:** (a) keep one file; (b) a package with one module for each concern and the composition root in a module of its own; (c) a package with the composition root in its `__init__.py`.
 **Proposal:** (b), with no contract between the modules of the package yet.
 **Outcome:** accepted — see [ADR-0045](adr/0045-command-line-package.md).
+
+### D-46 — Crash signature and deduplication rules
+**Problem:** §2.5 of the domain model sketches the crash signature but leaves open which trace of a cause chain signs a crash, which compiler counters are removed, which frames are the application's, how native and ANR frames are written, what a group holds before M3-8, and the time window in which a stackless crash joins a traced group. The samples add two facts: the system record names the deepest cause that has frames, not the root cause, and the application frames of a native dump are managed methods inside the native backtrace.
+**Options:** the root cause, the deepest trace with frames or the outer trace; a fixed list of rewrites or dropping every digit; managed frames of a native dump owned by the application or by their library; a group of `CrashOccurrence(event, signature)` or of plain events; the stackless merge per occurrence over the whole set, per group, or once on arrival.
+**Proposal:** the deepest trace with frames, as `CrashInfo` does; a fixed list; owned by the application, written as the symbol; `CrashOccurrence(event, signature)`; per occurrence over the whole set, with a window of 30 s.
+**Outcome:** accepted — see [ADR-0048](adr/0048-crash-signature-rules.md).
 
 ### D-47 — Rules of the command history
 **Problem:** the domain model designs the command ring buffer but does not say how its entries are ordered when the host clock steps back, how a crash learns that its history is partial, or in what form an executed command becomes a replay step; `state_before` needs a type that arrives in M4.

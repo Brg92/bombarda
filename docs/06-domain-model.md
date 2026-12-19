@@ -287,7 +287,7 @@ Normalization is a pure domain function, `signature_of(event, app_namespaces) ->
 
 A crash with no stack, known only from a system record ([§3.5](#35-commandringbuffer-crashevent-and-crashgroup)), is signed with the event's `error_type` and no frames (`MINIMAL`).
 
-Two occurrences are the same crash when their digests are equal. One exception keeps a single bug from appearing twice: a group made only of stackless occurrences is merged into a traced group of the same kind and error type when, and only when, their occurrences match in time. The time window is set with deduplication (M3-5).
+Two occurrences are the same crash when their digests are equal. One exception keeps a single bug from appearing twice: a group made only of stackless occurrences is merged into a traced group of the same kind and error type when, and only when, their occurrences match in time. The time window and the exact rules are set by [ADR-0048](adr/0048-crash-signature-rules.md) (M3-5), which refines rules 1 and 5 and this merge (I-19).
 
 ---
 
@@ -641,7 +641,7 @@ class CrashGroup:                  # one finding in the report
     # add(occurrence) -> CrashGroup
 ```
 
-Deduplication **groups** occurrences instead of discarding them, because a later occurrence can raise the severity.
+Deduplication **groups** occurrences instead of discarding them, because a later occurrence can raise the severity. In M3-5 `CrashOccurrence` holds only `event` and the `signature` computed for it, and `CrashGroup` has no `severity`; `facts`, `history`, `history_truncated` and `severity` arrive with M3-8 ([ADR-0048](adr/0048-crash-signature-rules.md)).
 
 **Two crash signals** (S-01, S-03). The log stream carries the evidence: the full Java stack, the native crash dump, the ANR report. It is not a reliable count: an app that floods the log loses its own crash report before the log daemon (14 of 20 Java crashes seen on Android 16, 4 of 20 on Android 10), while the system still registers every crash in its own `events` records (`am_crash`, `am_anr`), which carry no stack. The `events` records are therefore the count and the log stream is the evidence. A crash known only from the system record is reported with source `SYSTEM_EVENT` and may have no stack.
 
@@ -1151,6 +1151,7 @@ The first draft assumed an answer for every element below. The spikes S-01, S-03
 | I-16 | S-07 vs §3.2 | The state hash recipe assumed that a list of 3 rows equals one of 30 and that ids and roles identify a screen. All empty trees share one hash, the first WebView dump is empty, the two dump tools disagree, and list length and a revealed password change the hash | Opaque screens have no hash, the first WebView dump is never hashed, one dump source per session ([ADR-0025](adr/0025-ui-tree-rules.md), §3.2). Scroll and row traits stay open (§9.3) |
 | I-17 | S-07 vs [ADR-0016](adr/0016-llm-input-text-first.md) and §2.4 | The screenshot fallback was triggered by the UI stack, but Flutter with semantics gives a usable tree and the tree cannot tell a canvas from Flutter without semantics | The tree decides ([ADR-0025](adr/0025-ui-tree-rules.md)); `UiStack` stays informational |
 | I-18 | S-09 vs §2.2 and §5.2 | The model was left to write a `{{password}}` placeholder inside the text it types, which a valid but malformed reply can corrupt | The model output has a `secret` or a `value` field and the adapter builds the `TextTemplate` (§5.2) |
+| I-19 | `CrashInfo` in AOSP and the golden samples vs §2.5 and §3.5 of this document | Rule 1 takes the root cause, but the system record names the deepest cause that has frames; rule 5 owns native frames by library, but the application frames of a native dump are managed methods; §3.5 gives the occurrence no signature; §2.5 merges a whole group of stackless occurrences | [ADR-0048](adr/0048-crash-signature-rules.md): the deepest trace with frames signs the crash; managed frames in an application namespace are the application's, whatever their library; `CrashOccurrence` carries its signature; each stackless occurrence is merged on its own |
 
 ### 9.2 Decisions on the open questions
 
