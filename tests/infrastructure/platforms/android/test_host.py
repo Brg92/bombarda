@@ -145,8 +145,50 @@ def test_reads_the_sockets_among_open_files() -> None:
         pytest.param(["python3", "/venv/bin/other"], False, id="other-script"),
         pytest.param(["/usr/bin/adb", "server"], False, id="other-program"),
         pytest.param(["python3", "-c"], False, id="no-script"),
+        pytest.param(["python3", "-W", "ignore", "-m", "bombarda"], True, id="W-separate"),
+        pytest.param(["python3", "-Wignore", "-m", "bombarda"], True, id="W-attached"),
+        pytest.param(["python3", "-X", "dev", "-m", "bombarda", "run"], True, id="X-separate"),
+        pytest.param(["python3", "-Xdev", "-m", "bombarda"], True, id="X-attached"),
+        pytest.param(["python3", "-X", "utf8", "-W", "error", "-m", "bombarda"], True, id="W-X"),
+        pytest.param(["python3", "-Bm", "bombarda"], True, id="flags-then-m"),
+        pytest.param(["python3", "-IW", "ignore", "-m", "bombarda"], True, id="flags-then-W"),
+        pytest.param(["python3", "-IXdev", "-m", "bombarda"], True, id="flags-then-X-attached"),
+        pytest.param(["python3", "-mbombarda"], True, id="m-attached"),
+        pytest.param(["python3", "-Bmbombarda.cli", "list"], True, id="flags-m-attached-cli"),
+        pytest.param(["python3", "-m", "bombarda.cli"], True, id="m-cli"),
+        pytest.param(
+            ["python3", "--check-hash-based-pycs", "never", "-m", "bombarda"],
+            True,
+            id="long-option-with-argument",
+        ),
+        pytest.param(["python3", "-O", "-OO", "-u", "-m", "bombarda"], True, id="plain-flags"),
+        pytest.param(["python3", "-W", "ignore", "/venv/bin/bombarda"], True, id="W-then-script"),
+        pytest.param(["python3", "--", "/venv/bin/bombarda", "run"], True, id="double-dash"),
+        pytest.param(["python3", "-I", "--", "bombarda"], True, id="flag-then-double-dash"),
+        pytest.param(["python3", "-m", "bombardament"], False, id="similar-module"),
+        pytest.param(["python3", "-mbombardament"], False, id="similar-module-attached"),
+        pytest.param(["python3", "-W", "bombarda", "script.py"], False, id="W-argument-is-not-m"),
+        pytest.param(["python3", "-X", "bombarda", "script.py"], False, id="X-argument-named"),
+        pytest.param(["python3", "-Wbombarda", "other.py"], False, id="W-attached-argument-named"),
+        pytest.param(["python3", "-c", "import bombarda"], False, id="c-command"),
+        pytest.param(["python3", "-cimport", "bombarda"], False, id="c-attached"),
+        pytest.param(["python3", "-Bc", "bombarda"], False, id="flags-then-c"),
+        pytest.param(["python3", "-", "bombarda"], False, id="standard-input"),
+        pytest.param(["python3", "-W", "ignore"], False, id="W-without-script"),
+        pytest.param(["python3", "-m"], False, id="m-without-module"),
+        pytest.param(["python3", "--", "script.py", "-m", "bombarda"], False, id="after-script"),
+        pytest.param(["python3", "script.py", "-m", "bombarda"], False, id="script-argument"),
+        pytest.param(["python3", "--version"], False, id="long-option-alone"),
+        pytest.param(["python3", "--", "-m"], False, id="m-after-double-dash"),
         pytest.param([], False, id="empty"),
     ],
 )
 def test_recognises_a_bombarda_command_line(arguments: list[str], expected: bool) -> None:
     assert is_bombarda_command(arguments) is expected
+
+
+@given(st.lists(st.text(max_size=12), max_size=6))
+def test_a_command_line_without_bombarda_in_it_is_never_bombarda(words: list[str]) -> None:
+    arguments = ["/usr/bin/python3", *(word.replace("bombarda", "x") for word in words)]
+
+    assert not is_bombarda_command(arguments)

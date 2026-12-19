@@ -84,8 +84,18 @@ def parent_pid(status: str) -> int | None:
     return int(match[1]) or None if match else None
 
 
+# The options of CPython that take an argument: the rest of their own word, else the next word.
+_ARGUMENT_OPTIONS = "cmWX"
+_LONG_ARGUMENT_OPTIONS = frozenset({"--check-hash-based-pycs"})
+
+
 def is_bombarda_command(arguments: Sequence[str]) -> bool:
-    """Whether a command line is a Bombarda process: its script, or `python -m bombarda`."""
+    """Whether a command line is a Bombarda process: its script, or `python -m bombarda`.
+
+    The options of `python` are read as it reads them: a word of flags such as `-Bm` or `-IW`
+    ends in the option that takes an argument, which is the rest of that word (`-Wignore`) or
+    the next word (`-W ignore`). `-c` and `-` (standard input) run no Bombarda.
+    """
     if not arguments:
         return False
     program = PurePosixPath(arguments[0]).name
@@ -93,11 +103,29 @@ def is_bombarda_command(arguments: Sequence[str]) -> bool:
         return program == "bombarda"
     rest = iter(arguments[1:])
     for argument in rest:
-        if argument == "-m":
-            return next(rest, "").partition(".")[0] == "bombarda"
+        if argument == "--":
+            return _is_script(next(rest, ""))
+        if argument == "-":
+            return False
+        if argument.startswith("--"):
+            if argument in _LONG_ARGUMENT_OPTIONS:
+                next(rest, None)
+            continue
         if not argument.startswith("-"):
-            return PurePosixPath(argument).name == "bombarda"
+            return _is_script(argument)
+        for position, flag in enumerate(argument[1:], start=2):
+            if flag in _ARGUMENT_OPTIONS:
+                value = argument[position:] or next(rest, "")
+                if flag == "m":
+                    return value.partition(".")[0] == "bombarda"
+                if flag == "c":
+                    return False
+                break  # `-W` or `-X`: what it took is not a flag
     return False
+
+
+def _is_script(argument: str) -> bool:
+    return PurePosixPath(argument).name == "bombarda"
 
 
 def log_directory(targets: list[str], prefix: str) -> str | None:
