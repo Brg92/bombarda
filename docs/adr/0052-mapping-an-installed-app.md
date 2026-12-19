@@ -1,6 +1,6 @@
 # ADR-0052 — Mapping an installed app
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-19
 - **Originating open decision:** D-50
 
