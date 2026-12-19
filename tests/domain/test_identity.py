@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: Apache-2.0
 """PackageName, DeviceId and SessionId."""
 
+import contextlib
+
 import pytest
 from hypothesis import given
 from hypothesis import strategies as st
@@ -76,7 +78,17 @@ def test_package_name_rejects_a_segment_not_starting_with_a_letter(
         PackageName(f"{value}.{character}a")
 
 
-@pytest.mark.parametrize("value", ["emulator-5554", "192.168.1.20:5555", "x"])
+@pytest.mark.parametrize(
+    "value",
+    [
+        "emulator-5554",
+        "192.168.1.20:5555",
+        "[::1]:5555",
+        "R5CT000000",
+        "adb-SERIAL1-AbCd12._adb-tls-connect._tcp",
+        "x",
+    ],
+)
 def test_device_id_is_opaque(value: str) -> None:
     assert DeviceId(value).value == value
 
@@ -85,6 +97,25 @@ def test_device_id_is_opaque(value: str) -> None:
 def test_device_id_rejects_empty_and_whitespace(value: str) -> None:
     with pytest.raises(InvariantViolation):
         DeviceId(value)
+
+
+@pytest.mark.parametrize(
+    "value", ["a\x1bb", "\x1b[2J", "a\x00", "a\rb", "a\u2028b", "\u202eab", "a\udcffb", "a\x7f"]
+)
+def test_device_id_rejects_characters_that_cannot_be_printed(value: str) -> None:
+    with pytest.raises(InvariantViolation) as raised:
+        DeviceId(value)
+
+    assert str(raised.value).isprintable()
+
+
+@given(st.text())
+def test_an_accepted_device_id_is_printable_and_has_no_whitespace(value: str) -> None:
+    with contextlib.suppress(InvariantViolation):
+        device = DeviceId(value)
+        assert device.value
+        assert device.value.isprintable()
+        assert not any(character.isspace() for character in device.value)
 
 
 def test_session_id_is_not_empty() -> None:

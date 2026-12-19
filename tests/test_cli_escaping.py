@@ -12,7 +12,6 @@ from typer import Exit
 from bombarda.cli import commands
 from bombarda.cli.flags import RunFlags, validate_run_flags
 from bombarda.cli.render import summarize
-from bombarda.domain.identity import DeviceId
 
 _HOSTILE = [
     "\x1b[2J",
@@ -69,9 +68,8 @@ def test_a_failure_message_never_prints_a_control_character(text: str) -> None:
 def test_the_summary_escapes_every_value(text: str) -> None:
     blind = validate_run_flags(RunFlags(blind=True, package="com.example.app"))
     with_path = replace(blind, apk=Path(f"/x/{text}.apk"), package=None)
-    with_device = replace(blind, device=DeviceId("".join(text.split())))
     llm = validate_run_flags(RunFlags(model=f"m{text}"))
 
-    for shown in (summarize(with_path), summarize(with_device), summarize(llm)):
+    for shown in (summarize(with_path), summarize(llm)):
         assert len(shown.split("\n")) == 6
         assert shown.replace("\n", "").isprintable()

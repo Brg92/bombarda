@@ -60,7 +60,7 @@ class PackageName:
 
 @dataclass(frozen=True)
 class DeviceId:
-    value: str                     # opaque to the domain; non-empty, no whitespace
+    value: str                     # opaque to the domain; non-empty, printable, no whitespace
 
 @dataclass(frozen=True)
 class SessionId:
