@@ -1,6 +1,7 @@
 # ADR-0007 — Test target app lives in this repository
 
 - **Status:** Accepted
+- **Amended by:** ADR-0046
 - **Date:** 2026-12-08
 - **Originating open decision:** D-12
 

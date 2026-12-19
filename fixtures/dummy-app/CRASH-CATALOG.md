@@ -8,13 +8,13 @@ The test target app (see [ADR-0007](../../docs/adr/0007-test-target-app-in-repos
 
 | Item | Value |
 |---|---|
-| Language | Kotlin |
+| Language | Java on framework APIs for the M3 entries, built by `scripts/build_dummy_app.py` ([ADR-0046](../../docs/adr/0046-dummy-app-build-and-triggers.md)); Kotlin and Gradle to be reconsidered with the first Compose entry (`COMP-01`, M4) |
 | `minSdk` / `targetSdk` | 26 / 35 (explicit `android:exported` on every component; `ApplicationExitInfo` available on API 30+ for spike S-03) |
-| UI stacks | Views (XML), Jetpack Compose, WebView, one custom `Canvas` screen |
+| UI stacks | Views (XML) in M3; Jetpack Compose (M4), WebView and one custom `Canvas` screen (M5) to come |
 | Flutter | Not in v0.1 (keeps the Gradle build light); ID `FLT-01` is reserved |
 | Login | Fixed test credentials, stored only in the app's test configuration; deep screens are behind login |
-| Build variants | `debug`, and `release` obfuscated with R8 producing `mapping.txt` |
-| Native code | One JNI library for `NAT-01` |
+| Build variants | `debug` (the committed `dist/dummy.apk`); `release` obfuscated with R8 producing `mapping.txt` comes with `R8-01` (M6) |
+| Native code | One JNI library for `NAT-01`, compiled from `src/jni/nat01.c` with the pinned NDK |
 
 Severity values follow [ADR-0015](../../docs/adr/0015-crash-severity-levels.md). Each section title names the milestone whose exit criterion depends on detecting its entries.
 
@@ -27,7 +27,7 @@ Severity values follow [ADR-0015](../../docs/adr/0015-crash-severity-levels.md).
 | INT-01 | Exported Activity | Missing String extra | `NullPointerException` | MEDIUM | `intent_fuzzer` |
 | INT-02 | Exported Activity | Extra of the wrong type | `ClassCastException` | MEDIUM | `intent_fuzzer` |
 | INT-03 | Exported Activity | Malformed Parcelable extra | *Removed (cannot be triggered from adb)* | — | — |
-| INT-04 | Exported Service | Null Intent or missing action | `NullPointerException` | MEDIUM | `intent_fuzzer` |
+| INT-04 | Exported Service | Missing action, with the app in the foreground; a null Intent cannot be sent from adb ([ADR-0046](../../docs/adr/0046-dummy-app-build-and-triggers.md)) | `NullPointerException` | MEDIUM | `intent_fuzzer` |
 | INT-05 | Exported Activity | Malformed data URI sent with `-d` | Exception defined by the app | MEDIUM | `intent_fuzzer` |
 | DL-01 | Deep link `dummy://item/{id}` | Non-numeric `id` | `NumberFormatException` | MEDIUM | `intent_fuzzer` |
 | DL-02 | Deep link | Missing path segment | `IndexOutOfBoundsException` | MEDIUM | `intent_fuzzer` |
@@ -87,7 +87,7 @@ Screens that look like the crash sites above but are written defensively. They *
 
 ## End-to-end test notes
 
-- Each test starts from a clean app state (`adb shell pm clear` on the dummy package).
+- Each test starts from a clean app state (`adb shell pm clear` on the dummy package). `LOW-01` and `LOW-02` still fire at every start of the process, whichever component starts it, so every run and every crash sample holds them once per process start.
 - `BOOT-01` corrupts persisted state on purpose: run it last, or always follow it with `pm clear`, so it cannot contaminate other scenarios.
 - `NAT-01` depends on the crash data sources confirmed by spike S-03 on non-root devices.
 - `FLOOD-01` checks the second crash signal of spike S-01: the test passes when the crash is detected exactly once, whether or not its stack trace was read from the log stream. On Android 16 and 10 emulators 6 of 20 and 16 of 20 such crashes had no stack trace in the stream, so the test must not require one. Run it with the flood threads in the same process as the crash.

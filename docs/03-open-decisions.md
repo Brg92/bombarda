@@ -48,6 +48,7 @@
 | D-41 | NB | Interactive choice of the device and the app | Closed → [ADR-0043](adr/0043-interactive-target-selection.md) |
 | D-42 | NB | Android devices without USB access | Closed → [ADR-0044](adr/0044-devices-without-usb-access.md) |
 | D-43 | NB | The command line as a package | Closed → [ADR-0045](adr/0045-command-line-package.md) |
+| D-44 | NB | How the dummy app is built, and its M3 triggers | Closed → [ADR-0046](adr/0046-dummy-app-build-and-triggers.md) |
 | D-45 | NB | How the static mapper reads an APK | Closed → [ADR-0047](adr/0047-static-mapper-reading-an-apk.md) |
 | D-46 | NB | Crash signature and deduplication rules | Closed → [ADR-0048](adr/0048-crash-signature-rules.md) |
 | D-47 | NB | Rules of the command history | Closed → [ADR-0049](adr/0049-command-history-rules.md) |
@@ -296,6 +297,12 @@
 **Options:** (a) keep one file; (b) a package with one module for each concern and the composition root in a module of its own; (c) a package with the composition root in its `__init__.py`.
 **Proposal:** (b), with no contract between the modules of the package yet.
 **Outcome:** accepted — see [ADR-0045](adr/0045-command-line-package.md).
+
+### D-44 — How the dummy app is built, and its M3 triggers
+**Problem:** ADR-0007 and the crash catalog describe the dummy app as a Kotlin/Gradle project whose APKs are release assets, while M3 needs only framework screens and the install test app of M2 showed a lighter way: Java built by a script, APK committed. Some M3 triggers also depend on the Android version (INT-04, ANR-01) or cannot be sent from adb as the catalog words them.
+**Options:** (a) Java on framework APIs built by a standard-library script with the SDK tools and the NDK, APK committed with its checksum; (b) Kotlin/Gradle now; (c) for NAT-01, a prebuilt `.so` instead of compiling the C source.
+**Proposal:** (a), with the C source compiled by the pinned NDK, each crash site crashing only on its catalogued trigger, and the triggers measured on Android 16 and 10; Gradle and Kotlin reconsidered with COMP-01 in M4.
+**Outcome:** accepted — see [ADR-0046](adr/0046-dummy-app-build-and-triggers.md).
 
 ### D-45 — How the static mapper reads an APK
 **Problem:** the static mapper (M3-1, M3-2) must read manifests, files and DEX of an app; the specification names `androguard`, which brings 37 packages, while `aapt2` is already required. The representation of deep links, the defaults of `exported`, the code namespaces and the UI stack heuristics are not specified.
