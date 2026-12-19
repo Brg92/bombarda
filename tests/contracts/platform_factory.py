@@ -13,6 +13,7 @@ from bombarda.domain.ports import (
     EmulatorLauncher,
     HostDiagnostics,
     PlatformFactory,
+    StaticAnalyzer,
 )
 
 
@@ -43,6 +44,10 @@ class PlatformFactoryContract(ABC):
         assert isinstance(factory.host_diagnostics(), HostDiagnostics)
         assert factory.host_diagnostics() is factory.host_diagnostics()
 
+    def test_returns_the_same_static_analyzer_at_every_call(self, factory: PlatformFactory) -> None:
+        assert isinstance(factory.static_analyzer(), StaticAnalyzer)
+        assert factory.static_analyzer() is factory.static_analyzer()
+
     def test_making_the_adapters_connects_nowhere_and_starts_no_process(
         self, factory: PlatformFactory, monkeypatch: pytest.MonkeyPatch
     ) -> None:
@@ -53,3 +58,4 @@ class PlatformFactoryContract(ABC):
         factory.device_driver()
         factory.emulator_launcher()
         factory.host_diagnostics()
+        factory.static_analyzer()

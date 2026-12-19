@@ -6,17 +6,20 @@ from bombarda.domain.ports import (
     EmulatorLauncher,
     HostDiagnostics,
     PlatformFactory,
+    StaticAnalyzer,
 )
 from tests.fakes.device import FakeDevice, device_info
 from tests.fakes.device_driver import FakeDeviceDriver
 from tests.fakes.diagnostics import FakeHostDiagnostics
 from tests.fakes.emulator_launcher import FakeEmulatorLauncher
+from tests.fakes.static_analyzer import FakeStaticAnalyzer
 
 
 class FakePlatformFactory(PlatformFactory):
-    """Hands out a fake driver, a fake launcher and a fake host.
+    """Hands out a fake driver, a fake launcher, a fake host and a fake analyzer.
 
-    By default the driver has no device, and the launcher starts one that it does not list.
+    By default the driver has no device, the launcher starts one that it does not list, and the
+    analyzer knows no app.
     """
 
     def __init__(
@@ -24,6 +27,7 @@ class FakePlatformFactory(PlatformFactory):
         driver: FakeDeviceDriver | None = None,
         launcher: FakeEmulatorLauncher | None = None,
         diagnostics: FakeHostDiagnostics | None = None,
+        analyzer: FakeStaticAnalyzer | None = None,
     ) -> None:
         self.driver = FakeDeviceDriver() if driver is None else driver
         self.launcher = (
@@ -32,6 +36,7 @@ class FakePlatformFactory(PlatformFactory):
             else launcher
         )
         self.diagnostics = FakeHostDiagnostics() if diagnostics is None else diagnostics
+        self.analyzer = FakeStaticAnalyzer({}) if analyzer is None else analyzer
 
     def device_driver(self) -> DeviceDriver:
         return self.driver
@@ -41,3 +46,6 @@ class FakePlatformFactory(PlatformFactory):
 
     def host_diagnostics(self) -> HostDiagnostics:
         return self.diagnostics
+
+    def static_analyzer(self) -> StaticAnalyzer:
+        return self.analyzer

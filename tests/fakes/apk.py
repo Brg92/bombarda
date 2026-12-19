@@ -2,11 +2,13 @@
 """APK files for the tests: archives whose manifest is already the text `aapt2` would print."""
 
 import zipfile
+from collections.abc import Mapping
 from pathlib import Path
 
 from bombarda.domain.errors import PortError
 
 _ANDROID = "http://schemas.android.com/apk/res/android:"
+_RESOURCES = "resources.arsc"
 
 
 def manifest_dump(
@@ -50,3 +52,43 @@ class FakeManifestDumper:
             raise self._failure
         with zipfile.ZipFile(apk) as archive:
             return archive.read("AndroidManifest.xml").decode()
+
+
+def write_app(
+    path: Path, dump: str, resources: str | None = None, files: Mapping[str, bytes] | None = None
+) -> Path:
+    """An APK for the static analyzer: the manifest and resources as `aapt2` prints them."""
+    with zipfile.ZipFile(path, "w") as archive:
+        archive.writestr("AndroidManifest.xml", dump)
+        if resources is not None:
+            archive.writestr(_RESOURCES, resources)
+        for name, data in (files or {}).items():
+            archive.writestr(name, data)
+    return path
+
+
+class FakeAapt2Dumper:
+    """Returns the recorded output of a file, else the text its archive holds."""
+
+    def __init__(
+        self, recorded: Mapping[Path, str] | None = None, failure: PortError | None = None
+    ) -> None:
+        self.calls: list[tuple[str, str]] = []
+        self._recorded = dict(recorded or {})
+        self._failure = failure
+
+    def dump_manifest(self, aapt2: str, apk: Path) -> str:
+        self.calls.append(("xmltree", apk.name))
+        if self._failure is not None:
+            raise self._failure
+        if apk in self._recorded:
+            return self._recorded[apk]
+        with zipfile.ZipFile(apk) as archive:
+            return archive.read("AndroidManifest.xml").decode()
+
+    def dump_resources(self, aapt2: str, apk: Path) -> str:
+        self.calls.append(("resources", apk.name))
+        with zipfile.ZipFile(apk) as archive:
+            if _RESOURCES not in archive.namelist():
+                raise PortError(f"aapt2 could not read {apk.name}: no resource table")
+            return archive.read(_RESOURCES).decode()

@@ -163,6 +163,12 @@ The `HostDiagnostics` contract runs on the real host with the same variable, and
 BOMBARDA_TEST_DEVICE=<serial> uv run pytest tests/contracts/test_android_host_diagnostics.py --no-cov
 ```
 
+The `StaticAnalyzer` contract reads recorded `aapt2` output in CI. With `BOMBARDA_TEST_AAPT2=1` it runs once more with the `aapt2` of this host (`ANDROID_HOME` or `PATH`); it needs no device ([ADR-0047](docs/adr/0047-static-mapper-reading-an-apk.md)):
+
+```bash
+BOMBARDA_TEST_AAPT2=1 uv run pytest tests/contracts/test_android_static_analyzer.py --no-cov
+```
+
 ### Tests that start an emulator
 
 The `EmulatorLauncher` contract also runs against a real AVD ([ADR-0035](docs/adr/0035-emulator-autostart.md)). The module is skipped unless `BOMBARDA_TEST_AVD` holds a name listed by `emulator -list-avds`:

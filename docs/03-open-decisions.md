@@ -48,6 +48,7 @@
 | D-41 | NB | Interactive choice of the device and the app | Closed → [ADR-0043](adr/0043-interactive-target-selection.md) |
 | D-42 | NB | Android devices without USB access | Closed → [ADR-0044](adr/0044-devices-without-usb-access.md) |
 | D-43 | NB | The command line as a package | Closed → [ADR-0045](adr/0045-command-line-package.md) |
+| D-45 | NB | How the static mapper reads an APK | Closed → [ADR-0047](adr/0047-static-mapper-reading-an-apk.md) |
 | D-46 | NB | Crash signature and deduplication rules | Closed → [ADR-0048](adr/0048-crash-signature-rules.md) |
 | D-47 | NB | Rules of the command history | Closed → [ADR-0049](adr/0049-command-history-rules.md) |
 
@@ -295,6 +296,12 @@
 **Options:** (a) keep one file; (b) a package with one module for each concern and the composition root in a module of its own; (c) a package with the composition root in its `__init__.py`.
 **Proposal:** (b), with no contract between the modules of the package yet.
 **Outcome:** accepted — see [ADR-0045](adr/0045-command-line-package.md).
+
+### D-45 — How the static mapper reads an APK
+**Problem:** the static mapper (M3-1, M3-2) must read manifests, files and DEX of an app; the specification names `androguard`, which brings 37 packages, while `aapt2` is already required. The representation of deep links, the defaults of `exported`, the code namespaces and the UI stack heuristics are not specified.
+**Options:** (a) `aapt2 dump xmltree`, `zipfile` and a minimal reader of the DEX string table, in the standard library; (b) `androguard`.
+**Proposal:** (a), with deep links written one string per scheme, authority and path, stack heuristics on packaged files and DEX type names, and limits on what is read.
+**Outcome:** accepted — see [ADR-0047](adr/0047-static-mapper-reading-an-apk.md).
 
 ### D-46 — Crash signature and deduplication rules
 **Problem:** §2.5 of the domain model sketches the crash signature but leaves open which trace of a cause chain signs a crash, which compiler counters are removed, which frames are the application's, how native and ANR frames are written, what a group holds before M3-8, and the time window in which a stackless crash joins a traced group. The samples add two facts: the system record names the deepest cause that has frames, not the root cause, and the application frames of a native dump are managed methods inside the native backtrace.

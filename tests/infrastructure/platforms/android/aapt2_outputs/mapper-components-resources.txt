@@ -1,0 +1,10 @@
+Binary APK
+Package name=com.example.mapper id=7f
+  type bool id=01 entryCount=1
+    resource 0x7f010000 bool/flag
+      () true
+  type string id=02 entryCount=2
+    resource 0x7f020000 string/deep_host
+      () "m.example.com"
+    resource 0x7f020001 string/version
+      () "2.1"

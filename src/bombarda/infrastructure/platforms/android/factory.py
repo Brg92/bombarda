@@ -17,6 +17,7 @@ from bombarda.domain.ports import (
     EmulatorLauncher,
     HostDiagnostics,
     PlatformFactory,
+    StaticAnalyzer,
 )
 from bombarda.infrastructure.platforms import PlatformSettings
 from bombarda.infrastructure.platforms.android.server import port_problem
@@ -45,6 +46,7 @@ class AndroidPlatformFactory(PlatformFactory):
         self._driver: DeviceDriver | None = None
         self._launcher: EmulatorLauncher | None = None
         self._diagnostics: HostDiagnostics | None = None
+        self._analyzer: StaticAnalyzer | None = None
 
     def device_driver(self) -> DeviceDriver:
         if self._driver is None:
@@ -84,6 +86,16 @@ class AndroidPlatformFactory(PlatformFactory):
                 ToolTransport(), EmulatorTransport(), _adb_transport, os.environ
             )
         return self._diagnostics
+
+    def static_analyzer(self) -> StaticAnalyzer:
+        if self._analyzer is None:
+            from bombarda.infrastructure.platforms.android.static_mapper import (
+                AndroidStaticAnalyzer,
+            )
+            from bombarda.infrastructure.platforms.android.transport.aapt2 import Aapt2Transport
+
+            self._analyzer = AndroidStaticAnalyzer(Aapt2Transport())
+        return self._analyzer
 
     def _adb(self) -> "AdbTransport":
         """The one connection to the adb server, which every adapter shares."""
