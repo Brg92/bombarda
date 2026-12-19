@@ -372,6 +372,12 @@ class LogScanner:
         due = [key for key, block in self._blocks.items() if now - block.seen >= self._quiet]
         return [report for key in due for report in self._close(key)]
 
+    def abandon(self) -> datetime | None:
+        """Forget the open blocks, which a restart replays, and return the earliest start."""
+        starts = [block.lines[0].time for block in self._blocks.values()]
+        self._blocks.clear()
+        return min(starts, default=None)
+
     def flush(self) -> list[LogReport]:
         """Return the reports of every open block, at the end of a stream."""
         return [report for key in list(self._blocks) for report in self._close(key)]
