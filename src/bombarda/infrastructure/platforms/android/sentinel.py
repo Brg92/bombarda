@@ -18,12 +18,13 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from typing import Any, Final, Protocol
 
-from bombarda.domain.crash import CaptureGap, CrashEvent
+from bombarda.domain.crash import CaptureGap, CrashEvent, CrashKind
 from bombarda.domain.errors import DeviceUnavailable, PortError
 from bombarda.domain.identity import DeviceId, PackageName
 from bombarda.domain.ports import CrashSentinel, CrashWatch
 from bombarda.domain.secret import Placeholder, Secret
-from bombarda.infrastructure.platforms.android.crash_events import detected_event
+from bombarda.domain.stack_trace import StackTrace
+from bombarda.infrastructure.platforms.android.crash_events import detected_event, system_event
 from bombarda.infrastructure.platforms.android.crash_merger import CrashMerger, Detection
 from bombarda.infrastructure.platforms.android.crash_reports import LogScanner
 from bombarda.infrastructure.platforms.android.crash_sources import (
@@ -31,6 +32,11 @@ from bombarda.infrastructure.platforms.android.crash_sources import (
     LOG_BUFFERS,
     CrashSources,
     LogStream,
+)
+from bombarda.infrastructure.platforms.android.device_dumps import (
+    AnrDump,
+    parse_dropbox_anrs,
+    parse_exit_info,
 )
 from bombarda.infrastructure.platforms.android.logcat_lines import (
     LogLine,
@@ -46,6 +52,10 @@ TICK_SECONDS: Final = 0.1  # how often what waits for the grace or for the quiet
 STABLE_SECONDS: Final = 5.0  # a restarted stream that lives this long was not a failed restart
 MAX_FAILED_RESTARTS: Final = 3  # state machine T23; the waits between them are 1 s and 2 s
 SETTLE_SECONDS: Final = 3.0  # what a restart replays has arrived by then: grace, quiet and a margin
+DROPBOX_READS: Final = 3  # the dropbox entry of an ANR comes some seconds after it: 0 s, 2 s, 4 s
+DROPBOX_INTERVAL: Final = 2.0
+DROPBOX_WINDOW: Final = timedelta(seconds=60)  # the entry is written after the ANR is recorded
+EXIT_INFO_WINDOW: Final = timedelta(seconds=2)  # how far apart `exit-info` and a record may be
 
 
 class Clock(Protocol):
@@ -106,6 +116,8 @@ class AndroidCrashWatch(CrashWatch):
             asyncio.Queue()
         )
         self._tasks: set[asyncio.Task[None]] = set()
+        self._enriching: dict[asyncio.Task[None], Detection] = {}
+        self._offset = timedelta()
         self._closed = False
         self._gap: _Gap | None = None
         self._start = datetime.min.replace(tzinfo=UTC)
@@ -133,6 +145,7 @@ class AndroidCrashWatch(CrashWatch):
         """Read the clock of the device and start both streams from that instant (ADR-0050 d)."""
         reading = await self._sources.device_clock(self._device)
         self._start = _utc(reading.epoch)
+        self._offset = reading.offset
         self._reference = TimeReference(
             (self._start + reading.offset).year,
             reading.offset,
@@ -251,11 +264,49 @@ class AndroidCrashWatch(CrashWatch):
 
     # -- what leaves the watch ---------------------------------------------------------------
 
-    def _emit(self, found: list[Detection]) -> None:
+    def _emit(self, found: list[Detection], *, enrich: bool = True) -> None:
         for detection in found:
             if self._gap is not None:
                 self._gap.found.append(detection.time)
-            self._queue.put_nowait(detected_event(self._app, detection, self._secrets))
+            if enrich and detection.kind is CrashKind.ANR:
+                self._enriching[self._spawn(self._enrich(detection))] = detection
+            else:
+                self._queue.put_nowait(detected_event(self._app, detection, self._secrets))
+
+    async def _enrich(self, detection: Detection) -> None:
+        """Give an ANR the stack of its main thread, if the device has it; it is yielded anyway."""
+        stack: StackTrace | None = None
+        try:
+            stack = await self._anr_stack(detection)
+        finally:
+            if (task := asyncio.current_task()) is not None:
+                self._enriching.pop(task, None)
+            self._queue.put_nowait(detected_event(self._app, detection, self._secrets, stack))
+
+    async def _anr_stack(self, detection: Detection) -> StackTrace | None:
+        for attempt in range(DROPBOX_READS):
+            if attempt:
+                await self._clock.sleep(DROPBOX_INTERVAL)
+            try:
+                text = await self._sources.read_dropbox(self._device)
+            except PortError:
+                return None  # a read that fails costs the stack, never the crash
+            dump = self._entry_of(parse_dropbox_anrs(text, self._offset), detection)
+            if dump is not None and dump.frames:
+                return StackTrace(detection.error_type, None, dump.frames)
+        return None
+
+    @staticmethod
+    def _entry_of(dumps: list[AnrDump], detection: Detection) -> AnrDump | None:
+        """The entry of the process, the PID and the time of the ANR."""
+        candidates = [
+            dump
+            for dump in dumps
+            if dump.process == detection.process
+            and (detection.pid is None or dump.pid == detection.pid)
+            and abs(dump.time - detection.time) <= DROPBOX_WINDOW
+        ]
+        return min(candidates, key=lambda dump: abs(dump.time - detection.time), default=None)
 
     # -- gaps --------------------------------------------------------------------------------
 
@@ -289,11 +340,53 @@ class AndroidCrashWatch(CrashWatch):
             return
         except PortError:
             end = max([gap.start, *gap.found])
+        if self._enriching:
+            await asyncio.wait(set(self._enriching))
+        found = await self._exit_info_events(gap, end)
         if self._closed:
             return
         self._gap = None
-        reconciled = sum(1 for time in gap.found if gap.start <= time <= end)
+        reconciled = sum(1 for time in gap.found if gap.start <= time <= end) + len(found)
+        for event in found:
+            self._queue.put_nowait(event)
         self._queue.put_nowait(CaptureGap(gap.start, end, reconciled))
+
+    async def _exit_info_events(self, gap: _Gap, end: datetime) -> list[CrashEvent]:
+        """The crashes of the gap that `exit-info` knows and the capture did not see."""
+        try:
+            text = await self._sources.read_exit_info(self._device)
+        except PortError:
+            return []
+        if text is None:
+            return []  # Android 10 has no `exit-info`
+        known = self._merger.recent_detections()
+        events: list[CrashEvent] = []
+        for exit_record in parse_exit_info(text, self._offset):
+            kind = exit_record.kind
+            if kind is None or not self._owned(exit_record.process):
+                continue
+            if not gap.start <= exit_record.time <= end:
+                continue
+            if any(
+                process == exit_record.process
+                and (pid == exit_record.pid or abs(time - exit_record.time) <= EXIT_INFO_WINDOW)
+                for process, pid, time in known
+            ):
+                continue
+            events.append(
+                system_event(
+                    self._app,
+                    kind,
+                    exit_record.process,
+                    exit_record.pid,
+                    exit_record.time,
+                    exit_record.error_type,
+                    f"exit-info: reason={exit_record.reason} status={exit_record.status} "
+                    f"{exit_record.description}".strip(),
+                    self._secrets,
+                )
+            )
+        return events
 
     # -- the end -----------------------------------------------------------------------------
 
@@ -308,11 +401,14 @@ class AndroidCrashWatch(CrashWatch):
             task.cancel()
         await asyncio.gather(*tasks, return_exceptions=True)
         await self._close_streams()
+        for detection in self._enriching.values():  # an ANR whose lookup never started
+            self._queue.put_nowait(detected_event(self._app, detection, self._secrets))
+        self._enriching.clear()
         now = self._clock.now()
         found: list[Detection] = []
         for report in self._scanner.flush():
             found += self._merger.add_report(report, now)
-        self._emit(found + self._merger.flush())
+        self._emit(found + self._merger.flush(), enrich=False)
         if error is not None:
             self._queue.put_nowait(error)
         self._queue.put_nowait(None)

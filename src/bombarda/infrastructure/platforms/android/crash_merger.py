@@ -40,6 +40,12 @@ class Detection:
     report: LogReport | None
     record: SystemRecord | None
 
+    @property
+    def error_type(self) -> str:
+        source = self.report or self.record
+        assert source is not None
+        return source.error_type
+
 
 @dataclass
 class _Recent:
