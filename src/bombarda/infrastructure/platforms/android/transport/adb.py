@@ -42,8 +42,24 @@ _START_TIMEOUT_SECONDS = 20.0
 _LAUNCH_WAIT_SECONDS = 10
 _LAUNCH_ANSWER_SECONDS = 12.0
 _LAUNCHER = "-a android.intent.action.MAIN -c android.intent.category.LAUNCHER"
+# An intent is sent without `-W`: `am` answers at once, and is killed on the device after the
+# first delay if it does not, as a broadcast to a receiver that hangs. The answer is given up
+# after the second.
+_INTENT_WAIT_SECONDS = 10
+_INTENT_ANSWER_SECONDS = 12.0
 # What reading from the socket raises besides `AdbError`.
 _PROTOCOL_ERRORS = (AdbError, OSError, EOFError, ValueError)
+
+
+def intent_command(arguments: Sequence[str]) -> str:
+    """The device shell command that runs `cmd activity` with these arguments.
+
+    This is the one place where intent values meet the shell: each argument is quoted, so a
+    hostile value stays one argument of text. `cmd`, not the `am` script, for the reason given
+    in `start_activity`.
+    """
+    quoted = " ".join(shlex.quote(argument) for argument in arguments)
+    return f"timeout -s KILL {_INTENT_WAIT_SECONDS} cmd activity {quoted}"
 
 
 @dataclass(frozen=True)
@@ -223,6 +239,19 @@ class AdbTransport:
         )
         try:
             return self._shell(serial, command, _LAUNCH_ANSWER_SECONDS)
+        except DeviceUnavailable as error:
+            if isinstance(error.__cause__, (AdbTimeout, TimeoutError)):
+                return None
+            raise
+
+    def send_intent(self, serial: str, arguments: Sequence[str]) -> str | None:
+        """Run `cmd activity` with the arguments; what it printed.
+
+        `None` when no answer came in time. A command that is killed on the device after its
+        delay prints nothing, or what it had printed so far.
+        """
+        try:
+            return self._shell(serial, intent_command(arguments), _INTENT_ANSWER_SECONDS)
         except DeviceUnavailable as error:
             if isinstance(error.__cause__, (AdbTimeout, TimeoutError)):
                 return None
