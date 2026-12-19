@@ -5,7 +5,9 @@ The one place where the dependencies of a command are assembled, from the flags 
 ADR-0036).
 """
 
+import contextlib
 import os
+import stat
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from pathlib import Path
@@ -103,5 +105,9 @@ def doctor_inputs(config: Path | None) -> tuple[ConfigState, ModelChoice]:
         found = path.is_file()
     except OSError:
         found = False
+    mode = None
+    if found:
+        with contextlib.suppress(OSError):  # gone since, or not ours to look at
+            mode = stat.S_IMODE(path.stat().st_mode)
     choice = ModelChoice(*select_model(os.environ.get(MODEL_VARIABLE), file_config))
-    return ConfigState(one_line(str(path)), found, error), choice
+    return ConfigState(one_line(str(path)), found, error, mode), choice

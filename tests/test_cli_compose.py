@@ -6,13 +6,14 @@ import socket
 import subprocess
 import sys
 from dataclasses import replace
+from pathlib import Path
 from typing import NoReturn
 
 import pytest
 from typer.testing import CliRunner
 
 from bombarda.cli import app
-from bombarda.cli.compose import DEFAULT_PLATFORMS, Platforms, compose
+from bombarda.cli.compose import DEFAULT_PLATFORMS, Platforms, compose, doctor_inputs
 from bombarda.cli.flags import FlagError, RunFlags, RunOptions, validate_run_flags
 from bombarda.config import FileConfig
 from bombarda.domain.errors import PortError
@@ -202,3 +203,27 @@ def test_a_bad_adb_server_port_does_not_stop_the_help() -> None:
 
     assert result.returncode == 0, result.stderr
     assert result.stderr == ""
+
+
+# --- Permissions of the configuration file (M3-18) -----------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("mode", "expected"), [(0o600, 0o600), (0o640, 0o640), (0o644, 0o644), (0o400, 0o400)]
+)
+def test_doctor_reads_the_permission_bits_of_the_configuration_file(
+    tmp_path: Path, mode: int, expected: int
+) -> None:
+    path = tmp_path / "config.toml"
+    path.write_text("", encoding="utf-8")
+    path.chmod(mode)
+
+    state, _ = doctor_inputs(path)
+
+    assert (state.found, state.mode) == (True, expected)
+
+
+def test_a_missing_configuration_file_has_no_permission_bits(tmp_path: Path) -> None:
+    state, _ = doctor_inputs(tmp_path / "absent.toml")
+
+    assert (state.found, state.mode) == (False, None)

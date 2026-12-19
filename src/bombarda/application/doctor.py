@@ -7,6 +7,7 @@ lines keep a fixed order.
 """
 
 import asyncio
+import shlex
 from collections.abc import Callable, Coroutine, Mapping, Sequence
 from dataclasses import dataclass, field
 from functools import partial
@@ -27,10 +28,13 @@ from bombarda.domain.diagnostics import (
 from bombarda.domain.errors import PortError
 from bombarda.domain.hosts import is_loopback
 from bombarda.domain.ports import HostDiagnostics, LlmEndpointProbe
+from bombarda.domain.text import one_line
 
 _OK = CheckStatus.OK
 _WARNING = CheckStatus.WARNING
 _ERROR = CheckStatus.ERROR
+# The group and the others can read: 0o040 and 0o004.
+_READABLE_BY_OTHERS = 0o044
 
 _JAVA_MAJOR = 17  # what the launcher of `retrace` enforces (spike S-10)
 _OLLAMA_PROVIDERS = ("ollama", "ollama_chat")
@@ -59,6 +63,9 @@ class ConfigState:
     path: str
     found: bool
     error: str = ""
+    # The permission bits of the file when it exists and could be read: a fact for `doctor`, which
+    # decides what it means.
+    mode: int | None = None
 
 
 @dataclass(frozen=True)
@@ -330,8 +337,14 @@ async def _config(config: ConfigState) -> list[CheckResult]:
     if config.error:
         advice = "fix the file, or name another one with --config"
         return [CheckResult("config", _ERROR, config.error, advice)]
-    detail = config.path if config.found else f"no file at {config.path}: defaults apply"
-    return [CheckResult("config", _OK, detail)]
+    if not config.found:
+        return [CheckResult("config", _OK, f"no file at {config.path}: defaults apply")]
+    if config.mode is not None and config.mode & _READABLE_BY_OTHERS:
+        # The file can hold the address of an endpoint with its credentials.
+        detail = f"{one_line(config.path)} can be read by other users"
+        advice = f"chmod 600 {shlex.quote(one_line(config.path))}"
+        return [CheckResult("config", _WARNING, detail, advice)]
+    return [CheckResult("config", _OK, config.path)]
 
 
 def _found(report: ToolReport) -> str:

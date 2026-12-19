@@ -307,6 +307,50 @@ async def test_a_configuration_file_that_cannot_be_used_is_an_error(
     assert report.failed is (status is _ERROR)
 
 
+@pytest.mark.parametrize("mode", [0o600, 0o400, 0o700, 0o200, 0o000])
+async def test_a_file_only_its_owner_can_read_is_fine(mode: int) -> None:
+    report = await _report(config=ConfigState("/c.toml", True, mode=mode))
+
+    assert (_line(report, "config").status, _line(report, "config").detail) == (_OK, "/c.toml")
+    assert _line(report, "config").advice == ""
+
+
+@pytest.mark.parametrize("mode", [0o640, 0o644, 0o604, 0o660, 0o666, 0o755, 0o004, 0o040])
+async def test_a_file_that_others_can_read_is_a_warning_that_does_not_fail(mode: int) -> None:
+    report = await _report(config=ConfigState("/home/u/c.toml", True, mode=mode))
+
+    line = _line(report, "config")
+    assert (line.status, line.detail) == (_WARNING, "/home/u/c.toml can be read by other users")
+    assert line.advice == "chmod 600 /home/u/c.toml"
+    assert not report.failed
+
+
+async def test_the_advice_quotes_a_path_and_escapes_what_cannot_be_printed() -> None:
+    report = await _report(config=ConfigState("/my dir/c\nx.toml", True, mode=0o644))
+
+    line = _line(report, "config")
+    assert line.advice == "chmod 600 '/my dir/c\\nx.toml'"
+    assert line.detail == "/my dir/c\\nx.toml can be read by other users"
+
+
+@pytest.mark.parametrize(
+    "config",
+    [
+        ConfigState("/c.toml", found=False, mode=0o644),
+        ConfigState("/c.toml", True, "/c.toml: bad", mode=0o644),
+        ConfigState("/c.toml", found=True, mode=None),
+    ],
+    ids=["missing", "unusable", "mode-unknown"],
+)
+async def test_there_is_no_permission_warning_without_a_readable_file(
+    config: ConfigState,
+) -> None:
+    report = await _report(config=config)
+
+    assert _line(report, "config").status is not _WARNING
+    assert "chmod" not in _line(report, "config").advice
+
+
 async def test_a_bad_file_leaves_the_model_unchecked_unless_the_variable_names_one() -> None:
     config = ConfigState("/c.toml", True, "/c.toml: bad")
     models = FakeLlmEndpointProbe({_OLLAMA: ["qwen2.5:7b"]})
