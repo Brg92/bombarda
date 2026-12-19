@@ -1,18 +1,18 @@
 # SPDX-License-Identifier: Apache-2.0
 """Thin wrappers around the programs and folders of the host: no parsing and no decisions
-(ADR-0019, ADR-0039). Every method blocks, and none changes the host.
+(ADR-0019, ADR-0039). Every method blocks, and none changes the host. A program is run by
+`process.run_program`, which ends it and what it started when its time is up or the session is
+cancelled (ADR-0053).
 """
 
 import os
 import shutil
-import subprocess
-import tempfile
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
-from typing import IO
 
 from bombarda.domain.errors import PortError
+from bombarda.infrastructure.platforms.android.transport.process import run_program
 
 # More than any version or error message takes.
 _OUTPUT_BYTES = 65536
@@ -62,26 +62,15 @@ class ToolTransport:
         """Run a program with this environment and no input.
 
         Its output goes to files and not to pipes: a process it starts and leaves behind would
-        hold a pipe open and keep the call waiting after the time is up.
+        hold a pipe open and keep the call waiting after the time is up. When the time is up, the
+        program and what it started end. Call it with `run_blocking` (ADR-0053).
         """
-        with tempfile.TemporaryFile() as stdout, tempfile.TemporaryFile() as stderr:
-            try:
-                code = subprocess.run(
-                    list(command),
-                    check=False,
-                    env=dict(env),
-                    timeout=timeout,
-                    stdin=subprocess.DEVNULL,
-                    stdout=stdout,
-                    stderr=stderr,
-                ).returncode
-            except subprocess.TimeoutExpired:
-                code = None
-            except (OSError, ValueError) as error:
-                raise PortError(f"{command[0]} could not be run: {error}") from error
-            return ToolRun(code, _text(stdout), _text(stderr))
+        try:
+            run = run_program(command, env=env, timeout=timeout, limit=_OUTPUT_BYTES)
+        except (OSError, ValueError) as error:
+            raise PortError(f"{command[0]} could not be run: {error}") from error
+        return ToolRun(run.code, _text(run.stdout), _text(run.stderr))
 
 
-def _text(output: IO[bytes]) -> str:
-    output.seek(0)
-    return output.read(_OUTPUT_BYTES).decode(errors="replace")
+def _text(output: bytes) -> str:
+    return output.decode(errors="replace")
