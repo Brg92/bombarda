@@ -14,8 +14,8 @@ from bombarda.domain.errors import InvariantViolation
 class ExecutedCommand:
     """A command the executor ran, when it ran and how it went.
 
-    `sequence` is given by the executor, one command at a time. Replay reproduces the gaps
-    between `started_at` and `finished_at` of consecutive commands, since races need timing.
+    `sequence` is given by the executor, one command at a time. Replay reproduces the gap
+    from the `finished_at` of a command to the `started_at` of the next, since races need timing.
     The screen the command ran on (`state_before`) arrives in M4 (ADR-0049).
     """
 
