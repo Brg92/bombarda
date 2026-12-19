@@ -50,6 +50,6 @@ app = typer.Typer(
 )
 
 # The commands, in the order of `bombarda --help`.
-app.command()(commands.run)
+app.command(help=commands.RUN_HELP)(commands.run)
 app.command()(commands.doctor)
 app.command("list")(commands.list_command)

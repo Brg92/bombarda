@@ -58,6 +58,18 @@ _CONTEXT = "Context"
 _BEHAVIOR = "Behavior"
 
 
+# The help of `run`, given to Typer in place of a docstring. One line for each paragraph: Typer
+# keeps the line breaks of the source, and the terminal wraps the lines (M3-13).
+RUN_HELP = "\n\n".join(
+    (
+        "Start a test session (the default command).",
+        "In a terminal, the app and the device that are not given are chosen from lists. For now "
+        "the flags are checked, the session printed and its device taken, starting an emulator "
+        "when none is ready: running the session is not implemented yet.",
+    )
+)
+
+
 async def _use_session_device(
     dependencies: RunDependencies, flags: RunFlags, chooser: "TerminalChooser | None"
 ) -> None:
@@ -293,12 +305,7 @@ def run(
         ),
     ] = False,
 ) -> None:
-    """Start a test session (the default command).
-
-    In a terminal, the app and the device that are not given are chosen from lists. For now the
-    flags are checked, the session printed and its device taken, starting an emulator when none
-    is ready: running the session is not implemented yet.
-    """
+    """Start a test session; its help is `RUN_HELP`."""
     flags = RunFlags(
         apk=apk,
         package=package,
