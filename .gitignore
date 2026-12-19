@@ -25,3 +25,6 @@ config.toml
 # The committed builds of the install test app
 !fixtures/install-app/dist/
 !fixtures/install-app/dist/*.apk
+# The committed build of the dummy app
+!fixtures/dummy-app/dist/
+!fixtures/dummy-app/dist/*.apk
