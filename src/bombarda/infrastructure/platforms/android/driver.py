@@ -208,7 +208,7 @@ class AndroidDriver(DeviceDriver):
             )
         timeout = self._timeout_for(size)
         try:
-            exit_code, output = await asyncio.to_thread(
+            exit_code, output = await run_blocking(
                 self._transport.install_multiple, adb, device.value, files, timeout
             )
             check_install_output(exit_code, output)

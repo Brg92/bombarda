@@ -4,16 +4,19 @@
 Every test fails if `adbutils` looks for an `adb` binary of its own (ADR-0031, ADR-0033).
 """
 
+import asyncio
 import gc
 import socket
 import socketserver
 import threading
+import time
 from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
 
-from bombarda.domain.errors import DeviceUnavailable, PortError
+from bombarda.domain.errors import DeviceUnavailable, InstallFailed, PortError
+from bombarda.infrastructure.platforms.android.transport import process
 from bombarda.infrastructure.platforms.android.transport.adb import (
     PACKAGE_VERSIONS,
     ROOT_PROBE,
@@ -21,6 +24,7 @@ from bombarda.infrastructure.platforms.android.transport.adb import (
     AdbTransport,
     ListedDevice,
 )
+from bombarda.infrastructure.platforms.android.transport.process import run_blocking
 from tests.fakes.embedded_adb import forbid_embedded_adb
 
 pytestmark = [
@@ -262,3 +266,62 @@ def test_finds_the_adb_of_the_path(tmp_path: Path, monkeypatch: pytest.MonkeyPat
     adb = _script(tmp_path / "adb", "exit 0")
 
     assert AdbTransport().system_adb() == adb
+
+
+def _written(path: Path) -> None:
+    deadline = time.monotonic() + 10
+    while time.monotonic() < deadline and not (path.exists() and path.read_text().strip()):
+        time.sleep(0.01)
+
+
+def _exists(pid_file: Path) -> bool:
+    """Whether the process whose id the file holds is still there, a zombie included."""
+    return Path(f"/proc/{int(pid_file.read_text())}").exists()
+
+
+def test_installs_the_files_with_the_given_adb_and_returns_what_it_printed(tmp_path: Path) -> None:
+    arguments = tmp_path / "arguments"
+    adb = _script(
+        tmp_path / "adb", f'echo "$@" > "{arguments}"; echo Success; echo warning >&2; exit 4'
+    )
+    files = [tmp_path / "base.apk", tmp_path / "split.apk"]
+
+    code, output = AdbTransport("127.0.0.1", 5999).install_multiple(adb, "abc", files, 10)
+
+    assert (code, output) == (4, "Success\nwarning\n")
+    expected = f"-H 127.0.0.1 -P 5999 -s abc install-multiple -r {files[0]} {files[1]}\n"
+    assert arguments.read_text(encoding="utf-8") == expected
+
+
+def test_an_install_that_takes_too_long_fails_and_ends_adb(tmp_path: Path) -> None:
+    pid = tmp_path / "pid"
+    adb = _script(tmp_path / "adb", f'echo $$ > "{pid}"; exec sleep 30')
+
+    with pytest.raises(InstallFailed, match="did not finish installing within 1 s"):
+        AdbTransport().install_multiple(adb, "abc", [], 1)
+
+    assert not _exists(pid)
+
+
+def test_an_adb_that_cannot_be_run_fails_the_install(tmp_path: Path) -> None:
+    with pytest.raises(InstallFailed, match="adb could not be run"):
+        AdbTransport().install_multiple(str(tmp_path / "absent"), "abc", [], 10)
+
+
+@pytest.mark.asyncio
+async def test_cancelling_an_install_ends_adb_before_the_cancellation_goes_on(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(process, "GRACE_SECONDS", 0.2)
+    pid = tmp_path / "pid"
+    adb = _script(tmp_path / "adb", f'echo $$ > "{pid}"; exec sleep 60')
+    task = asyncio.ensure_future(run_blocking(AdbTransport().install_multiple, adb, "abc", [], 600))
+    await asyncio.to_thread(_written, pid)
+
+    started = time.monotonic()
+    task.cancel()
+    with pytest.raises(asyncio.CancelledError):
+        await task
+
+    assert time.monotonic() - started < 2
+    assert not _exists(pid)
