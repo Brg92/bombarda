@@ -1,10 +1,15 @@
 # SPDX-License-Identifier: Apache-2.0
-"""A thin wrapper around the `aapt2` binary: no parsing and no decisions (ADR-0019)."""
+"""A thin wrapper around the `aapt2` binary: no parsing and no decisions (ADR-0019).
+
+It runs with `process.run_program`, which ends it and what it started when its time is up or
+the session is cancelled (ADR-0053).
+"""
 
 import subprocess
 from pathlib import Path
 
 from bombarda.domain.errors import PortError
+from bombarda.infrastructure.platforms.android.transport.process import run_program
 
 _TIMEOUT_SECONDS = 60.0
 
@@ -25,10 +30,11 @@ class Aapt2Transport:
 
 def _run(command: list[str], apk: Path) -> str:
     try:
-        result = subprocess.run(command, capture_output=True, timeout=_TIMEOUT_SECONDS, check=False)
-    except (OSError, subprocess.SubprocessError) as error:
+        result = run_program(command, timeout=_TIMEOUT_SECONDS)
+        result.raise_if_timed_out(command, _TIMEOUT_SECONDS)
+    except (OSError, ValueError, subprocess.SubprocessError) as error:
         raise PortError(f"aapt2 could not be run: {error}") from error
-    if result.returncode != 0:
+    if result.code != 0:
         reason = result.stderr.decode("utf-8", errors="replace").strip()
         raise PortError(f"aapt2 could not read {apk.name}: {reason}")
     return result.stdout.decode("utf-8", errors="replace")

@@ -23,6 +23,7 @@ from adbutils import AdbClient, AdbConnection
 from adbutils.errors import AdbConnectionError, AdbError, AdbTimeout
 
 from bombarda.domain.errors import CaptureFailed, DeviceUnavailable, InstallFailed, PortError
+from bombarda.infrastructure.platforms.android.transport.process import run_program
 
 # Read-only: it prints the uid of the shell and where `su` is, and never runs `su`.
 ROOT_PROBE = "id -u; command -v su"
@@ -105,17 +106,21 @@ class AdbTransport:
         return shutil.which("adb")
 
     def start_server(self, adb: str) -> None:
+        """Start the adb server with `adb`. Call it with `run_blocking` (ADR-0053).
+
+        The client forks the server, which must outlive it and Bombarda (ADR-0033, ADR-0044):
+        it runs in the session of its own that `adb` gives it. So the client has no session of
+        its own here, and a stop or a timeout ends the client alone, never a group that could
+        hold the server.
+        """
+        command = [adb, "-P", str(self.server_port), "start-server"]
         try:
             # The output is discarded: a pipe could be kept open by the server left running.
-            subprocess.run(
-                [adb, "-P", str(self.server_port), "start-server"],
-                check=True,
-                timeout=_START_TIMEOUT_SECONDS,
-                stdin=subprocess.DEVNULL,
-                stdout=subprocess.DEVNULL,
-                stderr=subprocess.DEVNULL,
+            run = run_program(
+                command, timeout=_START_TIMEOUT_SECONDS, capture=False, own_session=False
             )
-        except (OSError, subprocess.SubprocessError) as error:
+            run.check(command, _START_TIMEOUT_SECONDS)
+        except (OSError, ValueError, subprocess.SubprocessError) as error:
             raise PortError(f"the adb server could not be started: {error}") from error
 
     def list_devices(self) -> list[ListedDevice]:
@@ -171,19 +176,18 @@ class AdbTransport:
     ) -> tuple[int, str]:
         """Install the files as one app with `adb`; the exit code and everything it printed.
 
-        `-H` and `-P` name the server the other calls talk to.
+        `-H` and `-P` name the server the other calls talk to. When the time is up, or the session
+        is cancelled while it runs, `adb` ends (ADR-0053): call this with `run_blocking`.
         """
         command = [adb, "-H", self.server_host, "-P", str(self.server_port), "-s", serial]
         command += ["install-multiple", "-r", *(str(file.absolute()) for file in files)]
         try:
-            result = subprocess.run(
-                command, capture_output=True, timeout=timeout, check=False, stdin=subprocess.DEVNULL
-            )
-        except subprocess.TimeoutExpired as error:
-            raise InstallFailed(f"adb did not finish installing within {timeout:.0f} s") from error
-        except (OSError, subprocess.SubprocessError) as error:
+            result = run_program(command, timeout=timeout)
+        except (OSError, ValueError) as error:
             raise InstallFailed(f"adb could not be run: {error}") from error
-        return result.returncode, (result.stdout + result.stderr).decode(errors="replace")
+        if result.code is None:
+            raise InstallFailed(f"adb did not finish installing within {timeout:.0f} s")
+        return result.code, (result.stdout + result.stderr).decode(errors="replace")
 
     def package_paths(self, serial: str, package: str) -> str:
         return self._shell(serial, f"pm path {shlex.quote(package)}")

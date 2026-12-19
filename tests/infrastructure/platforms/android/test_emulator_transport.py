@@ -1,8 +1,12 @@
 # SPDX-License-Identifier: Apache-2.0
 """`EmulatorTransport` against real sockets and small shell scripts, without an emulator."""
 
+import asyncio
 import os
+import signal
 import socket
+import sys
+import time
 from pathlib import Path
 
 import pytest
@@ -13,7 +17,11 @@ from bombarda.infrastructure.platforms.android.host import (
     parse_listeners,
     socket_inodes,
 )
+from bombarda.infrastructure.platforms.android.transport import emulator as emulator_module
+from bombarda.infrastructure.platforms.android.transport import process
+from bombarda.infrastructure.platforms.android.transport.adb import AdbTransport
 from bombarda.infrastructure.platforms.android.transport.emulator import EmulatorTransport
+from bombarda.infrastructure.platforms.android.transport.process import run_blocking
 
 
 def _script(path: Path, body: str) -> str:
@@ -128,3 +136,110 @@ def test_a_process_that_is_gone_has_neither() -> None:
 
     assert transport.process_status(0) == ""
     assert transport.command_line(0) == []
+
+
+def _written(path: Path) -> list[int]:
+    deadline = time.monotonic() + 10
+    while time.monotonic() < deadline:
+        found = path.read_text().split() if path.exists() else []
+        if found:
+            return [int(pid) for pid in found]
+        time.sleep(0.01)
+    raise AssertionError(f"{path.name} was not written")
+
+
+def _gone(pid: int) -> bool:
+    """Whether the process has ended; a zombie of another parent counts as ended."""
+    deadline = time.monotonic() + 3
+    while time.monotonic() < deadline:
+        try:
+            state = Path(f"/proc/{pid}/stat").read_text().rsplit(")", 1)[1].split()[0]
+        except OSError:
+            return True
+        if state == "Z":
+            return True
+        time.sleep(0.01)
+    return False
+
+
+def test_a_listing_that_takes_too_long_is_a_port_error(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(emulator_module, "_LIST_TIMEOUT_SECONDS", 0.3)
+    slow = _script(tmp_path / "emulator", "sleep 30")
+
+    with pytest.raises(PortError, match=r"could not be listed: .*timed out after 0\.3 seconds"):
+        EmulatorTransport().list_avds(slow)
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("call", ["list_avds", "kill_emulator"])
+async def test_cancelling_a_helper_program_ends_it(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, call: str
+) -> None:
+    monkeypatch.setattr(process, "GRACE_SECONDS", 0.2)
+    pid = tmp_path / "pid"
+    tool = _script(tmp_path / "tool", f'echo $$ > "{pid}"; exec sleep 60')
+    transport = EmulatorTransport()
+    task = asyncio.ensure_future(
+        run_blocking(transport.list_avds, tool)
+        if call == "list_avds"
+        else run_blocking(transport.kill_emulator, tool, 5037, "emulator-5554")
+    )
+    (leader,) = await asyncio.to_thread(_written, pid)
+
+    task.cancel()
+    with pytest.raises(asyncio.CancelledError):
+        await task
+
+    assert not await asyncio.to_thread(Path(f"/proc/{leader}").exists)
+
+
+@pytest.mark.asyncio
+async def test_cancelling_start_server_ends_the_client_and_leaves_the_server(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(process, "GRACE_SECONDS", 0.2)
+    pids = tmp_path / "pids"
+    # Like adb: the client forks the server into a session of its own, then it hangs.
+    client = tmp_path / "adb"
+    client.write_text(
+        f"#!{sys.executable}\n"
+        "import os, subprocess, sys, time\n"
+        "server = subprocess.Popen(['sleep', '60'], start_new_session=True)\n"
+        f"open({str(pids)!r}, 'w').write(str(os.getpid()) + ' ' + str(server.pid))\n"
+        "time.sleep(60)\n",
+        encoding="utf-8",
+    )
+    client.chmod(0o755)
+    task = asyncio.ensure_future(run_blocking(AdbTransport().start_server, str(client)))
+    server = None
+    try:
+        leader, server = await asyncio.to_thread(_written_pair, pids)
+
+        task.cancel()
+        with pytest.raises(asyncio.CancelledError):
+            await task
+
+        assert await asyncio.to_thread(_gone, leader)
+        assert not await asyncio.to_thread(_gone_now, server)
+    finally:
+        if server is not None:
+            os.kill(server, signal.SIGKILL)
+
+
+def _written_pair(path: Path) -> list[int]:
+    deadline = time.monotonic() + 10
+    while time.monotonic() < deadline:
+        found = path.read_text().split() if path.exists() else []
+        if len(found) == 2:
+            return [int(pid) for pid in found]
+        time.sleep(0.01)
+    raise AssertionError(f"{path.name} was not written")
+
+
+def _gone_now(pid: int) -> bool:
+    try:
+        return Path(f"/proc/{pid}/stat").read_text().rsplit(")", 1)[1].split()[0] == "Z"
+    except OSError:
+        return True

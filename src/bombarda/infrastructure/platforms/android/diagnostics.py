@@ -42,6 +42,7 @@ from bombarda.infrastructure.platforms.android.requirements import (
 from bombarda.infrastructure.platforms.android.sdk import find_aapt2
 from bombarda.infrastructure.platforms.android.server import PORT_VARIABLE, port_problem
 from bombarda.infrastructure.platforms.android.transport.emulator import LOG_DIRECTORY_PREFIX
+from bombarda.infrastructure.platforms.android.transport.process import run_blocking
 from bombarda.infrastructure.platforms.android.transport.tools import ToolRun
 from bombarda.infrastructure.platforms.android.usb import (
     DEVICE_NODES,
@@ -138,7 +139,7 @@ class AndroidDiagnostics(HostDiagnostics):
         self._usb = usb
 
     async def adb(self) -> ToolReport:
-        return await asyncio.to_thread(self._adb)
+        return await run_blocking(self._adb)
 
     async def adb_server(self) -> AdbServerReport:
         return await asyncio.to_thread(self._adb_server)
@@ -150,13 +151,13 @@ class AndroidDiagnostics(HostDiagnostics):
         return await asyncio.to_thread(self._usb_devices_without_access)
 
     async def aapt2(self) -> ToolReport:
-        return await asyncio.to_thread(self._aapt2)
+        return await run_blocking(self._aapt2)
 
     async def java(self) -> JavaReport:
-        return await asyncio.to_thread(self._java)
+        return await run_blocking(self._java)
 
     async def retrace(self) -> RetraceReport:
-        return await asyncio.to_thread(self._retrace)
+        return await run_blocking(self._retrace)
 
     async def emulator(self) -> ToolReport:
         return ToolReport(await asyncio.to_thread(find_emulator, self._machine, self._environ))

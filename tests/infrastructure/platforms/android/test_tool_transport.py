@@ -1,7 +1,9 @@
 # SPDX-License-Identifier: Apache-2.0
 """The transport against scripts written for the test: no Android tool needed."""
 
+import contextlib
 import os
+import time
 from pathlib import Path
 
 import pytest
@@ -30,17 +32,34 @@ def test_gives_no_input_to_the_program(tmp_path: Path) -> None:
     assert ToolTransport().run([tool], {}, 10).stdout == "nothing\n"
 
 
-def test_stops_waiting_even_when_a_child_of_the_program_stays(tmp_path: Path) -> None:
+def test_a_timeout_ends_the_program_and_the_children_it_left(tmp_path: Path) -> None:
     pid = tmp_path / "pid"
     tool = _script(tmp_path / "tool", f'echo early; sleep 30 & echo $! > "{pid}"; wait')
 
     try:
         run = ToolTransport().run([tool], dict(os.environ), 0.5)
+        child = int(pid.read_text())
+
+        assert (run.code, run.stdout) == (None, "early\n")
+        # The group was killed with the program: its child is gone too.
+        assert _ended(child)
     finally:
         if pid.exists():
-            os.kill(int(pid.read_text()), 9)
+            with contextlib.suppress(ProcessLookupError):
+                os.kill(int(pid.read_text()), 9)
 
-    assert (run.code, run.stdout) == (None, "early\n")
+
+def _ended(pid: int) -> bool:
+    deadline = time.monotonic() + 3
+    while time.monotonic() < deadline:
+        try:
+            state = Path(f"/proc/{pid}/stat").read_text().rsplit(")", 1)[1].split()[0]
+        except OSError:
+            return True
+        if state == "Z":
+            return True
+        time.sleep(0.01)
+    return False
 
 
 def test_a_program_that_cannot_be_started_is_a_port_error(tmp_path: Path) -> None:

@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: Apache-2.0
 """Thin wrappers around the emulator and the host: no parsing and no decisions (ADR-0019,
-ADR-0035). Every method blocks.
+ADR-0035). Every method blocks. The helper programs (`-list-avds`, `adb emu kill`) are run by
+`process.run_program`, which ends them when their time is up or the session is cancelled
+(ADR-0053). `launch` is not one of them: the emulator is stopped by its own bounded stop.
 """
 
 import contextlib
@@ -14,6 +16,7 @@ from collections.abc import Sequence
 from pathlib import Path
 
 from bombarda.domain.errors import PortError
+from bombarda.infrastructure.platforms.android.transport.process import run_program
 
 _LIST_TIMEOUT_SECONDS = 30.0
 _KILL_TIMEOUT_SECONDS = 20.0
@@ -65,18 +68,13 @@ class EmulatorTransport:
         return Path(path).is_file() and os.access(path, os.X_OK)
 
     def list_avds(self, emulator: str) -> str:
+        command = [emulator, "-list-avds"]
         try:
-            return subprocess.run(
-                [emulator, "-list-avds"],
-                check=True,
-                capture_output=True,
-                text=True,
-                errors="replace",
-                timeout=_LIST_TIMEOUT_SECONDS,
-                stdin=subprocess.DEVNULL,
-            ).stdout
-        except (OSError, subprocess.SubprocessError) as error:
+            run = run_program(command, timeout=_LIST_TIMEOUT_SECONDS)
+            run.check(command, _LIST_TIMEOUT_SECONDS)
+        except (OSError, ValueError, subprocess.SubprocessError) as error:
             raise PortError(f"the AVDs could not be listed: {error}") from error
+        return run.stdout.decode(errors="replace")
 
     def kvm_exists(self) -> bool:
         return self._kvm.exists()
@@ -172,14 +170,9 @@ class EmulatorTransport:
 
     def kill_emulator(self, adb: str, server_port: int, serial: str) -> None:
         """Ask the emulator at `serial` to quit, through its console."""
+        command = [adb, "-P", str(server_port), "-s", serial, "emu", "kill"]
         try:
-            subprocess.run(
-                [adb, "-P", str(server_port), "-s", serial, "emu", "kill"],
-                check=True,
-                timeout=_KILL_TIMEOUT_SECONDS,
-                stdin=subprocess.DEVNULL,
-                stdout=subprocess.DEVNULL,
-                stderr=subprocess.DEVNULL,
-            )
-        except (OSError, subprocess.SubprocessError) as error:
+            run = run_program(command, timeout=_KILL_TIMEOUT_SECONDS, capture=False)
+            run.check(command, _KILL_TIMEOUT_SECONDS)
+        except (OSError, ValueError, subprocess.SubprocessError) as error:
             raise PortError(f"emu kill failed: {error}") from error
