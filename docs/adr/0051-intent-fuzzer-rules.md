@@ -1,6 +1,6 @@
 # ADR-0051 — Intent fuzzer rules
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-19
 - **Originating open decision:** D-49
 
@@ -91,7 +91,7 @@ Static analysis finds no extra keys. The generator takes `extra_keys: tuple[str,
 
 ### Sizes and characters (e)
 - A generated string is at most 16 KiB (`MAX_VALUE_LENGTH`, in characters, ASCII for the oversized ones), a list at most 256 items, an int in the range of its type. A generated value holds no NUL. Oversized values use a character that needs no escaping.
-- The driver refuses, as a `FAILED` result with a one-line reason and without contacting the device: a NUL in any value, a string that cannot be encoded in UTF-8, an `INT` outside 32 bits or a `LONG` outside 64, flags of 2^31 or more (`am -f` reads a signed int), a float that is not finite, an empty int list, a string list that `am` cannot read back (an empty list, or a last item that is empty or ends with a backslash), a provider, and arguments whose quoted length exceeds 64 KiB. The limits of the adb shell protocol and of Binder differ by Android version; they are to be measured by M3-10, and the numbers are a start.
+- The driver refuses, as a `FAILED` result with a one-line reason and without contacting the device: a NUL in any value, a string that cannot be encoded in UTF-8, an `INT` outside 32 bits or a `LONG` outside 64, flags of 2^31 or more (`am -f` reads a signed int), a float that is not finite, an empty int list, a string list that `am` cannot read back (an empty list, or a last item that is empty or ends with a backslash), a provider, an intent whose component belongs to another package than the app, and arguments whose quoted length exceeds 64 KiB. The limits of the adb shell protocol and of Binder differ by Android version; they are to be measured by M3-10, and the numbers are a start.
 
 ### Sending an intent (f)
 - `infrastructure/platforms/android/intents.py` is pure. It turns an `IntentSpec` into the arguments after `cmd activity`: `start` for an activity or no component, `start-service` for a service, `broadcast` for a receiver; then `-n`, `-a`, `-d`, `-c` for each category and `-f`, then the extras: `--es`, `--esn`, `--ei`, `--el`, `--ez`, `--ef`, `--eu`, `--ecn`, `--eia` and `--esa` (a comma inside an item is written `\,`, as `am` reads it). A component is written `package/.Rest` when its class is in the package, as `cmd package` prints it.
