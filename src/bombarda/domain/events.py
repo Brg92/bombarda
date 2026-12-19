@@ -11,6 +11,7 @@ from enum import Enum
 from bombarda.domain._durations import require_not_negative
 from bombarda.domain._time import require_utc
 from bombarda.domain.app_metadata import AppMetadata
+from bombarda.domain.command_history import ExecutedCommand
 from bombarda.domain.crash import CrashEvent
 from bombarda.domain.device import DeviceInfo
 from bombarda.domain.errors import InvariantViolation
@@ -74,6 +75,13 @@ class PhaseChanged(DomainEvent):
 
     previous: SessionPhase | None
     current: SessionPhase
+
+
+@dataclass(frozen=True)
+class CommandExecuted(DomainEvent):
+    """The executor ran a command; the session appends it to its history (ADR-0049)."""
+
+    executed: ExecutedCommand
 
 
 @dataclass(frozen=True)
