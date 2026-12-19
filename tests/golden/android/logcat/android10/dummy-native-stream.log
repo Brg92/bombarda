@@ -1,0 +1,198 @@
+--------- beginning of main
+12-19 13:06:02.135 10036 10036 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-19 13:06:02.136 10036 10036 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_apex_image"
+12-19 13:06:02.136 10036 10036 I AndroidRuntime: Using default boot image
+12-19 13:06:02.136 10036 10036 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.disable_lock_profiling"
+12-19 13:06:02.136 10036 10036 I AndroidRuntime: Leaving lock profiling enabled
+12-19 13:06:02.136 10036 10036 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_generational_cc"
+12-19 13:06:02.137 10036 10036 I app_process: Core platform API reporting enabled, enforcing=false
+12-19 13:06:02.120 10036 10036 W app_process: type=1400 audit(0.0:149): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=8318 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+12-19 13:06:02.161 10036 10036 D ICU     : Time zone APEX file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+12-19 13:06:02.163 10036 10036 W app_process: Unexpected CPU variant for X86 using defaults: x86_64
+12-19 13:06:02.165 10036 10036 I app_process: The ClassLoaderContext is a special shared library.
+12-19 13:06:02.165 10036 10036 I app_process: The ClassLoaderContext is a special shared library.
+12-19 13:06:02.172 10036 10036 W app_process: JNI RegisterNativeMethods: attempt to register 0 native methods for android.media.AudioAttributes
+12-19 13:06:02.173 10036 10036 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+--------- beginning of system
+12-19 13:06:02.177  2001  2001 V SettingsProvider: Notifying for 0: content://settings/secure/accessibility_enabled
+12-19 13:06:03.186 10036 10036 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@a1c3; boundsInParent: Rect(0, 0 - 0, 147); boundsInScreen: Rect(1080, 63 - 1080, 210); packageName: dev.bombarda.dummy; className: android.widget.LinearLayout; text: null; error: null; maxTextLength: -1; contentDescription: null; tooltipText: null; viewIdResName: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]
+12-19 13:06:03.186 10036 10036 W AccessibilityNodeInfoDumper: Fetch time: 1ms
+12-19 13:06:03.187  2001  5934 W WindowManager: removeWindowToken: Attempted to remove non-existing token: android.os.Binder@b3bcc5b
+12-19 13:06:03.187  2001  2001 V SettingsProvider: Notifying for 0: content://settings/secure/accessibility_enabled
+12-19 13:06:03.190 10036 10036 D AndroidRuntime: Shutting down VM
+12-19 13:06:03.262 10055 10055 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-19 13:06:03.250 10055 10055 W app_process: type=1400 audit(0.0:152): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=8318 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+12-19 13:06:03.264 10055 10055 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_apex_image"
+12-19 13:06:03.264 10055 10055 I AndroidRuntime: Using default boot image
+12-19 13:06:03.250 10055 10055 W app_process: type=1400 audit(0.0:154): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=8318 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+12-19 13:06:03.264 10055 10055 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.disable_lock_profiling"
+12-19 13:06:03.264 10055 10055 I AndroidRuntime: Leaving lock profiling enabled
+12-19 13:06:03.264 10055 10055 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_generational_cc"
+12-19 13:06:03.265 10055 10055 I app_process: Core platform API reporting enabled, enforcing=false
+12-19 13:06:03.289 10055 10055 D ICU     : Time zone APEX file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+12-19 13:06:03.291 10055 10055 W app_process: Unexpected CPU variant for X86 using defaults: x86_64
+12-19 13:06:03.293 10055 10055 I app_process: The ClassLoaderContext is a special shared library.
+12-19 13:06:03.299 10055 10055 W app_process: JNI RegisterNativeMethods: attempt to register 0 native methods for android.media.AudioAttributes
+12-19 13:06:03.301 10055 10055 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-19 13:06:03.305 10055 10055 D AndroidRuntime: Shutting down VM
+--------- beginning of crash
+12-19 13:06:03.314  9992  9992 F libc    : Fatal signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x0 in tid 9992 (.bombarda.dummy), pid 9992 (.bombarda.dummy)
+12-19 13:06:03.318  1737  8649 W audio_hw_generic: Not supplying enough data to HAL, expected position 967753 , only wrote 967704
+12-19 13:06:03.333 10071 10071 I crash_dump64: obtaining output fd from tombstoned, type: kDebuggerdTombstone
+12-19 13:06:03.335  1810  1810 I /system/bin/tombstoned: received crash request for pid 9992
+12-19 13:06:03.336 10071 10071 I crash_dump64: performing dump of process 9992 (target tid = 9992)
+12-19 13:06:03.339 10071 10071 F DEBUG   : *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** ***
+12-19 13:06:03.339 10071 10071 F DEBUG   : Build fingerprint: 'google/sdk_gphone_x86_64/generic_x86_64:10/QSR1.211112.011/13135432:userdebug/dev-keys'
+12-19 13:06:03.339 10071 10071 F DEBUG   : Revision: '0'
+12-19 13:06:03.339 10071 10071 F DEBUG   : ABI: 'x86_64'
+12-19 13:06:03.339 10071 10071 F DEBUG   : Timestamp: 2026-12-19 13:06:03+0100
+12-19 13:06:03.339 10071 10071 F DEBUG   : pid: 9992, tid: 9992, name: .bombarda.dummy  >>> dev.bombarda.dummy <<<
+12-19 13:06:03.339 10071 10071 F DEBUG   : uid: 10147
+12-19 13:06:03.339 10071 10071 F DEBUG   : signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x0
+12-19 13:06:03.339 10071 10071 F DEBUG   : Cause: null pointer dereference
+12-19 13:06:03.339 10071 10071 F DEBUG   :     rax 0000000000000000  rbx 000075d9e8611000  rcx e861100000000001  rdx 6f17079800000001
+12-19 13:06:03.339 10071 10071 F DEBUG   :     r8  80b63c02000075d9  r9  80b63c022bb81c5f  r10 fffffffffffff81d  r11 0000000000000002
+12-19 13:06:03.339 10071 10071 F DEBUG   :     r12 00007fffadf202c0  r13 000075d95bb44490  r14 0000000000000000  r15 00007fffadf204a8
+12-19 13:06:03.339 10071 10071 F DEBUG   :     rdi 000075d9e86c36c0  rsi 00007fffadf20034
+12-19 13:06:03.339 10071 10071 F DEBUG   :     rbp 00007fffadf20030  rsp 00007fffadf20008  rip 000075d90d6cf65a
+12-19 13:06:03.449 10071 10071 F DEBUG   : 
+12-19 13:06:03.449 10071 10071 F DEBUG   : backtrace:
+12-19 13:06:03.450 10071 10071 F DEBUG   :       #00 pc 000000000000065a  /data/app/dev.bombarda.dummy-kZ2LNxcnR4HjWn5VoPSIEg==/lib/x86_64/libdummy.so (Java_dev_bombarda_dummy_NativeCrash_nativeReadTarget+10)
+12-19 13:06:03.450 10071 10071 F DEBUG   :       #01 pc 0000000000174641  /apex/com.android.runtime/lib64/libart.so (art_quick_generic_jni_trampoline+209) (BuildId: 07c1a2774578f1e2358fb54658aa19df)
+12-19 13:06:03.450 10071 10071 F DEBUG   :       #02 pc 00000000001696b6  /apex/com.android.runtime/lib64/libart.so (art_quick_invoke_static_stub+806) (BuildId: 07c1a2774578f1e2358fb54658aa19df)
+12-19 13:06:03.450 10071 10071 F DEBUG   :       #03 pc 0000000000179c61  /apex/com.android.runtime/lib64/libart.so (art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*)+305) (BuildId: 07c1a2774578f1e2358fb54658aa19df)
+12-19 13:06:03.450 10071 10071 F DEBUG   :       #04 pc 000000000034101c  /apex/com.android.runtime/lib64/libart.so (art::interpreter::ArtInterpreterToCompiledCodeBridge(art::Thread*, art::ArtMethod*, art::ShadowFrame*, unsigned short, art::JValue*)+380) (BuildId: 07c1a2774578f1e2358fb54658aa19df)
+12-19 13:06:03.450 10071 10071 F DEBUG   :       #05 pc 000000000033b22f  /apex/com.android.runtime/lib64/libart.so (bool art::interpreter::DoCall<false, false>(art::ArtMethod*, art::Thread*, art::ShadowFrame&, art::Instruction const*, unsigned short, art::JValue*)+1151) (BuildId: 07c1a2774578f1e2358fb54658aa19df)
+12-19 13:06:03.450 10071 10071 F DEBUG   :       #06 pc 000000000066c555  /apex/com.android.runtime/lib64/libart.so (MterpInvokeStatic+677) (BuildId: 07c1a2774578f1e2358fb54658aa19df)
+12-19 13:06:03.450 10071 10071 F DEBUG   :       #07 pc 0000000000162999  /apex/com.android.runtime/lib64/libart.so (mterp_op_invoke_static+25) (BuildId: 07c1a2774578f1e2358fb54658aa19df)
+12-19 13:06:03.450 10071 10071 F DEBUG   :       #08 pc 0000000000001e96  /data/app/dev.bombarda.dummy-kZ2LNxcnR4HjWn5VoPSIEg==/base.apk (dev.bombarda.dummy.NativeCrash.trigger+10)
+12-19 13:06:03.450 10071 10071 F DEBUG   :       #09 pc 000000000030dccd  /apex/com.android.runtime/lib64/libart.so (_ZN3art11interpreterL7ExecuteEPNS_6ThreadERKNS_20CodeItemDataAccessorERNS_11ShadowFrameENS_6JValueEbb.llvm.7016904451726766706+253) (BuildId: 07c1a2774578f1e2358fb54658aa19df)
+12-19 13:06:03.450 10071 10071 F DEBUG   :       #10 pc 0000000000313a5e  /apex/com.android.runtime/lib64/libart.so (art::interpreter::ArtInterpreterToInterpreterBridge(art::Thread*, art::CodeItemDataAccessor const&, art::ShadowFrame*, art::JValue*)+206) (BuildId: 07c1a2774578f1e2358fb54658aa19df)
+12-19 13:06:03.450 10071 10071 F DEBUG   :       #11 pc 000000000033b216  /apex/com.android.runtime/lib64/libart.so (bool art::interpreter::DoCall<false, false>(art::ArtMethod*, art::Thread*, art::ShadowFrame&, art::Instruction const*, unsigned short, art::JValue*)+1126) (BuildId: 07c1a2774578f1e2358fb54658aa19df)
+12-19 13:06:03.450 10071 10071 F DEBUG   :       #12 pc 000000000066c555  /apex/com.android.runtime/lib64/libart.so (MterpInvokeStatic+677) (BuildId: 07c1a2774578f1e2358fb54658aa19df)
+12-19 13:06:03.450 10071 10071 F DEBUG   :       #13 pc 0000000000162999  /apex/com.android.runtime/lib64/libart.so (mterp_op_invoke_static+25) (BuildId: 07c1a2774578f1e2358fb54658aa19df)
+12-19 13:06:03.450 10071 10071 F DEBUG   :       #14 pc 0000000000001db0  /data/app/dev.bombarda.dummy-kZ2LNxcnR4HjWn5VoPSIEg==/base.apk (dev.bombarda.dummy.MainActivity.lambda$onCreate$1)
+12-19 13:06:03.450 10071 10071 F DEBUG   :       #15 pc 000000000066c87d  /apex/com.android.runtime/lib64/libart.so (MterpInvokeStatic+1485) (BuildId: 07c1a2774578f1e2358fb54658aa19df)
+12-19 13:06:03.450 10071 10071 F DEBUG   :       #16 pc 0000000000162999  /apex/com.android.runtime/lib64/libart.so (mterp_op_invoke_static+25) (BuildId: 07c1a2774578f1e2358fb54658aa19df)
+12-19 13:06:03.450 10071 10071 F DEBUG   :       #17 pc 0000000000001bf8  /data/app/dev.bombarda.dummy-kZ2LNxcnR4HjWn5VoPSIEg==/base.apk (dev.bombarda.dummy.MainActivity$$ExternalSyntheticLambda3.onClick)
+12-19 13:06:03.450 10071 10071 F DEBUG   :       #18 pc 000000000066b07d  /apex/com.android.runtime/lib64/libart.so (MterpInvokeInterface+2253) (BuildId: 07c1a2774578f1e2358fb54658aa19df)
+12-19 13:06:03.450 10071 10071 F DEBUG   :       #19 pc 0000000000162a19  /apex/com.android.runtime/lib64/libart.so (mterp_op_invoke_interface+25) (BuildId: 07c1a2774578f1e2358fb54658aa19df)
+12-19 13:06:03.450 10071 10071 F DEBUG   :       #20 pc 00000000001a0c8e  /system/framework/framework.jar (android.view.View.performClick+34)
+12-19 13:06:03.450 10071 10071 F DEBUG   :       #21 pc 00000000006692ed  /apex/com.android.runtime/lib64/libart.so (MterpInvokeVirtual+1789) (BuildId: 07c1a2774578f1e2358fb54658aa19df)
+12-19 13:06:03.450 10071 10071 F DEBUG   :       #22 pc 0000000000162819  /apex/com.android.runtime/lib64/libart.so (mterp_op_invoke_virtual+25) (BuildId: 07c1a2774578f1e2358fb54658aa19df)
+12-19 13:06:03.450 10071 10071 F DEBUG   :       #23 pc 00000000001a0cc2  /system/framework/framework.jar (android.view.View.performClickInternal+6)
+12-19 13:06:03.450 10071 10071 F DEBUG   :       #24 pc 000000000066be51  /apex/com.android.runtime/lib64/libart.so (MterpInvokeDirect+1537) (BuildId: 07c1a2774578f1e2358fb54658aa19df)
+12-19 13:06:03.451 10071 10071 F DEBUG   :       #25 pc 0000000000162919  /apex/com.android.runtime/lib64/libart.so (mterp_op_invoke_direct+25) (BuildId: 07c1a2774578f1e2358fb54658aa19df)
+12-19 13:06:03.451 10071 10071 F DEBUG   :       #26 pc 000000000019c6d0  /system/framework/framework.jar (android.view.View.access$3500)
+12-19 13:06:03.451 10071 10071 F DEBUG   :       #27 pc 000000000066c87d  /apex/com.android.runtime/lib64/libart.so (MterpInvokeStatic+1485) (BuildId: 07c1a2774578f1e2358fb54658aa19df)
+12-19 13:06:03.451 10071 10071 F DEBUG   :       #28 pc 0000000000162999  /apex/com.android.runtime/lib64/libart.so (mterp_op_invoke_static+25) (BuildId: 07c1a2774578f1e2358fb54658aa19df)
+12-19 13:06:03.451 10071 10071 F DEBUG   :       #29 pc 000000000017d108  /system/framework/framework.jar (android.view.View$PerformClick.run+16)
+12-19 13:06:03.451 10071 10071 F DEBUG   :       #30 pc 000000000066b07d  /apex/com.android.runtime/lib64/libart.so (MterpInvokeInterface+2253) (BuildId: 07c1a2774578f1e2358fb54658aa19df)
+12-19 13:06:03.451 10071 10071 F DEBUG   :       #31 pc 0000000000162a19  /apex/com.android.runtime/lib64/libart.so (mterp_op_invoke_interface+25) (BuildId: 07c1a2774578f1e2358fb54658aa19df)
+12-19 13:06:03.451 10071 10071 F DEBUG   :       #32 pc 00000000002f5a18  /system/framework/framework.jar (android.os.Handler.handleCallback+4)
+12-19 13:06:03.451 10071 10071 F DEBUG   :       #33 pc 000000000066c87d  /apex/com.android.runtime/lib64/libart.so (MterpInvokeStatic+1485) (BuildId: 07c1a2774578f1e2358fb54658aa19df)
+12-19 13:06:03.451 10071 10071 F DEBUG   :       #34 pc 0000000000162999  /apex/com.android.runtime/lib64/libart.so (mterp_op_invoke_static+25) (BuildId: 07c1a2774578f1e2358fb54658aa19df)
+12-19 13:06:03.451 10071 10071 F DEBUG   :       #35 pc 00000000002f5884  /system/framework/framework.jar (android.os.Handler.dispatchMessage+8)
+12-19 13:06:03.451 10071 10071 F DEBUG   :       #36 pc 00000000006692ed  /apex/com.android.runtime/lib64/libart.so (MterpInvokeVirtual+1789) (BuildId: 07c1a2774578f1e2358fb54658aa19df)
+12-19 13:06:03.451 10071 10071 F DEBUG   :       #37 pc 0000000000162819  /apex/com.android.runtime/lib64/libart.so (mterp_op_invoke_virtual+25) (BuildId: 07c1a2774578f1e2358fb54658aa19df)
+12-19 13:06:03.451 10071 10071 F DEBUG   :       #38 pc 0000000000319f42  /system/framework/framework.jar (android.os.Looper.loop+466)
+12-19 13:06:03.451 10071 10071 F DEBUG   :       #39 pc 000000000066c87d  /apex/com.android.runtime/lib64/libart.so (MterpInvokeStatic+1485) (BuildId: 07c1a2774578f1e2358fb54658aa19df)
+12-19 13:06:03.451 10071 10071 F DEBUG   :       #40 pc 0000000000162999  /apex/com.android.runtime/lib64/libart.so (mterp_op_invoke_static+25) (BuildId: 07c1a2774578f1e2358fb54658aa19df)
+12-19 13:06:03.451 10071 10071 F DEBUG   :       #41 pc 0000000000189476  /system/framework/framework.jar (android.app.ActivityThread.main+194)
+12-19 13:06:03.451 10071 10071 F DEBUG   :       #42 pc 000000000030dccd  /apex/com.android.runtime/lib64/libart.so (_ZN3art11interpreterL7ExecuteEPNS_6ThreadERKNS_20CodeItemDataAccessorERNS_11ShadowFrameENS_6JValueEbb.llvm.7016904451726766706+253) (BuildId: 07c1a2774578f1e2358fb54658aa19df)
+12-19 13:06:03.451 10071 10071 F DEBUG   :       #43 pc 000000000065855a  /apex/com.android.runtime/lib64/libart.so (artQuickToInterpreterBridge+1210) (BuildId: 07c1a2774578f1e2358fb54658aa19df)
+12-19 13:06:03.451 10071 10071 F DEBUG   :       #44 pc 00000000001747cc  /apex/com.android.runtime/lib64/libart.so (art_quick_to_interpreter_bridge+140) (BuildId: 07c1a2774578f1e2358fb54658aa19df)
+12-19 13:06:03.451 10071 10071 F DEBUG   :       #45 pc 00000000001696b6  /apex/com.android.runtime/lib64/libart.so (art_quick_invoke_static_stub+806) (BuildId: 07c1a2774578f1e2358fb54658aa19df)
+12-19 13:06:03.451 10071 10071 F DEBUG   :       #46 pc 0000000000179c61  /apex/com.android.runtime/lib64/libart.so (art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*)+305) (BuildId: 07c1a2774578f1e2358fb54658aa19df)
+12-19 13:06:03.451 10071 10071 F DEBUG   :       #47 pc 0000000000549d29  /apex/com.android.runtime/lib64/libart.so (art::(anonymous namespace)::InvokeWithArgArray(art::ScopedObjectAccessAlreadyRunnable const&, art::ArtMethod*, art::(anonymous namespace)::ArgArray*, art::JValue*, char const*)+89) (BuildId: 07c1a2774578f1e2358fb54658aa19df)
+12-19 13:06:03.451 10071 10071 F DEBUG   :       #48 pc 000000000054bb92  /apex/com.android.runtime/lib64/libart.so (art::InvokeMethod(art::ScopedObjectAccessAlreadyRunnable const&, _jobject*, _jobject*, _jobject*, unsigned long)+1634) (BuildId: 07c1a2774578f1e2358fb54658aa19df)
+12-19 13:06:03.451 10071 10071 F DEBUG   :       #49 pc 00000000004be318  /apex/com.android.runtime/lib64/libart.so (art::Method_invoke(_JNIEnv*, _jobject*, _jobject*, _jobjectArray*)+56) (BuildId: 07c1a2774578f1e2358fb54658aa19df)
+12-19 13:06:03.451 10071 10071 F DEBUG   :       #50 pc 00000000000c7aa3  /system/framework/x86_64/boot.oat (art_jni_trampoline+227) (BuildId: 8af0842d9671b8329faced5b56780226962c7750)
+12-19 13:06:03.451 10071 10071 F DEBUG   :       #51 pc 0000000000169354  /apex/com.android.runtime/lib64/libart.so (art_quick_invoke_stub+756) (BuildId: 07c1a2774578f1e2358fb54658aa19df)
+12-19 13:06:03.451 10071 10071 F DEBUG   :       #52 pc 0000000000179c50  /apex/com.android.runtime/lib64/libart.so (art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*)+288) (BuildId: 07c1a2774578f1e2358fb54658aa19df)
+12-19 13:06:03.451 10071 10071 F DEBUG   :       #53 pc 000000000034101c  /apex/com.android.runtime/lib64/libart.so (art::interpreter::ArtInterpreterToCompiledCodeBridge(art::Thread*, art::ArtMethod*, art::ShadowFrame*, unsigned short, art::JValue*)+380) (BuildId: 07c1a2774578f1e2358fb54658aa19df)
+12-19 13:06:03.451 10071 10071 F DEBUG   :       #54 pc 000000000033b22f  /apex/com.android.runtime/lib64/libart.so (bool art::interpreter::DoCall<false, false>(art::ArtMethod*, art::Thread*, art::ShadowFrame&, art::Instruction const*, unsigned short, art::JValue*)+1151) (BuildId: 07c1a2774578f1e2358fb54658aa19df)
+12-19 13:06:03.451 10071 10071 F DEBUG   :       #55 pc 0000000000668fd2  /apex/com.android.runtime/lib64/libart.so (MterpInvokeVirtual+994) (BuildId: 07c1a2774578f1e2358fb54658aa19df)
+12-19 13:06:03.451 10071 10071 F DEBUG   :       #56 pc 0000000000162819  /apex/com.android.runtime/lib64/libart.so (mterp_op_invoke_virtual+25) (BuildId: 07c1a2774578f1e2358fb54658aa19df)
+12-19 13:06:03.451 10071 10071 F DEBUG   :       #57 pc 000000000034cde6  /system/framework/framework.jar (com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run+22)
+12-19 13:06:03.451 10071 10071 F DEBUG   :       #58 pc 000000000030dccd  /apex/com.android.runtime/lib64/libart.so (_ZN3art11interpreterL7ExecuteEPNS_6ThreadERKNS_20CodeItemDataAccessorERNS_11ShadowFrameENS_6JValueEbb.llvm.7016904451726766706+253) (BuildId: 07c1a2774578f1e2358fb54658aa19df)
+12-19 13:06:03.451 10071 10071 F DEBUG   :       #59 pc 000000000065855a  /apex/com.android.runtime/lib64/libart.so (artQuickToInterpreterBridge+1210) (BuildId: 07c1a2774578f1e2358fb54658aa19df)
+12-19 13:06:03.451 10071 10071 F DEBUG   :       #60 pc 00000000001747cc  /apex/com.android.runtime/lib64/libart.so (art_quick_to_interpreter_bridge+140) (BuildId: 07c1a2774578f1e2358fb54658aa19df)
+12-19 13:06:03.451 10071 10071 F DEBUG   :       #61 pc 00000000009ed8ba  /system/framework/x86_64/boot-framework.oat (com.android.internal.os.ZygoteInit.main+1834) (BuildId: 2b9c4317d2722c1beacc598126db4bd30baa2895)
+12-19 13:06:03.451 10071 10071 F DEBUG   :       #62 pc 00000000001696b6  /apex/com.android.runtime/lib64/libart.so (art_quick_invoke_static_stub+806) (BuildId: 07c1a2774578f1e2358fb54658aa19df)
+12-19 13:06:03.452 10071 10071 F DEBUG   :       #63 pc 0000000000179c61  /apex/com.android.runtime/lib64/libart.so (art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*)+305) (BuildId: 07c1a2774578f1e2358fb54658aa19df)
+12-19 13:06:03.452 10071 10071 F DEBUG   :       #64 pc 0000000000549d29  /apex/com.android.runtime/lib64/libart.so (art::(anonymous namespace)::InvokeWithArgArray(art::ScopedObjectAccessAlreadyRunnable const&, art::ArtMethod*, art::(anonymous namespace)::ArgArray*, art::JValue*, char const*)+89) (BuildId: 07c1a2774578f1e2358fb54658aa19df)
+12-19 13:06:03.452 10071 10071 F DEBUG   :       #65 pc 000000000054990a  /apex/com.android.runtime/lib64/libart.so (art::InvokeWithVarArgs(art::ScopedObjectAccessAlreadyRunnable const&, _jobject*, _jmethodID*, __va_list_tag*)+426) (BuildId: 07c1a2774578f1e2358fb54658aa19df)
+12-19 13:06:03.452 10071 10071 F DEBUG   :       #66 pc 0000000000433934  /apex/com.android.runtime/lib64/libart.so (art::JNI::CallStaticVoidMethodV(_JNIEnv*, _jclass*, _jmethodID*, __va_list_tag*)+804) (BuildId: 07c1a2774578f1e2358fb54658aa19df)
+12-19 13:06:03.452 10071 10071 F DEBUG   :       #67 pc 00000000000d6569  /system/lib64/libandroid_runtime.so (_JNIEnv::CallStaticVoidMethod(_jclass*, _jmethodID*, ...)+153) (BuildId: 42de2a6ec7d307e7401625e2a3f3eb95)
+12-19 13:06:03.452 10071 10071 F DEBUG   :       #68 pc 00000000000d9e9d  /system/lib64/libandroid_runtime.so (android::AndroidRuntime::start(char const*, android::Vector<android::String8> const&, bool)+765) (BuildId: 42de2a6ec7d307e7401625e2a3f3eb95)
+12-19 13:06:03.452 10071 10071 F DEBUG   :       #69 pc 00000000000035ad  /system/bin/app_process64 (main+1357) (BuildId: 5fc10f534220ec316be705f2ec8c36e6)
+12-19 13:06:03.452 10071 10071 F DEBUG   :       #70 pc 000000000008a985  /apex/com.android.runtime/lib64/bionic/libc.so (__libc_init+117) (BuildId: b5c6019a3b4ea61b5e9a2f56319b584e)
+12-19 13:06:03.528  1810  1810 E /system/bin/tombstoned: Tombstone written to: /data/tombstones/tombstone_17
+12-19 13:06:03.529  2001  2063 I BootReceiver: Copying /data/tombstones/tombstone_17 to DropBox (SYSTEM_TOMBSTONE)
+12-19 13:06:03.529  2001  2063 I DropBoxManagerService: add tag=SYSTEM_TOMBSTONE isTagEnabled=true flags=0x2
+12-19 13:06:03.534  2001 10078 W ActivityTaskManager:   Force finishing activity dev.bombarda.dummy/.MainActivity
+12-19 13:06:03.535  2001 10079 I DropBoxManagerService: add tag=data_app_native_crash isTagEnabled=true flags=0x2
+12-19 13:06:03.541  2001 10078 W InputReader: Device has associated, but no associated display id.
+12-19 13:06:03.552  2001  2049 I ActivityManager: Showing crash dialog for package dev.bombarda.dummy u0
+12-19 13:06:03.554  2001  2057 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.DROPBOX_ENTRY_ADDED flg=0x10 (has extras) } to com.google.android.gms/.stats.service.DropBoxEntryAddedReceiver
+12-19 13:06:03.554  2001  2057 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.DROPBOX_ENTRY_ADDED flg=0x10 (has extras) } to com.google.android.gms/.chimera.GmsIntentOperationService$PersistentTrustedReceiver
+12-19 13:06:03.559  2001  2057 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.DROPBOX_ENTRY_ADDED flg=0x10 (has extras) } to com.google.android.gms/.stats.service.DropBoxEntryAddedReceiver
+12-19 13:06:03.565  2001  2057 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.DROPBOX_ENTRY_ADDED flg=0x10 (has extras) } to com.google.android.gms/.chimera.GmsIntentOperationService$PersistentTrustedReceiver
+12-19 13:06:03.541  2001 10078 I chatty  : uid=1000(system) NativeCrashRepo identical 8 lines
+12-19 13:06:03.541  2001 10078 W InputReader: Device has associated, but no associated display id.
+12-19 13:06:03.570  2001  7365 D HostConnection: HostConnection::get() New Host Connection established 0x75d909758ca0, tid 7365
+12-19 13:06:03.578  2001  7365 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_1 
+12-19 13:06:03.578  2001  7365 W OpenGLRenderer: Failed to choose config with EGL_SWAP_BEHAVIOR_PRESERVED, retrying without...
+12-19 13:06:03.589  2001  2122 W InputDispatcher: channel '7b4eaae dev.bombarda.dummy/dev.bombarda.dummy.MainActivity (server)' ~ Consumer closed input channel or an error occurred.  events=0x9
+12-19 13:06:03.589  2001  2122 E InputDispatcher: channel '7b4eaae dev.bombarda.dummy/dev.bombarda.dummy.MainActivity (server)' ~ Channel is unrecoverably broken and will be disposed!
+12-19 13:06:03.592  2001  7365 D EGL_emulation: eglCreateContext: 0x75d9097592e0: maj 3 min 1 rcv 4
+12-19 13:06:03.593  1730  1730 I Zygote  : Process 9992 exited due to signal 11 (Segmentation fault)
+12-19 13:06:03.593  2001  3099 I ActivityManager: Process dev.bombarda.dummy (pid 9992) has died: vis+99 TOP 
+12-19 13:06:03.594  2001  2059 I libprocessgroup: Successfully killed process cgroup uid 10147 pid 9992 in 0ms
+12-19 13:06:03.595  2001  3099 W InputReader: Device has associated, but no associated display id.
+12-19 13:06:03.598  2001  6079 I WindowManager: WIN DEATH: Window{7b4eaae u0 dev.bombarda.dummy/dev.bombarda.dummy.MainActivity}
+12-19 13:06:03.597  2001  3099 I chatty  : uid=1000(system) Binder:2001_12 identical 18 lines
+12-19 13:06:03.597  2001  3099 W InputReader: Device has associated, but no associated display id.
+12-19 13:06:03.598  2001  6079 W InputDispatcher: Attempted to unregister already unregistered input channel '7b4eaae dev.bombarda.dummy/dev.bombarda.dummy.MainActivity (server)'
+12-19 13:06:03.605  2001  7365 D EGL_emulation: eglMakeCurrent: 0x75d9097592e0: ver 3 1 (tinfo 0x75d909507740)
+12-19 13:06:03.606  2001  7365 E eglCodecCommon: glUtilsParamSize: unknow param 0x000082da
+12-19 13:06:03.606  2001  7365 E eglCodecCommon: glUtilsParamSize: unknow param 0x000082da
+12-19 13:06:03.613  1749  7879 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 3215360
+12-19 13:06:03.614  1749  7879 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 8298496
+12-19 13:06:03.615  2001  2001 W ActivityManager: Unable to start service Intent { act=android.service.appprediction.AppPredictionService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiPredictionService } U=0: not found
+12-19 13:06:03.615  2001  2001 W RemoteAppPredictionService: could not bind to Intent { act=android.service.appprediction.AppPredictionService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiPredictionService } using flags 67108865
+12-19 13:06:03.615  1749  7879 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 8298496
+12-19 13:06:03.616  2967  3556 D EGL_emulation: eglMakeCurrent: 0xe191bf80: ver 3 1 (tinfo 0xc40cd530)
+12-19 13:06:03.617  1749  7879 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 8298496
+12-19 13:06:03.623  1749  7879 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 3215360
+12-19 13:06:03.624  1749  1780 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 3215360
+12-19 13:06:03.625  2001  7365 D EGL_emulation: eglMakeCurrent: 0x75d9097592e0: ver 3 1 (tinfo 0x75d909507740)
+12-19 13:06:03.628  2967  3445 W SessionLifecycleManager: Handover failed. Creating new session controller.
+12-19 13:06:03.631  2967  8924 W ThreadPoolDumper: Queue length for executor EventBus is now 11. Perhaps some tasks are too long, or the pool is too small.
+12-19 13:06:03.633  1749  7879 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 8298496
+12-19 13:06:03.634  1749  7879 I chatty  : uid=1000(system) HwBinder:1749_3 identical 1 line
+12-19 13:06:03.634  1749  7879 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 8298496
+12-19 13:06:03.635  2543  3150 D EGL_emulation: eglMakeCurrent: 0x75d90d820520: ver 3 1 (tinfo 0x75d957010360)
+12-19 13:06:03.638  2001  2052 W InputReader: Device has associated, but no associated display id.
+12-19 13:06:03.642  2001  2051 W ActivityManager: setHasOverlayUi called on unknown pid: 9992
+12-19 13:06:03.640  2001  2052 I chatty  : uid=1000(system) android.anim identical 18 lines
+12-19 13:06:03.640  2001  2052 W InputReader: Device has associated, but no associated display id.
+12-19 13:06:03.675  2967  3445 I MicroDetectionWorker: #startMicroDetector [speakerMode: 0]
+12-19 13:06:03.675  2967  3445 I AudioController: Created new AudioSource
+12-19 13:06:03.680  2967  3445 I MicroDetectionWorker: onReady
+12-19 13:06:03.688  2967  3293 I MicroRecognitionRunner: Starting detection.
+12-19 13:06:03.688  2967  3293 I MultipleReaderAudioSrc: Using micInputStream
+12-19 13:06:03.688  2967  7297 I MicrophoneInputStream: mic_starting  SR : 16000 CC : 16 SO : 1999
+12-19 13:06:03.690  1762 10084 I AudioFlinger: AudioFlinger's thread 0x7cdb5d2a5f40 tid=10084 ready to run
+12-19 13:06:03.694  2001  2049 W Looper  : Slow dispatch took 134ms android.ui h=android.view.Choreographer$FrameHandler c=android.view.Choreographer$FrameDisplayEventReceiver@8e50eb8 m=0
+12-19 13:06:03.710  2967  7297 I MicrophoneInputStream: mic_started  SR : 16000 CC : 16 SO : 1999
+12-19 13:06:03.711  2001  6079 I AudioService.RecordingActivityMonitor: rec update riid:247 uid:10122 session:233 src:HOTWORD pack:com.google.android.googlequicksearchbox
+12-19 13:06:03.742  2967  3445 I MicroDetectionWorker: onReady
+12-19 13:06:04.041  2001  2051 W ActivityTaskManager: Activity top resumed state loss timeout for ActivityRecord{c13f413 u0 dev.bombarda.dummy/.MainActivity t-1 f}
+12-19 13:06:06.466  1737  1867 W audio_hw_generic: Not supplying enough data to HAL, expected position 1243524 , only wrote 1106514
+12-19 13:06:08.461  2001  2050 I DropBoxManagerService: add tag=system_server_strictmode isTagEnabled=true flags=0x2
+12-19 13:06:08.465  2001  2050 I chatty  : uid=1000(system) android.io identical 6 lines
+12-19 13:06:08.466  2001  2050 I DropBoxManagerService: add tag=system_server_strictmode isTagEnabled=true flags=0x2
+12-19 13:06:10.463  2001  2057 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.DROPBOX_ENTRY_ADDED flg=0x10 (has extras) } to com.google.android.gms/.stats.service.DropBoxEntryAddedReceiver
+12-19 13:06:10.463  2001  2057 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.DROPBOX_ENTRY_ADDED flg=0x10 (has extras) } to com.google.android.gms/.chimera.GmsIntentOperationService$PersistentTrustedReceiver

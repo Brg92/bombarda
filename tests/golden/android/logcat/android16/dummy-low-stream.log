@@ -1,0 +1,253 @@
+--------- beginning of main
+12-19 12:45:27.705   759   900 I HalDevMgr: bestIfaceCreationProposal is null, requestIface=STA, existingIface=[name=wlan0 type=STA]
+--------- beginning of system
+12-19 12:45:27.784   759  2009 I ActivityManager: Force stopping dev.bombarda.dummy appid=10228 user=0: clear data
+12-19 12:45:27.785   759  2009 E TransitionChain: Can't collect into a chain with no transition
+12-19 12:45:27.785   759  2009 E TransitionChain: Can't collect into a chain with no transition
+12-19 12:45:27.785   759   815 E AppOps  : package pm not found, can't check for attributionTag null
+12-19 12:45:27.785   759   815 E AppOps  : Bad call made by uid 1000. Package "pm" does not belong to uid 1000.
+12-19 12:45:27.786   759   815 E AppOps  : Cannot noteOperation: non-application UID 1000
+12-19 12:45:27.786   759   815 I ActivityManager: Force stopping dev.bombarda.dummy appid=10228 user=0: clearApplicationUserData
+12-19 12:45:27.786   759  1753 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+12-19 12:45:27.786  1139  1139 D b/417220811: invalidateLoadedTasks - previous requestLoadId: -1
+12-19 12:45:27.787   283   295 I keystore2: system/security/keystore2/src/maintenance.rs:615 - clearNamespace(r#APP, nspace=10228)
+12-19 12:45:27.788   759   815 I AppsFilter: interaction: PackageSetting{a7f928d com.android.microdroid.empty_payload/10209} -> PackageSetting{19374f6 dev.bombarda.dummy/10228} BLOCKED
+12-19 12:45:27.788   759   815 I AppsFilter: interaction: PackageSetting{d068c42 com.nestscout.a2ui.android.app.debug/10227} -> PackageSetting{19374f6 dev.bombarda.dummy/10228} BLOCKED
+12-19 12:45:27.788   759   815 I AppsFilter: interaction: PackageSetting{a7f928d com.android.microdroid.empty_payload/10209} -> PackageSetting{19374f6 dev.bombarda.dummy/10228} BLOCKED
+12-19 12:45:27.788   759   815 I AppsFilter: interaction: PackageSetting{d068c42 com.nestscout.a2ui.android.app.debug/10227} -> PackageSetting{19374f6 dev.bombarda.dummy/10228} BLOCKED
+12-19 12:45:27.789   759   788 D ActivityManager: sync unfroze 3193 com.android.chrome for 3
+12-19 12:45:27.789   759   954 D ShortcutService: received package broadcast intent: Intent { act=android.intent.action.PACKAGE_DATA_CLEARED dat=package: flg=0x5000010 (has extras) }
+12-19 12:45:27.789   759   954 D ShortcutService: clearing data for package: dev.bombarda.dummy userId=0
+12-19 12:45:27.790   759   788 D ActivityManager: sync unfroze 1983 com.android.vending for 3
+12-19 12:45:27.791   759   759 I AppSearchManagerService: Handling android.intent.action.PACKAGE_DATA_CLEARED broadcast on package: dev.bombarda.dummy
+12-19 12:45:27.791  1983  1983 I Finsky  : [2] Memory trim requested to level 40
+12-19 12:45:27.791  1983  1983 I Finsky  : [2] Flushing in-memory image cache
+12-19 12:45:27.792   759   788 D ActivityManager: sync unfroze 2264 com.android.vending:background for 3
+12-19 12:45:27.792  1983  1983 I Finsky  : [2] Memory trim requested to level 40
+12-19 12:45:27.792  1983  1983 I Finsky  : [2] Flushing in-memory image cache
+12-19 12:45:27.793  2264  2264 I Finsky:background: [2] Memory trim requested to level 40
+12-19 12:45:27.793   759   788 D ActivityManager: sync unfroze 6982 com.google.android.documentsui for 3
+12-19 12:45:27.794  2264  2264 I Finsky:background: [2] Memory trim requested to level 40
+12-19 12:45:27.794   679   756 W libbinder.IPCThreadState: Sending oneway calls to frozen process.
+12-19 12:45:27.799  2264  2415 I Finsky:background: [59] RECEIVER_ENGAGE_PACKAGE_CHANGED#logWorkEndAndFinishGoAsync: SUCCESS
+12-19 12:45:27.801   679   756 W libbinder.IPCThreadState: Sending oneway calls to frozen process.
+12-19 12:45:27.801  1983  1983 I Finsky  : [2] Memory trim requested to level 40
+12-19 12:45:27.801  1983  1983 I Finsky  : [2] Flushing in-memory image cache
+12-19 12:45:27.801  1137  1137 D CarrierSvcBindHelper: onHandleForceStop: [dev.bombarda.dummy]
+12-19 12:45:27.801  2264  2264 I Finsky:background: [2] Memory trim requested to level 40
+12-19 12:45:27.802   759   788 D ActivityManager: sync unfroze 1376 com.google.android.permissioncontroller for 3
+12-19 12:45:27.802  1137  1137 D CarrierSvcBindHelper: No carrier app for: 0
+12-19 12:45:27.803  1660  1660 I MediaServiceV2: Creating work for intent Intent { act=android.intent.action.PACKAGE_DATA_CLEARED dat=package: flg=0x5000010 cmp=com.google.android.providers.media.module/com.android.providers.media.MediaServiceV2 (has extras) }
+12-19 12:45:27.803  1660  1660 I MediaServiceV2: Work enqueued for intent: Intent { act=android.intent.action.PACKAGE_DATA_CLEARED dat=package: flg=0x5000010 cmp=com.google.android.providers.media.module/com.android.providers.media.MediaServiceV2 (has extras) }
+12-19 12:45:27.805  1660  1815 W JobInfo : Requested important-while-foreground flag for job49 is ignored and takes no effect
+12-19 12:45:27.806  3544  9435 I Blockstore: [PackageIntentOperation] Checking IS_RESTORE extra. [CONTEXT service_id=258 ]
+12-19 12:45:27.806   759   787 W AppSearchManagerService: Received persistToDisk call. Use AppSearchManagerService persistence schedule.
+12-19 12:45:27.807  1660  1815 D WM-SystemJobScheduler: Scheduling work ID 731b3c22-f85e-4b61-95f7-e9b4344127e6Job ID 49
+12-19 12:45:27.807  3544  9435 I AppBackupStateCleanupIO: Backup state cleanup on uninstall is disabled. [CONTEXT service_id=229 ]
+12-19 12:45:27.808  3544  9436 I Fitness : (REDACTED) FitCleanupIntentOperation received Intent %s
+12-19 12:45:27.808  3544  9432 I NearbyDiscovery: (REDACTED) processGrantSlicePermission: %s
+12-19 12:45:27.810  1660  1815 D WM-GreedyScheduler: Ignoring {WorkSpec: dcb33091-d3e4-499e-87f6-952c77788847}. Requires device idle.
+12-19 12:45:27.810  1660  1815 D WM-GreedyScheduler: Ignoring {WorkSpec: a8c06565-2d4e-4a1c-b3ef-c763e55ad7b3}. Requires device idle.
+12-19 12:45:27.810  1660  1815 D WM-GreedyScheduler: Ignoring {WorkSpec: dcf031bb-7cad-4981-97c2-1acdd0c7f7cc}. Requires device idle.
+12-19 12:45:27.810  1660  1815 D WM-GreedyScheduler: Ignoring {WorkSpec: f70423df-20f2-4ee8-92a8-ca10af21757b}. Requires device idle.
+12-19 12:45:27.810  1660  1815 D WM-GreedyScheduler: Starting work for 731b3c22-f85e-4b61-95f7-e9b4344127e6
+12-19 12:45:27.811  1660  1870 D WM-Processor: Processor: processing WorkGenerationalId(workSpecId=731b3c22-f85e-4b61-95f7-e9b4344127e6, generation=0)
+12-19 12:45:27.813  1660  1660 D WM-WorkerWrapper: Starting work for com.android.providers.media.MediaServiceV2
+12-19 12:45:27.813  1660  9445 I MediaServiceV2: Work initiated for action [ android.intent.action.PACKAGE_DATA_CLEARED ]
+12-19 12:45:27.813  1660  9445 D MediaProvider: Deleted 0 Android/media items belonging to dev.bombarda.dummy on /data/user/0/com.google.android.providers.media.module/databases/external.db
+12-19 12:45:27.813  1660  1660 D WM-SystemJobService: onStartJob for WorkGenerationalId(workSpecId=731b3c22-f85e-4b61-95f7-e9b4344127e6, generation=0)
+12-19 12:45:27.813  1660  9445 I FuseDaemon: Successfully deleted rows in leveldb for owner_id:  and ownerPackageIdentifier: dev.bombarda.dummy::0
+12-19 12:45:27.814  1660  1872 D WM-Processor: Work WorkGenerationalId(workSpecId=731b3c22-f85e-4b61-95f7-e9b4344127e6, generation=0) is already enqueued for processing
+12-19 12:45:27.814  3544  3544 D BoundBrokerSvc: onRebind: Intent { act=com.google.android.gms.auth.aang.events.services.START dat=chimera-action:/... xflg=0x4 cmp=com.google.android.gms/.chimera.PersistentApiService }
+12-19 12:45:27.814  3544  3544 D BoundBrokerSvc: onBind: Intent { act=com.google.android.gms.backup.GMS_MODULE_RESTORE dat=chimera-action:/... xflg=0x4 cmp=com.google.android.gms/.chimera.GmsInternalApiService }
+12-19 12:45:27.814  3544  3544 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.backup.GMS_MODULE_RESTORE dat=chimera-action:/... xflg=0x4 cmp=com.google.android.gms/.chimera.GmsInternalApiService }
+12-19 12:45:27.814  3544  9243 I Icing   : doRemovePackageData dev.bombarda.dummy
+12-19 12:45:27.815  1660  9445 D MediaGrants: Removed 0 media_grants for 0 user for [dev.bombarda.dummy, dev.bombarda.dummy]. Reason: Package orphaned
+12-19 12:45:27.815  1660  9445 I MediaServiceV2: Work ended for action [ android.intent.action.PACKAGE_DATA_CLEARED ]
+12-19 12:45:27.816  1660  1815 I WM-WorkerWrapper: Worker result SUCCESS for Work [ id=731b3c22-f85e-4b61-95f7-e9b4344127e6, tags={ com.android.providers.media.MediaServiceV2 } ]
+12-19 12:45:27.817  1660  1660 D WM-Processor: Processor 731b3c22-f85e-4b61-95f7-e9b4344127e6 executed; reschedule = false
+12-19 12:45:27.817  1660  1660 D WM-SystemJobService: 731b3c22-f85e-4b61-95f7-e9b4344127e6 executed on JobScheduler
+12-19 12:45:27.819  1660  1869 D WM-GreedyScheduler: Cancelling work ID 731b3c22-f85e-4b61-95f7-e9b4344127e6
+12-19 12:45:27.819  1660  1869 D WM-GreedyScheduler: Ignoring {WorkSpec: dcb33091-d3e4-499e-87f6-952c77788847}. Requires device idle.
+12-19 12:45:27.819  1660  1869 D WM-GreedyScheduler: Ignoring {WorkSpec: a8c06565-2d4e-4a1c-b3ef-c763e55ad7b3}. Requires device idle.
+12-19 12:45:27.819  1660  1869 D WM-GreedyScheduler: Ignoring {WorkSpec: dcf031bb-7cad-4981-97c2-1acdd0c7f7cc}. Requires device idle.
+12-19 12:45:27.819  1660  1869 D WM-GreedyScheduler: Ignoring {WorkSpec: f70423df-20f2-4ee8-92a8-ca10af21757b}. Requires device idle.
+12-19 12:45:27.822   759   774 D SafetySourceDataValidat: No cert check requested for package com.google.android.permissioncontroller
+12-19 12:45:27.828  1376  1376 D PersistedStoragePackageUninstalledReceiver: Received android.intent.action.PACKAGE_DATA_CLEARED for dev.bombarda.dummy for u0
+12-19 12:45:27.886  1139  1139 D b/417220811: invalidateLoadedTasks - previous requestLoadId: -1
+12-19 12:45:28.822   759  1821 I ActivityManager: Force stopping dev.bombarda.dummy appid=10228 user=0: from pid 9451
+12-19 12:45:28.823   759  1821 I AppsFilter: interaction: PackageSetting{a7f928d com.android.microdroid.empty_payload/10209} -> PackageSetting{8562437 dev.bombarda.dummy/10228} BLOCKED
+12-19 12:45:28.823   759  1821 I AppsFilter: interaction: PackageSetting{d068c42 com.nestscout.a2ui.android.app.debug/10227} -> PackageSetting{8562437 dev.bombarda.dummy/10228} BLOCKED
+12-19 12:45:28.824  1137  1137 D CarrierSvcBindHelper: onHandleForceStop: [dev.bombarda.dummy]
+12-19 12:45:28.824  1137  1137 D CarrierSvcBindHelper: No carrier app for: 0
+12-19 12:45:29.074   759  1821 W ActivityTaskManager: callingPackage for (uid=2000, pid=9451) has no WPC
+12-19 12:45:29.074   759  1821 V WindowManager: DesktopModeLaunchParamsModifier: phase= 0 task=null activity=null display-area-from-current-params=null display-area-from-default-fallback=DefaultTaskDisplayArea@1089509 display-id=0 task-display-area-windowing-mode=1 suggested-display-area=DefaultTaskDisplayArea@1089509 task null, skipping
+12-19 12:45:29.074   759  1821 V WindowManager: TaskLaunchParamsModifier:phase=0 task=null activity=null display-area-from-current-params=null display-area-from-default-fallback=DefaultTaskDisplayArea@1089509 display-id=0 task-display-area-windowing-mode=1 suggested-display-area=DefaultTaskDisplayArea@1089509
+12-19 12:45:29.074   759  1821 D CompatChangeReporter: Compat change id reported: 151861875; UID 10228; state: ENABLED
+12-19 12:45:29.075   759  1821 V GrammaticalInflectionUtils: AttributionSource: android.content.AttributionSource@d5432ea does not have READ_SYSTEM_GRAMMATICAL_GENDER permission.
+12-19 12:45:29.075   759  1821 V WindowManager: DesktopModeLaunchParamsModifier: phase= 0 task=null activity=ActivityRecord{54692135 u0 dev.bombarda.dummy/.MainActivity display-area-from-current-params=null display-area-from-default-fallback=DefaultTaskDisplayArea@1089509 display-id=0 task-display-area-windowing-mode=1 suggested-display-area=DefaultTaskDisplayArea@1089509 task null, skipping
+12-19 12:45:29.075   759  1821 V WindowManager: TaskLaunchParamsModifier:phase=0 task=null activity=ActivityRecord{54692135 u0 dev.bombarda.dummy/.MainActivity t-1} display-area-from-current-params=null display-area-from-default-fallback=DefaultTaskDisplayArea@1089509 display-id=0 task-display-area-windowing-mode=1 suggested-display-area=DefaultTaskDisplayArea@1089509
+12-19 12:45:29.075   759  1821 V WindowManager: DesktopModeLaunchParamsModifier: phase= 3 task=null activity=ActivityRecord{54692135 u0 dev.bombarda.dummy/.MainActivity t-1} display-area-from-current-params=null display-area-from-default-fallback=DefaultTaskDisplayArea@1089509 display-id=0 task-display-area-windowing-mode=1 suggested-display-area=DefaultTaskDisplayArea@1089509 task null, skipping
+12-19 12:45:29.075   759  1821 V WindowManager: TaskLaunchParamsModifier:phase=3 task=null activity=ActivityRecord{54692135 u0 dev.bombarda.dummy/.MainActivity t-1} display-area-from-current-params=null display-area-from-default-fallback=DefaultTaskDisplayArea@1089509 display-id=0 task-display-area-windowing-mode=1 suggested-display-area=DefaultTaskDisplayArea@1089509 non-freeform-task-display-area display-area=DefaultTaskDisplayArea@1089509 skip-bounds-fullscreen
+12-19 12:45:29.076   759  1821 V WindowManager: DesktopModeLaunchParamsModifier: phase= 3 task=Task{44877d4 #39 type=standard A=10228:dev.bombarda.dummy} activity=ActivityRecord{54692135 u0 dev.bombarda.dummy/.MainActivity t-1} display-from-task=0 display-id=0 task-display-area-windowing-mode=1 suggested-display-area=DefaultTaskDisplayArea@1089509 not entering desktop mode, skipping
+12-19 12:45:29.076   759  1821 V WindowManager: TaskLaunchParamsModifier:phase=3 task=Task{44877d4 #39 type=standard A=10228:dev.bombarda.dummy} activity=ActivityRecord{54692135 u0 dev.bombarda.dummy/.MainActivity t-1} display-from-task=0 display-id=0 task-display-area-windowing-mode=1 suggested-display-area=DefaultTaskDisplayArea@1089509 inherit-from-task=fullscreen non-freeform-task-display-area display-area=DefaultTaskDisplayArea@1089509 skip-bounds-fullscreen
+12-19 12:45:29.076   609  1219 I libbinder.BpBinder: onLastStrongRef automatically unlinking death recipients for descriptor: '(not cached)'
+12-19 12:45:29.077   759   774 D CompatChangeReporter: Compat change id reported: 309578419; UID 10228; state: ENABLED
+12-19 12:45:29.078   759  1821 I ActivityTaskManager: START u0 {flg=0x10000000 xflg=0x5 cmp=dev.bombarda.dummy/.MainActivity} with LAUNCH_MULTIPLE from uid 2000 (com.android.shell) (BAL_ALLOW_PERMISSION) result code=0
+12-19 12:45:29.078  1001  1082 V WindowManagerShell: Transition requested (#73): android.os.BinderProxy@2a431bc TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=39 effectiveUid=10228 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=dev.bombarda.dummy/.MainActivity } baseActivity=ComponentInfo{dev.bombarda.dummy/dev.bombarda.dummy.MainActivity} topActivity=ComponentInfo{dev.bombarda.dummy/dev.bombarda.dummy.MainActivity} origActivity=null realActivity=ComponentInfo{dev.bombarda.dummy/dev.bombarda.dummy.MainActivity} numActivities=1 lastActiveTime=3161933 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.os.BinderProxy@a78a545} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 0 - 0, 0) topActivityInfo=ActivityInfo{17949a dev.bombarda.dummy.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isTopActivityNoDisplay=false isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false isActivityStackTransparent=false lastNonFullscreenBounds=null capturedLink=null capturedLinkTimestamp=0 requestedVisibleTypes=503 topActivityRequestOpenInBrowserEducationTimestamp=0 appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false isLeafTask= true eligibleForLetterboxEducation= false isLetterboxEducationEnabled= true isLetterboxDoubleTapEnabled= false eligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 topActivityAppBounds=Rect(0, 0 - 1080, 2400) isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false hasMinAspectRatioOverride=false topActivityLetterboxBounds=null cameraCompatTaskInfo=CameraCompatTaskInfo { cameraCompatMode=undefinedundefined} topNonResizableActivityAspectRatio=-1.0} topActivityMainWindowFrame=null isAppBubble=false}, pipChange = null, remoteTransition = null, displayChange = null, requestedLocation = null, userChange = null, windowingLayerChange = null, flags = 0, debugId = 73 }
+12-19 12:45:29.078  1139  1139 D RecentsView: onTaskDisplayChanged: 39, new displayId = 0
+12-19 12:45:29.078  1001  1082 D ShellSplitScreen: logExit: no-op, mLoggerSessionId is null
+12-19 12:45:29.078  1001  1082 V ShellDesktopMode: DesktopTasksController: handleRequest request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=39 effectiveUid=10228 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=dev.bombarda.dummy/.MainActivity } baseActivity=ComponentInfo{dev.bombarda.dummy/dev.bombarda.dummy.MainActivity} topActivity=ComponentInfo{dev.bombarda.dummy/dev.bombarda.dummy.MainActivity} origActivity=null realActivity=ComponentInfo{dev.bombarda.dummy/dev.bombarda.dummy.MainActivity} numActivities=1 lastActiveTime=3161933 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.os.BinderProxy@a78a545} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 0 - 0, 0) topActivityInfo=ActivityInfo{17949a dev.bombarda.dummy.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isTopActivityNoDisplay=false isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false isActivityStackTransparent=false lastNonFullscreenBounds=null capturedLink=null capturedLinkTimestamp=0 requestedVisibleTypes=503 topActivityRequestOpenInBrowserEducationTimestamp=0 appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false isLeafTask= true eligibleForLetterboxEducation= false isLetterboxEducationEnabled= true isLetterboxDoubleTapEnabled= false eligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 topActivityAppBounds=Rect(0, 0 - 1080, 2400) isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false hasMinAspectRatioOverride=false topActivityLetterboxBounds=null cameraCompatTaskInfo=CameraCompatTaskInfo { cameraCompatMode=undefinedundefined} topNonResizableActivityAspectRatio=-1.0} topActivityMainWindowFrame=null isAppBubble=false}, pipChange = null, remoteTransition = null, displayChange = null, requestedLocation = null, userChange = null, windowingLayerChange = null, flags = 0, debugId = 73 }
+12-19 12:45:29.079  1001  1082 V ShellDesktopMode: DesktopTasksController: skipping handleRequest reason=triggerTask's display doesn't support desktop mode
+12-19 12:45:29.079   679   756 W libbinder.IPCThreadState: Sending oneway calls to frozen process.
+12-19 12:45:29.079   759  1820 I AppsFilter: interaction: PackageSetting{a7f928d com.android.microdroid.empty_payload/10209} -> PackageSetting{8c490c3 dev.bombarda.dummy/10228} BLOCKED
+12-19 12:45:29.079   759  1820 I AppsFilter: interaction: PackageSetting{d068c42 com.nestscout.a2ui.android.app.debug/10227} -> PackageSetting{8c490c3 dev.bombarda.dummy/10228} BLOCKED
+12-19 12:45:29.081   759   781 V GrammaticalInflectionUtils: AttributionSource: android.content.AttributionSource@d5432ea does not have READ_SYSTEM_GRAMMATICAL_GENDER permission.
+12-19 12:45:29.083  1139  1139 D b/417220811: invalidateLoadedTasks - previous requestLoadId: -1
+12-19 12:45:29.083   759   957 D BackgroundInstallControlService: Package event received: 0
+12-19 12:45:29.086   547   547 D Zygote  : Forked child process 9454
+12-19 12:45:29.087   759   789 I ActivityManager: Start proc 9454:dev.bombarda.dummy/u0a228 for next-top-activity {dev.bombarda.dummy/dev.bombarda.dummy.MainActivity}
+12-19 12:45:29.091  1001  1173 D WindowOnBackDispatcher: setTopOnBackInvokedCallback (unwrapped): android.view.ViewRootImpl$$ExternalSyntheticLambda12@6638c9f
+12-19 12:45:29.091   759  2009 D CoreBackPreview: Window{cf6c479 u0 Splash Screen dev.bombarda.dummy}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@d012e22, mPriority=0, mIsAnimationCallback=false, mOverrideBehavior=0}
+12-19 12:45:29.094  9454  9454 I Zygote  : Process 9454 created for dev.bombarda.dummy
+12-19 12:45:29.094  9454  9454 I .bombarda.dummy: Late-enabling -Xcheck:jni
+12-19 12:45:29.107  9454  9454 I .bombarda.dummy: Using CollectorTypeCMC GC.
+12-19 12:45:29.108  9454  9454 W .bombarda.dummy: Unexpected CPU variant for x86: x86_64.
+12-19 12:45:29.108  9454  9454 W .bombarda.dummy: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, alderlake, default
+12-19 12:45:29.109  1001  7038 V WindowManagerShell: onTransitionReady(transaction=3259880183709)
+12-19 12:45:29.110  1001  1082 V WindowManagerShell: onTransitionReady (#73) android.os.BinderProxy@2a431bc: {id=73 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[
+12-19 12:45:29.110  1001  1082 V WindowManagerShell:         {m=OPEN f=NONE leash=Surface(name=Task=39#845)/@0x721af16 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) epz=Point(1080, 2400) d=0 taskParent=-1 winMode=1 userId=0},
+12-19 12:45:29.110  1001  1082 V WindowManagerShell:         {m=TO_BACK f=NONE leash=Surface(name=Task=37#816)/@0xdb47097 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) epz=Point(1080, 2400) d=0 taskParent=-1 winMode=1 userId=0}
+12-19 12:45:29.110  1001  1082 V WindowManagerShell:     ]}
+12-19 12:45:29.110  1001  1082 V WindowManagerShell: Playing animation for (#73) android.os.BinderProxy@2a431bc@0
+12-19 12:45:29.110  1001  1082 V ShellRecents: RecentsTransitionHandler.startAnimation: no controller found
+12-19 12:45:29.110  1001  1082 V ShellDesktopMode: DesktopMixedTransitionHandler: No pending desktop transition
+12-19 12:45:29.110  1001  1082 V WindowManagerShell: Transition doesn't have explicit remote, search filters for match for {id=73 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{m=OPEN f=NONE leash=Surface(name=Task=39#845)/@0x721af16 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) epz=Point(1080, 2400) d=0 taskParent=-1 winMode=1 userId=0},{m=TO_BACK f=NONE leash=Surface(name=Task=37#816)/@0xdb47097 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) epz=Point(1080, 2400) d=0 taskParent=-1 winMode=1 userId=0}]}
+12-19 12:45:29.110  1001  1082 V WindowManagerShell:  Checking filter Pair{{types=[] flags=0x0] notFlags=0x0 checks=[{atype=undefined independent=true modes=[CLOSE,TO_BACK] flags=IN_TASK_WITH_EMBEDDED_ACTIVITY mustBeTask=false order=ANY topActivity=null launchCookie=null taskFragmentToken=android.os.BinderProxy@4837bae windowingMode=undefined isCrossDisplayMove=false}]} RemoteTransition { remoteTransition = android.window.IRemoteTransition$Stub$Proxy@23edd4f, appThread = android.app.IApplicationThread$Stub$Proxy@64c7cdc, debugName = overlayBackTransition }}
+12-19 12:45:29.110  1001  1082 V WindowManagerShell:  Checking filter Pair{{types=[] flags=0x0] notFlags=0x0 checks=[{atype=dream independent=true modes=[OPEN,TO_FRONT] flags=NONE mustBeTask=false order=ANY topActivity=null launchCookie=null windowingMode=undefined isCrossDisplayMove=false},{atype=home independent=true modes=[CLOSE,TO_BACK] flags=NONE mustBeTask=false order=ANY topActivity=null launchCookie=null windowingMode=undefined isCrossDisplayMove=false}]} RemoteTransition { remoteTransition = android.window.IRemoteTransition$Stub$Proxy@ac461e5, appThread = android.app.IApplicationThread$Stub$Proxy@78fa4ba, debugName = LauncherToDream }}
+12-19 12:45:29.110  1001  1082 V WindowManagerShell:  Checking filter Pair{{types=[] flags=0x0] notFlags=0x100 checks=[{atype=home independent=true modes=[OPEN,TO_FRONT] flags=NONE mustBeTask=false order=TOP topActivity=ComponentInfo{com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity} launchCookie=null windowingMode=undefined isCrossDisplayMove=false},{atype=standard independent=true modes=[CLOSE,TO_BACK] flags=NONE mustBeTask=false order=ANY topActivity=null launchCookie=null windowingMode=undefined isCrossDisplayMove=false},{NOT atype=undefined independent=true modes=[] flags=NONE mustBeTask=true order=ANY topActivity=null launchCookie=null customAnim=true windowingMode=undefined isCrossDisplayMove=false}]} RemoteTransition { remoteTransition = android.window.IRemoteTransition$Stub$Proxy@e35ff6b, appThread = android.app.IApplicationThread$Stub$Proxy@8928ac8, debugName = QuickstepLaunchHome }}
+12-19 12:45:29.110  1001  1082 V WindowManagerShell:  Checking filter Pair{{types=[OPEN,TO_FRONT] flags=0x0] notFlags=0x0 checks=[{atype=standard independent=true modes=[OPEN,TO_FRONT] flags=NONE mustBeTask=true order=ANY topActivity=null launchCookie=null windowingMode=freeform isCrossDisplayMove=false}]} RemoteTransition { remoteTransition = android.window.IRemoteTransition$Stub$Proxy@10f3ac7, appThread = null, debugName = DesktopWindowLimitUnminimize }}
+12-19 12:45:29.110  1001  1082 V WindowManagerShell:  Delegate animation for (#73) to null
+12-19 12:45:29.110  1001  1082 V WindowManagerShell: start default transition animation, info = {id=73 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{m=OPEN f=NONE leash=Surface(name=Task=39#845)/@0x721af16 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) epz=Point(1080, 2400) d=0 taskParent=-1 winMode=1 userId=0},{m=TO_BACK f=NONE leash=Surface(name=Task=37#816)/@0xdb47097 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) epz=Point(1080, 2400) d=0 taskParent=-1 winMode=1 userId=0}]}
+12-19 12:45:29.110  1001  1082 V WindowManagerShell: loadAnimation: anim=android.view.animation.AnimationSet@8c57f33 animAttr=0x9 type=OPEN isEntrance=false
+12-19 12:45:29.110   624   653 I adbd    : jdwp connection from 9454
+12-19 12:45:29.111  1001  1082 V WindowManagerShell: loadAnimation: anim=android.view.animation.AnimationSet@fa7f069 animAttr=0x8 type=OPEN isEntrance=true
+12-19 12:45:29.113  9454  9454 D nativeloader: Load libframework-connectivity-tiramisu-jni.so using APEX ns com_android_tethering for caller /apex/com.android.tethering/javalib/framework-connectivity-t.jar: ok
+12-19 12:45:29.115  1001  1082 V WindowManagerShell:  animated by com.android.wm.shell.transition.DefaultTransitionHandler@e8528c
+12-19 12:45:29.140   759   778 V WindowManager: Sent Transition (#73) createdAt=12-19 12:45:29.075 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=39 effectiveUid=10228 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=dev.bombarda.dummy/.MainActivity } baseActivity=ComponentInfo{dev.bombarda.dummy/dev.bombarda.dummy.MainActivity} topActivity=ComponentInfo{dev.bombarda.dummy/dev.bombarda.dummy.MainActivity} origActivity=null realActivity=ComponentInfo{dev.bombarda.dummy/dev.bombarda.dummy.MainActivity} numActivities=1 lastActiveTime=3161933 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{a280a6e Task{44877d4 #39 type=standard A=10228:dev.bombarda.dummy}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 0 - 0, 0) topActivityInfo=ActivityInfo{54e250f dev.bombarda.dummy.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isTopActivityNoDisplay=false isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false isActivityStackTransparent=false lastNonFullscreenBounds=null capturedLink=null capturedLinkTimestamp=0 requestedVisibleTypes=503 topActivityRequestOpenInBrowserEducationTimestamp=0 appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false isLeafTask= true eligibleForLetterboxEducation= false isLetterboxEducationEnabled= true isLetterboxDoubleTapEnabled= false eligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 topActivityAppBounds=Rect(0, 0 - 1080, 2400) isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false hasMinAspectRatioOverride=false topActivityLetterboxBounds=null cameraCompatTaskInfo=CameraCompatTaskInfo { cameraCompatMode=undefinedundefined} topNonResizableActivityAspectRatio=-1.0} topActivityMainWindowFrame=null isAppBubble=false}, pipChange = null, remoteTransition = null, displayChange = null, requestedLocation = null, userChange = null, windowingLayerChange = null, flags = 0, debugId = 73 }
+12-19 12:45:29.140   759   778 V WindowManager:     startWCT=WindowContainerTransaction { changes= {} hops= [] errorCallbackToken=null taskFragmentOrganizer=null }
+12-19 12:45:29.140   759   778 V WindowManager:     info={id=73 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[
+12-19 12:45:29.140   759   778 V WindowManager:         {WCT{RemoteToken{a280a6e Task{44877d4 #39 type=standard A=10228:dev.bombarda.dummy}}} m=OPEN f=NONE leash=Surface(name=Task=39#845)/@0x5db30b3 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) epz=Point(1080, 2400) d=0 taskParent=-1 winMode=1 userId=0},
+12-19 12:45:29.140   759   778 V WindowManager:         {WCT{RemoteToken{fd2ca77 Task{d3dc0 #37 type=standard A=10229:dev.bombarda.testapp}}} m=TO_BACK f=NONE leash=Surface(name=Task=37#816)/@0x3ea7b11 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) epz=Point(1080, 2400) d=0 taskParent=-1 winMode=1 userId=0}
+12-19 12:45:29.140   759   778 V WindowManager:     ]}
+12-19 12:45:29.142  1001  1082 V ShellTaskOrganizer: Task appeared taskId=39 listener=FullscreenTaskListener
+12-19 12:45:29.142  1001  1082 V ShellTaskOrganizer: Fullscreen Task Appeared: #39
+12-19 12:45:29.142  1139  1139 D b/417220811: invalidateLoadedTasks - previous requestLoadId: -1
+12-19 12:45:29.144   759   957 D BackgroundInstallControlService: Package event received: 0
+12-19 12:45:29.156  9454  9454 D nativeloader: Configuring clns-9 for other apk /data/app/~~EqcCct8bGwmfVfm5FuFRTA==/dev.bombarda.dummy-uVYXR_-3Jb5VreyfKDmtXQ==/base.apk. target_sdk_version=35, uses_libraries=, library_path=/data/app/~~EqcCct8bGwmfVfm5FuFRTA==/dev.bombarda.dummy-uVYXR_-3Jb5VreyfKDmtXQ==/lib/x86_64:/data/app/~~EqcCct8bGwmfVfm5FuFRTA==/dev.bombarda.dummy-uVYXR_-3Jb5VreyfKDmtXQ==/base.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/dev.bombarda.dummy
+12-19 12:45:29.157  9454  9454 D CompatChangeReporter: Compat change id reported: 202956589; UID 10228; state: ENABLED
+12-19 12:45:29.174  9454  9454 V GraphicsEnvironment: Currently set values for:
+12-19 12:45:29.174  9454  9454 V GraphicsEnvironment:   angle_gl_driver_selection_pkgs=[]
+12-19 12:45:29.174  9454  9454 V GraphicsEnvironment:   angle_gl_driver_selection_values=[]
+12-19 12:45:29.174  9454  9454 V GraphicsEnvironment: dev.bombarda.dummy is not listed in per-application setting
+12-19 12:45:29.175  9454  9454 V GraphicsEnvironment: ANGLE allowlist from config: com.dreamgames.royalmatch com.dts.freefiremax com.dxx.firenow com.gramgames.mergedragons com.ludo.king com.mojang.minecraftpe com.my.defense com.nintendo.zaka com.os.airforce com.playrix.fishdomdd.gplay io.teslatech.callbreak jp.konami.prospia net.peakgames.toonblast
+12-19 12:45:29.175  9454  9454 V GraphicsEnvironment: No special selections for ANGLE, returning default driver choice
+12-19 12:45:29.175  9454  9454 V GraphicsEnvironment: Neither updatable production driver nor prerelease driver is supported.
+12-19 12:45:29.178  9454  9454 E Dummy   : LOW-01: settings not loaded, using defaults
+12-19 12:45:29.178  9454  9454 E Dummy   : java.lang.IllegalStateException: LOW-01: no settings stored yet
+12-19 12:45:29.178  9454  9454 E Dummy   : 	at dev.bombarda.dummy.DummyApplication.loadSettings(DummyApplication.java:33)
+12-19 12:45:29.178  9454  9454 E Dummy   : 	at dev.bombarda.dummy.DummyApplication.logCaughtException(DummyApplication.java:26)
+12-19 12:45:29.178  9454  9454 E Dummy   : 	at dev.bombarda.dummy.DummyApplication.onCreate(DummyApplication.java:19)
+12-19 12:45:29.178  9454  9454 E Dummy   : 	at android.app.Instrumentation.callApplicationOnCreate(Instrumentation.java:1396)
+12-19 12:45:29.178  9454  9454 E Dummy   : 	at android.app.ActivityThread.handleBindApplication(ActivityThread.java:8139)
+12-19 12:45:29.178  9454  9454 E Dummy   : 	at android.app.ActivityThread.-$$Nest$mhandleBindApplication(Unknown Source:0)
+12-19 12:45:29.178  9454  9454 E Dummy   : 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:2690)
+12-19 12:45:29.178  9454  9454 E Dummy   : 	at android.os.Handler.dispatchMessage(Handler.java:132)
+12-19 12:45:29.178  9454  9454 E Dummy   : 	at android.os.Looper.dispatchMessage(Looper.java:333)
+12-19 12:45:29.178  9454  9454 E Dummy   : 	at android.os.Looper.loopOnce(Looper.java:263)
+12-19 12:45:29.178  9454  9454 E Dummy   : 	at android.os.Looper.loop(Looper.java:367)
+12-19 12:45:29.178  9454  9454 E Dummy   : 	at android.app.ActivityThread.main(ActivityThread.java:9287)
+12-19 12:45:29.178  9454  9454 E Dummy   : 	at java.lang.reflect.Method.invoke(Native Method)
+12-19 12:45:29.178  9454  9454 E Dummy   : 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:566)
+12-19 12:45:29.178  9454  9454 E Dummy   : 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:929)
+12-19 12:45:29.179  9454  9454 I Dummy   : LOW-02: settings file present: false
+12-19 12:45:29.180   759  1820 D CompatChangeReporter: Compat change id reported: 324203798; UID 10228; state: ENABLED
+12-19 12:45:29.182   759   957 D BackgroundInstallControlService: Package event received: 0
+12-19 12:45:29.182   759   957 D BackgroundInstallControlService: Package event received: 0
+12-19 12:45:29.182  1139  1139 D b/417220811: invalidateLoadedTasks - previous requestLoadId: -1
+12-19 12:45:29.182  9454  9454 D StrictMode: StrictMode policy violation; ~duration=2 ms: android.os.strictmode.DiskReadViolation
+12-19 12:45:29.182  9454  9454 D StrictMode: 	at android.os.StrictMode$AndroidBlockGuardPolicy.onReadFromDisk(StrictMode.java:1766)
+12-19 12:45:29.182  9454  9454 D StrictMode: 	at libcore.io.BlockGuardOs.access(BlockGuardOs.java:74)
+12-19 12:45:29.182  9454  9454 D StrictMode: 	at libcore.io.ForwardingOs.access(ForwardingOs.java:129)
+12-19 12:45:29.182  9454  9454 D StrictMode: 	at android.app.AndroidForwardingOs.access(AndroidForwardingOs.java:111)
+12-19 12:45:29.182  9454  9454 D StrictMode: 	at java.io.UnixFileSystem.checkAccess(UnixFileSystem.java:337)
+12-19 12:45:29.182  9454  9454 D StrictMode: 	at java.io.File.exists(File.java:829)
+12-19 12:45:29.182  9454  9454 D StrictMode: 	at dev.bombarda.dummy.DummyApplication.readDiskOnMainThread(DummyApplication.java:47)
+12-19 12:45:29.182  9454  9454 D StrictMode: 	at dev.bombarda.dummy.DummyApplication.onCreate(DummyApplication.java:20)
+12-19 12:45:29.182  9454  9454 D StrictMode: 	at android.app.Instrumentation.callApplicationOnCreate(Instrumentation.java:1396)
+12-19 12:45:29.182  9454  9454 D StrictMode: 	at android.app.ActivityThread.handleBindApplication(ActivityThread.java:8139)
+12-19 12:45:29.182  9454  9454 D StrictMode: 	at android.app.ActivityThread.-$$Nest$mhandleBindApplication(Unknown Source:0)
+12-19 12:45:29.182  9454  9454 D StrictMode: 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:2690)
+12-19 12:45:29.182  9454  9454 D StrictMode: 	at android.os.Handler.dispatchMessage(Handler.java:132)
+12-19 12:45:29.182  9454  9454 D StrictMode: 	at android.os.Looper.dispatchMessage(Looper.java:333)
+12-19 12:45:29.182  9454  9454 D StrictMode: 	at android.os.Looper.loopOnce(Looper.java:263)
+12-19 12:45:29.182  9454  9454 D StrictMode: 	at android.os.Looper.loop(Looper.java:367)
+12-19 12:45:29.182  9454  9454 D StrictMode: 	at android.app.ActivityThread.main(ActivityThread.java:9287)
+12-19 12:45:29.182  9454  9454 D StrictMode: 	at java.lang.reflect.Method.invoke(Native Method)
+12-19 12:45:29.182  9454  9454 D StrictMode: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:566)
+12-19 12:45:29.182  9454  9454 D StrictMode: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:929)
+12-19 12:45:29.184  9454  9469 I DisplayManager: Choreographer implicitly registered for the refresh rate.
+12-19 12:45:29.186  9454  9454 D DesktopExperienceFlags: Toggle override initialized to: false
+12-19 12:45:29.188  9454  9454 E ashmem  : Pinning is deprecated since Android Q. Please use trim or other methods.
+12-19 12:45:29.193  9454  9454 D CompatChangeReporter: Compat change id reported: 309578419; UID 10228; state: ENABLED
+12-19 12:45:29.194  9454  9454 D DesktopModeFlags: Toggle override initialized to: OVERRIDE_UNSET
+12-19 12:45:29.206  9454  9469 I GFXSTREAM: [eglDisplay.cpp(297)] Opening libGLESv1_CM_emulation.so
+12-19 12:45:29.206  9454  9469 I GFXSTREAM: [eglDisplay.cpp(297)] Opening libGLESv2_emulation.so
+12-19 12:45:29.230  9454  9469 W HWUI    : Failed to choose config with EGL_SWAP_BEHAVIOR_PRESERVED, retrying without...
+12-19 12:45:29.231  9454  9469 W HWUI    : Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-19 12:45:29.249  9454  9454 D CompatChangeReporter: Compat change id reported: 349153669; UID 10228; state: ENABLED
+12-19 12:45:29.252  9454  9454 W HWUI    : Unknown dataspace 0
+12-19 12:45:29.278  9454  9454 D VRI[MainActivity]: WindowInsets changed: 1080x2400 statusBars:[0,63,0,0] navigationBars:[0,0,0,63] mandatorySystemGestures:[0,63,0,84] 
+12-19 12:45:29.278  9454  9454 D WindowOnBackDispatcher: setTopOnBackInvokedCallback (unwrapped): android.view.ViewRootImpl$$ExternalSyntheticLambda12@916fcfa
+12-19 12:45:29.279   759  2009 D CoreBackPreview: Window{665ff7 u0 dev.bombarda.dummy/dev.bombarda.dummy.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@97a6582, mPriority=0, mIsAnimationCallback=false, mOverrideBehavior=0}
+12-19 12:45:29.279  9454  9454 I HWUI    : Using FreeType backend (prop=Auto)
+12-19 12:45:29.340   759   778 I ActivityTaskManager: Displayed dev.bombarda.dummy/.MainActivity for user 0: +264ms
+12-19 12:45:29.413   759   868 I ImeTracker: dev.bombarda.dummy:19f05159: onRequestHide at ORIGIN_SERVER reason HIDE_UNSPECIFIED_WINDOW fromUser false
+12-19 12:45:29.417  9454  9454 D InsetsController: hide(ime())
+12-19 12:45:29.417  9454  9454 I ImeTracker: dev.bombarda.dummy:19f05159: onCancelled at PHASE_CLIENT_ALREADY_HIDDEN
+12-19 12:45:29.418  1631  1631 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():2057 
+12-19 12:45:29.418  1631  1631 I Module  : DeviceLockedStatusModuleProvider$Module.updateDeviceLockedStatus():100 repeatCheckTimes = 0, locked = false
+12-19 12:45:29.418   759  1821 I ImeTracker: system_server:f696de: onRequestHide at ORIGIN_SERVER reason IME_REQUESTED_CHANGED_LISTENER fromUser false
+12-19 12:45:29.418  1631  1631 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1318 onStartInput(EditorInfo{EditorInfo{packageName=dev.bombarda.dummy, inputType=0, inputTypeString=NULL, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=0, privateImeOptions=null, actionName=UNSPECIFIED, actionLabel=null, initialSelStart=-1, initialSelEnd=-1, initialCapsMode=0, label=null, fieldId=0, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, false)
+12-19 12:45:29.419   759   781 I ImeTracker: system_server:f696de: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-19 12:45:29.420  1631  1631 I Module  : DeviceLockedStatusModuleProvider$Module.updateDeviceLockedStatus():100 repeatCheckTimes = 1, locked = false
+12-19 12:45:29.422   759   825 W PackageConfigPersister: App-specific configuration not found for packageName: dev.bombarda.dummy and userId: 0
+12-19 12:45:29.644  1001  1082 V WindowManagerShell: Transition animation finished (aborted=false), notifying core (#73) android.os.BinderProxy@2a431bc@0
+12-19 12:45:29.645   759   778 V WindowManager: Finish Transition (#73): created at 12-19 12:45:29.075 collect-started=0.026ms request-sent=2.45ms started=5.928ms ready=32.103ms sent=33.363ms commit=32.216ms finished=570.233ms
+12-19 12:45:29.646  1001  1082 V WindowManagerShell: Track 0 became idle
+12-19 12:45:29.646  1001  1082 V WindowManagerShell: All active transition animations finished
+12-19 12:45:29.647  9350  9350 D VRI[MainActivity]: visibilityChanged oldVisibility=true newVisibility=false
+12-19 12:45:29.656   759   978 W ImageReader_JNI: Unable to acquire a buffer item, very likely client tried to acquire more than maxImages buffers
+12-19 12:45:29.673  9350  9350 I AutofillManager: onInvisibleForAutofill(): expiringResponse
+12-19 12:45:29.705   759  1820 W libbinder.IPCThreadState: Sending oneway calls to frozen process.
+12-19 12:45:29.722   759   957 D BackgroundInstallControlService: Package event received: 0
+12-19 12:45:29.761  9454  9459 I .bombarda.dummy: Compiler allocated 5087KB to compile void android.view.ViewRootImpl.performTraversals()
+12-19 12:45:29.812   679   756 W libbinder.IPCThreadState: Sending oneway calls to frozen process.
+12-19 12:45:29.854  1001  1173 D WindowOnBackDispatcher: setTopOnBackInvokedCallback (unwrapped): null
+12-19 12:45:29.854   759  1820 D CoreBackPreview: Window{cf6c479 u0 Splash Screen dev.bombarda.dummy EXITING}: Setting back callback null
+12-19 12:45:29.867  1001  1173 W FrameTracker: Missed App frame:UNKNOWN: 3, 72521, 132645576, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-19 12:45:29.867  1001  1173 W FrameTracker: Missed SF frame:UNKNOWN: 3, 72521, 132645576, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-19 12:45:29.867  1001  1173 W FrameTracker: Missed App frame:UNKNOWN: 3, 72550, 169528230, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-19 12:45:29.867  1001  1173 W FrameTracker: Missed SF frame:UNKNOWN: 3, 72550, 169528230, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-19 12:45:29.867  1001  1173 W FrameTracker: Missed App frame:UNKNOWN: 3, 72632, 158826823, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-19 12:45:29.867  1001  1173 W FrameTracker: Missed SF frame:UNKNOWN: 3, 72632, 158826823, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-19 12:45:29.867  1001  1173 W FrameTracker: Missed App frame:UNKNOWN: 3, 72700, 161817884, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-19 12:45:29.867  1001  1173 W FrameTracker: Missed SF frame:UNKNOWN: 3, 72700, 161817884, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-19 12:45:29.867  1001  1173 W FrameTracker: Missed App frame:UNKNOWN: 3, 72751, 131352135, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-19 12:45:29.867  1001  1173 W FrameTracker: Missed SF frame:UNKNOWN: 3, 72751, 131352135, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-19 12:45:29.867  1001  1173 W FrameTracker: Missed App frame:UNKNOWN: 3, 72773, 154878672, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-19 12:45:29.867  1001  1173 W FrameTracker: Missed SF frame:UNKNOWN: 3, 72773, 154878672, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-19 12:45:29.867  1001  1173 W FrameTracker: Missed App frame:UNKNOWN: 3, 72839, 66908183, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-19 12:45:29.867  1001  1173 W FrameTracker: Missed SF frame:UNKNOWN: 3, 72839, 66908183, CUJ=J<SPLASHSCREEN_EXIT_ANIM>
+12-19 12:45:30.707   759   900 I HalDevMgr: bestIfaceCreationProposal is null, requestIface=STA, existingIface=[name=wlan0 type=STA]
+12-19 12:45:32.079   759  1753 E TaskPersister: File error accessing recents directory (directory doesn't exist?).

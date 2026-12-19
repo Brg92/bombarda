@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- One button per catalog entry found from the launcher. Later screens get their own buttons. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fitsSystemWindows="true"
+    android:orientation="vertical"
+    android:padding="16dp">
+
+    <TextView
+        android:id="@+id/intro"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingBottom="16dp"
+        android:text="@string/intro" />
+
+    <Button
+        android:id="@+id/anr_01"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/anr_01" />
+
+    <Button
+        android:id="@+id/nat_01"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/nat_01" />
+
+    <Button
+        android:id="@+id/flood_01"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/flood_01" />
+</LinearLayout>

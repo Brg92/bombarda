@@ -1,0 +1,27 @@
+12-19 13:06:18.350  2001  2056 I sysui_multi_action: [757,1717,758,1,759,0]
+12-19 13:06:18.351  2001  2056 I sysui_multi_action: [757,1717,758,2,759,0]
+12-19 13:06:18.351  2001  2056 I sysui_multi_action: [757,1717,758,3,759,0]
+12-19 13:06:19.040 10204 10204 I auditd  : type=1400 audit(0.0:165): avc: denied { read } for comm="app_process" name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=8318 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+12-19 13:06:19.341  2001  2118 I commit_sys_config_file: [settings-2-0,2]
+12-19 13:06:20.170 10224 10224 I auditd  : type=1400 audit(0.0:168): avc: denied { read } for comm="app_process" name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=8318 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+12-19 13:06:20.358  2001  2118 I commit_sys_config_file: [settings-2-0,8]
+12-19 13:06:21.055  2001  2056 I am_pss  : [6831,10111,com.google.android.projection.gearhead:shared,22960128,18386944,734208,113381376,0,20,1]
+12-19 13:06:21.280 10247 10247 I auditd  : type=1400 audit(0.0:171): avc: denied { read } for comm="app_process" name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=8318 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+12-19 13:06:21.328  2001  6079 I sysui_multi_action: [757,803,799,key_back_down,802,1]
+12-19 13:06:22.280 10261 10261 I auditd  : type=1400 audit(0.0:174): avc: denied { read } for comm="app_process" name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=8318 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+12-19 13:06:22.333  2001  4748 I sysui_multi_action: [757,803,799,key_back_down,802,1]
+12-19 13:06:25.318  2001  2051 I commit_sys_config_file: [warnings-config,2]
+12-19 13:06:25.339  2001  2069 I commit_sys_config_file: [package-user-0,2]
+12-19 13:06:26.103  2001  2056 I am_pss  : [10160,10147,dev.bombarda.dummy,35135488,28000256,673792,123826176,0,2,1]
+12-19 13:06:27.349  2001  2122 I am_anr  : [0,10160,dev.bombarda.dummy,816332358,Input dispatching timed out (Waiting to send key event because the focused window has not finished processing all of the input events that were previously delivered to it.  Outbound queue length: 0.  Wait queue length: 1.)]
+12-19 13:06:27.975  2001  4748 I sysui_multi_action: [757,803,799,key_back_up,802,1]
+12-19 13:06:30.271  2001  6079 I sysui_multi_action: [757,803,799,key_back_up,802,1]
+12-19 13:06:36.085  2001  2056 I am_pss  : [2543,10109,com.google.android.apps.nexuslauncher,53117952,33783808,11484160,141934592,0,6,2]
+12-19 13:06:36.088  2001  2056 I am_pss  : [2967,10122,com.google.android.googlequicksearchbox:search,92359680,67088384,8522752,168632320,0,18,2]
+12-19 13:06:36.869  2713  6911 I c2dm    : [0,,2,1]
+12-19 13:06:36.870  2713  6902 I c2dm    : [-1,,2,2]
+12-19 13:06:36.935  2001  2056 I am_pss  : [10160,10147,dev.bombarda.dummy,44453888,36933632,670720,133615616,0,2,2]
+12-19 13:06:39.432  2001  2133 I service_manager_stats: [100,22,48112]
+12-19 13:06:42.994  2001  4748 I am_kill : [0,6483,com.google.android.videos,985,empty #17]
+12-19 13:06:43.008  2001  8156 I am_proc_died: [0,6483,com.google.android.videos,985,20]
+12-19 13:06:43.009  2001  8156 I am_uid_stopped: 10127

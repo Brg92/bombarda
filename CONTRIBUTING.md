@@ -157,6 +157,16 @@ uv run python scripts/build_install_app.py --bundletool <path to bundletool-all-
 
 It needs `ANDROID_HOME` with build-tools 36.1.0 and the platform `android-36`, and a JDK 17 or later. It never runs in CI.
 
+#### The dummy app
+
+The crash target of the end-to-end tests, `dev.bombarda.dummy`, is committed as `fixtures/dummy-app/dist/dummy.apk` ([ADR-0046](docs/adr/0046-dummy-app-build-and-triggers.md)); its crash catalog and the adb command of each entry are in [fixtures/dummy-app](fixtures/dummy-app/README.md). After a change to its sources, rebuild it and commit the APK with its checksum:
+
+```bash
+uv run python scripts/build_dummy_app.py
+```
+
+It needs `ANDROID_HOME` with build-tools 36.1.0, the platform `android-35` and the NDK `30.0.16248370`, and a JDK 17 or later. It never runs in CI.
+
 The `HostDiagnostics` contract runs on the real host with the same variable, and only reads the host and its devices:
 
 ```bash
