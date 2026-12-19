@@ -130,6 +130,7 @@ def test_checks_the_file_named_by_config(monkeypatch: pytest.MonkeyPatch, tmp_pa
     probe = _use(monkeypatch, models=FakeLlmEndpointProbe({url: ["qwen2.5:7b"]}))
     config = tmp_path / "my.toml"
     config.write_text(f'[llm]\nmodel = "ollama/qwen2.5:7b"\napi_base = "{url}"\n')
+    config.chmod(0o600)
 
     result = _doctor("--config", str(config))
 
@@ -162,6 +163,7 @@ def test_reads_the_default_file(monkeypatch: pytest.MonkeyPatch) -> None:
     absent = _doctor()
     path.parent.mkdir(parents=True)
     path.write_text('[llm]\nmodel = "ollama/qwen2.5:7b"\n')
+    path.chmod(0o600)
     present = _doctor()
 
     assert _lines(absent, "config") == [f"ok       config      no file at {path}: defaults apply"]
@@ -273,3 +275,33 @@ def test_composing_contacts_nothing() -> None:
     use_case = compose_doctor(DEFAULT_PLATFORMS, FakeLlmEndpointProbe())
 
     assert use_case is not None
+
+
+def test_a_configuration_file_others_can_read_is_a_warning_with_the_fix(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    _use(monkeypatch)
+    config = tmp_path / "config.toml"
+    config.write_text("", encoding="utf-8")
+    config.chmod(0o644)
+
+    result = _doctor("--config", str(config), BOMBARDA_MODEL="ollama/qwen2.5:7b")
+
+    assert result.exit_code == 0, result.output
+    [line] = _lines(result, "config")
+    assert line.startswith("warning")
+    assert f"chmod 600 {config}" in result.stdout
+    assert result.stdout.splitlines()[-1] == "0 errors, 1 warning"
+
+
+def test_a_private_configuration_file_is_fine(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    _use(monkeypatch)
+    config = tmp_path / "config.toml"
+    config.write_text("", encoding="utf-8")
+    config.chmod(0o600)
+
+    result = _doctor("--config", str(config), BOMBARDA_MODEL="ollama/qwen2.5:7b")
+
+    assert result.stdout.splitlines()[-1] == "0 errors, 0 warnings"

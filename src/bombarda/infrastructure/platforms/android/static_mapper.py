@@ -20,6 +20,7 @@ from bombarda.domain.errors import AnalysisFailed, InvariantViolation, PortError
 from bombarda.domain.identity import PackageName
 from bombarda.domain.intent import ComponentName
 from bombarda.domain.ports import StaticAnalyzer
+from bombarda.domain.text import one_line
 from bombarda.infrastructure.platforms.android.dex import (
     MAX_DEX_BYTES,
     MAX_STRINGS,
@@ -118,8 +119,8 @@ class AndroidStaticAnalyzer(StaticAnalyzer):
             if manifest.dropped:
                 _logger.warning(
                     "%s: values that could not be resolved were left out: %s",
-                    _one_line(archive.path.name),
-                    _one_line("; ".join(manifest.dropped)),
+                    one_line(archive.path.name),
+                    one_line("; ".join(manifest.dropped)),
                 )
         files = frozenset(name for archive in archives for name in archive.names)
         libraries = frozenset(
@@ -153,14 +154,14 @@ class AndroidStaticAnalyzer(StaticAnalyzer):
             raise _failure(archives[0].path, str(error)) from error
 
     def _archive(self, path: Path) -> _Archive:
-        name = _one_line(path.name)
+        name = one_line(path.name)
         try:
             with zipfile.ZipFile(path) as archive:
                 names = tuple(archive.namelist())
         except FileNotFoundError as error:
             raise AnalysisFailed(f"{name}: no such file") from error
         except (OSError, zipfile.BadZipFile, ValueError) as error:
-            raise AnalysisFailed(f"{name} is not an APK: {_one_line(str(error))}") from error
+            raise AnalysisFailed(f"{name} is not an APK: {one_line(str(error))}") from error
         if len(names) > self._limits.entries:
             raise AnalysisFailed(
                 f"{name} has {len(names)} entries, more than {self._limits.entries}"
@@ -178,7 +179,7 @@ class AndroidStaticAnalyzer(StaticAnalyzer):
         try:
             output = self._dumper.dump_manifest(aapt2, path)
         except PortError as error:
-            raise AnalysisFailed(_one_line(str(error))) from error
+            raise AnalysisFailed(one_line(str(error))) from error
         try:
             return parse_xmltree(output)
         except MalformedXmlTree as error:
@@ -196,7 +197,7 @@ class AndroidStaticAnalyzer(StaticAnalyzer):
             try:
                 output = self._dumper.dump_resources(aapt2, archive.path)
             except PortError as error:
-                raise AnalysisFailed(_one_line(str(error))) from error
+                raise AnalysisFailed(one_line(str(error))) from error
             for resource, value in default_values(output).items():
                 values.setdefault(resource, value)
         return values
@@ -207,7 +208,7 @@ class AndroidStaticAnalyzer(StaticAnalyzer):
         for archive in archives:
             dex_names = sorted((n for n in archive.names if _DEX.fullmatch(n)), key=_dex_order)
             for name in dex_names:
-                where = f"{_one_line(name)} of {_one_line(archive.path.name)}"
+                where = f"{one_line(name)} of {one_line(archive.path.name)}"
                 limit = min(self._limits.dex_bytes, budget)
                 data = self._read_dex(archive.path, name, limit)
                 if data is None:
@@ -258,14 +259,14 @@ def _check_split_set(archives: list[_Archive], declared: list[DeclaredManifest])
     base = declared[0]
     if base.split is not None:
         raise AnalysisFailed(
-            f"{_one_line(archives[0].path.name)} is the split {_one_line(base.split)!r}, "
+            f"{one_line(archives[0].path.name)} is the split {one_line(base.split)!r}, "
             "not a base APK"
         )
     for archive, manifest in zip(archives[1:], declared[1:], strict=True):
-        name = _one_line(archive.path.name)
+        name = one_line(archive.path.name)
         if manifest.package != base.package:
             raise AnalysisFailed(
-                f"{name} belongs to {_one_line(manifest.package)}, not to {base.package}"
+                f"{name} belongs to {one_line(manifest.package)}, not to {base.package}"
             )
         if manifest.split is None:
             raise AnalysisFailed(f"{name} is a second base APK, not a split")
@@ -288,9 +289,9 @@ def _entry_points(
             elif kept[component][1] != entry_point:
                 _logger.warning(
                     "%s is declared differently in %s and %s: the first is kept",
-                    _one_line(component.class_name),
-                    _one_line(kept[component][0].name),
-                    _one_line(archive.path.name),
+                    one_line(component.class_name),
+                    one_line(kept[component][0].name),
+                    one_line(archive.path.name),
                 )
     return tuple(
         sorted(
@@ -301,26 +302,15 @@ def _entry_points(
 
 
 def _unreadable(path: Path, reason: str) -> AnalysisFailed:
-    name = _one_line(path.name)
-    return AnalysisFailed(f"the manifest of {name} cannot be read: {_one_line(reason)}")
+    name = one_line(path.name)
+    return AnalysisFailed(f"the manifest of {name} cannot be read: {one_line(reason)}")
 
 
 def _failure(path: Path, reason: str) -> AnalysisFailed:
-    return AnalysisFailed(f"{_one_line(path.name)} cannot be analyzed: {_one_line(reason)}")
+    return AnalysisFailed(f"{one_line(path.name)} cannot be analyzed: {one_line(reason)}")
 
 
 def _dex_order(name: str) -> int:
     """`classes.dex` first, then `classes2.dex`, `classes3.dex`…"""
     match = _DEX.fullmatch(name)
     return int(match[1] or 1) if match else 0
-
-
-def _one_line(text: str) -> str:
-    """Escape what would break a message over lines or cannot be printed.
-
-    The same as `config.one_line`, which this layer cannot import (M3-18 consolidates them).
-    """
-    return "".join(
-        character if character.isprintable() else character.encode("unicode_escape").decode()
-        for character in text
-    )

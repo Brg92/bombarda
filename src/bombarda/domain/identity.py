@@ -28,14 +28,24 @@ class PackageName:
 
 @dataclass(frozen=True)
 class DeviceId:
-    """Identifier of a device. Opaque to the domain."""
+    """Identifier of a device. Opaque to the domain, but printable.
+
+    A serial comes from the device or from the host, and ends up in the terminal and in paths: no
+    whitespace and no character that `str.isprintable` rejects (escape sequences, NUL, line
+    separators, bidirectional overrides).
+    """
 
     value: str
 
     def __post_init__(self) -> None:
-        if not self.value or any(character.isspace() for character in self.value):
+        if (
+            not self.value
+            or not self.value.isprintable()
+            or any(character.isspace() for character in self.value)
+        ):
+            # `repr` escapes what it cannot print, so the message is safe to show.
             raise InvariantViolation(
-                f"a device id is non-empty and has no whitespace, got {self.value!r}"
+                f"a device id is non-empty, printable and has no whitespace, got {self.value!r}"
             )
 
 

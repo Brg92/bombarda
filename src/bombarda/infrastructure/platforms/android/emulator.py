@@ -18,6 +18,7 @@ from bombarda.domain.errors import DeviceUnavailable, PortError
 from bombarda.domain.hosts import is_loopback
 from bombarda.domain.identity import DeviceId
 from bombarda.domain.ports import EmulatorLauncher, RunningEmulator
+from bombarda.domain.text import one_line
 from bombarda.infrastructure.platforms.android.detection import parse_getprop
 from bombarda.infrastructure.platforms.android.host import (
     CONSOLE_PORTS,
@@ -103,6 +104,8 @@ class Host(Protocol):
     def port_is_free(self, port: int) -> bool: ...
 
     def tcp_table(self) -> str: ...
+
+    def tcp6_table(self) -> str: ...
 
     def open_files(self, pid: int) -> list[str]: ...
 
@@ -283,15 +286,20 @@ class _StartedEmulator(RunningEmulator):
 
     def ports(self) -> tuple[bool, bool]:
         """Whether the process listens on both its ports, and whether another one does."""
-        listeners = parse_listeners(self._host.tcp_table())
+        listeners = parse_listeners(self._host.tcp_table(), self._host.tcp6_table())
         mine = socket_inodes(self._host.open_files(self.process.pid))
+        # A listener anywhere in 127.0.0.0/8 counts as a conflict, though only some would collide
+        # with the emulator's own bind: the cost is moving on to the next free pair of ports.
         wanted = [listeners.get(port, frozenset()) for port in (self._port, self._port + 1)]
         return all(held & mine for held in wanted), any(held - mine for held in wanted)
 
     def failure(self, problem: str) -> str:
         log = self._directory / LOG_NAME
         tail = self._host.read_tail(log, _TAIL_BYTES).splitlines()[-_TAIL_LINES:]
-        return "\n".join([f"the emulator {problem}; its log is {log}", *tail])
+        # The log is the emulator's own text: each line is escaped, and only ours breaks the line.
+        return "\n".join(
+            [f"the emulator {problem}; its log is {one_line(str(log))}", *map(one_line, tail)]
+        )
 
     async def stop(self) -> None:
         try:
@@ -313,11 +321,14 @@ class _StartedEmulator(RunningEmulator):
                 process.kill()
                 process.wait(_REAP_SECONDS)
 
+    def _tables(self) -> dict[int, frozenset[int]]:
+        return parse_listeners(self._host.tcp_table(), self._host.tcp6_table())
+
     async def _ask_to_quit(self) -> bool:
         """Send `emu kill`, but only to a console this process is listening on."""
-        listeners = await asyncio.to_thread(self._host.tcp_table)
+        listeners = await asyncio.to_thread(self._tables)
         mine = socket_inodes(await asyncio.to_thread(self._host.open_files, self.process.pid))
-        if not parse_listeners(listeners).get(self._port, frozenset()) & mine:
+        if not listeners.get(self._port, frozenset()) & mine:
             return False
         adb = await asyncio.to_thread(self._adb.system_adb)
         if adb is None:

@@ -1,10 +1,13 @@
 # SPDX-License-Identifier: Apache-2.0
 """Command line of Bombarda: `run`, which is the default, `doctor` and `list`.
 
-This module creates the Typer application and registers the commands. The modules of the
-package hold the rest, and the composition root is `bombarda.cli.compose` (ADR-0045).
+This module creates the Typer application and registers the commands, and `main` is the entry
+point of the console script and of `python -m bombarda` (ADR-0054). The modules of the package
+hold the rest, and the composition root is `bombarda.cli.compose` (ADR-0045).
 """
 
+import sys
+import traceback
 from typing import Any
 
 import typer
@@ -12,7 +15,7 @@ from typer.core import TyperGroup
 
 from bombarda.cli import commands
 
-__all__ = ["app"]
+__all__ = ["app", "main"]
 
 _HELP_OPTIONS = ("-h", "--help")
 
@@ -53,3 +56,20 @@ app = typer.Typer(
 app.command(help=commands.RUN_HELP)(commands.run)
 app.command()(commands.doctor)
 app.command("list")(commands.list_command)
+
+
+_EXIT_UNEXPECTED = 2  # a tool error (ADR-0024); Python's own `1` would read as a finding
+
+
+def main() -> None:
+    """Run the application, and exit 2 when an unexpected exception ends it (ADR-0054).
+
+    The traceback goes to standard error without local variables, which could hold keys or
+    credentials. `typer.Exit`, `SystemExit`, `KeyboardInterrupt` and the signal codes of
+    ADR-0038 are not `Exception`s the commands leave unhandled, so they pass through.
+    """
+    try:
+        app()
+    except Exception as error:
+        traceback.print_exception(error, file=sys.stderr)
+        raise SystemExit(_EXIT_UNEXPECTED) from None

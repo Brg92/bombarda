@@ -8,7 +8,7 @@ from dataclasses import replace
 import pytest
 
 from bombarda.application.target_selection import SelectionFailed
-from bombarda.cli.interactive import TerminalChooser
+from bombarda.cli.interactive import MAX_LINE, OVERLONG, OverlongLine, TerminalChooser
 from bombarda.domain.identity import DeviceId, PackageName
 from bombarda.domain.installed_app import InstalledApp
 from tests.fakes.cli import ScriptedLines
@@ -23,7 +23,7 @@ _APPS = (
 _DEVICE = DeviceId("R5CT000000")
 
 
-def _app(*typed: str | None, apps: Sequence[InstalledApp] = _APPS) -> str:
+def _app(*typed: str | OverlongLine | None, apps: Sequence[InstalledApp] = _APPS) -> str:
     chooser = TerminalChooser(lambda: ScriptedLines(*typed))
     return asyncio.run(chooser.choose_app(_DEVICE, apps)).value
 
@@ -151,3 +151,19 @@ def test_the_terminal_is_opened_once_and_only_to_ask() -> None:
     asyncio.run(ask())
 
     assert len(opened) == 1
+
+
+def test_a_line_that_was_too_long_is_refused_and_the_question_is_asked_again(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    assert _app(OVERLONG, "3") == "org.sample.camera"
+
+    shown = capsys.readouterr().out.split("App [1-3]: ")
+    assert f"That line is longer than {MAX_LINE} characters: type it again.\n" == shown[1]
+    assert len(shown) == 3
+
+
+def test_a_device_is_asked_again_after_a_line_that_was_too_long() -> None:
+    chooser = TerminalChooser(lambda: ScriptedLines(OVERLONG, OVERLONG, "2"))
+
+    assert asyncio.run(chooser.choose_device(_DEVICES)) == DeviceId("emulator-5554")

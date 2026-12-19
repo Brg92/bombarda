@@ -128,6 +128,59 @@ def test_refuses_apks_that_are_too_large(
         extract_apks(archive(tmp_path), ["splits/base-master.apk"], tmp_path)
 
 
+_MARGIN = 64 * 2**20
+
+
+def test_writes_nothing_when_the_folder_has_too_little_free_space(tmp_path: Path) -> None:
+    out = tmp_path / "out"
+    out.mkdir()
+    asked: list[Path] = []
+
+    def short(folder: Path) -> int:
+        asked.append(folder)
+        return _MARGIN + 3  # the base APK is four bytes
+
+    with pytest.raises(InstallFailed, match=r"app\.apks: unpacking needs 64 MiB .* 64 MiB is free"):
+        extract_apks(archive(tmp_path), ["splits/base-master.apk"], out, free_space=short)
+
+    assert asked == [out]
+    assert list(out.iterdir()) == []
+
+
+def test_unpacks_when_the_free_space_is_just_enough(tmp_path: Path) -> None:
+    out = tmp_path / "out"
+    out.mkdir()
+
+    written = extract_apks(
+        archive(tmp_path),
+        ["splits/base-master.apk"],
+        out,
+        free_space=lambda _: _MARGIN + 4,
+    )
+
+    assert [path.read_bytes() for path in written] == [b"base"]
+
+
+def test_the_space_message_gives_gibibytes_for_large_archives(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(apks, "_SPACE_MARGIN_BYTES", 3 * 2**30)
+
+    with pytest.raises(InstallFailed, match=r"needs 3\.0 GiB .*, but 1\.5 GiB is free"):
+        extract_apks(
+            archive(tmp_path),
+            ["splits/base-master.apk"],
+            tmp_path,
+            free_space=lambda _: 3 * 2**29,
+        )
+
+
+def test_the_free_space_is_the_one_of_the_disk_by_default(tmp_path: Path) -> None:
+    written = extract_apks(archive(tmp_path), ["splits/base-master.apk"], tmp_path / ".")
+
+    assert [path.read_bytes() for path in written] == [b"base"]
+
+
 def test_refuses_an_archive_that_does_not_unpack(tmp_path: Path) -> None:
     path = archive(tmp_path, {"splits/base-master.apk": b"content"})
     path.write_bytes(path.read_bytes().replace(b"content", b"CONTENT"))

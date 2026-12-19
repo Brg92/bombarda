@@ -8,6 +8,7 @@ import socket
 import sys
 import time
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -39,9 +40,29 @@ def test_a_listening_port_is_busy_and_belongs_to_its_process() -> None:
 
         assert not transport.port_is_free(port)
         mine = socket_inodes(transport.open_files(os.getpid()))
-        assert parse_listeners(transport.tcp_table())[port] & mine
+        assert parse_listeners(transport.tcp_table(), transport.tcp6_table())[port] & mine
 
     assert transport.port_is_free(port)
+
+
+def test_a_host_without_ipv6_has_an_empty_tcp6_table(monkeypatch: pytest.MonkeyPatch) -> None:
+    real = Path.read_text
+
+    def read_text(path: Path, *args: Any, **kwargs: Any) -> str:
+        if path == Path("/proc/net/tcp6"):
+            raise FileNotFoundError(path)
+        return real(path, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "read_text", read_text)
+
+    assert EmulatorTransport().tcp6_table() == ""
+
+
+def test_the_tcp6_table_is_read_when_there_is_one() -> None:
+    if not Path("/proc/net/tcp6").exists():
+        pytest.skip("this host has no IPv6")
+
+    assert EmulatorTransport().tcp6_table().startswith("  sl")
 
 
 def test_a_process_that_is_gone_has_no_open_files() -> None:

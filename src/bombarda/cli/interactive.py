@@ -4,6 +4,7 @@
 import asyncio
 import codecs
 import contextlib
+import enum
 import os
 import sys
 from collections.abc import Callable, Sequence
@@ -13,12 +14,14 @@ import typer
 
 from bombarda.application.target_selection import SelectionFailed
 from bombarda.cli.render import app_rows, device_heading, plural
-from bombarda.config import one_line
 from bombarda.domain.device import DeviceInfo
 from bombarda.domain.identity import DeviceId, PackageName
 from bombarda.domain.installed_app import InstalledApp
+from bombarda.domain.text import one_line
 
 _READ_SIZE = 4096  # bytes, a whole line of a terminal
+# Package names are at most 255 characters and the indices are a few digits.
+MAX_LINE = 4096
 
 
 def _is_terminal(stream: TextIO | None) -> bool:
@@ -34,21 +37,44 @@ def is_interactive(*, ci: bool) -> bool:
     return not ci and _is_terminal(sys.stdin) and _is_terminal(sys.stdout)
 
 
+class OverlongLine(enum.Enum):
+    """What a reader returns for a line longer than `MAX_LINE`: nothing of it is kept."""
+
+    MARKER = "overlong"
+
+
+OVERLONG = OverlongLine.MARKER
+
+
 class LineReader:
     """Reads the lines typed at a terminal without blocking the event loop (ADR-0043 d).
 
     A stop signal cancels the wait at once, which `input` would not let it do. What follows a
     line is kept for the next one. The settings of the terminal are not changed.
+
+    A line holds at most `MAX_LINE` characters: past that the reader forgets what it has and
+    keeps discarding up to the next line break, then returns `OVERLONG` for that line, so that
+    memory stays bounded and nothing is silently cut into an answer that looks valid.
     """
 
     def __init__(self, descriptor: int) -> None:
         self._descriptor = descriptor
         self._decoder = codecs.getincrementaldecoder("utf-8")(errors="replace")
         self._pending = ""
+        self._discarding = False
 
-    async def read_line(self) -> str | None:
-        """The next line without its end, or `None` at the end of the input."""
-        while "\n" not in self._pending:
+    async def read_line(self) -> str | OverlongLine | None:
+        """The next line without its end, `OVERLONG`, or `None` at the end of the input."""
+        while True:
+            line, newline, rest = self._pending.partition("\n")
+            if newline:
+                self._pending = rest
+                too_long = self._discarding or len(line) > MAX_LINE
+                self._discarding = False
+                return OVERLONG if too_long else line
+            if len(self._pending) > MAX_LINE:
+                self._discarding = True
+                self._pending = ""
             await _readable(self._descriptor)
             try:
                 typed = os.read(self._descriptor, _READ_SIZE)
@@ -59,10 +85,9 @@ class LineReader:
             if not typed:
                 self._decoder.reset()
                 self._pending = ""
+                self._discarding = False
                 return None
             self._pending += self._decoder.decode(typed)
-        line, _, self._pending = self._pending.partition("\n")
-        return line
 
 
 async def _readable(descriptor: int) -> None:
@@ -84,8 +109,8 @@ async def _readable(descriptor: int) -> None:
 class Lines(Protocol):
     """Where the answers of the user come from."""
 
-    async def read_line(self) -> str | None:
-        """The next line without its end, or `None` when there is none."""
+    async def read_line(self) -> str | OverlongLine | None:
+        """The next line without its end, `OVERLONG` for one too long to keep, or `None`."""
         ...
 
 
@@ -146,16 +171,20 @@ class TerminalChooser:
     async def _ask(self, prompt: str) -> str:
         if self._lines is None:
             self._lines = self._open_lines()
-        typer.echo(prompt, nl=False)
-        try:
-            line = await self._lines.read_line()
-        except asyncio.CancelledError:
-            _end_the_line()
-            raise
-        if line is None:
-            _end_the_line()
-            raise SelectionFailed("no choice made: the input ended")
-        return line.strip()
+        while True:
+            typer.echo(prompt, nl=False)
+            try:
+                line = await self._lines.read_line()
+            except asyncio.CancelledError:
+                _end_the_line()
+                raise
+            if line is None:
+                _end_the_line()
+                raise SelectionFailed("no choice made: the input ended")
+            if line is not OVERLONG:
+                return line.strip()
+            # An answer cut short could name another package: it is refused, not shortened.
+            typer.echo(f"That line is longer than {MAX_LINE} characters: type it again.")
 
 
 def _end_the_line() -> None:

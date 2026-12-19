@@ -14,9 +14,11 @@ from pathlib import Path
 
 import pytest
 import typer
+from hypothesis import HealthCheck, given, settings
+from hypothesis import strategies as st
 
 from bombarda.application.session_device import session_device
-from bombarda.cli.interactive import LineReader
+from bombarda.cli.interactive import MAX_LINE, OVERLONG, LineReader, OverlongLine
 from bombarda.cli.signals import run_async
 from tests.fakes.device import FakeDevice, device_info
 from tests.fakes.device_driver import FakeDeviceDriver
@@ -59,14 +61,14 @@ def default_handlers() -> Generator[None]:
         signal.signal(number, handler)
 
 
-async def _next_line(reader: LineReader) -> str | None:
+async def _next_line(reader: LineReader) -> str | OverlongLine | None:
     # In the same task, so that what is scheduled before the call runs once the reader waits.
     async with asyncio.timeout(10):
         return await reader.read_line()
 
 
-def _read(terminal: _Terminal, typed: bytes, lines: int = 1) -> list[str | None]:
-    async def work() -> list[str | None]:
+def _read(terminal: _Terminal, typed: bytes, lines: int = 1) -> list[str | OverlongLine | None]:
+    async def work() -> list[str | OverlongLine | None]:
         reader = LineReader(terminal.descriptor)
         terminal.type(typed)
         return [await _next_line(reader) for _ in range(lines)]
@@ -90,7 +92,7 @@ def test_ctrl_d_ends_the_input(terminal: _Terminal, typed: bytes) -> None:
 def test_what_follows_a_line_and_a_character_cut_in_two_are_kept() -> None:
     reading, writing = os.pipe()
 
-    async def work() -> list[str | None]:
+    async def work() -> list[str | OverlongLine | None]:
         reader = LineReader(reading)
         os.write(writing, b"first\ncaf\xc3")
         lines = [await _next_line(reader)]
@@ -102,6 +104,76 @@ def test_what_follows_a_line_and_a_character_cut_in_two_are_kept() -> None:
     finally:
         os.close(reading)
         os.close(writing)
+
+
+def _feed(reader: LineReader, chunks: list[bytes], monkeypatch: pytest.MonkeyPatch) -> list[int]:
+    """Make `reader` read `chunks`, one for each read; return what it holds at each read."""
+    held: list[int] = []
+    queue = list(chunks)
+
+    def read(descriptor: int, size: int) -> bytes:
+        held.append(len(reader._pending))  # pyright: ignore[reportPrivateUsage]
+        return queue.pop(0) if queue else b""
+
+    async def ready(descriptor: int) -> None:
+        return None
+
+    monkeypatch.setattr(os, "read", read)
+    monkeypatch.setattr("bombarda.cli.interactive._readable", ready)
+    return held
+
+
+def _lines_of(reader: LineReader, count: int) -> list[str | OverlongLine | None]:
+    async def work() -> list[str | OverlongLine | None]:
+        return [await reader.read_line() for _ in range(count)]
+
+    return asyncio.run(work())
+
+
+def test_a_line_over_the_bound_is_reported_and_the_next_one_is_read(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    reader = LineReader(0)
+    chunks = [b"x" * 1000 for _ in range(500)] + [b"\n1\n"]
+    held = _feed(reader, chunks, monkeypatch)
+
+    assert _lines_of(reader, 3) == [OVERLONG, "1", None]
+    assert max(held) <= MAX_LINE  # 500,000 characters went by
+
+
+def test_a_line_of_exactly_the_bound_is_kept(monkeypatch: pytest.MonkeyPatch) -> None:
+    reader = LineReader(0)
+    _feed(reader, [b"y" * MAX_LINE + b"\n", b"y" * (MAX_LINE + 1) + b"\nz\n"], monkeypatch)
+
+    assert _lines_of(reader, 3) == ["y" * MAX_LINE, OVERLONG, "z"]
+
+
+def test_the_end_of_the_input_in_a_long_line_ends_the_reading(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    reader = LineReader(0)
+    _feed(reader, [b"x" * (3 * MAX_LINE)], monkeypatch)
+
+    assert _lines_of(reader, 2) == [None, None]
+
+
+@settings(suppress_health_check=[HealthCheck.function_scoped_fixture], deadline=None)
+@given(
+    lengths=st.lists(st.integers(0, 3 * MAX_LINE), min_size=1, max_size=4),
+    chunk=st.integers(1, 5000),
+)
+def test_lines_come_back_whole_or_as_overlong_whatever_the_chunking(
+    lengths: list[int], chunk: int
+) -> None:
+    typed = b"".join(b"a" * length + b"\n" for length in lengths)
+    chunks = [typed[start : start + chunk] for start in range(0, len(typed), chunk)]
+    reader = LineReader(0)
+    with pytest.MonkeyPatch.context() as patch:
+        held = _feed(reader, chunks, patch)
+        got = _lines_of(reader, len(lengths))
+
+    assert got == ["a" * n if n <= MAX_LINE else OVERLONG for n in lengths]
+    assert max(held, default=0) <= MAX_LINE
 
 
 def test_bytes_that_are_not_utf_8_do_not_stop_the_reading(terminal: _Terminal) -> None:

@@ -130,6 +130,18 @@ async def test_an_emulator_that_exits_fails_at_once_with_its_last_lines() -> Non
     assert not host.emu_kills
 
 
+async def test_the_lines_of_a_failed_emulator_log_cannot_move_the_cursor() -> None:
+    log = "start\n\x1b[2J\x1b[31mred\nEND\x00\u202eevil\nlast\n"
+    host = FakeEmulatorHost(Behaviour(exits_after=3, log=log))
+
+    with pytest.raises(DeviceUnavailable) as raised:
+        await _launcher(host).start()
+
+    lines = str(raised.value).split("\n")
+    assert lines[1:] == ["start", "\\x1b[2J\\x1b[31mred", "END\\x00\\u202eevil", "last"]
+    assert all(line.isprintable() for line in lines)
+
+
 async def test_an_emulator_that_does_not_boot_in_time_is_stopped() -> None:
     host = FakeEmulatorHost(Behaviour(boot_after=1000))
 
@@ -372,6 +384,16 @@ async def test_a_port_taken_during_the_launch_moves_to_the_next_one(
     # The console on 5554 is somebody else's: it must never be told to quit.
     assert not host.emu_kills
     assert host.removed == host.directories[:1]
+
+
+@pytest.mark.parametrize("address", ["127.0.0.2", "0.0.0.0"])
+async def test_a_port_taken_on_another_loopback_address_counts_as_taken(address: str) -> None:
+    host = FakeEmulatorHost(raced={5554}, busy_address=address)
+
+    emulator = await _launcher(host).start()
+
+    assert emulator.device == DeviceId("emulator-5556")
+    assert not host.emu_kills
 
 
 async def test_gives_up_after_the_ports_of_three_launches_were_taken() -> None:

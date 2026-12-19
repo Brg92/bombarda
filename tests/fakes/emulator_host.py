@@ -9,6 +9,7 @@ from pathlib import Path
 
 from bombarda.domain.errors import DeviceUnavailable, PortError
 from bombarda.infrastructure.platforms.android.transport.adb import ListedDevice
+from tests.fakes import proc_net
 from tests.fakes.adb_transport import FakeAdbDevice, FakeAdbTransport, getprop
 
 SDK = "/sdk"
@@ -33,6 +34,7 @@ class Behaviour:
     obeys_emu_kill: bool = True
     emu_kill_fails: bool = False
     obeys_terminate: bool = True
+    log: str | None = None  # the tail of the log, instead of the numbered lines
 
 
 class FakeProcess:
@@ -81,6 +83,8 @@ class FakeEmulatorHost:
     launch_failure: PortError | None = None
     # Ports another process listens on.
     busy: set[int] = field(default_factory=set[int])
+    # The address that process listens on.
+    busy_address: str = "127.0.0.1"
     # Ports another process takes between the check and the launch.
     raced: set[int] = field(default_factory=set[int])
     # Overrides `Behaviour.exits_after` for the first emulator only.
@@ -123,17 +127,17 @@ class FakeEmulatorHost:
         return port not in self.busy and port not in listening
 
     def tcp_table(self) -> str:
-        rows = ["  sl  local_address rem_address   st tx_queue rx_queue tr tm->when ... inode"]
-        owners = [(port, 9000 + port) for port in sorted(self.busy)]
-        owners += [
-            (port, process.pid * 10 + offset)
+        rows = [proc_net.row(self.busy_address, port, 9000 + port) for port in sorted(self.busy)]
+        rows += [
+            proc_net.row("127.0.0.1", port, process.pid * 10 + offset)
             for process in self._alive()
             if process.listens
             for offset, port in enumerate((process.port, process.port + 1))
         ]
-        for port, inode in owners:
-            rows.append(f"   0: 0100007F:{port:04X} 00000000:0000 0A 0:0 00:0 0 1000 0 {inode} 1")
-        return "\n".join(rows) + "\n"
+        return proc_net.table(*rows)
+
+    def tcp6_table(self) -> str:
+        return proc_net.table()
 
     def open_files(self, pid: int) -> list[str]:
         for process in self._alive():
@@ -163,6 +167,8 @@ class FakeEmulatorHost:
         return process
 
     def read_tail(self, path: Path, size: int) -> str:
+        if self.behaviour.log is not None:
+            return self.behaviour.log
         return "".join(f"line {number}\n" for number in range(40)) + "ERROR | it broke\n"
 
     def kill_emulator(self, adb: str, server_port: int, serial: str) -> None:

@@ -169,7 +169,7 @@ def test_an_invalid_package_name_is_refused() -> None:
 
 @pytest.mark.parametrize("device", ["", "two words"])
 def test_an_invalid_device_id_is_refused(device: str) -> None:
-    _refused(RunFlags(device=device), "a device id is non-empty and has no whitespace")
+    _refused(RunFlags(device=device), "a device id is non-empty, printable and has no whitespace")
 
 
 @pytest.mark.parametrize("platform", ["ios", "Android", ""])

@@ -14,9 +14,9 @@ from bombarda.config import (
     default_config_path,
     is_http_url,
     load_config,
-    one_line,
     select_model,
 )
+from bombarda.domain.text import one_line
 
 _EXAMPLE = Path(__file__).resolve().parents[1] / "config.example.toml"
 _SECRET = "hunter2"

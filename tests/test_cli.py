@@ -7,7 +7,7 @@ from importlib import metadata
 import pytest
 from typer.testing import CliRunner, Result
 
-from bombarda.cli import app
+from bombarda.cli import app, main
 from tests.fakes.cli import use_platform
 from tests.fakes.platform import FakePlatformFactory
 
@@ -31,10 +31,10 @@ def _plain(text: str) -> str:
     return " ".join(_ANSI.sub("", text).split())
 
 
-def test_the_console_script_is_the_typer_app() -> None:
+def test_the_console_script_is_the_entry_point_that_maps_unexpected_errors() -> None:
     (script,) = metadata.entry_points(group="console_scripts", name="bombarda")
 
-    assert script.load() is app
+    assert script.load() is main
 
 
 @pytest.mark.parametrize(
