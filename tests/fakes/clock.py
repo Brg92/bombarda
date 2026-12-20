@@ -19,7 +19,7 @@ class ManualClock:
     """
 
     def __init__(self, epoch: datetime | None = None) -> None:
-        self._epoch = epoch or datetime(2026, 12, 20, 12, 0, tzinfo=UTC)
+        self.epoch = epoch or datetime(2026, 12, 20, 12, 0, tzinfo=UTC)
         self._now = 0.0
         self._count = 0
         self._sleepers: list[tuple[float, int, asyncio.Future[None]]] = []
@@ -32,7 +32,7 @@ class ManualClock:
         return self._now
 
     def utc_now(self) -> datetime:
-        return self._epoch + timedelta(seconds=self._now)
+        return self.epoch + timedelta(seconds=self._now)
 
     def next_deadline(self) -> float | None:
         """The moment the first sleeper that is still waiting wakes, or `None` when none is."""
