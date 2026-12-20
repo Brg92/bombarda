@@ -57,6 +57,7 @@
 | D-50 | NB | How an installed app is mapped from its pulled files | Closed → [ADR-0052](adr/0052-mapping-an-installed-app.md) |
 | D-51 | NB | How programs are run and stopped | Closed → [ADR-0053](adr/0053-how-programs-are-run-and-stopped.md) |
 | D-52 | NB | Exit code of unexpected errors | Closed → [ADR-0054](adr/0054-exit-code-of-unexpected-errors.md) |
+| D-53 | NB | Signals of `doctor` | Closed → [ADR-0055](adr/0055-signals-of-doctor.md) |
 
 ---
 
@@ -356,3 +357,9 @@
 **Options:** (a) a wrapper entry point `bombarda.cli:main` that prints Typer's traceback and exits `2`, plus a `__main__` module; (b) the same wrapper with one escaped line and a debug flag for the traceback; (c) leave `1` and document it.
 **Proposal:** (a): only an unexpected `Exception` is mapped; `typer.Exit`, `SystemExit`, Ctrl-C (`130`) and the `128 + n` signal codes pass through untouched.
 **Outcome:** accepted — see [ADR-0054](adr/0054-exit-code-of-unexpected-errors.md).
+
+### D-53 — Signals of `doctor`
+**Problem:** since ADR-0053 every program runs in a session of its own, so a SIGTERM or a hangup of the terminal reaches Bombarda and not the program; `doctor` handles only SIGINT, so on the other two it dies with the default action and leaves `retrace --version` or `java -version` running for up to 30 s. ADR-0042 4a and ADR-0039 left `doctor` out of ADR-0038 h because it had nothing to tear down.
+**Options:** (a) `doctor` runs through `run_async`, or a handler of its own for two signals; (b) accept the logging of `run_async`, or filter it; (c) print `Interrupted by SIGINT` on Ctrl+C, or stay silent; (d) keep the default effect of a signal before the asynchronous work, or handle it; (e) a signal after the checks wins over the report, or the report wins.
+**Proposal:** `run_async`, no new helper; accept its logging; print the line; keep the default effect before the work; the signal wins over the result.
+**Outcome:** accepted — see [ADR-0055](adr/0055-signals-of-doctor.md).

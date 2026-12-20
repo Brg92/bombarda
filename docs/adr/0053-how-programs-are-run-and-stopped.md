@@ -1,6 +1,7 @@
 # ADR-0053 — How programs are run and stopped
 
 - **Status:** Accepted
+- **Amended by:** ADR-0055 (the follow-up on `doctor` is closed)
 - **Date:** 2026-12-19
 - **Originating open decision:** D-51
 
