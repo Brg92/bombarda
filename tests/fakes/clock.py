@@ -3,6 +3,7 @@
 
 import asyncio
 import heapq
+from datetime import UTC, datetime, timedelta
 
 
 async def let_tasks_run(turns: int = 25) -> None:
@@ -11,9 +12,14 @@ async def let_tasks_run(turns: int = 25) -> None:
 
 
 class ManualClock:
-    """The `Clock` of the Android sentinel, with a sleep that lasts until time is advanced."""
+    """The clock of the Android sentinel and of a session, with a sleep that lasts until time moves.
 
-    def __init__(self) -> None:
+    `now` is the monotonic reading the sentinel asks for; a session asks for `monotonic` (the
+    same reading) and for `utc_now`, which is `epoch` plus it.
+    """
+
+    def __init__(self, epoch: datetime | None = None) -> None:
+        self._epoch = epoch or datetime(2026, 12, 20, 12, 0, tzinfo=UTC)
         self._now = 0.0
         self._count = 0
         self._sleepers: list[tuple[float, int, asyncio.Future[None]]] = []
@@ -21,6 +27,18 @@ class ManualClock:
 
     def now(self) -> float:
         return self._now
+
+    def monotonic(self) -> float:
+        return self._now
+
+    def utc_now(self) -> datetime:
+        return self._epoch + timedelta(seconds=self._now)
+
+    def next_deadline(self) -> float | None:
+        """The moment the first sleeper that is still waiting wakes, or `None` when none is."""
+        while self._sleepers and self._sleepers[0][2].done():
+            heapq.heappop(self._sleepers)
+        return self._sleepers[0][0] if self._sleepers else None
 
     async def sleep(self, seconds: float) -> None:
         self.slept.append(seconds)
