@@ -9,6 +9,7 @@ from hypothesis import assume, given
 from hypothesis import strategies as st
 
 from bombarda.domain.crash import CrashEvent, CrashKind, CrashSource
+from bombarda.domain.crash_facts import CrashFacts, TriggerClass
 from bombarda.domain.crash_group import (
     STACKLESS_MERGE_WINDOW,
     CrashGroup,
@@ -241,7 +242,9 @@ def occurrence_sets(draw: st.DrawFn) -> list[CrashOccurrence]:
             error_type=error,
         )
         precision = SignaturePrecision.FULL if frames else SignaturePrecision.MINIMAL
-        result.append(CrashOccurrence(event, CrashSignature(kind, error, frames, precision)))
+        signature = CrashSignature(kind, error, frames, precision)
+        facts = CrashFacts(TriggerClass.UNKNOWN, during_startup=False, in_crash_loop=False)
+        result.append(CrashOccurrence(event, signature, facts, (), False))
     return result
 
 

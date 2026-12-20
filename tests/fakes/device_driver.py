@@ -2,7 +2,8 @@
 """A `DeviceDriver` over fake devices."""
 
 import shutil
-from collections.abc import Mapping, Sequence
+from collections.abc import Awaitable, Callable, Mapping, Sequence
+from datetime import datetime
 from pathlib import Path
 
 from bombarda.domain.artifact import AppArtifact
@@ -44,6 +45,11 @@ class FakeDeviceDriver(DeviceDriver):
         self.executed: list[ActionCommand] = []
         self._devices = devices
         self._outcomes: dict[int, CommandResult | PortError] = {}
+        # What a session test adds: a command that takes time on the clock of the test, and
+        # reactions that run once a command has had its effect (`index` counts from 0).
+        self.sleep: Callable[[float], Awaitable[None]] | None = None
+        self.latency: Callable[[ActionCommand], float] = lambda _: 0.0
+        self.reactions: list[Callable[[ActionCommand, int], None]] = []
 
     def answer(self, position: int, outcome: CommandResult | PortError) -> None:
         """Make the command executed at `position`, from 0, return or raise `outcome`."""
@@ -85,9 +91,24 @@ class FakeDeviceDriver(DeviceDriver):
         command: ActionCommand,
         secrets: Mapping[Placeholder, Secret],
     ) -> CommandResult:
+        index = len(self.executed)
+        result = await self._execute(device, app, command, secrets)
+        for reaction in self.reactions:
+            reaction(command, index)
+        return result
+
+    async def _execute(
+        self,
+        device: DeviceId,
+        app: PackageName,
+        command: ActionCommand,
+        secrets: Mapping[Placeholder, Secret],
+    ) -> CommandResult:
         target = find_device(self._devices, device)
         outcome = self._outcomes.pop(len(self.executed), None)
         self.executed.append(command)
+        if self.sleep is not None and (delay := self.latency(command)) > 0:
+            await self.sleep(delay)
         if isinstance(outcome, PortError):
             raise outcome
         if outcome is not None:
@@ -114,6 +135,9 @@ class FakeDeviceDriver(DeviceDriver):
 
     async def is_running(self, device: DeviceId, app: PackageName) -> bool:
         return find_device(self._devices, device).state(app) is ProcessState.RUNNING
+
+    async def device_time(self, device: DeviceId) -> datetime:
+        return find_device(self._devices, device).time()
 
 
 def _read_package(artifact: AppArtifact) -> PackageName:

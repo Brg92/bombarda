@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: Apache-2.0
 """Launching, stopping and watching an app over a fake transport."""
 
+from datetime import UTC, datetime
+
 import pytest
 
 from bombarda.domain.command_result import CommandResult, CommandStatus
@@ -116,3 +118,16 @@ async def test_needs_a_reachable_device(command: LaunchAppCommand | StopAppComma
         await driver.execute(SERIAL, APP, command, {})
     with pytest.raises(DeviceUnavailable):
         await driver.is_running(SERIAL, APP)
+
+
+async def test_reads_the_clock_of_the_device() -> None:
+    transport = FakeAdbTransport(FakeAdbDevice("SERIAL1", clock="1797704330.25\n"))
+
+    assert await AndroidDriver(transport).device_time(SERIAL) == datetime(
+        2026, 12, 19, 18, 18, 50, 250000, tzinfo=UTC
+    )
+
+
+async def test_the_clock_of_an_unreachable_device_is_unavailable() -> None:
+    with pytest.raises(DeviceUnavailable):
+        await AndroidDriver(FakeAdbTransport()).device_time(SERIAL)

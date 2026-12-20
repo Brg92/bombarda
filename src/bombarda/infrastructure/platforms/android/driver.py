@@ -9,6 +9,7 @@ import asyncio
 import logging
 import tempfile
 from collections.abc import Callable, Mapping, Sequence
+from datetime import datetime
 from pathlib import Path
 from typing import Protocol
 
@@ -62,6 +63,7 @@ from bombarda.infrastructure.platforms.android.intents import (
 )
 from bombarda.infrastructure.platforms.android.lifecycle import (
     no_launcher,
+    parse_device_epoch,
     parse_launcher,
     parse_pidof,
     start_failure,
@@ -121,6 +123,8 @@ class Transport(AdbServer, Protocol):
     def force_stop(self, serial: str, package: str) -> str: ...
 
     def pidof(self, serial: str, package: str) -> str: ...
+
+    def device_epoch(self, serial: str) -> str: ...
 
 
 class AndroidDriver(DeviceDriver):
@@ -279,6 +283,12 @@ class AndroidDriver(DeviceDriver):
     async def is_running(self, device: DeviceId, app: PackageName) -> bool:
         await self._ensure_server()
         return parse_pidof(await asyncio.to_thread(self._transport.pidof, device.value, app.value))
+
+    async def device_time(self, device: DeviceId) -> datetime:
+        await self._ensure_server()
+        return parse_device_epoch(
+            await asyncio.to_thread(self._transport.device_epoch, device.value)
+        )
 
     async def _ensure_server(self) -> None:
         await ensure_server(self._transport)

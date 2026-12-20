@@ -263,6 +263,10 @@ class AdbTransport:
     def pidof(self, serial: str, package: str) -> str:
         return self._shell(serial, f"pidof {shlex.quote(package)}")
 
+    def device_epoch(self, serial: str) -> str:
+        """The clock of the device: seconds since 1970 with nanoseconds."""
+        return self._shell(serial, "date +%s.%N")
+
     def _package_command(self, serial: str, name: str, package: str) -> str:
         command = f"cmd package {name} --brief {_LAUNCHER} {shlex.quote(package)}"
         return self._shell(serial, command)

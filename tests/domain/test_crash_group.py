@@ -6,6 +6,7 @@ from datetime import UTC, datetime, timedelta
 import pytest
 
 from bombarda.domain.crash import CrashEvent, CrashKind, CrashSource
+from bombarda.domain.crash_facts import CrashFacts, TriggerClass
 from bombarda.domain.crash_group import (
     STACKLESS_MERGE_WINDOW,
     CrashGroup,
@@ -19,6 +20,7 @@ from bombarda.domain.identity import PackageName
 from bombarda.domain.stack_trace import StackTrace
 
 T0 = datetime(2026, 12, 8, 17, 38, 35, tzinfo=UTC)
+NO_FACTS = CrashFacts(TriggerClass.UNKNOWN, during_startup=False, in_crash_loop=False)
 NPE = "java.lang.NullPointerException"
 
 
@@ -49,7 +51,9 @@ def occurrence(
         stack=StackTrace(error_type, None, ()) if frames else None,
         raw_report="",
     )
-    return CrashOccurrence(event, signature(*frames, error_type=error_type, kind=kind))
+    return CrashOccurrence(
+        event, signature(*frames, error_type=error_type, kind=kind), NO_FACTS, (), False
+    )
 
 
 def ids(group: CrashGroup) -> list[str]:
@@ -60,7 +64,7 @@ class TestCrashOccurrence:
     def test_kind_matches_the_signature(self) -> None:
         java = occurrence("a", 0, "x.f")
         with pytest.raises(InvariantViolation, match="signature"):
-            CrashOccurrence(java.event, signature("x.f", kind=CrashKind.ANR))
+            CrashOccurrence(java.event, signature("x.f", kind=CrashKind.ANR), NO_FACTS, (), False)
 
     def test_stackless(self) -> None:
         assert occurrence("a", 0).is_stackless

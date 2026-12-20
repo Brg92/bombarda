@@ -58,6 +58,7 @@
 | D-51 | NB | How programs are run and stopped | Closed → [ADR-0053](adr/0053-how-programs-are-run-and-stopped.md) |
 | D-52 | NB | Exit code of unexpected errors | Closed → [ADR-0054](adr/0054-exit-code-of-unexpected-errors.md) |
 | D-53 | NB | Signals of `doctor` | Closed → [ADR-0055](adr/0055-signals-of-doctor.md) |
+| D-54 | NB | Rules of the session orchestrator for the reduced state machine | Closed → [ADR-0056](adr/0056-session-orchestrator-rules.md) |
 
 ---
 
@@ -363,3 +364,9 @@
 **Options:** (a) `doctor` runs through `run_async`, or a handler of its own for two signals; (b) accept the logging of `run_async`, or filter it; (c) print `Interrupted by SIGINT` on Ctrl+C, or stay silent; (d) keep the default effect of a signal before the asynchronous work, or handle it; (e) a signal after the checks wins over the report, or the report wins.
 **Proposal:** `run_async`, no new helper; accept its logging; print the line; keep the default effect before the work; the signal wins over the result.
 **Outcome:** accepted — see [ADR-0055](adr/0055-signals-of-doctor.md).
+
+### D-54 — Rules of the session orchestrator for the reduced state machine
+**Problem:** M3-8a builds the machine of the state machine document for `--blind`, and the design leaves open how it reads the device clock, where it keeps the crash facts, severity and groups (ADR-0029 keys the groups by digest, which can merge two packages), what a failed command is, how the endless intent fuzzer meets "vectors spent", and how the session is interrupted and ended.
+**Options:** (a) a slice of small modules, a context grown with `occurrences`, `crashes` and `gaps`, a `device_time` port method, facts and severity in the domain, groups built once in `TEARDOWN`; (b) one large orchestrator class and live groups; (c) no device clock offset and severity left to M6-4.
+**Proposal:** (a). The groups are a tuple in the order of `group_crashes`, not a mapping keyed by digest. A refused intent does not count as a failed command. The final decisions are in the ADR.
+**Outcome:** accepted — see [ADR-0056](adr/0056-session-orchestrator-rules.md).
