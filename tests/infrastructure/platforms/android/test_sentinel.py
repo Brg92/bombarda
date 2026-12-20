@@ -447,6 +447,33 @@ async def test_a_gap_is_reported_once_with_what_the_restart_recovered(rig: Rig) 
     await watch.close()
 
 
+async def test_a_gap_counts_the_fatal_crashes_and_not_the_low_findings(rig: Rig) -> None:
+    watch = await rig.watch()
+    collector = Collector(watch)
+    rig.logs.push(line(10.0, 1, "x", "noise", "I"))
+    rig.events.push(line(10.0, 1, "x", "noise", "I"))
+    await let_tasks_run()
+    await rig.clock.advance(1.0)
+
+    rig.device_now(40.0)
+    rig.logs.end()
+    rig.events.end()
+    await rig.clock.advance(0.3)
+    rig.events.push(process_start(24.0, 100, APP.value))
+    rig.logs.push(
+        line(24.5, 100, "Dummy", "java.lang.IllegalStateException: caught", tid=100),
+        line(24.5, 100, "Dummy", "\tat com.example.app.Main.load(Main.java:3)", tid=100),
+        *java_report(25.0),
+    )
+    rig.events.push(crash_record(25.0))
+    await rig.clock.advance(6.0)
+
+    [gap] = collector.gaps
+    assert sorted(c.kind.value for c in collector.crashes) == ["java", "non_fatal"]
+    assert gap.reconciled == 1
+    await watch.close()
+
+
 async def test_a_gap_that_recovered_nothing_says_so(rig: Rig) -> None:
     watch = await rig.watch()
     collector = Collector(watch)

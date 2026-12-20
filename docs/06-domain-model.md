@@ -757,7 +757,7 @@ class CrashDetected(DomainEvent):
 class CrashStreamGap(DomainEvent): # the crash capture was interrupted and has resumed
     start: datetime                # last data read before the interruption
     end: datetime                  # >= start; first data read after it
-    reconciled: int                # >= 0; crashes of the interval recovered from system records
+    reconciled: int                # >= 0; fatal crashes of the interval recovered after the restart
 
 @dataclass(frozen=True)
 class AppRestarted(DomainEvent):

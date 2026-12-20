@@ -87,8 +87,9 @@ class CaptureGap:
     """A stretch of time in which the crash capture was interrupted and has resumed.
 
     `start` is the last data read before the interruption and `end` the moment reading
-    resumed. `reconciled` counts the crashes of that interval that were recovered after the
-    restart, from the replayed logs, from system records or from the exit information. The
+    resumed. `reconciled` counts the fatal crashes (Java, native, ANR) of that interval that were
+    recovered after the restart, from the replayed logs, from system records or from the exit
+    information; low-severity findings are yielded but not counted. The
     application turns it into a `CrashStreamGap` when it publishes (ADR-0050).
     """
 

@@ -55,6 +55,9 @@ SETTLE_SECONDS: Final = 3.0  # what a restart replays has arrived by then: grace
 DROPBOX_READS: Final = 3  # the dropbox entry of an ANR comes some seconds after it: 0 s, 2 s, 4 s
 DROPBOX_INTERVAL: Final = 2.0
 DROPBOX_WINDOW: Final = timedelta(seconds=60)  # the entry is written after the ANR is recorded
+FATAL_KINDS: Final = frozenset(
+    {CrashKind.JAVA, CrashKind.NATIVE, CrashKind.ANR}
+)  # what a gap counts
 EXIT_INFO_WINDOW: Final = timedelta(seconds=2)  # how far apart `exit-info` and a record may be
 
 
@@ -266,7 +269,7 @@ class AndroidCrashWatch(CrashWatch):
 
     def _emit(self, found: list[Detection], *, enrich: bool = True) -> None:
         for detection in found:
-            if self._gap is not None:
+            if self._gap is not None and detection.kind in FATAL_KINDS:
                 self._gap.found.append(detection.time)
             if enrich and detection.kind is CrashKind.ANR:
                 self._enriching[self._spawn(self._enrich(detection))] = detection
