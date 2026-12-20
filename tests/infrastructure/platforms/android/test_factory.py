@@ -18,6 +18,7 @@ from bombarda.infrastructure.platforms import PlatformSettings
 from bombarda.infrastructure.platforms.android.driver import AndroidDriver
 from bombarda.infrastructure.platforms.android.emulator import AndroidEmulatorLauncher
 from bombarda.infrastructure.platforms.android.factory import AndroidPlatformFactory
+from bombarda.infrastructure.platforms.android.sentinel import AndroidCrashSentinel
 from bombarda.infrastructure.platforms.android.transport import adb as transport_adb
 from bombarda.infrastructure.platforms.android.transport import emulator as transport_emulator
 from tests.fakes.embedded_adb import forbid_embedded_adb
@@ -58,6 +59,18 @@ def test_making_the_driver_opens_no_socket_and_starts_no_process(
 
     AndroidPlatformFactory().device_driver()
     AndroidPlatformFactory().emulator_launcher()
+    AndroidPlatformFactory().crash_sentinel()
+
+
+def test_makes_the_android_sentinel_on_the_transport_of_the_driver() -> None:
+    factory = AndroidPlatformFactory()
+
+    sentinel = factory.crash_sentinel()
+
+    assert isinstance(sentinel, AndroidCrashSentinel)
+    assert sentinel is factory.crash_sentinel()
+    sources = sentinel._sources  # pyright: ignore
+    assert sources._transport._adb is factory.device_driver()._transport  # pyright: ignore
 
 
 def test_makes_the_android_launcher_on_the_transport_of_the_driver() -> None:
@@ -98,7 +111,7 @@ def test_the_adb_libraries_are_loaded_only_when_an_adapter_is_made() -> None:
     assert result.stdout.split() == ["False", "True"]
 
 
-@pytest.mark.parametrize("method", ["device_driver", "emulator_launcher"])
+@pytest.mark.parametrize("method", ["device_driver", "emulator_launcher", "crash_sentinel"])
 @pytest.mark.parametrize("port", ["abc", "", "0", "99999"])
 def test_a_bad_server_port_is_a_port_error_before_adbutils_is_loaded(
     method: str, port: str

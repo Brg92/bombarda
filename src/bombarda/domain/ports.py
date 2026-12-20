@@ -255,3 +255,10 @@ class PlatformFactory(ABC):
     @abstractmethod
     def static_analyzer(self) -> StaticAnalyzer:
         """Return the static analyzer of the platform, the same one at every call."""
+
+    @abstractmethod
+    def crash_sentinel(self) -> CrashSentinel:
+        """Return the crash sentinel of the platform, the same one at every call.
+
+        Making it starts no capture: that is what `CrashSentinel.open` does.
+        """
