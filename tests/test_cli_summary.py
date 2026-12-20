@@ -11,13 +11,16 @@ from bombarda.domain.app_metadata import AppMetadata
 from bombarda.domain.command_history import CommandRingBuffer, ExecutedCommand
 from bombarda.domain.command_result import CommandResult, CommandStatus
 from bombarda.domain.commands import BackCommand
-from bombarda.domain.crash_group import CrashGroup
+from bombarda.domain.crash import CrashEvent, CrashKind, CrashSource
+from bombarda.domain.crash_group import CrashGroup, CrashOccurrence
+from bombarda.domain.crash_signature import CrashSignature, SignaturePrecision
 from bombarda.domain.device import DeviceInfo, DeviceKind, DeviceLink
 from bombarda.domain.events import CrashStreamGap, EndReason, SessionEnded
 from bombarda.domain.identity import DeviceId, PackageName, SessionId
 from bombarda.domain.seed import Seed
 from bombarda.domain.session_config import IntensityProfile, NavigationMode, SessionConfig
 from bombarda.domain.session_context import SessionContext
+from bombarda.domain.stack_trace import StackTrace
 from bombarda.domain.ui_stack import UiStack
 
 T0 = datetime(2026, 12, 8, 17, 38, 35, tzinfo=UTC)
@@ -89,6 +92,48 @@ def command(sequence: int) -> ExecutedCommand:
     )
 
 
+def group(
+    kind: CrashKind = CrashKind.JAVA,
+    error_type: str = "java.lang.NullPointerException",
+    *frames: str,
+    seconds: float = 0,
+    count: int = 1,
+    package: str = TARGET,
+    source: CrashSource | None = None,
+    message: str | None = None,
+    raw_report: str = "",
+) -> CrashGroup:
+    """One finding of `count` occurrences; with no frames its signature is minimal."""
+    precision = SignaturePrecision.FULL if frames else SignaturePrecision.MINIMAL
+    signature = CrashSignature(kind, error_type, frames, precision)
+    source = source or (CrashSource.LOG_STREAM if frames else CrashSource.SYSTEM_EVENT)
+    stack = StackTrace(error_type, message, ()) if source is CrashSource.LOG_STREAM else None
+    occurrences = tuple(
+        CrashOccurrence(
+            CrashEvent(
+                id=f"{error_type}-{package}-{seconds}-{index}",
+                kind=kind,
+                package=PackageName(package),
+                process=package,
+                pid=100,
+                occurred_at=T0 + timedelta(seconds=seconds + index),
+                error_type=error_type,
+                source=source,
+                stack=stack,
+                raw_report=raw_report,
+            ),
+            signature,
+        )
+        for index in range(count)
+    )
+    return CrashGroup(signature, occurrences)
+
+
+def findings(*groups: CrashGroup, **keywords: object) -> list[str]:
+    """The lines of the summary after the three of the header."""
+    return summary(groups=groups, **keywords)[3:]  # pyright: ignore[reportArgumentType]
+
+
 class TestEndReason:
     @pytest.mark.parametrize(
         ("reason", "words"),
@@ -150,3 +195,144 @@ class TestCommands:
             history = history.append(command(sequence * 3))
         assert history.dropped == 7
         assert summary(ctx=context(history))[2] == f"Commands: {CONFIG.history_size + 7}"
+
+
+class TestTotals:
+    def test_no_finding(self) -> None:
+        assert findings() == ["Findings: No crashes or ANRs found"]
+
+    def test_one_failure_is_singular(self) -> None:
+        line = findings(group(CrashKind.JAVA, "E", "a.B.c"))[0]
+        assert line == "Findings: 1 crash or ANR (1 Java)"
+
+    def test_failures_are_counted_by_kind(self) -> None:
+        line = findings(
+            group(CrashKind.JAVA, "A", "a.B.c"),
+            group(CrashKind.JAVA, "B", "a.B.d"),
+            group(CrashKind.NATIVE, "SIGSEGV", "libx.so.f"),
+            group(CrashKind.ANR, "Input dispatching timed out"),
+        )[0]
+        assert line == "Findings: 4 crashes and ANRs (2 Java, 1 native, 1 ANR)"
+
+    def test_low_findings_are_counted_apart(self) -> None:
+        line = findings(
+            group(CrashKind.JAVA, "A", "a.B.c"),
+            group(CrashKind.NON_FATAL, "B", "a.B.d"),
+            group(CrashKind.STRICT_MODE, "C", "a.B.e"),
+        )[0]
+        assert line == "Findings: 1 crash or ANR (1 Java), 2 low"
+
+    def test_only_low_findings_say_so_after_the_empty_count(self) -> None:
+        line = findings(group(CrashKind.STRICT_MODE, "DiskReadViolation", "a.B.c"))[0]
+        assert line == "Findings: No crashes or ANRs found, 1 low"
+
+    def test_occurrences_do_not_change_the_count_of_findings(self) -> None:
+        assert findings(group(CrashKind.JAVA, "E", "a.B.c", count=5))[0] == (
+            "Findings: 1 crash or ANR (1 Java)"
+        )
+
+
+class TestFindingLines:
+    def test_a_finding_has_a_line_and_its_top_frame(self) -> None:
+        lines = findings(group(CrashKind.JAVA, "java.lang.IllegalStateException", "a.B.c", "a.B.d"))
+        assert lines[1:] == [
+            "  1. java  java.lang.IllegalStateException  \u00d71",
+            "      a.B.c",
+        ]
+
+    def test_the_count_of_occurrences_is_shown(self) -> None:
+        assert findings(group(CrashKind.JAVA, "E", "a.B.c", count=4))[1].endswith("\u00d74")
+
+    def test_failures_come_before_low_findings_then_by_time(self) -> None:
+        lines = findings(
+            group(CrashKind.STRICT_MODE, "Early", "a.B.c", seconds=1),
+            group(CrashKind.ANR, "Third", seconds=30),
+            group(CrashKind.JAVA, "First", "a.B.d", seconds=10),
+            group(CrashKind.NON_FATAL, "Late", "a.B.e", seconds=40),
+        )
+        # Each finding takes two lines, after the one of the totals.
+        assert [line.split()[2] for line in lines[1::2]] == ["First", "Third", "Early", "Late"]
+
+    def test_the_numbers_run_through_both_blocks(self) -> None:
+        lines = findings(
+            group(CrashKind.JAVA, "A", "a.B.c"), group(CrashKind.STRICT_MODE, "B", "a.B.d")
+        )
+        assert [line[:5] for line in lines[1::2]] == ["  1. ", "  2. "]
+
+    def test_the_order_does_not_depend_on_the_input_order(self) -> None:
+        one = group(CrashKind.JAVA, "A", "a.B.c", seconds=1)
+        two = group(CrashKind.JAVA, "B", "a.B.d", seconds=1)
+        assert findings(one, two) == findings(two, one)
+
+    def test_a_crash_of_the_target_does_not_show_its_package(self) -> None:
+        assert "[" not in findings(group(CrashKind.JAVA, "E", "a.B.c"))[1]
+
+    def test_a_crash_of_another_package_shows_it(self) -> None:
+        line = findings(group(CrashKind.JAVA, "E", "a.B.c", package="com.other.app"))[1]
+        assert line.endswith("  [com.other.app]")
+
+    def test_without_an_app_every_package_is_shown(self) -> None:
+        text = summary(groups=[group(CrashKind.JAVA, "E", "a.B.c")], ctx=context(app=None))
+        assert text[4].endswith(f"  [{TARGET}]")
+
+    def test_a_signature_known_from_system_records_only_has_no_stack(self) -> None:
+        lines = findings(group(CrashKind.JAVA, "java.lang.Error"))
+        assert lines[2] == "      no stack (known from system records only)"
+
+    def test_a_stackless_report_read_from_the_log_is_not_called_a_system_record(self) -> None:
+        lines = findings(group(CrashKind.ANR, "Broadcast of Intent", source=CrashSource.LOG_STREAM))
+        assert lines[2] == "      no stack"
+
+
+class TestNothingPrivate:
+    def test_messages_and_raw_reports_are_never_printed(self) -> None:
+        marker = "SECRET-MARKER-42"
+        text = "\n".join(
+            summary(
+                groups=[
+                    group(
+                        CrashKind.JAVA,
+                        "E",
+                        "a.B.c",
+                        message=f"user {marker}",
+                        raw_report=f"E AndroidRuntime: {marker}",
+                    )
+                ]
+            )
+        )
+        assert marker not in text
+
+    def test_no_instant_of_the_device_clock_is_printed(self) -> None:
+        text = "\n".join(summary(groups=[group(CrashKind.JAVA, "E", "a.B.c")]))
+        assert "2026" not in text
+        assert "17:38" not in text
+
+
+# A lone surrogate is left out: a signature cannot be hashed with one, so it never reaches a group.
+HOSTILE = [
+    "\x1b[2J",
+    "a\rb",
+    "a\nForged: line",
+    "nul\x00",
+    "a\u2028b",
+    "\u202eevil",
+]
+
+
+class TestEscaping:
+    @pytest.mark.parametrize("text", HOSTILE)
+    def test_an_error_type_stays_on_its_line_and_printable(self, text: str) -> None:
+        lines = findings(group(CrashKind.JAVA, f"E{text}", "a.B.c"))
+        assert len(lines) == 3
+        assert all(line.isprintable() for line in lines)
+        assert lines[1].startswith("  1. java  E")
+
+    @pytest.mark.parametrize("text", HOSTILE)
+    def test_a_frame_stays_on_its_line_and_printable(self, text: str) -> None:
+        lines = findings(group(CrashKind.JAVA, "E", f"a.B{text}"))
+        assert len(lines) == 3
+        assert all(line.isprintable() for line in lines)
+
+    def test_a_forged_line_is_written_as_an_escape(self) -> None:
+        line = findings(group(CrashKind.JAVA, "E\nSeed: 0", "a.B.c"))[1]
+        assert "E\\nSeed: 0" in line

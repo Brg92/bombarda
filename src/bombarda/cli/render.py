@@ -3,13 +3,14 @@
 
 import shlex
 from collections.abc import Mapping, Sequence
-from datetime import timedelta
+from datetime import datetime, timedelta
 
 import typer
 
 from bombarda.application.doctor import DoctorReport
 from bombarda.application.list_targets import DeviceListing
 from bombarda.cli.flags import RunFlags, RunOptions
+from bombarda.domain.crash import CrashKind, CrashSource
 from bombarda.domain.crash_group import CrashGroup
 from bombarda.domain.device import DeviceInfo
 from bombarda.domain.diagnostics import AdbDeviceState, CheckStatus
@@ -205,11 +206,68 @@ def render_run_summary(
     report; every other piece of outside text is escaped, so that none can add a line.
     """
     history = context.history
-    return "\n".join(
-        (
-            f"Session ended: {_END_REASONS[ended.reason]}",
-            f"Time: active {_duration(ended.active_time)}, setup {_duration(ended.setup_time)}, "
-            f"total {_duration(ended.total_time)}",
-            f"Commands: {len(history.entries) + history.dropped}",
+    target = None if context.app is None else context.app.package
+    lines = [
+        f"Session ended: {_END_REASONS[ended.reason]}",
+        f"Time: active {_duration(ended.active_time)}, setup {_duration(ended.setup_time)}, "
+        f"total {_duration(ended.total_time)}",
+        f"Commands: {len(history.entries) + history.dropped}",
+        f"Findings: {_totals(groups)}",
+        *_finding_lines(groups, target),
+    ]
+    return "\n".join(lines)
+
+
+_FAILURE_NAMES = (
+    (CrashKind.JAVA, "Java"),
+    (CrashKind.NATIVE, "native"),
+    (CrashKind.ANR, "ANR"),
+)
+_DETAIL_INDENT = " " * 6
+
+
+def _totals(groups: Sequence[CrashGroup]) -> str:
+    """How many findings there are, the failures by kind and the low ones apart (ADR-0020)."""
+    failures = [group for group in groups if group.signature.kind.is_failure]
+    low = len(groups) - len(failures)
+    parts = ["No crashes or ANRs found"]
+    if failures:
+        by_kind = ", ".join(
+            f"{count} {name}"
+            for kind, name in _FAILURE_NAMES
+            if (count := sum(group.signature.kind is kind for group in failures))
         )
-    )
+        noun = "crash or ANR" if len(failures) == 1 else "crashes and ANRs"
+        parts = [f"{len(failures)} {noun} ({by_kind})"]
+    if low:
+        parts.append(f"{low} low")
+    return ", ".join(parts)
+
+
+def _order(group: CrashGroup) -> tuple[int, datetime, str, str]:
+    """Failures before low findings, then by first occurrence, as `group_crashes` does."""
+    first = group.occurrences[0].event
+    failure = 0 if group.signature.kind.is_failure else 1
+    return (failure, first.occurred_at, group.signature.digest, group.package.value)
+
+
+def _finding_lines(groups: Sequence[CrashGroup], target: PackageName | None) -> list[str]:
+    lines: list[str] = []
+    for number, group in enumerate(sorted(groups, key=_order), start=1):
+        signature = group.signature
+        line = (
+            f"  {number}. {signature.kind.value}  {one_line(signature.error_type)}"
+            f"  \u00d7{len(group.occurrences)}"
+        )
+        if group.package != target:
+            line += f"  [{one_line(group.package.value)}]"
+        lines += [line, f"{_DETAIL_INDENT}{_top_frame(group)}"]
+    return lines
+
+
+def _top_frame(group: CrashGroup) -> str:
+    if group.signature.frames:
+        return one_line(group.signature.frames[0])
+    if all(o.event.source is CrashSource.SYSTEM_EVENT for o in group.occurrences):
+        return "no stack (known from system records only)"
+    return "no stack"
