@@ -10,12 +10,15 @@ import typer
 from bombarda.application.doctor import DoctorReport
 from bombarda.application.list_targets import DeviceListing
 from bombarda.cli.flags import RunFlags, RunOptions
+from bombarda.domain.crash_group import CrashGroup
 from bombarda.domain.device import DeviceInfo
 from bombarda.domain.diagnostics import AdbDeviceState, CheckStatus
+from bombarda.domain.events import CrashStreamGap, EndReason, SessionEnded
 from bombarda.domain.identity import DeviceId, PackageName
 from bombarda.domain.installed_app import InstalledApp
 from bombarda.domain.seed import Seed
 from bombarda.domain.session_config import NavigationMode
+from bombarda.domain.session_context import SessionContext
 from bombarda.domain.text import one_line
 
 
@@ -161,3 +164,52 @@ def plural(count: int, noun: str) -> str:
 def use_color(*, terminal: bool, environ: Mapping[str, str]) -> bool:
     """Colour is for a terminal, and `NO_COLOR` turns it off (https://no-color.org)."""
     return terminal and not environ.get("NO_COLOR")
+
+
+# The summary at the end of a run (ADR-0057).
+
+_END_REASONS = {
+    EndReason.TIMEOUT: "active time used up",
+    EndReason.EXHAUSTED: "nothing left to try",
+    EndReason.CRASH_LOOP: "the app can no longer be restarted",
+    EndReason.INTERRUPTED: "interrupted",
+    EndReason.ERROR: "stopped by an error",
+}
+_SECONDS_PER_MINUTE = 60
+_SECONDS_PER_HOUR = 3600
+
+
+def _duration(value: timedelta) -> str:
+    """Whole seconds, rounded down: `42 s`, `3 min 00 s` or `1 h 02 min 05 s`."""
+    seconds = value // timedelta(seconds=1)
+    hours, rest = divmod(seconds, _SECONDS_PER_HOUR)
+    minutes, seconds = divmod(rest, _SECONDS_PER_MINUTE)
+    if hours:
+        return f"{hours} h {minutes:02d} min {seconds:02d} s"
+    if minutes:
+        return f"{minutes} min {seconds:02d} s"
+    return f"{seconds} s"
+
+
+def render_run_summary(
+    context: SessionContext,
+    ended: SessionEnded,
+    *,
+    groups: Sequence[CrashGroup],
+    gaps: Sequence[CrashStreamGap],
+) -> str:
+    """What `run` prints when the session is over, one item on each line (ADR-0057).
+
+    `groups` are the final groups of crashes and `gaps` the interruptions of the crash
+    capture. Messages, raw reports and instants of the device clock are left to the saved
+    report; every other piece of outside text is escaped, so that none can add a line.
+    """
+    history = context.history
+    return "\n".join(
+        (
+            f"Session ended: {_END_REASONS[ended.reason]}",
+            f"Time: active {_duration(ended.active_time)}, setup {_duration(ended.setup_time)}, "
+            f"total {_duration(ended.total_time)}",
+            f"Commands: {len(history.entries) + history.dropped}",
+        )
+    )
