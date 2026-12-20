@@ -3,6 +3,7 @@
 
 import shutil
 from collections.abc import Mapping, Sequence
+from datetime import datetime
 from pathlib import Path
 
 from bombarda.domain.artifact import AppArtifact
@@ -114,6 +115,9 @@ class FakeDeviceDriver(DeviceDriver):
 
     async def is_running(self, device: DeviceId, app: PackageName) -> bool:
         return find_device(self._devices, device).state(app) is ProcessState.RUNNING
+
+    async def device_time(self, device: DeviceId) -> datetime:
+        return find_device(self._devices, device).time()
 
 
 def _read_package(artifact: AppArtifact) -> PackageName:

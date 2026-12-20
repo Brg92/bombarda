@@ -5,7 +5,7 @@ A package file of this platform is a text file that holds the package name, with
 `needs-split` when the app does not work without a split.
 """
 
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from datetime import UTC, datetime, timedelta
 from enum import Enum
 from itertools import count
@@ -73,6 +73,13 @@ class FakeDevice:
         self.connected = True
         self.listeners: list[tuple[PackageName, CrashListener]] = []
         self._crashes = count(1)
+        # The device clock is the host clock plus this skew, read through `host_now`.
+        self.clock_skew = timedelta()
+        self.host_now: Callable[[], datetime] = lambda: datetime.now(UTC)
+
+    def time(self) -> datetime:
+        """The time the device clock shows."""
+        return self.host_now() + self.clock_skew
 
     def state(self, app: PackageName) -> ProcessState:
         return self.processes.get(app, ProcessState.STOPPED)

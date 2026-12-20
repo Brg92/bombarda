@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """What the fake driver can do beyond the contract, for application tests (state machine §7.2)."""
 
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import pytest
@@ -103,3 +104,12 @@ async def test_fetches_one_package_file_by_default_and_refuses_an_app_not_instal
     assert artifact == AppArtifact(tmp_path / f"{APP.value}.apk")
     with pytest.raises(CaptureFailed):
         await driver.fetch_artifact(fake.info.id, PackageName("org.example.other"), tmp_path)
+
+
+async def test_the_device_clock_is_the_host_clock_plus_its_skew() -> None:
+    host = datetime(2026, 12, 20, 10, 0, tzinfo=UTC)
+    device = FakeDevice()
+    device.host_now = lambda: host
+    device.clock_skew = timedelta(minutes=-7, seconds=3)
+
+    assert await FakeDeviceDriver(device).device_time(device.info.id) == host + device.clock_skew

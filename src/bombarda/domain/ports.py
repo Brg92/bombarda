@@ -13,6 +13,7 @@ Each port has a contract test suite in `tests/contracts/` that every implementat
 
 from abc import ABC, abstractmethod
 from collections.abc import AsyncIterator, Mapping, Sequence
+from datetime import datetime
 from pathlib import Path
 
 from bombarda.domain.app_metadata import AppMetadata
@@ -77,6 +78,14 @@ class DeviceDriver(ABC):
     @abstractmethod
     async def is_running(self, device: DeviceId, app: PackageName) -> bool:
         """Whether the app has a running process."""
+
+    @abstractmethod
+    async def device_time(self, device: DeviceId) -> datetime:
+        """Read the clock of the device, as an aware UTC time on the device's own clock.
+
+        The session brackets the call with two readings of the host clock to find the offset
+        between the two (state machine SM-12, ADR-0056), so the call does no more than the read.
+        """
 
 
 class StaticAnalyzer(ABC):

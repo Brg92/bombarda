@@ -2,6 +2,7 @@
 """The contract of `DeviceDriver`."""
 
 from abc import ABC, abstractmethod
+from datetime import timedelta
 from pathlib import Path
 
 import pytest
@@ -123,6 +124,15 @@ class DeviceDriverContract(ABC):
 
         assert not await harness.driver.is_running(harness.device, harness.app)
 
+    async def test_reads_a_device_time_in_utc_that_does_not_go_back(
+        self, harness: DeviceDriverHarness
+    ) -> None:
+        first = await harness.driver.device_time(harness.device)
+        second = await harness.driver.device_time(harness.device)
+
+        assert first.utcoffset() == timedelta()
+        assert second >= first
+
     async def test_types_the_values_of_the_placeholders(self, harness: DeviceDriverHarness) -> None:
         await _install_and_launch(harness)
         command = InputTextCommand(TextTemplate(("user=", Placeholder.USERNAME)))
@@ -167,6 +177,8 @@ class DeviceDriverContract(ABC):
             await driver.execute(ABSENT, app, LaunchAppCommand(), SECRETS)
         with pytest.raises(DeviceUnavailable):
             await driver.is_running(ABSENT, app)
+        with pytest.raises(DeviceUnavailable):
+            await driver.device_time(ABSENT)
 
 
 async def _packages(harness: DeviceDriverHarness) -> list[PackageName]:
