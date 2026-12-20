@@ -209,13 +209,16 @@ def render_run_summary(
     target = None if context.app is None else context.app.package
     lines = [
         f"Session ended: {_END_REASONS[ended.reason]}",
-        f"Time: active {_duration(ended.active_time)}, setup {_duration(ended.setup_time)}, "
-        f"total {_duration(ended.total_time)}",
-        f"Commands: {len(history.entries) + history.dropped}",
-        f"Findings: {_totals(groups)}",
+        _field(
+            "Time:",
+            f"active {_duration(ended.active_time)}, setup {_duration(ended.setup_time)}, "
+            f"total {_duration(ended.total_time)}",
+        ),
+        _field("Commands:", f"{len(history.entries) + history.dropped} executed"),
+        _field("Findings:", _totals(groups)),
         *_finding_lines(groups, target),
         *_notes(ended.reason, gaps),
-        f"Seed: {context.config.seed.value}",
+        _field("Seed:", str(context.config.seed.value)),
     ]
     return "\n".join(lines)
 
@@ -225,6 +228,7 @@ _FAILURE_NAMES = (
     (CrashKind.NATIVE, "native"),
     (CrashKind.ANR, "ANR"),
 )
+_LABEL_WIDTH = 12  # as in `summarize`
 _DETAIL_INDENT = " " * 6
 _REASON_NOTES = {
     # The data of the app is cleared only on request (R-07).
@@ -234,10 +238,23 @@ _REASON_NOTES = {
 }
 
 
+def _field(label: str, value: str) -> str:
+    return f"{label:<{_LABEL_WIDTH}}{value}"
+
+
+def _occurrences(groups: Sequence[CrashGroup]) -> str:
+    total = sum(len(group.occurrences) for group in groups)
+    return "1 occurrence" if total == 1 else f"{total} occurrences"
+
+
 def _totals(groups: Sequence[CrashGroup]) -> str:
-    """How many findings there are, the failures by kind and the low ones apart (ADR-0020)."""
+    """How many distinct findings and occurrences there are (ADR-0020).
+
+    Failures are split by kind and low findings counted apart. A finding is a group, which the
+    lines below show with the number of its occurrences.
+    """
     failures = [group for group in groups if group.signature.kind.is_failure]
-    low = len(groups) - len(failures)
+    low = [group for group in groups if not group.signature.kind.is_failure]
     parts = ["No crashes or ANRs found"]
     if failures:
         by_kind = ", ".join(
@@ -246,9 +263,9 @@ def _totals(groups: Sequence[CrashGroup]) -> str:
             if (count := sum(group.signature.kind is kind for group in failures))
         )
         noun = "crash or ANR" if len(failures) == 1 else "crashes and ANRs"
-        parts = [f"{len(failures)} {noun} ({by_kind})"]
+        parts = [f"{len(failures)} distinct {noun} ({by_kind}; {_occurrences(failures)})"]
     if low:
-        parts.append(f"{low} low")
+        parts.append(f"{len(low)} low ({_occurrences(low)})")
     return ", ".join(parts)
 
 

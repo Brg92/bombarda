@@ -155,22 +155,22 @@ class TestEndReason:
 
 class TestTime:
     def test_the_three_durations_are_shown(self) -> None:
-        assert summary()[1] == "Time: active 3 min 00 s, setup 42 s, total 3 min 42 s"
+        assert summary()[1] == "Time:       active 3 min 00 s, setup 42 s, total 3 min 42 s"
 
     def test_a_zero_duration_is_zero_seconds(self) -> None:
         zero = timedelta()
         line = summary(setup=zero, active=zero)[1]
-        assert line == "Time: active 0 s, setup 0 s, total 0 s"
+        assert line == "Time:       active 0 s, setup 0 s, total 0 s"
 
     def test_hours_are_shown_with_padded_minutes_and_seconds(self) -> None:
         line = summary(setup=timedelta(seconds=5), active=timedelta(hours=1, minutes=2, seconds=5))[
             1
         ]
-        assert line == "Time: active 1 h 02 min 05 s, setup 5 s, total 1 h 02 min 10 s"
+        assert line == "Time:       active 1 h 02 min 05 s, setup 5 s, total 1 h 02 min 10 s"
 
     def test_exact_hours_keep_their_zeros(self) -> None:
         line = summary(setup=timedelta(), active=timedelta(hours=2))[1]
-        assert line == "Time: active 2 h 00 min 00 s, setup 0 s, total 2 h 00 min 00 s"
+        assert line == "Time:       active 2 h 00 min 00 s, setup 0 s, total 2 h 00 min 00 s"
 
     def test_a_longer_total_than_the_sum_is_shown_as_given(self) -> None:
         line = summary(total=timedelta(minutes=5))[1]
@@ -182,32 +182,32 @@ class TestTime:
             active=timedelta(seconds=59, milliseconds=500),
             total=timedelta(seconds=60, milliseconds=200),
         )[1]
-        assert line == "Time: active 59 s, setup 0 s, total 1 min 00 s"
+        assert line == "Time:       active 59 s, setup 0 s, total 1 min 00 s"
 
 
 class TestCommands:
     def test_none_executed(self) -> None:
-        assert summary()[2] == "Commands: 0"
+        assert summary()[2] == "Commands:   0 executed"
 
     def test_the_commands_in_the_history_are_counted(self) -> None:
         history = CommandRingBuffer.empty(CONFIG.history_size).append(command(0)).append(command(5))
-        assert summary(ctx=context(history))[2] == "Commands: 2"
+        assert summary(ctx=context(history))[2] == "Commands:   2 executed"
 
     def test_the_commands_a_full_history_dropped_are_counted_too(self) -> None:
         history = CommandRingBuffer.empty(CONFIG.history_size)
         for sequence in range(CONFIG.history_size + 7):
             history = history.append(command(sequence * 3))
         assert history.dropped == 7
-        assert summary(ctx=context(history))[2] == f"Commands: {CONFIG.history_size + 7}"
+        assert summary(ctx=context(history))[2] == f"Commands:   {CONFIG.history_size + 7} executed"
 
 
 class TestTotals:
     def test_no_finding(self) -> None:
-        assert findings() == ["Findings: No crashes or ANRs found"]
+        assert findings() == ["Findings:   No crashes or ANRs found"]
 
     def test_one_failure_is_singular(self) -> None:
         line = findings(group(CrashKind.JAVA, "E", "a.B.c"))[0]
-        assert line == "Findings: 1 crash or ANR (1 Java)"
+        assert line == "Findings:   1 distinct crash or ANR (1 Java; 1 occurrence)"
 
     def test_failures_are_counted_by_kind(self) -> None:
         line = findings(
@@ -216,7 +216,9 @@ class TestTotals:
             group(CrashKind.NATIVE, "SIGSEGV", "libx.so.f"),
             group(CrashKind.ANR, "Input dispatching timed out"),
         )[0]
-        assert line == "Findings: 4 crashes and ANRs (2 Java, 1 native, 1 ANR)"
+        assert line == (
+            "Findings:   4 distinct crashes and ANRs (2 Java, 1 native, 1 ANR; 4 occurrences)"
+        )
 
     def test_low_findings_are_counted_apart(self) -> None:
         line = findings(
@@ -224,16 +226,25 @@ class TestTotals:
             group(CrashKind.NON_FATAL, "B", "a.B.d"),
             group(CrashKind.STRICT_MODE, "C", "a.B.e"),
         )[0]
-        assert line == "Findings: 1 crash or ANR (1 Java), 2 low"
+        assert line == (
+            "Findings:   1 distinct crash or ANR (1 Java; 1 occurrence), 2 low (2 occurrences)"
+        )
 
     def test_only_low_findings_say_so_after_the_empty_count(self) -> None:
         line = findings(group(CrashKind.STRICT_MODE, "DiskReadViolation", "a.B.c"))[0]
-        assert line == "Findings: No crashes or ANRs found, 1 low"
+        assert line == "Findings:   No crashes or ANRs found, 1 low (1 occurrence)"
 
-    def test_occurrences_do_not_change_the_count_of_findings(self) -> None:
-        assert findings(group(CrashKind.JAVA, "E", "a.B.c", count=5))[0] == (
-            "Findings: 1 crash or ANR (1 Java)"
+    def test_the_occurrences_are_those_of_the_lines_below(self) -> None:
+        lines = findings(
+            group(CrashKind.JAVA, "A", "a.B.c", count=4),
+            group(CrashKind.ANR, "B", count=2, seconds=5),
+            group(CrashKind.STRICT_MODE, "C", "a.B.d", count=3),
         )
+        assert lines[0] == (
+            "Findings:   2 distinct crashes and ANRs (1 Java, 1 ANR; 6 occurrences), "
+            "1 low (3 occurrences)"
+        )
+        assert [line[-2:] for line in lines[1::2]] == ["\u00d74", "\u00d72", "\u00d73"]
 
 
 class TestFindingLines:
@@ -243,6 +254,12 @@ class TestFindingLines:
             "  1. java  java.lang.IllegalStateException  \u00d71",
             "      a.B.c",
         ]
+
+    def test_a_low_finding_has_the_columns_of_a_failure(self) -> None:
+        lines = findings(
+            group(CrashKind.JAVA, "A", "a.B.c"), group(CrashKind.STRICT_MODE, "B", "a.B.d")
+        )
+        assert [line.split()[:2] for line in lines[1::2]] == [["1.", "java"], ["2.", "strict_mode"]]
 
     def test_the_count_of_occurrences_is_shown(self) -> None:
         assert findings(group(CrashKind.JAVA, "E", "a.B.c", count=4))[1].endswith("\u00d74")
@@ -355,7 +372,7 @@ def gap(start: float, end: float, reconciled: int = 0) -> CrashStreamGap:
 class TestNotes:
     @pytest.mark.parametrize("reason", [EndReason.TIMEOUT, EndReason.EXHAUSTED])
     def test_a_session_that_ended_normally_has_no_note(self, reason: EndReason) -> None:
-        assert findings(reason=reason) == ["Findings: No crashes or ANRs found"]
+        assert findings(reason=reason) == ["Findings:   No crashes or ANRs found"]
 
     def test_a_crash_loop_says_that_the_app_may_no_longer_start(self) -> None:
         assert findings(reason=EndReason.CRASH_LOOP)[1:] == [
@@ -396,11 +413,11 @@ class TestNotes:
 
 class TestSeed:
     def test_the_seed_is_the_last_line(self) -> None:
-        assert summary()[-1] == "Seed: 1234567890"
+        assert summary()[-1] == "Seed:       1234567890"
 
     def test_it_stays_last_after_the_notes(self) -> None:
         lines = summary(reason=EndReason.CRASH_LOOP, gaps=[gap(0, 1)])
-        assert lines[-1] == "Seed: 1234567890"
+        assert lines[-1] == "Seed:       1234567890"
         assert lines[-2].startswith("Capture gaps")
 
 
@@ -447,7 +464,7 @@ def test_the_summary_has_one_line_for_each_finding_and_ends_with_the_seed(
     lines = summary(reason=reason, groups=found, gaps=gaps)
     assert sum(_FINDING_LINE.match(line) is not None for line in lines) == len(found)
     assert all(line.isprintable() for line in lines)
-    assert lines[-1] == "Seed: 1234567890"
+    assert lines[-1] == "Seed:       1234567890"
     assert summary(reason=reason, groups=found, gaps=gaps) == lines
     shuffled = list(found)
     shuffler.shuffle(shuffled)
