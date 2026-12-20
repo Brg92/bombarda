@@ -157,7 +157,7 @@ def test_the_end_of_the_input_in_a_long_line_ends_the_reading(
     assert _lines_of(reader, 2) == [None, None]
 
 
-@settings(suppress_health_check=[HealthCheck.function_scoped_fixture], deadline=None)
+@settings(suppress_health_check=[HealthCheck.function_scoped_fixture])
 @given(
     lengths=st.lists(st.integers(0, 3 * MAX_LINE), min_size=1, max_size=4),
     chunk=st.integers(1, 5000),
