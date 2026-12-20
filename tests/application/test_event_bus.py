@@ -13,7 +13,7 @@ from dataclasses import dataclass
 from typing import TypeVar
 
 import pytest
-from hypothesis import given, settings
+from hypothesis import given
 from hypothesis import strategies as st
 
 from bombarda.application.event_bus import (
@@ -198,7 +198,6 @@ yields = st.lists(st.integers(min_value=0, max_value=3), min_size=1, max_size=5)
 
 
 @pytest.mark.asyncio
-@settings(deadline=None)
 @given(
     published=st.lists(st.tuples(event_types, st.booleans()), max_size=30),
     subscribers=st.lists(st.tuples(event_types, yields), min_size=1, max_size=5),

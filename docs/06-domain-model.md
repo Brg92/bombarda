@@ -641,7 +641,7 @@ class CrashGroup:                  # one finding in the report
     # add(occurrence) -> CrashGroup
 ```
 
-Deduplication **groups** occurrences instead of discarding them, because a later occurrence can raise the severity. In M3-5 `CrashOccurrence` holds only `event` and the `signature` computed for it, and `CrashGroup` has no `severity`; `facts`, `history`, `history_truncated` and `severity` arrive with M3-8 ([ADR-0048](adr/0048-crash-signature-rules.md)).
+Deduplication **groups** occurrences instead of discarding them, because a later occurrence can raise the severity. In M3-5 `CrashOccurrence` holds only `event` and the `signature` computed for it, and `CrashGroup` has no `severity`; `facts`, `history`, `history_truncated` and `severity` arrive with M3-8a ([ADR-0048](adr/0048-crash-signature-rules.md)).
 
 **Two crash signals** (S-01, S-03). The log stream carries the evidence: the full Java stack, the native crash dump, the ANR report. It is not a reliable count: an app that floods the log loses its own crash report before the log daemon (14 of 20 Java crashes seen on Android 16, 4 of 20 on Android 10), while the system still registers every crash in its own `events` records (`am_crash`, `am_anr`), which carry no stack. The `events` records are therefore the count and the log stream is the evidence. A crash known only from the system record is reported with source `SYSTEM_EVENT` and may have no stack.
 
@@ -818,7 +818,7 @@ class CrashSentinel(ABC):
 
 Contract of `CrashWatch.events()`: each crash is yielded **once**, even when several data sources report it; it keeps working across app restarts; process deaths requested by a command are not yielded; no yielded event contains a configured secret value; `DeviceUnavailable` is raised if the capture is lost and cannot be resumed.
 
-The end of the underlying log stream is not a loss (S-01): the watch resumes from the last data read, de-duplicates, and reconciles the interval with the system records. It hands each such gap over as a `CaptureGap(start, end, reconciled)` in the same iteration, after the crashes it recovered, and the application publishes `CrashStreamGap` from it ([ADR-0050](adr/0050-crash-sentinel-rules.md), M3-8). `reconciled` counts the crashes of the interval recovered after the restart, from the replayed logs, from system records or from `exit-info`. A crash known only from a system record is yielded with source `SYSTEM_EVENT`, also outside a gap.
+The end of the underlying log stream is not a loss (S-01): the watch resumes from the last data read, de-duplicates, and reconciles the interval with the system records. It hands each such gap over as a `CaptureGap(start, end, reconciled)` in the same iteration, after the crashes it recovered, and the application publishes `CrashStreamGap` from it ([ADR-0050](adr/0050-crash-sentinel-rules.md), M3-8a). `reconciled` counts the crashes of the interval recovered after the restart, from the replayed logs, from system records or from `exit-info`. A crash known only from a system record is yielded with source `SYSTEM_EVENT`, also outside a gap.
 
 What S-01 and S-03 fix for the Android sentinel (M3-4), without changing the port:
 

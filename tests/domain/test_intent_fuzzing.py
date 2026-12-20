@@ -127,7 +127,7 @@ def _find(
 
 # --- the oracle: the catalogue entries of the dummy app ------------------------------------
 # The generated intents are those of the "Triggers" table of fixtures/dummy-app/README.md, but
-# for two differences: they carry no `-S` (restarting the app is the session's choice, M3-8),
+# for two differences: they carry no `-S` (restarting the app is the session's choice, M3-8a),
 # and INT-05, DL-01 and DL-02 name the component with `-n`, where the README sends an implicit
 # `-a VIEW -d <uri>` intent that another app could answer (ADR-0051).
 
