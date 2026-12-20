@@ -25,7 +25,7 @@ from bombarda.domain.events import (
     SessionTimeout,
 )
 from bombarda.domain.session_config import NavigationMode
-from tests.fakes.scripted_vector import INTENT, RESTART
+from tests.fakes.scripted_vector import INTENT, RESTART, SERVICE
 from tests.fakes.session_world import SessionWorld
 
 pytestmark = pytest.mark.asyncio
@@ -512,6 +512,29 @@ async def test_refused_intents_never_end_the_session() -> None:
 
     assert outcome.reason is EndReason.EXHAUSTED
     assert outcome.executed_commands == 9
+
+
+async def test_the_outcome_counts_the_refused_intents_and_the_service_ones() -> None:
+    world = SessionWorld(script=[INTENT, SERVICE, SERVICE, INTENT, SERVICE])
+    refusal = CommandResult(CommandStatus.FAILED, "not allowed")
+    world.driver.answer(2, refusal)  # the first service
+    world.driver.answer(3, refusal)  # the second service
+    world.driver.answer(4, refusal)  # an activity
+    world.driver.answer(5, CommandFailed("adb died"))  # raised: not a refusal
+
+    outcome = await world.run()
+
+    assert outcome.refused_intents == 3
+    assert outcome.refused_service_intents == 2
+    assert outcome.executed_commands == 5
+
+
+async def test_a_session_with_no_refusal_reports_none() -> None:
+    world = SessionWorld(script=[INTENT, SERVICE])
+
+    outcome = await world.run()
+
+    assert (outcome.refused_intents, outcome.refused_service_intents) == (0, 0)
 
 
 async def test_the_failed_commands_of_a_launch_are_a_failed_launch() -> None:

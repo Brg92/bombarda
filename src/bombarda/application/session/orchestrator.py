@@ -48,6 +48,7 @@ from bombarda.domain.events import (
     SessionStarted,
     SessionTimeout,
 )
+from bombarda.domain.intent import ComponentKind
 from bombarda.domain.ports import CrashSentinel, CrashWatch, DeviceDriver
 from bombarda.domain.secret import mask_secrets
 from bombarda.domain.session_config import NavigationMode, SessionConfig
@@ -144,6 +145,8 @@ class SessionOrchestrator:
         self._attempts = 0  # consecutive restarts, for `AppRestarted`
         self._loop = False  # a current failure was `in_crash_loop`
         self._failed_commands = 0
+        self._refused_intents = 0
+        self._refused_service_intents = 0
         self._executed = 0
         self._timeout_announced = False
         self._error: str | None = None
@@ -375,6 +378,8 @@ class SessionOrchestrator:
             clock_offset=self._offset.offset,
             clock_uncertainty=self._offset.uncertainty,
             error=self._error,
+            refused_intents=self._refused_intents,
+            refused_service_intents=self._refused_service_intents,
         )
 
     # -- helpers -----------------------------------------------------------------------------
@@ -417,6 +422,11 @@ class SessionOrchestrator:
 
     def _count_failure(self, command: ActionCommand, executed: Executed) -> None:
         """Five failed commands in a row end the session; a refused intent is no failure."""
+        if isinstance(command, SendIntentCommand) and executed.failed and not executed.raised:
+            self._refused_intents += 1
+            component = command.intent.component
+            if component is not None and component.kind is ComponentKind.SERVICE:
+                self._refused_service_intents += 1
         broken = executed.raised or (executed.failed and not isinstance(command, SendIntentCommand))
         self._failed_commands = self._failed_commands + 1 if broken else 0
         if self._failed_commands >= self._parameters.failed_command_limit:

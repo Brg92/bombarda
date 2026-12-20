@@ -3,13 +3,22 @@
 
 from bombarda.application.session.vectors import Step, VectorCoverage
 from bombarda.domain.commands import SendIntentCommand
-from bombarda.domain.intent import IntentSpec
+from bombarda.domain.identity import PackageName
+from bombarda.domain.intent import ComponentKind, ComponentName, IntentSpec
 
 # What a scripted vector gives instead of a command.
 RESTART = "restart"
 INTENT = "intent"
+SERVICE = "service"  # an Intent that starts a service
 
 _INTENT = SendIntentCommand(IntentSpec(action="android.intent.action.VIEW"))
+_SERVICE = SendIntentCommand(
+    IntentSpec(
+        component=ComponentName(
+            PackageName("dev.bombarda.dummy"), "dev.bombarda.dummy.Sync", ComponentKind.SERVICE
+        )
+    )
+)
 
 
 class ScriptedVector:
@@ -29,6 +38,8 @@ class ScriptedVector:
         self._position += 1
         if self._script[position] == RESTART:
             return Step(position, None)
+        if self._script[position] == SERVICE:
+            return Step(position, _SERVICE)
         return Step(position, _INTENT)
 
     def rewind(self, position: int) -> None:

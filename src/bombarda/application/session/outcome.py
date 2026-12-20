@@ -17,6 +17,9 @@ class SessionOutcome:
     defines them. `allowance_used_up` says that recovery used up its allowance. The clock offset
     is how far the device clock was ahead of the host's, and `clock_uncertainty` is `None` when
     it could not be measured. `error` is the one-line, masked reason of an `ERROR` end.
+    `refused_intents` counts the intents whose result was `FAILED` (the system refused them, so
+    they are no failed command, ADR-0056), and `refused_service_intents` the ones among them
+    that addressed a service.
     """
 
     reason: EndReason
@@ -32,6 +35,8 @@ class SessionOutcome:
     clock_offset: timedelta = timedelta()
     clock_uncertainty: timedelta | None = None
     error: str | None = None
+    refused_intents: int = 0
+    refused_service_intents: int = 0
 
 
 def exit_code(outcome: SessionOutcome) -> int:
