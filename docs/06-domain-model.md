@@ -641,7 +641,7 @@ class CrashGroup:                  # one finding in the report
     # add(occurrence) -> CrashGroup
 ```
 
-Deduplication **groups** occurrences instead of discarding them, because a later occurrence can raise the severity. In M3-5 `CrashOccurrence` holds only `event` and the `signature` computed for it, and `CrashGroup` has no `severity`; `facts`, `history`, `history_truncated` and `severity` arrive with M3-8a ([ADR-0048](adr/0048-crash-signature-rules.md)).
+Deduplication **groups** occurrences instead of discarding them, because a later occurrence can raise the severity. In M3-5 `CrashOccurrence` holds only `event` and the `signature` computed for it, and `CrashGroup` has no `severity`; `facts`, `history`, `history_truncated` and `severity` arrive with M3-8a ([ADR-0048](adr/0048-crash-signature-rules.md), [ADR-0056](adr/0056-session-orchestrator-rules.md)).
 
 **Two crash signals** (S-01, S-03). The log stream carries the evidence: the full Java stack, the native crash dump, the ANR report. It is not a reliable count: an app that floods the log loses its own crash report before the log daemon (14 of 20 Java crashes seen on Android 16, 4 of 20 on Android 10), while the system still registers every crash in its own `events` records (`am_crash`, `am_anr`), which carry no stack. The `events` records are therefore the count and the log stream is the evidence. A crash known only from the system record is reported with source `SYSTEM_EVENT` and may have no stack.
 
@@ -689,7 +689,7 @@ Added later:
 | Field | Declaration | Milestone |
 |---|---|---|
 | `history` | `history: CommandRingBuffer`, no default, so it goes before `app`; its capacity is `config.history_size`, replaced on each append | M3 |
-| `crashes` | `crashes: dict[str, CrashGroup] = field(default_factory=dict)`, keyed by signature digest | M3 |
+| `occurrences`, `crashes`, `gaps` | `occurrences: tuple[CrashOccurrence, ...] = ()`, append-only; `crashes: tuple[CrashGroup, ...] = ()`, in the order of `group_crashes` and filled once in `TEARDOWN`, not keyed by digest because the digest does not include the package; `gaps: tuple[CrashStreamGap, ...] = ()` ([ADR-0056](adr/0056-session-orchestrator-rules.md)) | M3 |
 | `graph` | `graph: NavigationGraph = field(default_factory=NavigationGraph)` | M4 |
 | `screen` | `screen: ScreenState \| None = None` | M4 |
 
@@ -800,6 +800,7 @@ class DeviceDriver(ABC):
         secrets: Mapping[Placeholder, Secret],     # substituted here and nowhere else
     ) -> CommandResult: ...                        # detail is masked
     async def is_running(self, device: DeviceId, app: PackageName) -> bool: ...
+    async def device_time(self, device: DeviceId) -> datetime: ...   # the device clock, aware UTC (ADR-0056)
 
 class StaticAnalyzer(ABC):
     async def analyze(self, artifact: AppArtifact) -> AppMetadata: ...

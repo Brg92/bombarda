@@ -262,7 +262,7 @@ The session does not wait for the device to come back ([ADR-0024](adr/0024-sessi
 |---|---|
 | Install or `AnalysisFailed` in `BOOTSTRAP` | `TEARDOWN`, `ERROR` |
 | One failed command (`CommandFailed`, or a `FAILED` result) | keep it in the history as failed, continue |
-| 5 consecutive failed commands outside a launch | `TEARDOWN`, `ERROR` |
+| 5 consecutive failed commands outside a launch | `TEARDOWN`, `ERROR` (what counts: [ADR-0056](adr/0056-session-orchestrator-rules.md)) |
 | `UnsupportedCommand` | disable the vector that needs it, note it in the summary |
 | `CaptureFailed` (M4 and later) | retry once; then treat the screen as unreadable: back in navigation, screen-independent vectors in `STRESSING` |
 | Opaque screen (M4 and later; [ADR-0025](adr/0025-ui-tree-rules.md)) | the screen has no state hash and is not a graph node, so it is not counted as visited and publishes no `StateChanged`. In LLM mode a vision-capable model gets a screenshot, never of a sensitive screen ([ADR-0016](adr/0016-llm-input-text-first.md), [ADR-0021](adr/0021-masking-known-secrets.md)); otherwise only screen-independent vectors and coordinate-based input run in `STRESSING`. An empty `WebView` is dumped again before the screen is judged |
@@ -441,11 +441,11 @@ Items since fixed in the domain model, and the BOOT-01 gap now covered by the fi
 | # | Source | Inconsistency | Needed change |
 |---|---|---|---|
 | I-1 | Specification §4.B | The six states are shown as one linear chain. In practice they loop, `--blind` skips two of them and the interrupt reaches `TEARDOWN` from anywhere | none: this document is the reference |
-| I-5 | Domain model §5 | Missing for this design: a query for the foreground app (`LEFT_APP`), a device clock query (SM-12), the process exit reason (inconclusive runs), a restore record, proxy changes (§5.2 lists only rotation, network and permissions) | add with the slices that need them |
+| I-5 | Domain model §5 | Missing for this design: a query for the foreground app (`LEFT_APP`), a device clock query (SM-12; `DeviceDriver.device_time`, [ADR-0056](adr/0056-session-orchestrator-rules.md)), the process exit reason (inconclusive runs), a restore record, proxy changes (§5.2 lists only rotation, network and permissions) | add with the slices that need them |
 | I-6 | Domain model §2.1 | `SessionConfig` has no `--wipe` and no field for the settle window | add `wipe` in M7; keep limits as application defaults |
 | I-7 | Domain model §5.2 | `NavigationDecision` cannot say that a barrier has been passed | the application classifies screens through the `SkillLoader` (SM-8) |
 | I-8 | Domain model §4 | `SessionStarted` requires `AppMetadata`, so a session that fails earlier ends without having started | accept: `SessionEnded` alone is valid |
-| I-9 | Domain model §5.1 | `execute` returns a `FAILED` result and there is also a `CommandFailed` exception | say which one is used when |
+| I-9 | Domain model §5.1 | `execute` returns a `FAILED` result and there is also a `CommandFailed` exception | say which one is used when: a raised `CommandFailed` counts toward the limit of §5.5, a `FAILED` result of an intent is a refusal and does not ([ADR-0056](adr/0056-session-orchestrator-rules.md)) |
 | I-11 | [ADR-0010](adr/0010-session-duration.md) | Relaunches during the session are neither setup, teardown, exploration nor chaos | resolved by [ADR-0024](adr/0024-session-end-rules-and-exit-codes.md) |
 | I-12 | [ADR-0020](adr/0020-crash-classification-rules.md) | "Two consecutive launches crash": the text does not say whether an ANR counts | it does (SM-3) |
 | I-14 | Specification §2.B | Post-login emulator snapshots for restore after crashes are not part of this design | revisit with S-08 (M5) |
