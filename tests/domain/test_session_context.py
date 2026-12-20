@@ -59,6 +59,9 @@ def test_it_holds_the_fields_whose_types_exist() -> None:
         "history",
         "app",
         "active_elapsed",
+        "occurrences",
+        "crashes",
+        "gaps",
     ]
 
 
@@ -69,6 +72,7 @@ def test_a_new_session_has_no_app_no_active_time_and_an_empty_history() -> None:
     assert (context.config, context.device, context.secrets) == (CONFIG, DEVICE, SECRETS)
     assert context.app is None
     assert context.active_elapsed == timedelta()
+    assert (context.occurrences, context.crashes, context.gaps) == ((), (), ())
     assert context.history == CommandRingBuffer.empty(100)
 
 

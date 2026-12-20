@@ -4,8 +4,11 @@
 from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import datetime, timedelta
+from itertools import pairwise
 
-from bombarda.domain.crash import CrashEvent
+from bombarda.domain.command_history import ExecutedCommand
+from bombarda.domain.crash import CrashEvent, Severity
+from bombarda.domain.crash_facts import CrashFacts, classify
 from bombarda.domain.crash_signature import CrashSignature, SignaturePrecision
 from bombarda.domain.errors import InvariantViolation
 from bombarda.domain.identity import PackageName
@@ -16,13 +19,18 @@ STACKLESS_MERGE_WINDOW = timedelta(seconds=30)
 
 @dataclass(frozen=True)
 class CrashOccurrence:
-    """One crash and the signature computed for it.
+    """One crash, the signature computed for it and the context the application knows.
 
-    The facts of the classifier and the command history arrive with M3-8.
+    `history` is the commands started at or before the crash, in order (`CommandRingBuffer.until`),
+    and `history_truncated` says that older commands were dropped, so it may be partial. The
+    time of `event` is host time: the application converts it before it builds the occurrence.
     """
 
     event: CrashEvent
     signature: CrashSignature
+    facts: CrashFacts
+    history: tuple[ExecutedCommand, ...]
+    history_truncated: bool
 
     def __post_init__(self) -> None:
         if self.signature.kind is not self.event.kind:
@@ -30,6 +38,15 @@ class CrashOccurrence:
                 f"a {self.event.kind.value} crash cannot have a "
                 f"{self.signature.kind.value} signature"
             )
+        sequences = [entry.sequence for entry in self.history]
+        if any(later <= earlier for earlier, later in pairwise(sequences)):
+            raise InvariantViolation("the history of a crash is ordered by sequence")
+        if any(entry.started_at > self.event.occurred_at for entry in self.history):
+            raise InvariantViolation("the history of a crash holds no command started after it")
+
+    @property
+    def severity(self) -> Severity:
+        return classify(self.event.kind, self.facts)
 
     @property
     def is_stackless(self) -> bool:
@@ -81,6 +98,11 @@ class CrashGroup:
     @property
     def package(self) -> PackageName:
         return self.occurrences[0].event.package
+
+    @property
+    def severity(self) -> Severity:
+        """The worst severity of its occurrences: a later occurrence can raise it (ADR-0020)."""
+        return max(o.severity for o in self.occurrences)
 
     def add(self, occurrence: CrashOccurrence) -> "CrashGroup":
         """Return this group with one more occurrence, kept in order."""
