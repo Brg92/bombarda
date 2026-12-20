@@ -90,6 +90,64 @@ def test_the_exit_info_of_android_16_gives_how_each_process_ended() -> None:
     assert anr.time == datetime(2026, 12, 8, 18, 0, 38, 420000, tzinfo=UTC)
 
 
+_ANDROID_11_ENTRY = """\
+ACTIVITY MANAGER PROCESS EXIT INFO (dumpsys activity exit-info)
+  package: com.example.app
+    Historical Process Exit for userId=10001
+        ApplicationExitInfo #0:
+          timestamp=2026-12-08 19:00:38.420
+          pid=6381
+          realUid=10001
+          user=0
+          process=com.example.app
+          reason=5 (APP CRASH(NATIVE))
+          status=11
+          importance=100
+          description=crash
+          state=empty
+          trace=null
+        ApplicationExitInfo #1:
+          timestamp=2026-12-08 19:00:21.818
+          pid=5506
+          process=com.example.app:sync
+          reason=10 (USER REQUESTED)
+          status=0
+          description=stop com.example.app
+          state=empty
+  package: com.example.other
+    Historical Process Exit for userId=10001
+        ApplicationExitInfo #0:
+          timestamp=2026-12-08 18:00:00.000
+          pid=7
+          process=com.example.other
+          reason=4 (APP CRASH(EXCEPTION))
+          status=0
+          description=crash
+          state=empty
+"""
+
+
+def test_the_exit_info_of_android_11_has_one_field_to_a_line() -> None:
+    records = parse_exit_info(_ANDROID_11_ENTRY, ONE_HOUR)
+
+    assert [(r.pid, r.process, r.reason, r.status, r.kind) for r in records] == [
+        (6381, "com.example.app", 5, 11, CrashKind.NATIVE),
+        (5506, "com.example.app:sync", 10, 0, None),
+        (7, "com.example.other", 4, 0, CrashKind.JAVA),
+    ]
+    assert records[0].error_type == "SIGSEGV"
+    assert records[0].time == datetime(2026, 12, 8, 18, 0, 38, 420000, tzinfo=UTC)
+
+
+def test_an_exit_entry_without_a_time_or_a_pid_is_skipped() -> None:
+    text = (
+        "        ApplicationExitInfo #0:\n          process=p\n          reason=4 (x)\n"
+        "        ApplicationExitInfo #1:\n          timestamp=bad pid=3 process=p reason=4 (x)\n"
+    )
+
+    assert parse_exit_info(text, ONE_HOUR) == []
+
+
 def test_android_10_has_no_exit_info() -> None:
     text = read("exit-info/android10/exit-info-1-after-java.txt")
 

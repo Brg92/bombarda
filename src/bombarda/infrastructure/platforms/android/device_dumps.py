@@ -35,13 +35,15 @@ _ENTRY_HEADING = re.compile(r"^(?P<time>\d{4}-\d\d-\d\d \d\d:\d\d:\d\d) data_app
 _SEPARATOR = re.compile(r"^={20,}$")
 _PID_SECTION = re.compile(r"^----- pid (?P<pid>\d+) at ")
 _THREAD_FRAME = re.compile(r"^\s+at (?P<qualified>[^\s(]+)\((?P<where>[^()]*)\)\s*$")
-_EXIT_HEAD = re.compile(
-    r"timestamp=(?P<time>\d{4}-\d\d-\d\d \d\d:\d\d:\d\d\.\d{3}) pid=(?P<pid>\d+)"
-)
-_EXIT_REASON = re.compile(
-    r"process=(?P<process>\S+) reason=(?P<reason>\d+) .*?status=(?P<status>-?\d+)"
-)
-_EXIT_DESCRIPTION = re.compile(r"description=(?P<text>.*?) state=")
+_EXIT_ENTRY = re.compile(r"^\s*ApplicationExitInfo #\d+:")
+_EXIT_END = re.compile(r"^\s*package:")
+_EXIT_TIME = re.compile(r"\btimestamp=(?P<time>\d{4}-\d\d-\d\d \d\d:\d\d:\d\d(?:\.\d+)?)")
+_EXIT_PID = re.compile(r"\bpid=(?P<pid>\d+)")
+_EXIT_PROCESS = re.compile(r"\bprocess=(?P<process>\S+)")
+_EXIT_REASON = re.compile(r"\breason=(?P<reason>\d+)")
+_EXIT_STATUS = re.compile(r"\bstatus=(?P<status>-?\d+)")
+# Up to ` state=` where the fields share a line (Android 16), else to the end of the line (11).
+_EXIT_DESCRIPTION = re.compile(r"\bdescription=(?P<text>.*?)(?: state=|$)", re.MULTILINE)
 _AFTER_ERROR = "user request after error: "
 
 
@@ -142,27 +144,49 @@ def _main_thread(entry: list[str], pid: int) -> tuple[StackFrame, ...]:
 
 
 def parse_exit_info(text: str, offset: timedelta) -> list[ExitRecord]:
-    """The entries of `dumpsys activity exit-info`; a device that has none gives no entries."""
+    """The entries of `dumpsys activity exit-info`; a device that has none gives no entries.
+
+    Android 16 prints the fields of an entry a few to a line, Android 11 one to a line, so an
+    entry is read as a block of text and each field is searched for in it.
+    """
     records: list[ExitRecord] = []
-    head: re.Match[str] | None = None
-    reason: re.Match[str] | None = None
-    for line in text.splitlines():
-        if match := _EXIT_HEAD.search(line):
-            head, reason = match, None
-        elif head is not None and reason is None and (match := _EXIT_REASON.search(line)):
-            reason = match
-        elif head is not None and reason is not None and (match := _EXIT_DESCRIPTION.search(line)):
-            time = _utc(head["time"], offset)
-            if time is not None:
-                records.append(
-                    ExitRecord(
-                        time,
-                        int(head["pid"]),
-                        reason["process"],
-                        int(reason["reason"]),
-                        int(reason["status"]),
-                        match["text"],
-                    )
-                )
-            head = reason = None
+    for entry in _exit_entries(text):
+        found = (
+            _EXIT_TIME.search(entry),
+            _EXIT_PID.search(entry),
+            _EXIT_PROCESS.search(entry),
+            _EXIT_REASON.search(entry),
+            _EXIT_STATUS.search(entry),
+            _EXIT_DESCRIPTION.search(entry),
+        )
+        time_, pid, process, reason, status, description = found
+        if time_ is None or pid is None or process is None or reason is None:
+            continue
+        time = _utc(time_["time"], offset)
+        if time is None:
+            continue
+        records.append(
+            ExitRecord(
+                time,
+                int(pid["pid"]),
+                process["process"],
+                int(reason["reason"]),
+                int(status["status"]) if status else 0,
+                description["text"] if description else "",
+            )
+        )
     return records
+
+
+def _exit_entries(text: str) -> list[str]:
+    entries: list[list[str]] = []
+    current: list[str] | None = None
+    for line in text.splitlines():
+        if _EXIT_ENTRY.match(line):
+            current = []
+            entries.append(current)
+        elif _EXIT_END.match(line):
+            current = None
+        elif current is not None:
+            current.append(line)
+    return ["\n".join(lines) for lines in entries]
