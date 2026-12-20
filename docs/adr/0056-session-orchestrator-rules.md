@@ -1,6 +1,6 @@
 # ADR-0056 — Rules of the session orchestrator for the reduced state machine
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-20
 - **Originating open decision:** D-54
 
