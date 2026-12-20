@@ -20,12 +20,18 @@ import os
 from typing import NoReturn
 
 import pytest
+from hypothesis import settings
 
 from bombarda.domain.ports import PlatformFactory
 from bombarda.infrastructure.platforms.android.factory import AndroidPlatformFactory
 
 for _name in [name for name in os.environ if name.startswith("GIT_")]:
     del os.environ[_name]
+
+# Hypothesis deadlines fail at random on a loaded machine and say nothing about the code under test.
+# `--hypothesis-profile` still overrides this profile.
+settings.register_profile("bombarda", deadline=None)
+settings.load_profile("bombarda")
 
 
 @pytest.fixture(autouse=True)
