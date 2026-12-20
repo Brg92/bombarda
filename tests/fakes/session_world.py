@@ -10,7 +10,7 @@ thing that waits, so nothing sleeps for real.
 import asyncio
 from collections.abc import Callable
 from datetime import timedelta
-from typing import TypeVar
+from typing import Any, TypeVar
 
 from bombarda.application.event_bus import DomainEventBus
 from bombarda.application.session.bus import session_event_bus
@@ -23,6 +23,7 @@ from bombarda.domain.commands import ActionCommand, LaunchAppCommand
 from bombarda.domain.crash import CaptureGap, CrashKind
 from bombarda.domain.events import DomainEvent
 from bombarda.domain.identity import SessionId
+from bombarda.domain.ports import CrashWatch
 from bombarda.domain.secret import Placeholder, Secret
 from bombarda.domain.seed import Seed
 from bombarda.domain.session_config import IntensityProfile, NavigationMode, SessionConfig
@@ -57,6 +58,15 @@ class SessionWorld:
         self.driver = FakeDeviceDriver(self.device)
         self.driver.sleep = self.clock.sleep
         self.sentinel = FakeCrashSentinel(self.device)
+        # How many commands had run when the capture opened: it must be none (V-3).
+        self.executed_at_open: int | None = None
+        real_open = self.sentinel.open
+
+        async def open_and_note(*args: Any) -> CrashWatch:
+            self.executed_at_open = len(self.driver.executed)
+            return await real_open(*args)
+
+        self.sentinel.open = open_and_note  # type: ignore[method-assign, assignment]
         self.metadata = metadata
         self.secrets = {Placeholder.PASSWORD: Secret("hunter2-secret")}
         config = SessionConfig(
