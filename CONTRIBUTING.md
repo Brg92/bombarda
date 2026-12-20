@@ -167,6 +167,12 @@ uv run python scripts/build_dummy_app.py
 
 It needs `ANDROID_HOME` with build-tools 36.1.0, the platform `android-35` and the NDK `30.0.16248370`, and a JDK 17 or later. It never runs in CI.
 
+The `CrashSentinel` contract runs on a device or emulator with the same variable ([ADR-0050](docs/adr/0050-crash-sentinel-rules.md)). It installs the dummy app if the device does not have it, crashes it through the deep link DL-01, and uninstalls it only if it installed it; it never restarts the adb server. It takes about two minutes, and the kill, clear-data and revoke-permission cases are expected failures until their commands exist:
+
+```bash
+BOMBARDA_TEST_DEVICE=<serial> uv run pytest tests/contracts/test_android_crash_sentinel.py --no-cov -rxX
+```
+
 The `HostDiagnostics` contract runs on the real host with the same variable, and only reads the host and its devices:
 
 ```bash

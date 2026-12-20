@@ -19,7 +19,7 @@ from bombarda.domain.app_metadata import AppMetadata
 from bombarda.domain.artifact import AppArtifact
 from bombarda.domain.command_result import CommandResult
 from bombarda.domain.commands import ActionCommand
-from bombarda.domain.crash import CrashEvent
+from bombarda.domain.crash import CaptureGap, CrashEvent
 from bombarda.domain.device import DeviceInfo
 from bombarda.domain.diagnostics import (
     AdbDeviceState,
@@ -91,9 +91,11 @@ class CrashWatch(ABC):
     """One running capture of the crashes of an app."""
 
     @abstractmethod
-    def events(self) -> AsyncIterator[CrashEvent]:
+    def events(self) -> AsyncIterator[CrashEvent | CaptureGap]:
         """Yield the crashes as they are captured, until the watch is closed.
 
+        A `CaptureGap` is yielded, after the crashes it recovered, when an interruption of the
+        capture has ended; a consumer that wants crashes only filters on the type (ADR-0050).
         Every implementation keeps these promises:
 
         - each crash is yielded once, even when several data sources report it;
@@ -253,3 +255,10 @@ class PlatformFactory(ABC):
     @abstractmethod
     def static_analyzer(self) -> StaticAnalyzer:
         """Return the static analyzer of the platform, the same one at every call."""
+
+    @abstractmethod
+    def crash_sentinel(self) -> CrashSentinel:
+        """Return the crash sentinel of the platform, the same one at every call.
+
+        Making it starts no capture: that is what `CrashSentinel.open` does.
+        """

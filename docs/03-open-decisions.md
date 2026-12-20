@@ -52,6 +52,7 @@
 | D-45 | NB | How the static mapper reads an APK | Closed → [ADR-0047](adr/0047-static-mapper-reading-an-apk.md) |
 | D-46 | NB | Crash signature and deduplication rules | Closed → [ADR-0048](adr/0048-crash-signature-rules.md) |
 | D-47 | NB | Rules of the command history | Closed → [ADR-0049](adr/0049-command-history-rules.md) |
+| D-48 | NB | Rules of the Android crash sentinel | Closed → [ADR-0050](adr/0050-crash-sentinel-rules.md) |
 | D-49 | NB | Rules of the intent fuzzer | Closed → [ADR-0051](adr/0051-intent-fuzzer-rules.md) |
 | D-50 | NB | How an installed app is mapped from its pulled files | Closed → [ADR-0052](adr/0052-mapping-an-installed-app.md) |
 | D-51 | NB | How programs are run and stopped | Closed → [ADR-0053](adr/0053-how-programs-are-run-and-stopped.md) |
@@ -325,6 +326,12 @@
 **Options:** order by sequence alone, or by sequence and time; a truncation flag on the buffer, or a computation per crash; a record of an executed command now, or in the report (M6).
 **Proposal:** sequence alone, a flag, and a strict record now, next to the record of a command; `state_before` waits for M4.
 **Outcome:** accepted — see [ADR-0049](adr/0049-command-history-rules.md).
+
+### D-48 — Rules of the Android crash sentinel
+**Problem:** S-01, S-03 and the domain model fix what the sentinel reads and yields but not the rule that merges a log report and a system record, when an event is yielded, how a line that names no package is attributed, the timestamp form, how a gap reaches the application (left open by §5.1) or what M3 enriches. The golden samples add facts: the report and the record are under 0.4 s apart (an ANR record comes 0.2 to 0.7 s before its report), the PID of a native record is the system server's, and dropbox and `exit-info` print the device's local time.
+**Options:** one-to-one matching by kind, process and a 1 s window, or by PID alone, or by time alone; yield when matched or after a grace, or twice, or at the end; attribute by PID through process-start records, by tag or by `--uid`; epoch, year with UTC, or default timestamps; `CrashWatch.events()` yielding gaps, a second iterator or a callback; enrich ANR stacks and gaps, or more, or nothing; a `background_kinds` set in the contract harness, a quieter fixture app or changed assertions.
+**Proposal:** one to one in a 1 s window with the PID, and for Java the error type, as further conditions where real, yield on a match or after a 2 s grace, attribution by process name and by PID, epoch timestamps of the device clock, `CrashEvent | CaptureGap` from `events()`, enrichment of ANR stacks (dropbox) and of gaps (`exit-info`) only, and `background_kinds` in the harness.
+**Outcome:** accepted — see [ADR-0050](adr/0050-crash-sentinel-rules.md).
 
 ### D-49 — Rules of the intent fuzzer
 **Problem:** M3-6 needs a seeded, resumable generator of `SendIntentCommand`s and their Android execution. Open: where the generator lives (the specification's tree puts it in the Android infrastructure), how a sequence is ordered and resumed, which mutations make the catalogue and where the non-destructive set of ADR-0022 ends, how extra keys are found when the manifest has none, which sizes and characters are refused, how every argument is kept out of the device shell, and whether MIME types are mutated although `IntentSpec` has no field for them.

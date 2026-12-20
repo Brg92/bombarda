@@ -13,6 +13,7 @@ from typing import TYPE_CHECKING
 
 from bombarda.domain.errors import PortError
 from bombarda.domain.ports import (
+    CrashSentinel,
     DeviceDriver,
     EmulatorLauncher,
     HostDiagnostics,
@@ -47,6 +48,7 @@ class AndroidPlatformFactory(PlatformFactory):
         self._launcher: EmulatorLauncher | None = None
         self._diagnostics: HostDiagnostics | None = None
         self._analyzer: StaticAnalyzer | None = None
+        self._sentinel: CrashSentinel | None = None
 
     def device_driver(self) -> DeviceDriver:
         if self._driver is None:
@@ -96,6 +98,20 @@ class AndroidPlatformFactory(PlatformFactory):
 
             self._analyzer = AndroidStaticAnalyzer(Aapt2Transport())
         return self._analyzer
+
+    def crash_sentinel(self) -> CrashSentinel:
+        if self._sentinel is None:
+            with _loading_adbutils():
+                from bombarda.infrastructure.platforms.android.adb_sources import AdbCrashSources
+                from bombarda.infrastructure.platforms.android.sentinel import (
+                    AndroidCrashSentinel,
+                )
+                from bombarda.infrastructure.platforms.android.transport.logcat import (
+                    LogcatTransport,
+                )
+
+            self._sentinel = AndroidCrashSentinel(AdbCrashSources(LogcatTransport(self._adb())))
+        return self._sentinel
 
     def _adb(self) -> "AdbTransport":
         """The one connection to the adb server, which every adapter shares."""

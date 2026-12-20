@@ -5,6 +5,7 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta
 from enum import Enum, IntEnum
 
+from bombarda.domain._time import require_utc
 from bombarda.domain.errors import InvariantViolation
 from bombarda.domain.identity import PackageName
 from bombarda.domain.stack_trace import StackTrace
@@ -79,3 +80,32 @@ class CrashEvent:
             and self.stack is None
         ):
             raise InvariantViolation("a Java crash read from the log stream has a stack")
+
+
+@dataclass(frozen=True)
+class CaptureGap:
+    """A stretch of time in which the crash capture was interrupted and has resumed.
+
+    `start` is the last data read before the interruption and `end` the moment reading
+    resumed. `reconciled` counts the fatal crashes (Java, native, ANR) of that interval that were
+    recovered after the restart, from the replayed logs, from system records or from the exit
+    information; low-severity findings are yielded but not counted. The
+    application turns it into a `CrashStreamGap` when it publishes (ADR-0050).
+    """
+
+    start: datetime
+    end: datetime
+    reconciled: int
+
+    def __post_init__(self) -> None:
+        require_utc(self.start)
+        require_utc(self.end)
+        if self.end < self.start:
+            raise InvariantViolation(
+                f"a gap cannot end before it starts, got {self.start.isoformat()} "
+                f"to {self.end.isoformat()}"
+            )
+        if self.reconciled < 0:
+            raise InvariantViolation(
+                f"a number of crashes cannot be negative, got {self.reconciled}"
+            )

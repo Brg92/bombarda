@@ -2,12 +2,14 @@
 """The fake platform that proves the core does not depend on Android (ADR-0003)."""
 
 from bombarda.domain.ports import (
+    CrashSentinel,
     DeviceDriver,
     EmulatorLauncher,
     HostDiagnostics,
     PlatformFactory,
     StaticAnalyzer,
 )
+from tests.fakes.crash_sentinel import FakeCrashSentinel
 from tests.fakes.device import FakeDevice, device_info
 from tests.fakes.device_driver import FakeDeviceDriver
 from tests.fakes.diagnostics import FakeHostDiagnostics
@@ -16,10 +18,10 @@ from tests.fakes.static_analyzer import FakeStaticAnalyzer
 
 
 class FakePlatformFactory(PlatformFactory):
-    """Hands out a fake driver, a fake launcher, a fake host and a fake analyzer.
+    """Hands out a fake driver, a fake launcher, a fake host, a fake analyzer and a fake sentinel.
 
-    By default the driver has no device, the launcher starts one that it does not list, and the
-    analyzer knows no app.
+    By default the driver has no device, the launcher starts one that it does not list, the
+    analyzer knows no app and the sentinel sees no crash.
     """
 
     def __init__(
@@ -28,6 +30,7 @@ class FakePlatformFactory(PlatformFactory):
         launcher: FakeEmulatorLauncher | None = None,
         diagnostics: FakeHostDiagnostics | None = None,
         analyzer: FakeStaticAnalyzer | None = None,
+        sentinel: FakeCrashSentinel | None = None,
     ) -> None:
         self.driver = FakeDeviceDriver() if driver is None else driver
         self.launcher = (
@@ -37,6 +40,7 @@ class FakePlatformFactory(PlatformFactory):
         )
         self.diagnostics = FakeHostDiagnostics() if diagnostics is None else diagnostics
         self.analyzer = FakeStaticAnalyzer({}) if analyzer is None else analyzer
+        self.sentinel = FakeCrashSentinel() if sentinel is None else sentinel
 
     def device_driver(self) -> DeviceDriver:
         return self.driver
@@ -49,3 +53,6 @@ class FakePlatformFactory(PlatformFactory):
 
     def static_analyzer(self) -> StaticAnalyzer:
         return self.analyzer
+
+    def crash_sentinel(self) -> CrashSentinel:
+        return self.sentinel

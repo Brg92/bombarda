@@ -9,6 +9,7 @@ from typing import NoReturn
 import pytest
 
 from bombarda.domain.ports import (
+    CrashSentinel,
     DeviceDriver,
     EmulatorLauncher,
     HostDiagnostics,
@@ -48,6 +49,10 @@ class PlatformFactoryContract(ABC):
         assert isinstance(factory.static_analyzer(), StaticAnalyzer)
         assert factory.static_analyzer() is factory.static_analyzer()
 
+    def test_returns_the_same_crash_sentinel_at_every_call(self, factory: PlatformFactory) -> None:
+        assert isinstance(factory.crash_sentinel(), CrashSentinel)
+        assert factory.crash_sentinel() is factory.crash_sentinel()
+
     def test_making_the_adapters_connects_nowhere_and_starts_no_process(
         self, factory: PlatformFactory, monkeypatch: pytest.MonkeyPatch
     ) -> None:
@@ -59,3 +64,4 @@ class PlatformFactoryContract(ABC):
         factory.emulator_launcher()
         factory.host_diagnostics()
         factory.static_analyzer()
+        factory.crash_sentinel()

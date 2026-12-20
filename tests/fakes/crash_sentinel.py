@@ -5,7 +5,7 @@ import asyncio
 from collections.abc import AsyncIterator, Mapping
 from dataclasses import replace
 
-from bombarda.domain.crash import CrashEvent
+from bombarda.domain.crash import CaptureGap, CrashEvent
 from bombarda.domain.errors import DeviceUnavailable
 from bombarda.domain.identity import DeviceId, PackageName
 from bombarda.domain.ports import CrashSentinel, CrashWatch
@@ -22,7 +22,9 @@ class FakeCrashWatch(CrashWatch):
         self._secrets = dict(secrets)
         self._seen: set[str] = set()
         # A crash, the loss of the capture, or `None` once the watch is closed.
-        self._queue: asyncio.Queue[CrashEvent | DeviceUnavailable | None] = asyncio.Queue()
+        self._queue: asyncio.Queue[CrashEvent | CaptureGap | DeviceUnavailable | None] = (
+            asyncio.Queue()
+        )
         self._closed = False
         self._device = device
         self._registration = (app, self)
@@ -34,10 +36,13 @@ class FakeCrashWatch(CrashWatch):
             self._seen.add(report.id)
             self._queue.put_nowait(self._mask(report))
 
+    def report_gap(self, gap: CaptureGap) -> None:
+        self._queue.put_nowait(gap)
+
     def lose(self) -> None:
         self._queue.put_nowait(DeviceUnavailable("the capture is lost"))
 
-    def events(self) -> AsyncIterator[CrashEvent]:
+    def events(self) -> AsyncIterator[CrashEvent | CaptureGap]:
         return self._iterate()
 
     async def close(self) -> None:
@@ -48,7 +53,7 @@ class FakeCrashWatch(CrashWatch):
             self._device.listeners.remove(self._registration)
         self._queue.put_nowait(None)
 
-    async def _iterate(self) -> AsyncIterator[CrashEvent]:
+    async def _iterate(self) -> AsyncIterator[CrashEvent | CaptureGap]:
         while (item := await self._queue.get()) is not None:
             if isinstance(item, DeviceUnavailable):
                 raise item
