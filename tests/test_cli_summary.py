@@ -336,3 +336,55 @@ class TestEscaping:
     def test_a_forged_line_is_written_as_an_escape(self) -> None:
         line = findings(group(CrashKind.JAVA, "E\nSeed: 0", "a.B.c"))[1]
         assert "E\\nSeed: 0" in line
+
+
+def gap(start: float, end: float, reconciled: int = 0) -> CrashStreamGap:
+    return CrashStreamGap(
+        SessionId("session-1"),
+        T0,
+        T0 + timedelta(seconds=start),
+        T0 + timedelta(seconds=end),
+        reconciled,
+    )
+
+
+class TestNotes:
+    @pytest.mark.parametrize("reason", [EndReason.TIMEOUT, EndReason.EXHAUSTED])
+    def test_a_session_that_ended_normally_has_no_note(self, reason: EndReason) -> None:
+        assert findings(reason=reason) == ["Findings: No crashes or ANRs found"]
+
+    def test_a_crash_loop_says_that_the_app_may_no_longer_start(self) -> None:
+        assert findings(reason=EndReason.CRASH_LOOP)[1:] == [
+            "Note: the app may no longer start: its data was not cleared"
+        ]
+
+    def test_an_interrupted_session_says_where_the_findings_stop(self) -> None:
+        assert findings(reason=EndReason.INTERRUPTED)[1:] == [
+            "Note: the findings are those up to the interruption"
+        ]
+
+    def test_a_session_that_failed_says_where_the_findings_stop(self) -> None:
+        assert findings(reason=EndReason.ERROR)[1:] == [
+            "Note: the findings are those up to the error"
+        ]
+
+    def test_a_gap_says_that_crashes_may_be_missing(self) -> None:
+        lines = findings(gaps=[gap(10, 13.9, reconciled=1)])
+        assert lines[1:] == [
+            "Capture gaps: 1 (longest 3 s, 1 crash recovered); crashes may be missing"
+        ]
+
+    def test_gaps_are_counted_with_the_longest_and_the_crashes_recovered(self) -> None:
+        lines = findings(gaps=[gap(0, 2, 2), gap(5, 70, 0), gap(80, 81, 3)])
+        assert lines[1] == (
+            "Capture gaps: 3 (longest 1 min 05 s, 5 crashes recovered); crashes may be missing"
+        )
+
+    def test_no_crash_recovered(self) -> None:
+        assert "0 crashes recovered" in findings(gaps=[gap(0, 1)])[1]
+
+    def test_the_notes_come_after_the_findings(self) -> None:
+        lines = findings(
+            group(CrashKind.JAVA, "E", "a.B.c"), reason=EndReason.CRASH_LOOP, gaps=[gap(0, 1)]
+        )
+        assert [line[:4] for line in lines] == ["Find", "  1.", "    ", "Note", "Capt"]

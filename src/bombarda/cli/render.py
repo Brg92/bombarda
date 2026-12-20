@@ -214,6 +214,7 @@ def render_run_summary(
         f"Commands: {len(history.entries) + history.dropped}",
         f"Findings: {_totals(groups)}",
         *_finding_lines(groups, target),
+        *_notes(ended.reason, gaps),
     ]
     return "\n".join(lines)
 
@@ -224,6 +225,12 @@ _FAILURE_NAMES = (
     (CrashKind.ANR, "ANR"),
 )
 _DETAIL_INDENT = " " * 6
+_REASON_NOTES = {
+    # The data of the app is cleared only on request (R-07).
+    EndReason.CRASH_LOOP: "Note: the app may no longer start: its data was not cleared",
+    EndReason.INTERRUPTED: "Note: the findings are those up to the interruption",
+    EndReason.ERROR: "Note: the findings are those up to the error",
+}
 
 
 def _totals(groups: Sequence[CrashGroup]) -> str:
@@ -271,3 +278,17 @@ def _top_frame(group: CrashGroup) -> str:
     if all(o.event.source is CrashSource.SYSTEM_EVENT for o in group.occurrences):
         return "no stack (known from system records only)"
     return "no stack"
+
+
+def _notes(reason: EndReason, gaps: Sequence[CrashStreamGap]) -> list[str]:
+    """What the reader must know to trust the findings, only when it applies."""
+    notes = [_REASON_NOTES[reason]] if reason in _REASON_NOTES else []
+    if gaps:
+        longest = max(gap.end - gap.start for gap in gaps)
+        recovered = sum(gap.reconciled for gap in gaps)
+        crashes = "1 crash" if recovered == 1 else f"{recovered} crashes"
+        notes.append(
+            f"Capture gaps: {len(gaps)} (longest {_duration(longest)}, "
+            f"{crashes} recovered); crashes may be missing"
+        )
+    return notes
