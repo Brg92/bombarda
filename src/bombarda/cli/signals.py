@@ -48,6 +48,11 @@ async def _cancel_on_signal(
     finally:
         for number in handled:
             loop.remove_signal_handler(number)
+            if received:
+                # `work` may end while tasks it started still tear down, which `asyncio.run`
+                # waits for after this: a later signal must not end the process in the middle
+                # of it. `run_async` puts the handler back when `asyncio.run` has returned.
+                signal.signal(number, signal.SIG_IGN)
 
 
 def run_async(
@@ -59,6 +64,7 @@ def run_async(
     number of the signal: the signal wins over an error and over the result (ADR-0024).
     """
     received: list[int] = []
+    before = {number: signal.getsignal(number) for number in _STOP_SIGNALS}
     with logging_to_stderr(shown):
         try:
             result = asyncio.run(_cancel_on_signal(work, received))
@@ -70,6 +76,11 @@ def run_async(
         else:
             if not received:
                 return result
+        finally:
+            if received:
+                for number, handler in before.items():
+                    if handler is not None:
+                        signal.signal(number, handler)
     # After SIGHUP the terminal may be gone.
     with contextlib.suppress(OSError):
         typer.echo(f"Interrupted by {signal.Signals(received[0]).name}", err=True)
