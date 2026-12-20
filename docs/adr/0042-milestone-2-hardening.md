@@ -1,7 +1,7 @@
 # ADR-0042 — Devices that are not ready, the adb server port and one `aapt2` lookup
 
 - **Status:** Accepted
-- **Amended by:** ADR-0044
+- **Amended by:** ADR-0044, ADR-0055 (d: `doctor` handles the three signals)
 - **Date:** 2026-12-11
 - **Originating open decision:** D-40
 

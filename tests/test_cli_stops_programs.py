@@ -20,14 +20,15 @@ _PROGRAM = (
 
 _WORK = f"""
 import sys
+IDS = sys.argv[1]
 from bombarda.infrastructure.platforms.android.transport.process import run_blocking, run_program
 
 async def work():
-    command = [sys.executable, "-c", {_PROGRAM!r}, sys.argv[1]]
+    command = [sys.executable, "-c", {_PROGRAM!r}, IDS]
     await run_blocking(run_program, command, timeout=60)
 """
 
-# The way every command but `doctor` runs its work (ADR-0038).
+# The way a command runs its work (ADR-0038).
 _RUN_ASYNC = (
     _WORK
     + """
@@ -41,16 +42,23 @@ except typer.Exit as stop:  # what `typer` turns into the exit status of the pro
 """
 )
 
-# The way `doctor` runs its use case: `asyncio.run`, which cancels the main task on SIGINT.
-_ASYNCIO_RUN = (
+# The `doctor` command of the real application, whose one check runs the program (ADR-0055).
+_DOCTOR = (
     _WORK
     + """
-import asyncio
+from bombarda import cli
+from bombarda.cli import commands
 
-try:
-    asyncio.run(work())
-except KeyboardInterrupt:
-    sys.exit(130)
+
+class UseCase:
+    async def run(self, state, choice, environ):
+        await work()
+
+
+commands.compose_doctor = lambda platforms, probe: UseCase()
+commands.doctor_inputs = lambda config: (None, None)
+sys.argv = ["bombarda", "doctor"]
+cli.main()
 """
 )
 
@@ -83,9 +91,17 @@ def _ended(pid: int) -> bool:
     [
         (_RUN_ASYNC, signal.SIGINT, 130),
         (_RUN_ASYNC, signal.SIGTERM, 143),
-        (_ASYNCIO_RUN, signal.SIGINT, 130),
+        (_DOCTOR, signal.SIGINT, 130),
+        (_DOCTOR, signal.SIGTERM, 143),
+        (_DOCTOR, signal.SIGHUP, 129),
     ],
-    ids=["run_async-SIGINT", "run_async-SIGTERM", "asyncio.run-SIGINT"],
+    ids=[
+        "run_async-SIGINT",
+        "run_async-SIGTERM",
+        "doctor-SIGINT",
+        "doctor-SIGTERM",
+        "doctor-SIGHUP",
+    ],
 )
 def test_a_stop_signal_ends_the_program_and_the_command_exits(
     tmp_path: Path, script: str, number: signal.Signals, code: int

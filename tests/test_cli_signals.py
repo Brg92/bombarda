@@ -2,11 +2,14 @@
 """The asynchronous work of a command: its logging and the stop signals (ADR-0038)."""
 
 import asyncio
+import contextlib
 import logging
 import os
 import signal
 import subprocess
 import sys
+import threading
+import time
 from collections.abc import Generator
 from pathlib import Path
 
@@ -102,6 +105,41 @@ def test_a_second_signal_does_not_cut_the_teardown_short(number: signal.Signals,
 
     assert raised.value.exit_code == code
     assert torn_down == [True]
+
+
+@_SIGNALS
+def test_a_signal_while_a_task_of_the_work_still_stops_does_not_end_the_process(
+    number: signal.Signals, code: int
+) -> None:
+    finished = threading.Event()
+
+    def stop_the_program() -> None:
+        time.sleep(0.5)
+        finished.set()
+
+    async def stops_slowly() -> None:
+        thread = asyncio.get_running_loop().run_in_executor(None, stop_the_program)
+        try:
+            await asyncio.shield(thread)
+        except asyncio.CancelledError:
+            threading.Timer(0.2, os.kill, (os.getpid(), number)).start()
+            with contextlib.suppress(asyncio.CancelledError):
+                await asyncio.wait({thread})
+            raise
+
+    async def work() -> None:
+        threading.Timer(0.05, os.kill, (os.getpid(), number)).start()
+        # The other task is cancelled and ends first, which ends the work while this one stops.
+        await asyncio.gather(stops_slowly(), _until_cancelled())
+
+    before = _handlers()
+
+    with pytest.raises(typer.Exit) as raised:
+        run_async(work)
+
+    assert raised.value.exit_code == code
+    assert finished.is_set()
+    assert _handlers() == before
 
 
 def test_a_signal_wins_over_an_error_of_the_teardown(capsys: pytest.CaptureFixture[str]) -> None:

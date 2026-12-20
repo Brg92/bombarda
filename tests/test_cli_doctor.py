@@ -2,8 +2,12 @@
 """`bombarda doctor` on the command line (ADR-0039), over a fake platform."""
 
 import asyncio
+import contextlib
 import os
 import signal
+import threading
+import time
+from collections.abc import Generator
 from pathlib import Path
 
 import pytest
@@ -245,19 +249,132 @@ def test_colours_the_word_and_keeps_it() -> None:
         assert f"\x1b[{code}m{status}" in colored
 
 
-def test_ctrl_c_exits_130_without_a_traceback(monkeypatch: pytest.MonkeyPatch) -> None:
+_SIGNALS = pytest.mark.parametrize(
+    ("number", "code"),
+    [(signal.SIGHUP, 129), (signal.SIGINT, 130), (signal.SIGTERM, 143)],
+    ids=["SIGHUP", "SIGINT", "SIGTERM"],
+)
+
+
+@pytest.fixture(autouse=True)
+def default_handlers() -> Generator[None]:
+    """The handlers of a process started from a shell, restored after the test."""
+    defaults = {
+        signal.SIGHUP: signal.SIG_DFL,
+        signal.SIGINT: signal.default_int_handler,
+        signal.SIGTERM: signal.SIG_DFL,
+    }
+    previous = {number: signal.signal(number, handler) for number, handler in defaults.items()}
+    yield
+    for number, handler in previous.items():
+        signal.signal(number, handler)
+
+
+@_SIGNALS
+def test_a_stop_signal_cancels_the_checks_and_exits_128_plus_it(
+    number: signal.Signals, code: int, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    ended: list[bool] = []
+
     class Interrupted(FakeHostDiagnostics):
         async def adb(self) -> ToolReport:
-            os.kill(os.getpid(), signal.SIGINT)
-            await asyncio.sleep(5)
+            try:
+                os.kill(os.getpid(), number)
+                await asyncio.sleep(5)
+            finally:
+                ended.append(True)
             raise AssertionError("not cancelled")
 
     _use(monkeypatch, Interrupted())
 
     result = _doctor()
 
+    assert result.exit_code == code
+    assert ended == [True]
+    assert result.stdout == ""
+    assert result.stderr == f"Interrupted by {number.name}\n"
+    assert result.exception is None or isinstance(result.exception, SystemExit)
+
+
+@_SIGNALS
+def test_a_second_signal_does_not_cut_the_teardown_short(
+    number: signal.Signals, code: int, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    finished = threading.Event()
+
+    def stop_the_program() -> None:
+        # What `run_blocking` does in its thread (ADR-0053).
+        time.sleep(0.5)
+        finished.set()
+
+    def signal_again() -> None:
+        for again in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP):
+            os.kill(os.getpid(), again)
+
+    class Interrupted(FakeHostDiagnostics):
+        async def adb(self) -> ToolReport:
+            thread = asyncio.get_running_loop().run_in_executor(None, stop_the_program)
+            try:
+                os.kill(os.getpid(), number)
+                await asyncio.shield(thread)
+            except asyncio.CancelledError:
+                # The other checks end at once, and the use case with them: this one is
+                # still stopping its program when the second signals come.
+                threading.Timer(0.2, signal_again).start()
+                with contextlib.suppress(asyncio.CancelledError):
+                    await asyncio.wait({thread})
+                raise
+            raise AssertionError("not cancelled")
+
+    _use(monkeypatch, Interrupted())
+
+    result = _doctor()
+
+    assert result.exit_code == code
+    assert finished.is_set()
+    assert result.stderr == f"Interrupted by {number.name}\n"
+
+
+def test_a_signal_ignored_at_start_stays_ignored(monkeypatch: pytest.MonkeyPatch) -> None:
+    class Hangup(FakeHostDiagnostics):
+        async def adb(self) -> ToolReport:
+            os.kill(os.getpid(), signal.SIGHUP)
+            await asyncio.sleep(0.01)
+            return await super().adb()
+
+    _use(monkeypatch, Hangup())
+    signal.signal(signal.SIGHUP, signal.SIG_IGN)
+
+    result = _doctor()
+
+    assert result.exit_code == 0
+    assert result.stdout.splitlines()[-1].startswith("0 errors, ")
+    assert result.stderr == ""
+    assert signal.getsignal(signal.SIGHUP) == signal.SIG_IGN
+
+
+def test_ctrl_c_before_the_checks_exits_130_without_a_traceback(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def interrupt(config: Path | None) -> object:
+        raise KeyboardInterrupt
+
+    _use(monkeypatch)
+    monkeypatch.setattr(commands, "doctor_inputs", interrupt)
+
+    result = _doctor()
+
     assert result.exit_code == 130
     assert result.output == ""
+
+
+def test_a_run_without_a_signal_writes_nothing_on_stderr(monkeypatch: pytest.MonkeyPatch) -> None:
+    _use(monkeypatch)
+
+    result = _doctor()
+
+    assert result.exit_code == 0
+    assert result.stderr == ""
 
 
 def test_a_remote_server_is_named_and_not_started(monkeypatch: pytest.MonkeyPatch) -> None:

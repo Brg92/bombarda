@@ -1,7 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 """The commands `run`, `doctor` and `list`: each parses its options, composes, runs and renders."""
 
-import asyncio
 import os
 import sys
 from functools import partial
@@ -373,13 +372,15 @@ def doctor(
     """Check the tools, devices and LLM setup Bombarda needs. Nothing is changed.
 
     Exits 2 when a check is an error, else 0, warnings included.
+
+    SIGINT, SIGTERM and SIGHUP stop the checks and the program one of them runs: exit 130, 143, 129.
     """
     try:
         if config is not None:
             check_config(config)
         use_case = compose_doctor(DEFAULT_PLATFORMS, HttpEndpointProbe())
         state, choice = doctor_inputs(config)
-        report = asyncio.run(use_case.run(state, choice, os.environ))
+        report = run_async(partial(use_case.run, state, choice, os.environ))
     except (FlagError, PortError) as error:
         _fail(str(error))
     except KeyboardInterrupt:
