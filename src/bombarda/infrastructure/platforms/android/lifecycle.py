@@ -2,6 +2,7 @@
 """What a device says about starting, stopping and watching the process of an app (ADR-0040)."""
 
 import re
+from datetime import UTC, datetime, timedelta
 
 from bombarda.domain.errors import CommandFailed, PortError
 from bombarda.domain.identity import PackageName
@@ -54,3 +55,19 @@ def parse_pidof(output: str) -> bool:
     if all(pid.isascii() and pid.isdigit() for pid in ids):
         return bool(ids)
     raise PortError(f"the process of the app could not be looked up: {output.strip()}")
+
+
+_EPOCH = datetime(1970, 1, 1, tzinfo=UTC)
+_NANOSECONDS = re.compile(r"(?P<seconds>\d{1,12})(?:\.(?P<fraction>\d{1,9}))?")
+
+
+def parse_device_epoch(output: str) -> datetime:
+    """The time `date +%s.%N` printed, to the microsecond, as an aware UTC time.
+
+    It is read as text, not as a float, so that the nanoseconds are not rounded by the type.
+    """
+    match = _NANOSECONDS.fullmatch(output.strip())
+    if match is None:
+        raise PortError(f"the clock of the device could not be read: {output.strip()[:80]!r}")
+    micros = int((match["fraction"] or "0").ljust(9, "0")) // 1000
+    return _EPOCH + timedelta(seconds=int(match["seconds"]), microseconds=micros)

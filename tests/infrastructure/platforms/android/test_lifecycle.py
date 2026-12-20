@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: Apache-2.0
 """Reading the answers about the launcher activity, the start and the process of an app."""
 
+from datetime import UTC, datetime
+
 import pytest
 from hypothesis import given
 from hypothesis import strategies as st
@@ -9,6 +11,7 @@ from bombarda.domain.errors import PortError
 from bombarda.domain.identity import PackageName
 from bombarda.infrastructure.platforms.android.lifecycle import (
     no_launcher,
+    parse_device_epoch,
     parse_launcher,
     parse_pidof,
     start_failure,
@@ -113,3 +116,21 @@ def test_refuses_an_answer_that_is_not_process_ids() -> None:
 @given(st.lists(st.integers(0, 10**7)))
 def test_runs_exactly_when_there_is_an_id(ids: list[int]) -> None:
     assert parse_pidof(" ".join(map(str, ids))) is bool(ids)
+
+
+@pytest.mark.parametrize(
+    ("output", "expected"),
+    [
+        ("1797704330.454312777\n", datetime(2026, 12, 19, 18, 18, 50, 454312, tzinfo=UTC)),
+        ("1797704330.5", datetime(2026, 12, 19, 18, 18, 50, 500000, tzinfo=UTC)),
+        ("1797704330\r\n", datetime(2026, 12, 19, 18, 18, 50, tzinfo=UTC)),
+    ],
+)
+def test_reads_the_device_time(output: str, expected: datetime) -> None:
+    assert parse_device_epoch(output) == expected
+
+
+@pytest.mark.parametrize("output", ["", "date: not found", "-5.2", "1797704330.", "17,5"])
+def test_refuses_a_clock_that_is_not_a_number_of_seconds(output: str) -> None:
+    with pytest.raises(PortError, match="clock of the device"):
+        parse_device_epoch(output)

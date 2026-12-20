@@ -45,6 +45,7 @@ class FakeAdbDevice:
     intent_answer: str | None = "Starting: Intent { }\n"
     stopped: str = ""  # what `am force-stop` says
     pids: str = ""
+    clock: str = "1797704330.454312777\n"  # what `date +%s.%N` says
     # Copying this path fails, and the device stops answering if `lost_in_pull`.
     unreadable: str | None = None
     lost_in_pull: bool = False
@@ -170,6 +171,9 @@ class FakeAdbTransport:
 
     def pidof(self, serial: str, package: str) -> str:
         return self._answering(serial).pids
+
+    def device_epoch(self, serial: str) -> str:
+        return self._answering(serial).clock
 
     def _answering(self, serial: str) -> FakeAdbDevice:
         device = self._find(serial)
