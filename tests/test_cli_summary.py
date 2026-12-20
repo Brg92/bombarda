@@ -1,10 +1,14 @@
 # SPDX-License-Identifier: Apache-2.0
 """The summary at the end of a run (ADR-0057)."""
 
+import re
 from collections.abc import Sequence
 from datetime import UTC, datetime, timedelta
+from random import Random
 
 import pytest
+from hypothesis import given
+from hypothesis import strategies as st
 
 from bombarda.cli.render import render_run_summary
 from bombarda.domain.app_metadata import AppMetadata
@@ -130,8 +134,8 @@ def group(
 
 
 def findings(*groups: CrashGroup, **keywords: object) -> list[str]:
-    """The lines of the summary after the three of the header."""
-    return summary(groups=groups, **keywords)[3:]  # pyright: ignore[reportArgumentType]
+    """The lines of the summary between the header and the seed."""
+    return summary(groups=groups, **keywords)[3:-1]  # pyright: ignore[reportArgumentType]
 
 
 class TestEndReason:
@@ -388,3 +392,63 @@ class TestNotes:
             group(CrashKind.JAVA, "E", "a.B.c"), reason=EndReason.CRASH_LOOP, gaps=[gap(0, 1)]
         )
         assert [line[:4] for line in lines] == ["Find", "  1.", "    ", "Note", "Capt"]
+
+
+class TestSeed:
+    def test_the_seed_is_the_last_line(self) -> None:
+        assert summary()[-1] == "Seed: 1234567890"
+
+    def test_it_stays_last_after_the_notes(self) -> None:
+        lines = summary(reason=EndReason.CRASH_LOOP, gaps=[gap(0, 1)])
+        assert lines[-1] == "Seed: 1234567890"
+        assert lines[-2].startswith("Capture gaps")
+
+
+_TEXT = st.text(st.characters(exclude_categories=["Cs"]), min_size=1, max_size=12)
+_PACKAGES = st.sampled_from([TARGET, "com.other.app", "org.example.lib"])
+
+
+@st.composite
+def _groups(draw: st.DrawFn) -> CrashGroup:
+    kind = draw(st.sampled_from(CrashKind))
+    frames = tuple(draw(st.lists(_TEXT, max_size=3)))
+    return group(
+        kind,
+        draw(_TEXT),
+        *frames,
+        seconds=draw(st.integers(0, 600)),
+        count=draw(st.integers(1, 4)),
+        package=draw(_PACKAGES),
+        # A Java crash read from the log stream has a stack, so a minimal one is a record.
+        source=CrashSource.LOG_STREAM if frames or kind is CrashKind.JAVA else None,
+        message=draw(st.none() | _TEXT),
+        raw_report=draw(_TEXT),
+    )
+
+
+_GAPS = st.builds(
+    gap,
+    start=st.integers(0, 100),
+    end=st.integers(100, 4000),
+    reconciled=st.integers(0, 9),
+)
+_FINDING_LINE = re.compile(r"  \d+\. ")
+
+
+@given(
+    st.lists(_groups(), max_size=6),
+    st.lists(_GAPS, max_size=3),
+    st.sampled_from(EndReason),
+    st.randoms(use_true_random=False),
+)
+def test_the_summary_has_one_line_for_each_finding_and_ends_with_the_seed(
+    found: list[CrashGroup], gaps: list[CrashStreamGap], reason: EndReason, shuffler: Random
+) -> None:
+    lines = summary(reason=reason, groups=found, gaps=gaps)
+    assert sum(_FINDING_LINE.match(line) is not None for line in lines) == len(found)
+    assert all(line.isprintable() for line in lines)
+    assert lines[-1] == "Seed: 1234567890"
+    assert summary(reason=reason, groups=found, gaps=gaps) == lines
+    shuffled = list(found)
+    shuffler.shuffle(shuffled)
+    assert summary(reason=reason, groups=shuffled, gaps=gaps) == lines

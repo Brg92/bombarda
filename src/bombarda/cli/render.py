@@ -215,6 +215,7 @@ def render_run_summary(
         f"Findings: {_totals(groups)}",
         *_finding_lines(groups, target),
         *_notes(ended.reason, gaps),
+        f"Seed: {context.config.seed.value}",
     ]
     return "\n".join(lines)
 
@@ -251,11 +252,20 @@ def _totals(groups: Sequence[CrashGroup]) -> str:
     return ", ".join(parts)
 
 
-def _order(group: CrashGroup) -> tuple[int, datetime, str, str]:
-    """Failures before low findings, then by first occurrence, as `group_crashes` does."""
+def _order(group: CrashGroup) -> tuple[int, datetime, str, str, int]:
+    """Failures before low findings, then by first occurrence, as `group_crashes` does.
+
+    The last two keys only break a tie, so that the text never depends on the input order.
+    """
     first = group.occurrences[0].event
     failure = 0 if group.signature.kind.is_failure else 1
-    return (failure, first.occurred_at, group.signature.digest, group.package.value)
+    return (
+        failure,
+        first.occurred_at,
+        group.signature.digest,
+        group.package.value,
+        len(group.occurrences),
+    )
 
 
 def _finding_lines(groups: Sequence[CrashGroup], target: PackageName | None) -> list[str]:
