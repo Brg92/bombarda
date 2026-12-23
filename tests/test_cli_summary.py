@@ -518,6 +518,41 @@ class TestCoverage:
         ]
 
 
+class TestErrorAndAllowance:
+    def test_the_error_of_a_failed_session_is_escaped_onto_one_line(self) -> None:
+        end = ended(EndReason.ERROR)
+        given = replace(outcome_of(end), error="adb\n\x1b[2Jlost")
+        lines = findings(reason=EndReason.ERROR, outcome=given)
+        assert lines[-1] == "Note: the session failed: adb\\n\\x1b[2Jlost"
+        assert all(line.isprintable() for line in lines)
+
+    def test_an_error_is_only_said_for_a_session_that_ended_on_one(self) -> None:
+        assert noted(error="lost") == []
+
+    def test_a_used_up_allowance_says_that_the_run_is_inconclusive(self) -> None:
+        assert noted(allowance_used_up=True) == [
+            "Note: recovery used up its allowance; the run is inconclusive"
+        ]
+
+
+class TestUngrouped:
+    def test_crashes_that_could_not_be_grouped_are_not_hidden(self) -> None:
+        recorded = (
+            *group(CrashKind.JAVA, "A", "a.B.c", count=2).occurrences,
+            *group(CrashKind.STRICT_MODE, "B", "a.B.d").occurrences,
+        )
+        lines = findings(ctx=replace(context(), occurrences=recorded))
+        assert lines == [
+            "Findings:   3 crashes recorded but not grouped (2 failures, 1 low); see the log"
+        ]
+
+    def test_one_crash_is_singular(self) -> None:
+        recorded = group(CrashKind.ANR, "A").occurrences
+        assert findings(ctx=replace(context(), occurrences=recorded)) == [
+            "Findings:   1 crash recorded but not grouped (1 failure, 0 low); see the log"
+        ]
+
+
 class TestSeed:
     def test_the_seed_is_the_last_line(self) -> None:
         assert summary()[-1] == "Seed:       1234567890"
@@ -557,22 +592,43 @@ _GAPS = st.builds(
     reconciled=st.integers(0, 9),
 )
 _FINDING_LINE = re.compile(r"  \d+\. ")
+_COUNT = st.integers(0, 2000)
+_OUTCOMES = st.fixed_dictionaries(
+    {
+        "executed_commands": _COUNT,
+        "allowance_used_up": st.booleans(),
+        "coverage": st.lists(
+            st.builds(VectorCoverage, _TEXT, _COUNT, st.none() | _COUNT, st.booleans()), max_size=2
+        ).map(tuple),
+        "unavailable_vectors": st.lists(st.sampled_from(ChaosVector), max_size=3).map(tuple),
+        "disabled_vectors": st.lists(_TEXT, max_size=2).map(tuple),
+        "error": st.none() | _TEXT,
+        "refused_intents": _COUNT,
+        "refused_service_intents": _COUNT,
+    }
+)
 
 
 @given(
     st.lists(_groups(), max_size=6),
     st.lists(_GAPS, max_size=3),
     st.sampled_from(EndReason),
+    _OUTCOMES,
     st.randoms(use_true_random=False),
 )
 def test_the_summary_has_one_line_for_each_finding_and_ends_with_the_seed(
-    found: list[CrashGroup], gaps: list[CrashStreamGap], reason: EndReason, shuffler: Random
+    found: list[CrashGroup],
+    gaps: list[CrashStreamGap],
+    reason: EndReason,
+    changes: dict[str, object],
+    shuffler: Random,
 ) -> None:
-    lines = summary(reason=reason, groups=found, gaps=gaps)
+    given = replace(outcome_of(ended(reason)), **changes)  # pyright: ignore[reportArgumentType]
+    lines = summary(reason=reason, groups=found, gaps=gaps, outcome=given)
     assert sum(_FINDING_LINE.match(line) is not None for line in lines) == len(found)
     assert all(line.isprintable() for line in lines)
     assert lines[-1] == "Seed:       1234567890"
-    assert summary(reason=reason, groups=found, gaps=gaps) == lines
+    assert summary(reason=reason, groups=found, gaps=gaps, outcome=given) == lines
     shuffled = list(found)
     shuffler.shuffle(shuffled)
-    assert summary(reason=reason, groups=shuffled, gaps=gaps) == lines
+    assert summary(reason=reason, groups=shuffled, gaps=gaps, outcome=given) == lines

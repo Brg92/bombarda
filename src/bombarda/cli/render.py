@@ -13,7 +13,7 @@ from bombarda.application.session.outcome import SessionOutcome
 from bombarda.application.session.vectors import VectorCoverage
 from bombarda.cli.flags import RunFlags, RunOptions
 from bombarda.domain.crash import CrashKind, CrashSource, Severity
-from bombarda.domain.crash_group import CrashGroup
+from bombarda.domain.crash_group import CrashGroup, CrashOccurrence
 from bombarda.domain.device import DeviceInfo
 from bombarda.domain.diagnostics import AdbDeviceState, CheckStatus
 from bombarda.domain.events import CrashStreamGap, EndReason, SessionEnded
@@ -213,9 +213,9 @@ def render_run_summary(
             f"total {_duration(ended.total_time)}",
         ),
         _field("Commands:", f"{outcome.executed_commands} executed"),
-        _field("Findings:", _totals(context.crashes)),
+        _field("Findings:", _findings(context)),
         *_finding_lines(context.crashes, target),
-        *_notes(ended.reason, context.gaps),
+        *_notes(ended.reason, outcome, context.gaps),
         *_coverage_notes(outcome),
         _field("Seed:", str(context.config.seed.value)),
     ]
@@ -267,6 +267,21 @@ def _totals(groups: Sequence[CrashGroup]) -> str:
     if low:
         parts.append(f"{len(low)} low ({_occurrences(low)})")
     return ", ".join(parts)
+
+
+def _findings(context: SessionContext) -> str:
+    """The totals, or what was recorded when the grouping at the end of the session failed."""
+    if context.occurrences and not context.crashes:
+        return _ungrouped(context.occurrences)
+    return _totals(context.crashes)
+
+
+def _ungrouped(occurrences: Sequence[CrashOccurrence]) -> str:
+    total = len(occurrences)
+    failures = sum(occurrence.event.kind.is_failure for occurrence in occurrences)
+    crashes = "1 crash" if total == 1 else f"{total} crashes"
+    split = f"{plural(failures, 'failure')}, {total - failures} low"
+    return f"{crashes} recorded but not grouped ({split}); see the log"
 
 
 def _order(group: CrashGroup) -> tuple[int, int, datetime, str, str, int]:
@@ -337,9 +352,13 @@ def _coverage_notes(outcome: SessionOutcome) -> list[str]:
     return notes
 
 
-def _notes(reason: EndReason, gaps: Sequence[CrashStreamGap]) -> list[str]:
+def _notes(reason: EndReason, outcome: SessionOutcome, gaps: Sequence[CrashStreamGap]) -> list[str]:
     """What the reader must know to trust the findings, only when it applies."""
     notes = [_REASON_NOTES[reason]] if reason in _REASON_NOTES else []
+    if reason is EndReason.ERROR and outcome.error is not None:
+        notes.append(f"Note: the session failed: {one_line(outcome.error)}")
+    if outcome.allowance_used_up:
+        notes.append("Note: recovery used up its allowance; the run is inconclusive")
     if gaps:
         longest = max(gap.end - gap.start for gap in gaps)
         recovered = sum(gap.reconciled for gap in gaps)
