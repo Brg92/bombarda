@@ -48,7 +48,7 @@ class AdbServer(Protocol):
 
 async def ensure_server(transport: AdbServer) -> None:
     """Make sure the adb server answers, starting it only with the `adb` of the system."""
-    if await asyncio.to_thread(transport.server_answers):
+    if await run_blocking(transport.server_answers):
         return
     host, port = transport.server_host, transport.server_port
     failure = f"no adb server answers at {host}:{port}"

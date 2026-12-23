@@ -23,7 +23,11 @@ from adbutils import AdbClient, AdbConnection
 from adbutils.errors import AdbConnectionError, AdbError, AdbTimeout
 
 from bombarda.domain.errors import CaptureFailed, DeviceUnavailable, InstallFailed, PortError
-from bombarda.infrastructure.platforms.android.transport.process import run_program
+from bombarda.infrastructure.platforms.android.transport.process import (
+    check_not_stopped,
+    run_program,
+    watch_socket,
+)
 
 # Read-only: it prints the uid of the shell and where `su` is, and never runs `su`.
 ROOT_PROBE = "id -u; command -v su"
@@ -84,13 +88,17 @@ class _ServerClient(AdbClient):
 
     def make_connection(self, timeout: float | None = None) -> AdbConnection:
         # `adbutils` asks for ten minutes when it opens a device transport.
+        check_not_stopped()
         connection = _ServerConnection(self.host, self.port)
         connection.conn.settimeout(self._timeout)
+        watch_socket(connection.conn)
         return connection
 
 
 class AdbTransport:
     """The calls Bombarda makes to the adb server. Every method blocks.
+
+    Await them with `run_blocking`, so that a cancellation shuts their sockets down (ADR-0058).
 
     Without arguments the server is the one `adbutils` would use: `ANDROID_ADB_SERVER_HOST` and
     `ANDROID_ADB_SERVER_PORT`, else port 5037 of this host.

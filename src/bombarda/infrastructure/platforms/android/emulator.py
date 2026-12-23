@@ -213,7 +213,7 @@ class AndroidEmulatorLauncher(EmulatorLauncher):
 
     async def _free_port(self, taken: set[int]) -> int:
         """The lowest console port that, with its adb port, nobody uses or knows."""
-        listed = {device.serial for device in await asyncio.to_thread(self._adb.list_devices)}
+        listed = {device.serial for device in await run_blocking(self._adb.list_devices)}
         for port in CONSOLE_PORTS:
             if port in taken or _serial(port) in listed:
                 continue
@@ -254,10 +254,10 @@ class AndroidEmulatorLauncher(EmulatorLauncher):
 
     async def _booted(self, serial: str) -> bool:
         try:
-            listed = await asyncio.to_thread(self._adb.list_devices)
+            listed = await run_blocking(self._adb.list_devices)
             if all(device.serial != serial or device.state != "device" for device in listed):
                 return False
-            properties = parse_getprop(await asyncio.to_thread(self._adb.getprop, serial))
+            properties = parse_getprop(await run_blocking(self._adb.getprop, serial))
         except PortError:  # not answering yet
             return False
         return properties.get("sys.boot_completed") == "1"

@@ -1,20 +1,25 @@
 # SPDX-License-Identifier: Apache-2.0
-"""How the Android transport runs a program and stops it (ADR-0053).
+"""How the Android transport runs a program or a blocking call, and stops it (ADR-0053).
 
 `run_program` blocks: it starts the program in a session of its own, waits for it and returns
 how it ended. When the time is up, or when the task that awaits `run_blocking` is cancelled, the
 program and everything it started are asked to end (SIGTERM), killed after a short grace
 (SIGKILL) and reaped, so that no worker thread outlives the cancellation. Call a function that
 runs programs with `run_blocking` and not with `asyncio.to_thread`.
+
+The same stop reaches the sockets (ADR-0058): a call made with `run_blocking` registers each
+connection with `watch_socket`, and a stop shuts it down, so that a blocked read returns at once.
 """
 
 import asyncio
+import contextlib
 import contextvars
 import enum
 import functools
 import logging
 import os
 import signal
+import socket
 import subprocess
 import tempfile
 import threading
@@ -36,14 +41,68 @@ _logger = logging.getLogger(__name__)
 _P = ParamSpec("_P")
 _T = TypeVar("_T")
 
+
+class _StopRequest(threading.Event):
+    """The stop of one `run_blocking` call, with the sockets that it has to shut down."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self._lock = threading.Lock()
+        self._sockets: list[socket.socket] = []
+
+    def watch(self, connection: socket.socket) -> None:
+        with self._lock:
+            self._sockets.append(connection)
+            if self.is_set():
+                _shut_down(connection)
+
+    def set(self) -> None:
+        with self._lock:
+            super().set()
+            for connection in self._sockets:
+                _shut_down(connection)
+
+    def close_sockets(self) -> None:
+        """Close what was shut down. Only once the thread of the call has ended."""
+        # `adbutils` leaves a connection open when a read on it fails.
+        with self._lock:
+            for connection in self._sockets:
+                connection.close()
+            self._sockets.clear()
+
+
+def _shut_down(connection: socket.socket) -> None:
+    # Shut down, not closed: a thread may be reading it. A closed one raises `OSError`.
+    with contextlib.suppress(OSError):
+        connection.shutdown(socket.SHUT_RDWR)
+
+
 # Set for the thread of `run_blocking`, which `asyncio.to_thread` would copy the same way.
-_stop_request: contextvars.ContextVar[threading.Event | None] = contextvars.ContextVar(
+_stop_request: contextvars.ContextVar[_StopRequest | None] = contextvars.ContextVar(
     "bombarda_stop_request", default=None
 )
 
 
 class ProgramStopped(Exception):
-    """A program was not started, or was ended, because the session is being cancelled."""
+    """A program or a call was not started, or was ended, as the session is being cancelled."""
+
+
+def check_not_stopped() -> None:
+    """Raise `ProgramStopped` when the `run_blocking` call of this thread has been stopped."""
+    stop = _stop_request.get()
+    if stop is not None and stop.is_set():
+        raise ProgramStopped("a stop was requested")
+
+
+def watch_socket(connection: socket.socket) -> None:
+    """Shut `connection` down if the `run_blocking` call of this thread is stopped.
+
+    Raises `ProgramStopped` when it already was. Outside `run_blocking` it does nothing.
+    """
+    stop = _stop_request.get()
+    if stop is not None:
+        stop.watch(connection)
+    check_not_stopped()
 
 
 @dataclass(frozen=True)
@@ -94,7 +153,7 @@ def run_program(
     task that awaits `run_blocking` is cancelled, after the program has been ended.
     """
     stop = _stop_request.get()
-    _check_not_stopped(stop)
+    check_not_stopped()
     grace = GRACE_SECONDS if grace is None else grace
     with tempfile.TemporaryFile() as out, tempfile.TemporaryFile() as err:
         process = subprocess.Popen(
@@ -146,14 +205,15 @@ def stop_group(
 
 
 async def run_blocking(function: Callable[_P, _T], /, *args: _P.args, **kwargs: _P.kwargs) -> _T:
-    """Run a blocking function that starts programs; end them if the awaiting task is cancelled.
+    """Run a blocking function; end its programs and sockets if the awaiting task is cancelled.
 
     A stop reaches every `run_program` the function calls, now or later, and the function ends
-    with `ProgramStopped` instead of starting the next one. The cancellation goes on only once
+    with `ProgramStopped` instead of starting the next one, and every socket it gave to
+    `watch_socket` is shut down. The cancellation goes on only once
     the thread has ended, so that `asyncio.run` never waits on it, or after the bound if the
     thread does not end. Nothing is mapped or logged for the cancellation itself.
     """
-    stop = threading.Event()
+    stop = _StopRequest()
     context = contextvars.copy_context()
     context.run(_stop_request.set, stop)
     future = asyncio.get_running_loop().run_in_executor(
@@ -166,8 +226,10 @@ async def run_blocking(function: Callable[_P, _T], /, *args: _P.args, **kwargs: 
         stop.set()
         bound = GRACE_SECONDS + REAP_SECONDS + _MARGIN_SECONDS
         done, _ = await asyncio.wait({future}, timeout=bound)
-        if not done:
-            _logger.warning("a program did not end within %.0f s of the stop", bound)
+        if done:
+            stop.close_sockets()
+        else:
+            _logger.warning("a call did not end within %.0f s of the stop", bound)
         raise
 
 
@@ -199,11 +261,6 @@ def _wait(pid: int, deadline: float, stop: threading.Event | None) -> _Ended:
             time.sleep(pause)
         else:
             stop.wait(pause)
-
-
-def _check_not_stopped(stop: threading.Event | None) -> None:
-    if stop is not None and stop.is_set():
-        raise ProgramStopped("a stop was requested before the program started")
 
 
 def _has_ended(pid: int) -> bool:
