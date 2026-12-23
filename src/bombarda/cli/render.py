@@ -11,7 +11,7 @@ from bombarda.application.doctor import DoctorReport
 from bombarda.application.list_targets import DeviceListing
 from bombarda.application.session.outcome import SessionOutcome
 from bombarda.cli.flags import RunFlags, RunOptions
-from bombarda.domain.crash import CrashKind, CrashSource
+from bombarda.domain.crash import CrashKind, CrashSource, Severity
 from bombarda.domain.crash_group import CrashGroup
 from bombarda.domain.device import DeviceInfo
 from bombarda.domain.diagnostics import AdbDeviceState, CheckStatus
@@ -227,6 +227,7 @@ _FAILURE_NAMES = (
 )
 _LABEL_WIDTH = 12  # as in `summarize`
 _DETAIL_INDENT = " " * 6
+_SEVERITY_WIDTH = max(len(severity.name) for severity in Severity)
 _REASON_NOTES = {
     # The data of the app is cleared only on request (R-07).
     EndReason.CRASH_LOOP: "Note: the app may no longer start: its data was not cleared",
@@ -266,8 +267,8 @@ def _totals(groups: Sequence[CrashGroup]) -> str:
     return ", ".join(parts)
 
 
-def _order(group: CrashGroup) -> tuple[int, datetime, str, str, int]:
-    """Failures before low findings, then by first occurrence, as `group_crashes` does.
+def _order(group: CrashGroup) -> tuple[int, int, datetime, str, str, int]:
+    """Failures before low findings, then the worst first, then by first occurrence.
 
     The last two keys only break a tie, so that the text never depends on the input order.
     """
@@ -275,6 +276,7 @@ def _order(group: CrashGroup) -> tuple[int, datetime, str, str, int]:
     failure = 0 if group.signature.kind.is_failure else 1
     return (
         failure,
+        -group.severity,
         first.occurred_at,
         group.signature.digest,
         group.package.value,
@@ -287,7 +289,8 @@ def _finding_lines(groups: Sequence[CrashGroup], target: PackageName | None) -> 
     for number, group in enumerate(sorted(groups, key=_order), start=1):
         signature = group.signature
         line = (
-            f"  {number}. {signature.kind.value}  {one_line(signature.error_type)}"
+            f"  {number}. {group.severity.name:<{_SEVERITY_WIDTH}}  {signature.kind.value}"
+            f"  {one_line(signature.error_type)}"
             f"  \u00d7{len(group.occurrences)}"
         )
         if group.package != target:

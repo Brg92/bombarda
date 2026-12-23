@@ -18,6 +18,7 @@ from bombarda.domain.command_history import CommandRingBuffer, ExecutedCommand
 from bombarda.domain.command_result import CommandResult, CommandStatus
 from bombarda.domain.commands import BackCommand
 from bombarda.domain.crash import CrashEvent, CrashKind, CrashSource
+from bombarda.domain.crash_facts import CrashFacts, TriggerClass
 from bombarda.domain.crash_group import CrashGroup, CrashOccurrence
 from bombarda.domain.crash_signature import CrashSignature, SignaturePrecision
 from bombarda.domain.device import DeviceInfo, DeviceKind, DeviceLink
@@ -121,6 +122,7 @@ def group(
     source: CrashSource | None = None,
     message: str | None = None,
     raw_report: str = "",
+    facts: CrashFacts = NO_FACTS,
 ) -> CrashGroup:
     """One finding of `count` occurrences; with no frames its signature is minimal."""
     precision = SignaturePrecision.FULL if frames else SignaturePrecision.MINIMAL
@@ -142,7 +144,7 @@ def group(
                 raw_report=raw_report,
             ),
             signature,
-            NO_FACTS,
+            facts,
             (),
             False,
         )
@@ -272,7 +274,7 @@ class TestFindingLines:
     def test_a_finding_has_a_line_and_its_top_frame(self) -> None:
         lines = findings(group(CrashKind.JAVA, "java.lang.IllegalStateException", "a.B.c", "a.B.d"))
         assert lines[1:] == [
-            "  1. java  java.lang.IllegalStateException  \u00d71",
+            "  1. HIGH      java  java.lang.IllegalStateException  \u00d71",
             "      a.B.c",
         ]
 
@@ -280,10 +282,40 @@ class TestFindingLines:
         lines = findings(
             group(CrashKind.JAVA, "A", "a.B.c"), group(CrashKind.STRICT_MODE, "B", "a.B.d")
         )
-        assert [line.split()[:2] for line in lines[1::2]] == [["1.", "java"], ["2.", "strict_mode"]]
+        assert [line.split()[:2] for line in lines[1::2]] == [["1.", "HIGH"], ["2.", "LOW"]]
 
     def test_the_count_of_occurrences_is_shown(self) -> None:
         assert findings(group(CrashKind.JAVA, "E", "a.B.c", count=4))[1].endswith("\u00d74")
+
+    @pytest.mark.parametrize(
+        ("kind", "facts", "severity"),
+        [
+            (CrashKind.NATIVE, NO_FACTS, "CRITICAL"),
+            (CrashKind.JAVA, NO_FACTS, "HIGH    "),
+            (CrashKind.JAVA, CrashFacts(TriggerClass.EXTERNAL_INTENT, False, False), "MEDIUM  "),
+            (CrashKind.STRICT_MODE, NO_FACTS, "LOW     "),
+        ],
+    )
+    def test_a_finding_starts_with_the_severity_of_its_group(
+        self, kind: CrashKind, facts: CrashFacts, severity: str
+    ) -> None:
+        line = findings(group(kind, "E", "a.B.c", facts=facts))[1]
+        assert line.startswith(f"  1. {severity}  {kind.value}  E")
+
+    def test_the_worst_failures_come_first_and_time_breaks_a_tie(self) -> None:
+        intent = CrashFacts(TriggerClass.EXTERNAL_INTENT, False, False)
+        lines = findings(
+            group(CrashKind.JAVA, "MediumLate", "a.B.c", seconds=20, facts=intent),
+            group(CrashKind.JAVA, "High", "a.B.d", seconds=30),
+            group(CrashKind.ANR, "MediumEarly", seconds=10),
+            group(CrashKind.NATIVE, "SIGSEGV", "libx.so.f", seconds=40),
+        )
+        assert [line.split()[3] for line in lines[1::2]] == [
+            "SIGSEGV",
+            "High",
+            "MediumEarly",
+            "MediumLate",
+        ]
 
     def test_failures_come_before_low_findings_then_by_time(self) -> None:
         lines = findings(
@@ -293,7 +325,7 @@ class TestFindingLines:
             group(CrashKind.NON_FATAL, "Late", "a.B.e", seconds=40),
         )
         # Each finding takes two lines, after the one of the totals.
-        assert [line.split()[2] for line in lines[1::2]] == ["First", "Third", "Early", "Late"]
+        assert [line.split()[3] for line in lines[1::2]] == ["First", "Third", "Early", "Late"]
 
     def test_the_numbers_run_through_both_blocks(self) -> None:
         lines = findings(
@@ -367,7 +399,7 @@ class TestEscaping:
         lines = findings(group(CrashKind.JAVA, f"E{text}", "a.B.c"))
         assert len(lines) == 3
         assert all(line.isprintable() for line in lines)
-        assert lines[1].startswith("  1. java  E")
+        assert lines[1].startswith("  1. HIGH      java  E")
 
     @pytest.mark.parametrize("text", HOSTILE)
     def test_a_frame_stays_on_its_line_and_printable(self, text: str) -> None:
