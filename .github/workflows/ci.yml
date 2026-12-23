@@ -157,8 +157,11 @@ jobs:
           cache-dependency-glob: uv.lock
       - name: Export the locked requirements
         run: uv export --locked --no-emit-project --format requirements-txt --output-file "${RUNNER_TEMP}/requirements.txt"
+      # CVE-2026-137940 (Pillow, ImageMath): no fixed release, and it does not apply, since
+      # Bombarda never uses ImageMath and Pillow only reaches us through adbutils (ADR-0060).
+      # Remove when a fixed Pillow release exists.
       - name: pip-audit
-        run: uvx "pip-audit==${PIP_AUDIT_VERSION}" --requirement "${RUNNER_TEMP}/requirements.txt" --no-deps --disable-pip --progress-spinner off
+        run: uvx "pip-audit==${PIP_AUDIT_VERSION}" --requirement "${RUNNER_TEMP}/requirements.txt" --no-deps --disable-pip --progress-spinner off --ignore-vuln CVE-2026-137940
 
   spdx:
     name: SPDX headers

@@ -59,6 +59,7 @@
 | D-52 | NB | Exit code of unexpected errors | Closed → [ADR-0054](adr/0054-exit-code-of-unexpected-errors.md) |
 | D-53 | NB | Signals of `doctor` | Closed → [ADR-0055](adr/0055-signals-of-doctor.md) |
 | D-54 | NB | Rules of the session orchestrator for the reduced state machine | Closed → [ADR-0056](adr/0056-session-orchestrator-rules.md) |
+| D-58 | NB | Advisories with no fixed release | Closed → [ADR-0060](adr/0060-unfixable-advisories.md) |
 
 ---
 
@@ -370,3 +371,9 @@
 **Options:** (a) a slice of small modules, a context grown with `occurrences`, `crashes` and `gaps`, a `device_time` port method, facts and severity in the domain, groups built once in `TEARDOWN`; (b) one large orchestrator class and live groups; (c) no device clock offset and severity left to M6-4.
 **Proposal:** (a). The groups are a tuple in the order of `group_crashes`, not a mapping keyed by digest. A refused intent does not count as a failed command. The final decisions are in the ADR.
 **Outcome:** accepted — see [ADR-0056](adr/0056-session-orchestrator-rules.md).
+
+### D-58 — Advisories with no fixed release
+**Problem:** `pip-audit` is a required check, and CVE-2026-137940 in Pillow, a transitive dependency, has no release that fixes it, so every pull request is blocked.
+**Options:** (a) wait; (b) ignore advisories one by one under conditions; (c) make the job optional.
+**Proposal:** (b), only for a transitive dependency with no fix released and no reachable use, each listed in the ADR with its review trigger.
+**Outcome:** accepted — see [ADR-0060](adr/0060-unfixable-advisories.md).
