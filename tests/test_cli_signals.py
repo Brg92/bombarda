@@ -17,7 +17,7 @@ import pytest
 import typer
 
 from bombarda.application.session_device import session_device
-from bombarda.cli.signals import run_async
+from bombarda.cli.signals import StopSwitch, run_async
 from bombarda.domain.errors import PortError
 from tests.fakes.device import FakeDevice, device_info
 from tests.fakes.device_driver import FakeDeviceDriver
@@ -189,6 +189,48 @@ def test_a_cancellation_without_a_signal_is_not_swallowed() -> None:
 
     with pytest.raises(asyncio.CancelledError):
         run_async(work)
+
+
+@_SIGNALS
+def test_a_signal_that_is_taken_care_of_does_not_cancel_the_work(
+    number: signal.Signals, code: int
+) -> None:
+    switch = StopSwitch()
+    stops: list[int] = []
+
+    async def work() -> None:
+        with switch.bound(lambda: stops.append(len(stops))):
+            os.kill(os.getpid(), number)
+            await asyncio.sleep(0.01)
+            os.kill(os.getpid(), signal.SIGTERM)
+            await asyncio.sleep(0.01)
+
+    with pytest.raises(typer.Exit) as raised:
+        run_async(work, on_stop=switch)
+
+    assert raised.value.exit_code == code  # of the first signal
+    assert stops == [0, 1]
+
+
+def test_with_nothing_bound_a_signal_cancels_the_work_and_a_later_one_does_nothing() -> None:
+    switch = StopSwitch()
+    torn_down: list[bool] = []
+
+    async def work() -> None:
+        with switch.bound(lambda: None):
+            pass
+        try:
+            os.kill(os.getpid(), signal.SIGINT)
+            await _until_cancelled()
+        finally:
+            os.kill(os.getpid(), signal.SIGINT)
+            await asyncio.sleep(0.01)
+            torn_down.append(True)
+
+    with pytest.raises(typer.Exit):
+        run_async(work, on_stop=switch)
+
+    assert torn_down == [True]
 
 
 def test_an_ignored_signal_stays_ignored() -> None:
