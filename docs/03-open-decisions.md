@@ -375,8 +375,8 @@
 
 ### D-55 — End-of-run summary
 **Problem:** the work plan promises a "Rich summary" at the end of a run, but `rich` is not a dependency, ADR-0038 kept `list` in plain text, and the groups of crashes are final only at session end, so the text, its inputs and its content are not fixed.
-**Options:** (a) plain text built by a pure function from the final groups and gaps; (b) Rich now; (c) read the groups from `SessionContext.crashes`.
-**Proposal:** (a): one line for each item, outside text escaped, no message, raw report or device instant, the seed last; severity from `CrashGroup.severity` once it exists; skipped intents and disabled vectors left to M3-8b.
+**Options:** (a) plain text built by a pure function from the context, the end event and the outcome of the session; (b) Rich now.
+**Proposal:** (a): one line for each item, outside text escaped, no message, raw report or device instant, the seed last; severity from `CrashGroup.severity`; coverage, the vectors left out and refused intents said when they apply; no clock offset.
 **Outcome:** accepted — see [ADR-0057](adr/0057-end-of-run-summary.md).
 
 ### D-58 — Advisories with no fixed release
