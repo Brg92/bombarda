@@ -55,7 +55,7 @@ class UseCase:
         await work()
 
 
-commands.compose_doctor = lambda platforms, probe: UseCase()
+commands.compose_doctor = lambda platforms: UseCase()
 commands.doctor_inputs = lambda config: (None, None)
 sys.argv = ["bombarda", "doctor"]
 cli.main()
