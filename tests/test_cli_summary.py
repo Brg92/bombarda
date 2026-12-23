@@ -216,16 +216,10 @@ class TestCommands:
     def test_none_executed(self) -> None:
         assert summary()[2] == "Commands:   0 executed"
 
-    def test_the_commands_in_the_history_are_counted(self) -> None:
-        history = CommandRingBuffer.empty(CONFIG.history_size).append(command(0)).append(command(5))
-        assert summary(ctx=context(history))[2] == "Commands:   2 executed"
-
-    def test_the_commands_a_full_history_dropped_are_counted_too(self) -> None:
-        history = CommandRingBuffer.empty(CONFIG.history_size)
-        for sequence in range(CONFIG.history_size + 7):
-            history = history.append(command(sequence * 3))
-        assert history.dropped == 7
-        assert summary(ctx=context(history))[2] == f"Commands:   {CONFIG.history_size + 7} executed"
+    def test_the_count_is_the_one_of_the_outcome_not_the_history(self) -> None:
+        history = CommandRingBuffer.empty(CONFIG.history_size).append(command(0))
+        given = replace(outcome_of(ended()), executed_commands=981)
+        assert summary(ctx=context(history), outcome=given)[2] == "Commands:   981 executed"
 
 
 class TestTotals:

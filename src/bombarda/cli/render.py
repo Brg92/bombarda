@@ -203,7 +203,6 @@ def render_run_summary(
     the device clock are left to the saved report; every other piece of outside text is
     escaped, so that none can add a line.
     """
-    history = context.history
     target = None if context.app is None else context.app.package
     lines = [
         f"Session ended: {_END_REASONS[ended.reason]}",
@@ -212,7 +211,7 @@ def render_run_summary(
             f"active {_duration(ended.active_time)}, setup {_duration(ended.setup_time)}, "
             f"total {_duration(ended.total_time)}",
         ),
-        _field("Commands:", f"{len(history.entries) + history.dropped} executed"),
+        _field("Commands:", f"{outcome.executed_commands} executed"),
         _field("Findings:", _totals(context.crashes)),
         *_finding_lines(context.crashes, target),
         *_notes(ended.reason, context.gaps),
