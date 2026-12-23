@@ -37,7 +37,7 @@ Option 1 of each.
 
 The command line keeps the lines of a masked traceback, each escaped, which is an exception to the one line for each record of [ADR-0038](0038-list-emulator-start-and-signals.md) f.
 
-**f. Output.** The session and the device as before, one line when the session starts, no live progress, then the summary ([ADR-0057](0057-session-summary.md)) on standard output. For an `ERROR` end the reason follows on standard error, and after a signal `Interrupted by SIG…`. The summary is printed inside the asynchronous work, so that a signal exit cannot drop it. The exit code is `exit_code(outcome)`, unless a signal wins. An error before the session ends the command as before, with no summary.
+**f. Output.** The session and the device as before, one line when the session starts, no live progress, then the summary ([ADR-0057](0057-end-of-run-summary.md)) on standard output. For an `ERROR` end the reason follows on standard error, and after a signal `Interrupted by SIG…`. The summary is printed inside the asynchronous work, so that a signal exit cannot drop it. The exit code is `exit_code(outcome)`, unless a signal wins. An error before the session ends the command as before, with no summary.
 
 **g. `--apk`.** `BOOTSTRAP` installs the artifact and then maps the installed package, as `-p` does. It is one path for `.apk` and `.apks`, and what is analyzed is what is on the device. The app is not uninstalled: the specification does not ask for it, and restoring the device is M4-7 and M7.
 
