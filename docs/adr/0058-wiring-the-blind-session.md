@@ -1,6 +1,6 @@
 # ADR-0058 — Wiring `run --blind`: session flow, signals, cancellable adb sockets
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-23
 - **Originating open decision:** D-56
 
