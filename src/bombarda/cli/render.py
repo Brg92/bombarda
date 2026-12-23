@@ -10,6 +10,7 @@ import typer
 from bombarda.application.doctor import DoctorReport
 from bombarda.application.list_targets import DeviceListing
 from bombarda.application.session.outcome import SessionOutcome
+from bombarda.application.session.vectors import VectorCoverage
 from bombarda.cli.flags import RunFlags, RunOptions
 from bombarda.domain.crash import CrashKind, CrashSource, Severity
 from bombarda.domain.crash_group import CrashGroup
@@ -215,6 +216,7 @@ def render_run_summary(
         _field("Findings:", _totals(context.crashes)),
         *_finding_lines(context.crashes, target),
         *_notes(ended.reason, context.gaps),
+        *_coverage_notes(outcome),
         _field("Seed:", str(context.config.seed.value)),
     ]
     return "\n".join(lines)
@@ -305,6 +307,34 @@ def _top_frame(group: CrashGroup) -> str:
     if all(o.event.source is CrashSource.SYSTEM_EVENT for o in group.occurrences):
         return "no stack (known from system records only)"
     return "no stack"
+
+
+def _coverage(coverage: VectorCoverage) -> str:
+    tried = (
+        f"{coverage.tried} tried"
+        if coverage.total is None
+        else f"{coverage.tried} of {coverage.total}"
+    )
+    then = ", then random" if coverage.random_phase else ""
+    return f"{one_line(coverage.name)} {tried}{then}"
+
+
+def _coverage_notes(outcome: SessionOutcome) -> list[str]:
+    """How much of the chaos ran: a finding-free summary means little if little was tried."""
+    notes: list[str] = []
+    if outcome.coverage:
+        notes.append(f"Coverage: {'; '.join(map(_coverage, outcome.coverage))}")
+    if outcome.unavailable_vectors:
+        names = ", ".join(vector.value for vector in outcome.unavailable_vectors)
+        notes.append(f"Not available yet: {names}")
+    if outcome.disabled_vectors:
+        names = ", ".join(map(one_line, outcome.disabled_vectors))
+        notes.append(f"Disabled: {names} (an unsupported command; see the log)")
+    if outcome.refused_intents > 0:
+        services = outcome.refused_service_intents
+        part = f" ({services} to services)" if services > 0 else ""
+        notes.append(f"Refused intents: {outcome.refused_intents}{part}")
+    return notes
 
 
 def _notes(reason: EndReason, gaps: Sequence[CrashStreamGap]) -> list[str]:

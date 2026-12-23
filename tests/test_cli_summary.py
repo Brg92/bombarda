@@ -12,6 +12,7 @@ from hypothesis import given
 from hypothesis import strategies as st
 
 from bombarda.application.session.outcome import SessionOutcome
+from bombarda.application.session.vectors import VectorCoverage
 from bombarda.cli.render import render_run_summary
 from bombarda.domain.app_metadata import AppMetadata
 from bombarda.domain.command_history import CommandRingBuffer, ExecutedCommand
@@ -25,7 +26,12 @@ from bombarda.domain.device import DeviceInfo, DeviceKind, DeviceLink
 from bombarda.domain.events import CrashStreamGap, EndReason, SessionEnded
 from bombarda.domain.identity import DeviceId, PackageName, SessionId
 from bombarda.domain.seed import Seed
-from bombarda.domain.session_config import IntensityProfile, NavigationMode, SessionConfig
+from bombarda.domain.session_config import (
+    ChaosVector,
+    IntensityProfile,
+    NavigationMode,
+    SessionConfig,
+)
 from bombarda.domain.session_context import SessionContext
 from bombarda.domain.stack_trace import StackTrace
 from bombarda.domain.ui_stack import UiStack
@@ -462,6 +468,54 @@ class TestNotes:
             group(CrashKind.JAVA, "E", "a.B.c"), reason=EndReason.CRASH_LOOP, gaps=[gap(0, 1)]
         )
         assert [line[:4] for line in lines] == ["Find", "  1.", "    ", "Note", "Capt"]
+
+
+def noted(**changes: object) -> list[str]:
+    """The note lines of a summary whose outcome differs from a plain one by `changes`."""
+    given = replace(outcome_of(ended()), **changes)  # pyright: ignore[reportArgumentType]
+    return findings(outcome=given)[1:]
+
+
+class TestCoverage:
+    def test_nothing_to_say_adds_no_line(self) -> None:
+        assert noted() == []
+
+    @pytest.mark.parametrize(
+        ("coverage", "words"),
+        [
+            (VectorCoverage("intent_fuzzing", 120, 981, False), "intent_fuzzing 120 of 981"),
+            (VectorCoverage("intent_fuzzing", 120, None, False), "intent_fuzzing 120 tried"),
+            (
+                VectorCoverage("intent_fuzzing", 981, 981, True),
+                "intent_fuzzing 981 of 981, then random",
+            ),
+        ],
+    )
+    def test_how_far_a_vector_got(self, coverage: VectorCoverage, words: str) -> None:
+        assert noted(coverage=(coverage,)) == [f"Coverage: {words}"]
+
+    def test_each_vector_has_its_entry(self) -> None:
+        coverage = (VectorCoverage("a", 1, 2, False), VectorCoverage("b", 3, None, False))
+        assert noted(coverage=coverage) == ["Coverage: a 1 of 2; b 3 tried"]
+
+    def test_vectors_not_available_yet_are_named_in_order(self) -> None:
+        unavailable = (ChaosVector.INPUT_FUZZING, ChaosVector.ROTATION)
+        assert noted(unavailable_vectors=unavailable) == [
+            "Not available yet: input_fuzzing, rotation"
+        ]
+
+    def test_disabled_vectors_point_to_the_log(self) -> None:
+        assert noted(disabled_vectors=("a", "b\nSeed: 0")) == [
+            "Disabled: a, b\\nSeed: 0 (an unsupported command; see the log)"
+        ]
+
+    def test_refused_intents(self) -> None:
+        assert noted(refused_intents=14) == ["Refused intents: 14"]
+
+    def test_refused_intents_with_the_services_among_them(self) -> None:
+        assert noted(refused_intents=14, refused_service_intents=3) == [
+            "Refused intents: 14 (3 to services)"
+        ]
 
 
 class TestSeed:
