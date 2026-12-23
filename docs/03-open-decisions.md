@@ -59,6 +59,7 @@
 | D-52 | NB | Exit code of unexpected errors | Closed → [ADR-0054](adr/0054-exit-code-of-unexpected-errors.md) |
 | D-53 | NB | Signals of `doctor` | Closed → [ADR-0055](adr/0055-signals-of-doctor.md) |
 | D-54 | NB | Rules of the session orchestrator for the reduced state machine | Closed → [ADR-0056](adr/0056-session-orchestrator-rules.md) |
+| D-55 | NB | End-of-run summary | Closed → [ADR-0057](adr/0057-end-of-run-summary.md) |
 | D-58 | NB | Advisories with no fixed release | Closed → [ADR-0060](adr/0060-unfixable-advisories.md) |
 
 ---
@@ -371,6 +372,12 @@
 **Options:** (a) a slice of small modules, a context grown with `occurrences`, `crashes` and `gaps`, a `device_time` port method, facts and severity in the domain, groups built once in `TEARDOWN`; (b) one large orchestrator class and live groups; (c) no device clock offset and severity left to M6-4.
 **Proposal:** (a). The groups are a tuple in the order of `group_crashes`, not a mapping keyed by digest. A refused intent does not count as a failed command. The final decisions are in the ADR.
 **Outcome:** accepted — see [ADR-0056](adr/0056-session-orchestrator-rules.md).
+
+### D-55 — End-of-run summary
+**Problem:** the work plan promises a "Rich summary" at the end of a run, but `rich` is not a dependency, ADR-0038 kept `list` in plain text, and the groups of crashes are final only at session end, so the text, its inputs and its content are not fixed.
+**Options:** (a) plain text built by a pure function from the context, the end event and the outcome of the session; (b) Rich now.
+**Proposal:** (a): one line for each item, outside text escaped, no message, raw report or device instant, the seed last; severity from `CrashGroup.severity`; coverage, the vectors left out and refused intents said when they apply; no clock offset.
+**Outcome:** accepted — see [ADR-0057](adr/0057-end-of-run-summary.md).
 
 ### D-58 — Advisories with no fixed release
 **Problem:** `pip-audit` is a required check, and CVE-2026-137940 in Pillow, a transitive dependency, has no release that fixes it, so every pull request is blocked.
