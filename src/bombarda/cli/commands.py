@@ -39,6 +39,7 @@ from bombarda.cli.render import (
     render_listing,
     render_not_ready,
     render_report,
+    render_run_summary,
     repeat_command,
     summarize,
     use_color,
@@ -132,6 +133,7 @@ async def _run_session(
         # Printed here: a signal ends the command when this work returns. The terminal may be
         # gone after SIGHUP, and the emulator still has to be stopped.
         with contextlib.suppress(OSError):
+            typer.echo(render_run_summary(result.context, result.ended, result.outcome))
             if result.outcome.error is not None:
                 typer.echo(one_line(f"Error: {result.outcome.error}"), err=True)
         return exit_code(result.outcome)

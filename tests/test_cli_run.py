@@ -649,6 +649,11 @@ def test_a_valid_run_prints_the_session_and_runs_it(entry: list[str]) -> None:
         "Seed:       42",
         "Using:      fake-emulator (started by Bombarda, which stops it)",
         "Running a light session for 3 min: Ctrl+C stops it",
+        "Session ended: active time used up",
+        "Time:       active 3 min 00 s, setup 10 s, total 4 min 00 s",
+        "Commands:   12 executed",
+        "Findings:   No crashes or ANRs found",
+        "Seed:       42",
     ]
     assert result.stderr == "no device is ready: starting an emulator\n"
 

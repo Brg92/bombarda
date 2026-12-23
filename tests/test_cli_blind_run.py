@@ -66,6 +66,8 @@ def test_an_error_end_says_why_on_one_line(monkeypatch: pytest.MonkeyPatch) -> N
 
     result = _run()
 
+    assert "Session ended" not in result.stderr
+    assert "Note: the session failed: lost\\x1b[2J\n" in result.stdout
     assert result.stderr.endswith("Error: lost\\x1b[2J\n")
 
 
@@ -85,6 +87,21 @@ def test_the_emulator_is_stopped_after_the_session(monkeypatch: pytest.MonkeyPat
     assert launcher.stops == 1
     (made,) = sessions.made
     assert made["device"] == device_info("emulator-5554")
+
+
+def test_the_summary_follows_the_session_and_ends_with_the_seed(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _emulator(monkeypatch)
+    use_sessions(monkeypatch)
+
+    result = _run()
+
+    lines = result.stdout.splitlines()
+    start = lines.index("Running a light session for 3 min: Ctrl+C stops it")
+    assert lines[start + 1].startswith("Session ended: ")
+    assert "Commands:   12 executed" in lines
+    assert lines[-1] == "Seed:       42"
 
 
 def test_the_start_of_the_session_is_announced(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -177,6 +194,7 @@ def test_a_signal_during_the_session_interrupts_it_and_wins_over_the_outcome(
 
     assert result.exit_code == code
     assert sessions.interrupts == 2
+    assert result.stdout.endswith("Seed:       42\n")
     assert launcher.stops == 1
     assert result.stderr.endswith(f"Interrupted by {number.name}\n")
     assert {each: signal.getsignal(each) for each in previous} == previous
@@ -240,10 +258,12 @@ def test_an_interrupted_run_tears_its_session_down_and_exits_130() -> None:
             while (line := process.stdout.readline()) != "launched\n":
                 assert line, "the run ended before it launched the app"
             process.send_signal(signal.SIGINT)
-            _, errors = process.communicate(timeout=20)
+            shown, errors = process.communicate(timeout=20)
         finally:
             process.kill()
 
     assert process.returncode == 130, errors
+    assert "Session ended: " in shown
+    assert "Note: the findings are those up to the interruption\n" in shown
     assert errors.endswith("Interrupted by SIGINT\n")
     assert "Traceback" not in errors
