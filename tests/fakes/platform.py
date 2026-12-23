@@ -20,7 +20,7 @@ from tests.fakes.static_analyzer import FakeStaticAnalyzer
 class FakePlatformFactory(PlatformFactory):
     """Hands out a fake driver, a fake launcher, a fake host, a fake analyzer and a fake sentinel.
 
-    By default the driver has no device, the launcher starts one that it does not list, the
+    By default no device is connected, the launcher starts an emulator that the driver lists, the
     analyzer knows no app and the sentinel sees no crash.
     """
 
@@ -32,12 +32,12 @@ class FakePlatformFactory(PlatformFactory):
         analyzer: FakeStaticAnalyzer | None = None,
         sentinel: FakeCrashSentinel | None = None,
     ) -> None:
-        self.driver = FakeDeviceDriver() if driver is None else driver
-        self.launcher = (
-            FakeEmulatorLauncher(FakeDevice(device_info("fake-emulator")))
-            if launcher is None
-            else launcher
-        )
+        if launcher is None:
+            launcher = FakeEmulatorLauncher(FakeDevice(device_info("fake-emulator")))
+        if driver is None:
+            driver = FakeDeviceDriver(launcher.emulator)
+        self.driver = driver
+        self.launcher = launcher
         self.diagnostics = FakeHostDiagnostics() if diagnostics is None else diagnostics
         self.analyzer = FakeStaticAnalyzer({}) if analyzer is None else analyzer
         self.sentinel = FakeCrashSentinel() if sentinel is None else sentinel

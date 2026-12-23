@@ -1,8 +1,10 @@
 # SPDX-License-Identifier: Apache-2.0
 """The commands `run`, `doctor` and `list`: each parses its options, composes, runs and renders."""
 
+import contextlib
 import os
 import sys
+from datetime import timedelta
 from functools import partial
 from pathlib import Path
 from typing import Annotated, NoReturn
@@ -10,6 +12,8 @@ from typing import Annotated, NoReturn
 import typer
 
 from bombarda.application.list_targets import find_targets
+from bombarda.application.run_session import BlindSession, installed_app, local_artifact
+from bombarda.application.session.outcome import exit_code
 from bombarda.application.session_device import session_device
 from bombarda.application.target_selection import SelectionFailed, select_app
 from bombarda.cli.compose import (
@@ -35,18 +39,21 @@ from bombarda.cli.render import (
     render_listing,
     render_not_ready,
     render_report,
+    render_run_summary,
     repeat_command,
     summarize,
     use_color,
 )
-from bombarda.cli.signals import run_async
+from bombarda.cli.signals import StopSwitch, run_async
 from bombarda.config import ConfigError, load_config
+from bombarda.domain.artifact import AppArtifact
 from bombarda.domain.errors import InvariantViolation, PortError
+from bombarda.domain.identity import DeviceId, PackageName
+from bombarda.domain.seed import Seed
+from bombarda.domain.session_config import NavigationMode
 from bombarda.domain.text import one_line
-from bombarda.infrastructure.llm.probe import HttpEndpointProbe
 
-# Exit code of a tool or configuration error (ADR-0024). The commands that are not implemented
-# yet use it too, so that a CI job never passes on one of them (ADR-0032).
+# Exit code of a tool or configuration error (ADR-0024).
 _EXIT_ERROR = 2
 _EXIT_INTERRUPTED = 130  # Ctrl+C (ADR-0024)
 
@@ -63,21 +70,26 @@ _BEHAVIOR = "Behavior"
 RUN_HELP = "\n\n".join(
     (
         "Start a test session (the default command).",
-        "In a terminal, the app and the device that are not given are chosen from lists. For now "
-        "the flags are checked, the session printed and its device taken, starting an emulator "
-        "when none is ready: running the session is not implemented yet.",
+        "In a terminal, the app and the device that are not given are chosen from lists. With no "
+        "device ready, an emulator is started for the session and stopped after it. Only --blind "
+        "can run for now: navigation with a model comes later.",
+        "Exit code: 0 with no findings, 1 with a crash or an ANR, 2 on an error, 3 when the run "
+        "is inconclusive, and 128 plus the signal number when interrupted.",
     )
 )
 
 
-async def _use_session_device(
-    dependencies: RunDependencies, flags: RunFlags, chooser: "TerminalChooser | None"
-) -> None:
-    """Take the device of the session, choose the app, and release the device.
+async def _run_session(
+    dependencies: RunDependencies,
+    flags: RunFlags,
+    chooser: "TerminalChooser | None",
+    switch: StopSwitch,
+) -> int:
+    """Take the device of the session, choose the app and run; the exit code of the outcome.
 
     With a `chooser`, the user picks what the flags leave open (ADR-0043). An emulator started
-    for the session is stopped on release, also when no app is chosen (ADR-0038). The session
-    itself comes with M3-8.
+    for the session is stopped on release, also when no app is chosen (ADR-0038). `switch` gets
+    the stop signals while the session runs (ADR-0058).
     """
     options = dependencies.options
     async with session_device(
@@ -85,29 +97,63 @@ async def _use_session_device(
     ) as chosen:
         origin = "started by Bombarda, which stops it" if chosen.owned else "already connected"
         typer.echo(f"Using:      {one_line(chosen.id.value)} ({origin})")
-        if chooser is None:
-            return
-        app = None
-        if options.apk is None and options.package is None:
-            app = await select_app(dependencies.driver, chosen.id, chooser)
-            typer.echo(f"Target:     installed app {one_line(app.value)}")
-        if app is None and not chooser.chose_device:
-            return
-        command = repeat_command(
-            flags,
-            seed=options.session.seed,
-            device=None if chosen.owned else chosen.id,
-            package=options.package if app is None else app,
-        )
-        typer.echo(f"Repeat with: {command}")
-        if chosen.owned:
-            message = "-d is left out of that line: a started emulator gets a new serial"
-            typer.echo(f"Note: {message}", err=True)
-        if flags.api_base is not None:
-            message = (
-                "--api-base is left out of that line, as it may hold credentials: add it again"
+        package = options.package
+        chose_app = False
+        if chooser is not None and options.apk is None and package is None:
+            package = await select_app(dependencies.driver, chosen.id, chooser)
+            chose_app = True
+            typer.echo(f"Target:     installed app {one_line(package.value)}")
+        if chooser is not None and (chose_app or chooser.chose_device):
+            print_repeat_command(
+                flags,
+                options.session.seed,
+                device=None if chosen.owned else chosen.id,
+                package=package,
             )
-            typer.echo(f"Note: {message}", err=True)
+        driver, analyzer = dependencies.driver, dependencies.analyzer
+        if options.apk is not None:
+            artifact = AppArtifact(options.apk)
+            prepare = local_artifact(driver, analyzer, chosen.id, artifact)
+        else:
+            # The flags ask for an app when there is no chooser to give one.
+            assert package is not None
+            prepare = installed_app(driver, analyzer, chosen.id, package)
+        session = BlindSession(
+            config=options.session,
+            device=chosen.info,
+            driver=driver,
+            sentinel=dependencies.sentinel,
+            prepare=prepare,
+        )
+        minutes = options.session.active_duration // timedelta(minutes=1)
+        intensity = options.session.intensity.value
+        typer.echo(f"Running a {intensity} session for {minutes} min: Ctrl+C stops it")
+        with switch.bound(session.interrupt):
+            result = await session.run()
+        # Printed here: a signal ends the command when this work returns. The terminal may be
+        # gone after SIGHUP, and the emulator still has to be stopped.
+        with contextlib.suppress(OSError):
+            typer.echo(render_run_summary(result.context, result.ended, result.outcome))
+            if result.outcome.error is not None:
+                typer.echo(one_line(f"Error: {result.outcome.error}"), err=True)
+        return exit_code(result.outcome)
+
+
+def print_repeat_command(
+    flags: RunFlags, seed: Seed, *, device: DeviceId | None, package: PackageName | None
+) -> None:
+    """Print the line that runs the same session again, and what it leaves out (ADR-0043 f).
+
+    No `device` means an emulator that was started for the session.
+    """
+    command = repeat_command(flags, seed=seed, device=device, package=package)
+    typer.echo(f"Repeat with: {command}")
+    if device is None:
+        message = "-d is left out of that line: a started emulator gets a new serial"
+        typer.echo(f"Note: {message}", err=True)
+    if flags.api_base is not None:
+        message = "--api-base is left out of that line, as it may hold credentials: add it again"
+        typer.echo(f"Note: {message}", err=True)
 
 
 def _fail(message: str) -> NoReturn:
@@ -116,10 +162,6 @@ def _fail(message: str) -> NoReturn:
     first, *rest = (one_line(line) for line in message.split("\n"))
     typer.echo("\n".join([f"Error: {first}", *rest]), err=True)
     raise typer.Exit(_EXIT_ERROR)
-
-
-def _not_implemented(command: str, backlog: str) -> NoReturn:
-    _fail(f"`bombarda {command}` is not implemented yet (backlog {backlog}).")
 
 
 def run(
@@ -345,18 +387,25 @@ def run(
             config_path=config_path,
             interactive=interactive,
         )
+        if options.session.navigation is NavigationMode.LLM:
+            # Refused before any device is taken or emulator started (ADR-0058).
+            _fail("navigation with a model is not implemented yet (backlog M5): run with --blind")
         dependencies = compose(options)
     except (ConfigError, FlagError, InvariantViolation, PortError) as error:
         _fail(str(error))
     typer.echo(summarize(dependencies.options))
     chooser = TerminalChooser(terminal_lines) if interactive else None
+    switch = StopSwitch()
     try:
-        run_async(partial(_use_session_device, dependencies, flags, chooser))
+        code = run_async(
+            partial(_run_session, dependencies, flags, chooser, switch), on_stop=switch
+        )
     except PortError as error:
         _fail(str(error))
     except SelectionFailed as error:
         _fail(one_line(str(error)))
-    _not_implemented("run", "M3-8")
+    if code:
+        raise typer.Exit(code)
 
 
 def doctor(
@@ -378,7 +427,7 @@ def doctor(
     try:
         if config is not None:
             check_config(config)
-        use_case = compose_doctor(DEFAULT_PLATFORMS, HttpEndpointProbe())
+        use_case = compose_doctor(DEFAULT_PLATFORMS)
         state, choice = doctor_inputs(config)
         report = run_async(partial(use_case.run, state, choice, os.environ))
     except (FlagError, PortError) as error:

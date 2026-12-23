@@ -6,6 +6,7 @@ from bombarda.application.session.clock import Clock, SystemClock
 from bombarda.application.session.orchestrator import (
     NavigationNotAvailable,
     PrepareTarget,
+    SessionFailed,
     SessionOrchestrator,
     VectorFactory,
 )
@@ -26,6 +27,7 @@ __all__ = [
     "IntentVector",
     "NavigationNotAvailable",
     "PrepareTarget",
+    "SessionFailed",
     "SessionOrchestrator",
     "SessionOutcome",
     "SessionParameters",

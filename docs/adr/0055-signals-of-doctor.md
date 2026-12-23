@@ -1,6 +1,7 @@
 # ADR-0055 — Signals of `doctor`
 
 - **Status:** Accepted
+- **Amended by:** ADR-0058
 - **Date:** 2026-12-20
 - **Originating open decision:** D-53
 

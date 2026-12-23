@@ -2,13 +2,15 @@
 """The minimum scenarios of state machine §7.3 that apply to M3, and what surrounds them."""
 
 import asyncio
+import logging
 from datetime import timedelta
 
 import pytest
 
-from bombarda.application.session.orchestrator import NavigationNotAvailable
+from bombarda.application.session.orchestrator import NavigationNotAvailable, SessionFailed
 from bombarda.application.session.outcome import exit_code
 from bombarda.application.session.parameters import SessionParameters
+from bombarda.domain.app_metadata import AppMetadata
 from bombarda.domain.command_result import CommandResult, CommandStatus
 from bombarda.domain.commands import LaunchAppCommand, SendIntentCommand, StopAppCommand
 from bombarda.domain.crash import CrashKind, Severity
@@ -320,19 +322,50 @@ async def test_a_failing_preparation_ends_with_an_error_before_anything_runs() -
     assert phases(world) == [B, T]
 
 
-async def test_an_unexpected_error_ends_the_session_and_is_raised() -> None:
+async def test_an_unexpected_error_ends_the_session_and_is_logged_masked(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
     world = SessionWorld(script=[INTENT])
 
     async def broken() -> None:
-        raise ZeroDivisionError("bug")
+        raise ZeroDivisionError("bug with hunter2-secret")
 
     world.orchestrator._prepare = broken  # type: ignore[assignment, misc]
 
-    with pytest.raises(ZeroDivisionError):
-        await world.run()
+    with caplog.at_level(logging.ERROR):
+        outcome = await world.run()
 
     (ended,) = world.of(SessionEnded)
     assert ended.reason is EndReason.ERROR
+    assert outcome.reason is EndReason.ERROR
+    assert outcome.error == "bug with {{password}}"
+    assert "Traceback" in caplog.text
+    assert "ZeroDivisionError: bug with {{password}}" in caplog.text
+    assert "hunter2" not in caplog.text
+
+
+async def test_an_error_of_the_teardown_is_raised_and_logged_masked(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    world = SessionWorld(script=[])
+
+    def broken() -> None:
+        raise ZeroDivisionError("bug with hunter2-secret")
+
+    world.orchestrator._plan.coverage = broken  # type: ignore[assignment, method-assign]
+
+    async def prepare() -> AppMetadata:
+        # The plan is built by BOOTSTRAP, which this leaves before it.
+        raise CommandFailed("cannot install")
+
+    world.orchestrator._prepare = prepare  # type: ignore[assignment, misc]
+
+    with caplog.at_level(logging.ERROR), pytest.raises(SessionFailed) as raised:
+        await world.run()
+
+    assert str(raised.value) == "bug with {{password}}"
+    assert raised.value.__context__ is None
+    assert "hunter2" not in caplog.text
 
 
 async def test_navigation_with_a_model_is_refused() -> None:
