@@ -9,6 +9,7 @@ import typer
 
 from bombarda.application.doctor import DoctorReport
 from bombarda.application.list_targets import DeviceListing
+from bombarda.application.session.outcome import SessionOutcome
 from bombarda.cli.flags import RunFlags, RunOptions
 from bombarda.domain.crash import CrashKind, CrashSource
 from bombarda.domain.crash_group import CrashGroup
@@ -193,17 +194,14 @@ def _duration(value: timedelta) -> str:
 
 
 def render_run_summary(
-    context: SessionContext,
-    ended: SessionEnded,
-    *,
-    groups: Sequence[CrashGroup],
-    gaps: Sequence[CrashStreamGap],
+    context: SessionContext, ended: SessionEnded, outcome: SessionOutcome
 ) -> str:
     """What `run` prints when the session is over, one item on each line (ADR-0057).
 
-    `groups` are the final groups of crashes and `gaps` the interruptions of the crash
-    capture. Messages, raw reports and instants of the device clock are left to the saved
-    report; every other piece of outside text is escaped, so that none can add a line.
+    `context` holds the findings and the interruptions of the crash capture, `ended` why and
+    how long, and `outcome` what neither of them holds. Messages, raw reports and instants of
+    the device clock are left to the saved report; every other piece of outside text is
+    escaped, so that none can add a line.
     """
     history = context.history
     target = None if context.app is None else context.app.package
@@ -215,9 +213,9 @@ def render_run_summary(
             f"total {_duration(ended.total_time)}",
         ),
         _field("Commands:", f"{len(history.entries) + history.dropped} executed"),
-        _field("Findings:", _totals(groups)),
-        *_finding_lines(groups, target),
-        *_notes(ended.reason, gaps),
+        _field("Findings:", _totals(context.crashes)),
+        *_finding_lines(context.crashes, target),
+        *_notes(ended.reason, context.gaps),
         _field("Seed:", str(context.config.seed.value)),
     ]
     return "\n".join(lines)

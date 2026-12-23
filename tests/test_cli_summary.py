@@ -3,6 +3,7 @@
 
 import re
 from collections.abc import Sequence
+from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from random import Random
 
@@ -10,6 +11,7 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
+from bombarda.application.session.outcome import SessionOutcome
 from bombarda.cli.render import render_run_summary
 from bombarda.domain.app_metadata import AppMetadata
 from bombarda.domain.command_history import CommandRingBuffer, ExecutedCommand
@@ -26,6 +28,8 @@ from bombarda.domain.session_config import IntensityProfile, NavigationMode, Ses
 from bombarda.domain.session_context import SessionContext
 from bombarda.domain.stack_trace import StackTrace
 from bombarda.domain.ui_stack import UiStack
+from tests.application.session.test_outcome import outcome as an_outcome
+from tests.domain.test_crash_group import NO_FACTS
 
 T0 = datetime(2026, 12, 8, 17, 38, 35, tzinfo=UTC)
 TARGET = "com.example.app"
@@ -72,17 +76,28 @@ def ended(
     return SessionEnded(SessionId("session-1"), T0, reason, setup, active, total or setup + active)
 
 
+def outcome_of(end: SessionEnded) -> SessionOutcome:
+    """The outcome of the session that `end` closed, with no commands and nothing to note."""
+    return replace(
+        an_outcome(end.reason, executed=0),
+        setup_time=end.setup_time,
+        active_time=end.active_time,
+        total_time=end.total_time,
+    )
+
+
 def summary(
     *,
     reason: EndReason = EndReason.TIMEOUT,
     groups: Sequence[CrashGroup] = (),
     gaps: Sequence[CrashStreamGap] = (),
     ctx: SessionContext | None = None,
+    outcome: SessionOutcome | None = None,
     **durations: timedelta,
 ) -> list[str]:
-    text = render_run_summary(
-        ctx or context(), ended(reason, **durations), groups=groups, gaps=gaps
-    )
+    state = replace(ctx or context(), crashes=tuple(groups), gaps=tuple(gaps))
+    end = ended(reason, **durations)
+    text = render_run_summary(state, end, outcome or outcome_of(end))
     return text.split("\n")
 
 
@@ -127,6 +142,9 @@ def group(
                 raw_report=raw_report,
             ),
             signature,
+            NO_FACTS,
+            (),
+            False,
         )
         for index in range(count)
     )
@@ -183,6 +201,15 @@ class TestTime:
             total=timedelta(seconds=60, milliseconds=200),
         )[1]
         assert line == "Time:       active 59 s, setup 0 s, total 1 min 00 s"
+
+
+def test_the_reason_and_the_durations_are_those_of_the_event_that_ended_the_session() -> None:
+    end = ended(EndReason.EXHAUSTED)
+    lines = render_run_summary(context(), end, outcome_of(end)).split("\n")
+    assert lines[:2] == [
+        "Session ended: nothing left to try",
+        "Time:       active 3 min 00 s, setup 42 s, total 3 min 42 s",
+    ]
 
 
 class TestCommands:
