@@ -68,7 +68,7 @@ async def test_a_connected_device_prevents_the_start(serial: str) -> None:
     driver = FakeDeviceDriver(connected, emulator)
 
     async with session_device(driver, launcher) as chosen:
-        assert chosen == SessionDevice(DeviceId(serial), owned=False)
+        assert chosen == SessionDevice(device_info(serial), owned=False)
 
     assert launcher.starts == 0
     assert connected.connected
@@ -91,7 +91,7 @@ async def test_with_nothing_connected_an_emulator_is_started_and_stopped() -> No
     launcher = FakeEmulatorLauncher(emulator)
 
     async with session_device(FakeDeviceDriver(emulator), launcher) as chosen:
-        assert chosen == SessionDevice(DeviceId("emulator-5554"), owned=True)
+        assert chosen == SessionDevice(device_info("emulator-5554"), owned=True)
         assert emulator.connected
 
     assert (launcher.starts, launcher.stops) == (1, 1)
@@ -129,7 +129,7 @@ async def test_the_chooser_picks_among_several_devices() -> None:
     chooser = FakeTargetChooser("second")
 
     async with session_device(driver, launcher, chooser=chooser) as device:
-        assert device == SessionDevice(DeviceId("second"), owned=False)
+        assert device == SessionDevice(device_info("second"), owned=False)
 
     assert chooser.devices_offered == [["first", "second"]]
     assert launcher.starts == 0
@@ -168,7 +168,7 @@ async def test_the_chooser_is_not_asked_without_a_choice_to_make(
     wanted = None if requested is None else DeviceId(requested)
 
     async with session_device(driver, launcher, wanted, chooser) as device:
-        assert device == SessionDevice(DeviceId(used), owned=owned)
+        assert device == SessionDevice(device_info(used), owned=owned)
 
     assert chooser.devices_offered == []
 
@@ -186,3 +186,14 @@ async def test_a_missing_requested_device_is_not_replaced_by_a_choice() -> None:
             pass
 
     assert chooser.devices_offered == []
+
+
+@pytest.mark.asyncio
+async def test_a_started_emulator_that_is_not_listed_is_an_error_and_is_stopped() -> None:
+    launcher = FakeEmulatorLauncher(_device("emulator-5554"))
+
+    with pytest.raises(DeviceUnavailable, match="emulator-5554"):
+        async with session_device(FakeDeviceDriver(), launcher):
+            pytest.fail("no device to enter the session with")
+
+    assert launcher.stops == 1

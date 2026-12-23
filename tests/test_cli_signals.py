@@ -71,7 +71,7 @@ def test_a_signal_stops_an_owned_emulator_and_sets_the_exit_code(
     launcher = FakeEmulatorLauncher(FakeDevice(device_info("emulator-5554")))
 
     async def work() -> None:
-        async with session_device(FakeDeviceDriver(), launcher):
+        async with session_device(FakeDeviceDriver(launcher.emulator), launcher):
             os.kill(os.getpid(), number)
             await _until_cancelled()
 
