@@ -1,6 +1,7 @@
 # ADR-0008 — Asynchronous core with thread-bridged adapters
 
 - **Status:** Accepted
+- **Amended by:** ADR-0058
 - **Date:** 2026-12-08
 - **Originating open decision:** D-07
 
