@@ -168,7 +168,7 @@ Every launch `k` has an optional instant `stable_at(k)`:
 
 - No input is sent before `stable_at(k)`.
 - The wait is a bounded wait on the crash stream, with one `is_running` call at the end: no polling and no sleep loop (specification §4.C).
-- The window leaves a wide margin over the times seen in S-01 between the launch command and a detected startup crash (maximum 0.91 s on Android 16 and 0.55 s on Android 10, emulators only). Slow physical devices were not measured: the window is checked on one in M3, where the system's first-frame report (`am start -W`, not covered by the spikes) is also evaluated (SM-1).
+- The window leaves a wide margin over the times seen in S-01 between the launch command and a detected startup crash (maximum 0.91 s on Android 16 and 0.55 s on Android 10, emulators only). A slow physical device was checked in M3 (M3-12): on a Samsung A50 (Android 11) crashes were detected 0.9 to 1.7 s after their trigger, so the window stays 5 s. The system's first-frame report (`am start -W`, SM-1) was evaluated there too: it answered `ok` once for an activity that crashed and did not answer within 20 s in the four tries after it, so it is not used to judge a screen stable.
 
 ### 4.2 Facts derived from it
 
@@ -183,7 +183,7 @@ Let `c` be a failure and `k` the launch that is the **last command** of `history
 - If a failure arrives while `LaunchAppCommand` is still running, the facts are computed after the command has finished and is in the history.
 - A process started by an Intent, or restored by `ForegroundAppCommand` after a kill, has no launch as its last command, so it is never a startup.
 - The application keeps one small record per launch (sequence, `stable_at`, whether it had a launch-only failure), because the ring buffer can drop old commands.
-- Both rules depend on converting device timestamps to host time, so `BOOTSTRAP` measures the offset between the two clocks. S-01 did not verify the conversion: it is checked early in M3 (SM-12).
+- Both rules depend on converting device timestamps to host time, so `BOOTSTRAP` measures the offset between the two clocks. S-01 did not verify the conversion; M3-12 did, on a phone whose clock was 1.8 s ahead: converted crash times fell between the command that caused the crash and the arrival of the event (SM-12).
 
 ### 4.3 From M4
 
@@ -457,7 +457,7 @@ All proposals were accepted by the maintainer.
 
 | # | Decision | Recorded in |
 |---|---|---|
-| SM-1 | Before M4 a screen is stable after a 5 s settle window; it is measured on a physical device in M3, where `am start -W` is also evaluated | §4 |
+| SM-1 | Before M4 a screen is stable after a 5 s settle window; measured on a physical device in M3-12: the window stays and `am start -W` is not used | §4 |
 | SM-2 | Recovery is outside `--duration` up to an allowance equal to it, then counts | [ADR-0024](adr/0024-session-end-rules-and-exit-codes.md), §6 |
 | SM-3 | ANRs count toward the crash loop and the recovery limit, like every failure | §5.2 |
 | SM-4 | 3 consecutive launches without a stable screen end the session with `CRASH_LOOP` | [ADR-0024](adr/0024-session-end-rules-and-exit-codes.md), §5.2 |
@@ -468,4 +468,4 @@ All proposals were accepted by the maintainer.
 | SM-9 | The orchestrator owns the current state; a `PhaseChanged` event announces changes | §1; [domain model §4](06-domain-model.md#4-domain-events) |
 | SM-10 | Stream gaps are reported by `CrashWatch` as `CrashStreamGap`; `stack` is optional for crashes known only from the system; a stackless group merges into a traced one of the same error type only when they match in time | [domain model](06-domain-model.md) §2.5, §3.5, §4, §5.1 |
 | SM-11 | With `--wipe`, clearing data breaks a crash loop once per session | [ADR-0024](adr/0024-session-end-rules-and-exit-codes.md), §5.2 |
-| SM-12 | The device clock offset is measured in `BOOTSTRAP` and verified early in M3 | §4.2 |
+| SM-12 | The device clock offset is measured in `BOOTSTRAP`; the conversion was verified on a physical device in M3-12 | §4.2 |
