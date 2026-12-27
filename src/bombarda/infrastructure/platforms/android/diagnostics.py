@@ -144,10 +144,10 @@ class AndroidDiagnostics(HostDiagnostics):
         return await run_blocking(self._adb)
 
     async def adb_server(self) -> AdbServerReport:
-        return await asyncio.to_thread(self._adb_server)
+        return await run_blocking(self._adb_server)
 
     async def adb_devices(self) -> Sequence[AdbDeviceState]:
-        return await asyncio.to_thread(self._adb_devices)
+        return await run_blocking(self._adb_devices)
 
     async def usb_devices_without_access(self) -> Sequence[AdbDeviceState]:
         return await asyncio.to_thread(self._usb_devices_without_access)

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""The device a `run` takes, until the session itself exists (ADR-0035, ADR-0038)."""
+"""The device a `run` takes (ADR-0035, ADR-0038), with sessions that end at once."""
 
 import pytest
 from typer.testing import CliRunner, Result
@@ -7,7 +7,7 @@ from typer.testing import CliRunner, Result
 from bombarda.cli import app
 from bombarda.domain.errors import DeviceUnavailable, PortError
 from bombarda.infrastructure.platforms import PlatformSettings
-from tests.fakes.cli import use_platform
+from tests.fakes.cli import use_platform, use_sessions
 from tests.fakes.device import FakeDevice, device_info
 from tests.fakes.device_driver import FakeDeviceDriver
 from tests.fakes.emulator_launcher import FakeEmulatorLauncher
@@ -15,7 +15,6 @@ from tests.fakes.platform import FakePlatformFactory
 
 _RUNNER = CliRunner(env={"COLUMNS": "200", "NO_COLOR": "1", "BOMBARDA_MODEL": None})
 _RUN = ["-p", "com.example.app", "--blind", "--seed", "42"]
-_STUB = "Error: `bombarda run` is not implemented yet (backlog M3-8).\n"
 
 
 class _Setup:
@@ -39,6 +38,7 @@ class _Setup:
             return factory
 
         use_platform(monkeypatch, make_factory)
+        self.sessions = use_sessions(monkeypatch)
 
 
 def _run(*args: str) -> Result:
@@ -58,9 +58,9 @@ def test_a_connected_device_is_used_and_no_emulator_started(
 
     result = _run(*args)
 
-    assert result.exit_code == 2
+    assert result.exit_code == 0
     assert _using(result) == "R5CT000000 (already connected)"
-    assert result.stderr == _STUB
+    assert result.stderr == ""
     assert setup.launcher.starts == 0
 
 
@@ -71,9 +71,9 @@ def test_without_a_device_an_emulator_is_started_and_stopped(
 
     result = _run()
 
-    assert result.exit_code == 2
+    assert result.exit_code == 0
     assert _using(result) == "emulator-5554 (started by Bombarda, which stops it)"
-    assert result.stderr == f"no device is ready: starting an emulator\n{_STUB}"
+    assert result.stderr == "no device is ready: starting an emulator\n"
     assert (setup.launcher.starts, setup.launcher.stops) == (1, 1)
 
 

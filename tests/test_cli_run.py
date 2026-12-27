@@ -19,7 +19,7 @@ from bombarda.domain.errors import InvariantViolation
 from bombarda.domain.identity import DeviceId, PackageName
 from bombarda.domain.seed import Seed
 from bombarda.domain.session_config import IntensityProfile, NavigationMode
-from tests.fakes.cli import use_platform, use_terminal
+from tests.fakes.cli import use_platform, use_sessions, use_terminal
 from tests.fakes.platform import FakePlatformFactory
 
 _ANSI = re.compile(r"\x1b\[[0-9;]*m")
@@ -32,6 +32,7 @@ _ENTRY_PATHS = pytest.mark.parametrize("entry", [[], ["run"]], ids=["bare", "run
 def fake_platform(monkeypatch: pytest.MonkeyPatch) -> None:
     """No device is connected, and the emulator is a fake one."""
     use_platform(monkeypatch, lambda _: FakePlatformFactory())
+    use_sessions(monkeypatch)
 
 
 @pytest.fixture(autouse=True)
@@ -65,14 +66,15 @@ def _refused(flags: RunFlags, message: str, environment_model: str | None = "oll
 
 @pytest.fixture
 def resolved(monkeypatch: pytest.MonkeyPatch) -> list[RunOptions]:
-    """The options each command line resolves to, caught on their way to the summary."""
+    """The options each command line resolves to, caught as they are validated."""
     caught: list[RunOptions] = []
+    validate = commands.validate_run_flags
 
-    def catch(options: RunOptions) -> str:
-        caught.append(options)
-        return "caught"
+    def catch(*args: Any, **kwargs: Any) -> RunOptions:
+        caught.append(validate(*args, **kwargs))
+        return caught[-1]
 
-    monkeypatch.setattr(commands, "summarize", catch)
+    monkeypatch.setattr(commands, "validate_run_flags", catch)
     return caught
 
 
@@ -612,7 +614,7 @@ def test_package_and_blind_reach_the_options(
 ) -> None:
     result = _invoke(*entry, package, "com.example.app", blind)
 
-    assert result.exit_code == 2, result.output
+    assert result.exit_code == 0, result.output
     (options,) = resolved
     assert options.package == PackageName("com.example.app")
     assert options.session.navigation is NavigationMode.BLIND
@@ -629,15 +631,15 @@ def test_a_name_that_is_not_utf8_is_escaped_in_the_summary(tmp_path: Path) -> No
 
     result = _invoke("-a", str(apk), "--blind")
 
-    assert result.exit_code == 2
+    assert result.exit_code == 0
     assert "a\\udcff.apk" in result.stdout
 
 
 @_ENTRY_PATHS
-def test_a_valid_run_prints_the_session_then_stops(entry: list[str]) -> None:
+def test_a_valid_run_prints_the_session_and_runs_it(entry: list[str]) -> None:
     result = _invoke(*entry, "-p", "com.example.app", "--blind", "--seed", "42")
 
-    assert result.exit_code == 2
+    assert result.exit_code == 0
     assert result.stdout.splitlines() == [
         "Target:     installed app com.example.app",
         "Device:     detected automatically",
@@ -646,11 +648,14 @@ def test_a_valid_run_prints_the_session_then_stops(entry: list[str]) -> None:
         "Duration:   3 min of active time",
         "Seed:       42",
         "Using:      fake-emulator (started by Bombarda, which stops it)",
+        "Running a light session for 3 min: Ctrl+C stops it",
+        "Session ended: active time used up",
+        "Time:       active 3 min 00 s, setup 10 s, total 4 min 00 s",
+        "Commands:   12 executed",
+        "Findings:   No crashes or ANRs found",
+        "Seed:       42",
     ]
-    assert result.stderr == (
-        "no device is ready: starting an emulator\n"
-        "Error: `bombarda run` is not implemented yet (backlog M3-8).\n"
-    )
+    assert result.stderr == "no device is ready: starting an emulator\n"
 
 
 @pytest.mark.parametrize(
@@ -691,7 +696,7 @@ def test_malformed_command_lines_exit_2(args: list[str]) -> None:
     result = _invoke(*args)
 
     assert result.exit_code == 2
-    assert "not implemented" not in result.output
+    assert "Running" not in result.output
     assert "Traceback" not in result.output
 
 
@@ -708,7 +713,7 @@ def test_run_help_shows_every_flag_under_the_two_axes() -> None:
         "--out", "--polite", "--wipe", "--no-pin", "--ci", "--no-redact",
     ):  # fmt: skip
         assert flag in text
-    assert "not implemented yet" in text
+    assert "navigation with a model comes later" in text
 
 
 def test_help_after_a_flag_is_the_help_of_run() -> None:

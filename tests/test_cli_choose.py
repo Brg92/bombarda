@@ -15,7 +15,7 @@ from bombarda.domain.errors import CommandFailed
 from bombarda.domain.identity import DeviceId, PackageName
 from bombarda.domain.installed_app import InstalledApp
 from bombarda.domain.seed import Seed
-from tests.fakes.cli import ScriptedLines, use_platform, use_terminal
+from tests.fakes.cli import ScriptedLines, use_platform, use_sessions, use_terminal
 from tests.fakes.device import FakeDevice, device_info
 from tests.fakes.device_driver import FakeDeviceDriver
 from tests.fakes.emulator_launcher import FakeEmulatorLauncher
@@ -23,7 +23,6 @@ from tests.fakes.platform import FakePlatformFactory
 
 _RUNNER = CliRunner(env={"COLUMNS": "200", "NO_COLOR": "1", "BOMBARDA_MODEL": None})
 _RUN = ["--blind", "--seed", "42"]
-_STUB = "Error: `bombarda run` is not implemented yet (backlog M3-8).\n"
 _APPS = (PackageName("com.example.notes"), PackageName("org.sample.camera"))
 
 
@@ -44,6 +43,7 @@ class _Setup:
         connected = [FakeDevice(device_info(serial), apps=apps) for serial in serials]
         factory = FakePlatformFactory(driver_type(*connected, emulator), self.launcher)
         use_platform(monkeypatch, lambda _: factory)
+        self.sessions = use_sessions(monkeypatch)
         use_terminal(monkeypatch)
         lines = ScriptedLines(*typed)
         monkeypatch.setattr(commands, "terminal_lines", lambda: lines)
@@ -66,8 +66,8 @@ def test_the_app_is_asked_for_and_the_run_can_be_repeated(
 
     result = _run()
 
-    assert result.exit_code == 2
-    assert result.stderr == _STUB
+    assert result.exit_code == 0
+    assert result.stderr == ""
     assert "Target:     installed app org.sample.camera\n" in result.stdout
     assert _repeat(result) == [
         "bombarda", "-d", "R5CT000000", "-p", "org.sample.camera", "--seed", "42", "--blind",
@@ -81,8 +81,8 @@ def test_the_line_that_repeats_a_run_asks_nothing(monkeypatch: pytest.MonkeyPatc
 
     again = _RUNNER.invoke(app, _repeat(first)[1:])
 
-    assert again.exit_code == 2
-    assert again.stderr == _STUB
+    assert again.exit_code == 0
+    assert again.stderr == ""
     assert "Target:     installed app com.example.notes\n" in again.stdout
     assert "Using:      R5CT111111 (already connected)\n" in again.stdout
     assert "Repeat with:" not in again.stdout
@@ -116,7 +116,7 @@ def test_a_run_with_nothing_to_choose_has_no_line_to_repeat_it(
 
     result = _run(*args)
 
-    assert result.stderr == _STUB
+    assert result.stderr == ""
     assert "Repeat with:" not in result.stdout
     assert "Target:     installed app com.example.notes\n" in result.stdout
 
@@ -160,33 +160,22 @@ def test_a_started_emulator_is_left_out_of_the_line(monkeypatch: pytest.MonkeyPa
     assert (setup.launcher.starts, setup.launcher.stops) == (1, 1)
 
 
-def test_the_api_base_is_never_printed(monkeypatch: pytest.MonkeyPatch) -> None:
-    _Setup(monkeypatch, "R5CT000000", typed=["1"])
-
-    result = _RUNNER.invoke(
-        app, ["--model", "ollama/x", "--api-base", "http://user:hunter2@localhost:1"]
-    )
-
-    assert "hunter2" not in result.stdout + result.stderr
-    assert "--api-base" not in _repeat(result)
-    assert (
-        "Note: --api-base is left out of that line, as it may hold credentials: add it again\n"
-        in result.stderr
-    )
-
-
-def test_an_api_base_that_was_not_typed_has_no_note(
-    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+@pytest.mark.parametrize("api_base", ["http://user:hunter2@localhost:1", None])
+def test_the_api_base_is_never_printed(
+    api_base: str | None, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    config = tmp_path / "config.toml"
-    config.write_text('[llm]\nmodel = "ollama/x"\napi_base = "http://localhost:1"\n')
-    _Setup(monkeypatch, "R5CT000000", typed=["1"])
+    # `run` refuses model navigation for now, so the line is printed without it (ADR-0058).
+    flags = RunFlags(model="ollama/x", api_base=api_base, package="com.example.app")
 
-    result = _RUNNER.invoke(app, ["--config", str(config)])
+    commands.print_repeat_command(
+        flags, Seed(42), device=DeviceId("R5CT000000"), package=PackageName("com.example.app")
+    )
 
-    assert result.stderr == _STUB
-    # The model of the file is not added: with it typed, its `api_base` would no longer apply.
-    assert "--model" not in _repeat(result)
+    printed = capsys.readouterr()
+    assert "hunter2" not in printed.out + printed.err
+    assert "--api-base" not in printed.out
+    note = "Note: --api-base is left out of that line, as it may hold credentials: add it again\n"
+    assert printed.err == ("" if api_base is None else note)
 
 
 @pytest.mark.parametrize(

@@ -230,7 +230,7 @@ def test_a_signal_at_a_prompt_cancels_it_and_runs_the_teardown(
     async def work() -> None:
         loop = asyncio.get_running_loop()
         try:
-            async with session_device(FakeDeviceDriver(), launcher):
+            async with session_device(FakeDeviceDriver(launcher.emulator), launcher):
                 # Runs once the prompt waits: nothing is typed, only the signal ends it.
                 loop.call_soon(os.kill, os.getpid(), number)
                 await _next_line(LineReader(terminal.descriptor))

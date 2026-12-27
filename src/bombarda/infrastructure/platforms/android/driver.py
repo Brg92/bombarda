@@ -143,7 +143,7 @@ class AndroidDriver(DeviceDriver):
         await self._ensure_server()
         devices: list[DeviceInfo] = []
         # The whole answer of the server: `adbutils` would cut a state at its first space.
-        answer = await asyncio.to_thread(self._transport.devices_text)
+        answer = await run_blocking(self._transport.devices_text)
         for listed in parse_device_states(answer):
             if not listed.usable:
                 # Said out loud: an emulator may be started while this device waits (ADR-0035).
@@ -162,9 +162,9 @@ class AndroidDriver(DeviceDriver):
 
     async def list_apps(self, device: DeviceId) -> Sequence[InstalledApp]:
         await self._ensure_server()
-        listed = await asyncio.to_thread(self._transport.third_party_packages, device.value)
+        listed = await run_blocking(self._transport.third_party_packages, device.value)
         packages = parse_package_list(listed)
-        dumped = await asyncio.to_thread(self._transport.package_versions, device.value)
+        dumped = await run_blocking(self._transport.package_versions, device.value)
         versions = parse_package_versions(dumped)
         if packages and versions.keys().isdisjoint(packages):
             _logger.warning(
@@ -196,7 +196,7 @@ class AndroidDriver(DeviceDriver):
             raise InstallFailed(f"{archive.name} is a set of APKs (.apks): give it without others")
         toc = await asyncio.to_thread(read_toc, archive)
         await self._reach(device)
-        spec = await asyncio.to_thread(self._device_spec, device.value)
+        spec = await run_blocking(self._device_spec, device.value)
         members = select_apks(toc, spec)
         with tempfile.TemporaryDirectory(prefix="bombarda-apks-") as folder:
             files = await asyncio.to_thread(extract_apks, archive, members, Path(folder))
@@ -282,13 +282,11 @@ class AndroidDriver(DeviceDriver):
 
     async def is_running(self, device: DeviceId, app: PackageName) -> bool:
         await self._ensure_server()
-        return parse_pidof(await asyncio.to_thread(self._transport.pidof, device.value, app.value))
+        return parse_pidof(await run_blocking(self._transport.pidof, device.value, app.value))
 
     async def device_time(self, device: DeviceId) -> datetime:
         await self._ensure_server()
-        return parse_device_epoch(
-            await asyncio.to_thread(self._transport.device_epoch, device.value)
-        )
+        return parse_device_epoch(await run_blocking(self._transport.device_epoch, device.value))
 
     async def _ensure_server(self) -> None:
         await ensure_server(self._transport)
@@ -296,7 +294,7 @@ class AndroidDriver(DeviceDriver):
     async def _reach(self, device: DeviceId) -> None:
         """Raise `DeviceUnavailable` unless the device answers."""
         await self._ensure_server()
-        await asyncio.to_thread(self._transport.getprop, device.value)
+        await run_blocking(self._transport.getprop, device.value)
 
     def _read_set(self, files: Sequence[Path]) -> tuple[InstallSet, int]:
         """What the files install and their size. It blocks."""
@@ -305,7 +303,7 @@ class AndroidDriver(DeviceDriver):
 
     async def _check_installed(self, device: DeviceId, expected: InstallSet) -> None:
         paths = await self._package_paths(device, expected.package)
-        dump = await asyncio.to_thread(
+        dump = await run_blocking(
             self._transport.package_version, device.value, expected.package.value
         )
         _, version_code = parse_package_versions(dump).get(expected.package, (None, None))
@@ -323,7 +321,7 @@ class AndroidDriver(DeviceDriver):
         """
         await self._ensure_server()
         component = await self._launcher(device, app)
-        answer = await asyncio.to_thread(self._transport.start_activity, device.value, component)
+        answer = await run_blocking(self._transport.start_activity, device.value, component)
         if answer is None:
             await self._reach(device)
             _logger.warning("%s was started but did not draw in time", app.value)
@@ -346,7 +344,7 @@ class AndroidDriver(DeviceDriver):
         except IntentRefused as refusal:
             return str(refusal)
         await self._ensure_server()
-        answer = await asyncio.to_thread(self._transport.send_intent, device.value, arguments)
+        answer = await run_blocking(self._transport.send_intent, device.value, arguments)
         if answer is None:
             await self._reach(device)
             _logger.warning("an intent was sent to %s and nothing answered in time", app.value)
@@ -355,10 +353,10 @@ class AndroidDriver(DeviceDriver):
 
     async def _launcher(self, device: DeviceId, app: PackageName) -> str:
         serial, package = device.value, app.value
-        answer = await asyncio.to_thread(self._transport.resolve_launcher, serial, package)
+        answer = await run_blocking(self._transport.resolve_launcher, serial, package)
         component = parse_launcher(answer, app)
         if component is None:
-            answer = await asyncio.to_thread(self._transport.launcher_activities, serial, package)
+            answer = await run_blocking(self._transport.launcher_activities, serial, package)
             component = parse_launcher(answer, app)
         if component is None:
             raise no_launcher(answer, app)
@@ -366,18 +364,18 @@ class AndroidDriver(DeviceDriver):
 
     async def _stop(self, device: DeviceId, app: PackageName) -> str | None:
         await self._ensure_server()
-        answer = await asyncio.to_thread(self._transport.force_stop, device.value, app.value)
+        answer = await run_blocking(self._transport.force_stop, device.value, app.value)
         return answer.strip() or None
 
     async def _package_paths(self, device: DeviceId, app: PackageName) -> list[str]:
-        listed = await asyncio.to_thread(self._transport.package_paths, device.value, app.value)
+        listed = await run_blocking(self._transport.package_paths, device.value, app.value)
         return parse_package_paths(listed)
 
     async def _pull(self, device: DeviceId, remote: str, local: Path) -> None:
-        answer = await asyncio.to_thread(self._transport.file_size, device.value, remote)
+        answer = await run_blocking(self._transport.file_size, device.value, remote)
         size = parse_file_size(answer, remote)
         try:
-            await asyncio.to_thread(self._transport.pull, device.value, remote, local)
+            await run_blocking(self._transport.pull, device.value, remote, local)
         except PortError:
             await self._reach(device)  # a lost device says so, whatever the copy reported
             raise
@@ -388,8 +386,8 @@ class AndroidDriver(DeviceDriver):
     async def _describe(self, serial: str) -> DeviceInfo | None:
         """Read one device; `None` when it vanished or its answers are unusable."""
         try:
-            properties = await asyncio.to_thread(self._transport.getprop, serial)
-            probe = await asyncio.to_thread(self._transport.root_probe, serial)
+            properties = await run_blocking(self._transport.getprop, serial)
+            probe = await run_blocking(self._transport.root_probe, serial)
             return device_info(serial, parse_getprop(properties), is_rooted(probe))
         except DeviceUnavailable:
             return None

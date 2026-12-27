@@ -1,7 +1,7 @@
 # ADR-0038 — `list`, the emulator start and signals in the command line
 
 - **Status:** Accepted
-- **Amended by:** ADR-0042, ADR-0043 (i: the interactive choice does not reuse the listing), ADR-0055 (h: applies to `doctor` again)
+- **Amended by:** ADR-0042, ADR-0043 (i: the interactive choice does not reuse the listing), ADR-0055 (h: applies to `doctor` again), ADR-0058 (h: later signals reach the session of `run`)
 - **Date:** 2026-12-11
 - **Originating open decision:** D-36
 

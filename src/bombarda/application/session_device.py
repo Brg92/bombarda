@@ -17,8 +17,12 @@ _logger = logging.getLogger(__name__)
 
 @dataclass(frozen=True)
 class SessionDevice:
-    id: DeviceId
+    info: DeviceInfo
     owned: bool  # Bombarda started it, and stops it when the session ends
+
+    @property
+    def id(self) -> DeviceId:
+        return self.info.id
 
 
 def choose_device(devices: Sequence[DeviceInfo], requested: DeviceId | None) -> DeviceId | None:
@@ -40,6 +44,13 @@ def choose_device(devices: Sequence[DeviceInfo], requested: DeviceId | None) -> 
     raise DeviceUnavailable(f"device {requested.value} is not connected or not ready")
 
 
+def _listed(devices: Sequence[DeviceInfo], wanted: DeviceId) -> DeviceInfo:
+    for device in devices:
+        if device.id == wanted:
+            return device
+    raise DeviceUnavailable(f"device {wanted.value} is not connected or not ready")
+
+
 @contextlib.asynccontextmanager
 async def session_device(
     driver: DeviceDriver,
@@ -50,6 +61,7 @@ async def session_device(
     """Hold the device of a session; an emulator started for it is stopped on the way out.
 
     With a `chooser`, it picks among several ready devices when none is requested.
+    Raise `DeviceUnavailable` also when an emulator that was started is not listed.
     """
     devices = await driver.list_devices()
     if requested is None and chooser is not None and len(devices) > 1:
@@ -57,11 +69,13 @@ async def session_device(
     else:
         chosen = choose_device(devices, requested)
     if chosen is not None:
-        yield SessionDevice(chosen, owned=False)
+        yield SessionDevice(_listed(devices, chosen), owned=False)
         return
     _logger.info("no device is ready: starting an emulator")
     emulator = await launcher.start()
     try:
-        yield SessionDevice(emulator.device, owned=True)
+        # The launcher gives an id only: the device is listed again to know what it is.
+        started = _listed(await driver.list_devices(), emulator.device)
+        yield SessionDevice(started, owned=True)
     finally:
         await emulator.stop()

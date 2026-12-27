@@ -6,15 +6,23 @@ import logging
 import sys
 from collections.abc import Callable, Generator
 
+from bombarda.application.session.bus import TRACEBACK_RECORD
 from bombarda.domain.text import one_line
 from bombarda.infrastructure.platforms import NOT_READY_RECORD
 
 
 class _OneLineFormatter(logging.Formatter):
-    """One line for each record, without a traceback."""
+    """One line for each record, without a traceback.
+
+    A record marked `TRACEBACK_RECORD` holds a traceback that was masked: it keeps its lines,
+    each escaped like any other (ADR-0058).
+    """
 
     def format(self, record: logging.LogRecord) -> str:
-        message = one_line(record.getMessage())
+        if getattr(record, TRACEBACK_RECORD, False):
+            message = "\n".join(one_line(line) for line in record.getMessage().split("\n"))
+        else:
+            message = one_line(record.getMessage())
         if record.levelno >= logging.ERROR:
             return f"Error: {message}"
         if record.levelno >= logging.WARNING:

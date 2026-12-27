@@ -21,13 +21,12 @@ from bombarda.domain.ports import PlatformFactory
 from bombarda.infrastructure.platforms import PlatformSettings
 from bombarda.infrastructure.platforms.android.driver import AndroidDriver
 from bombarda.infrastructure.platforms.android.factory import AndroidPlatformFactory
-from tests.fakes.cli import use_platform
+from tests.fakes.cli import use_platform, use_sessions
 from tests.fakes.embedded_adb import forbid_embedded_adb
 from tests.fakes.platform import FakePlatformFactory
 
 _RUNNER = CliRunner(env={"COLUMNS": "200", "NO_COLOR": "1", "BOMBARDA_MODEL": None})
 _RUN = ["-p", "com.example.app", "--blind", "--seed", "42"]
-_STUB = "Error: `bombarda run` is not implemented yet (backlog M3-8).\n"
 
 
 def _options() -> RunOptions:
@@ -148,13 +147,14 @@ def test_run_assembles_its_dependencies(monkeypatch: pytest.MonkeyPatch) -> None
         return made[-1]
 
     use_platform(monkeypatch, make_factory)
+    use_sessions(monkeypatch)
 
     result = _RUNNER.invoke(app, _RUN)
 
-    assert result.exit_code == 2
+    assert result.exit_code == 0
     assert len(made) == 1
     assert "Target:     installed app com.example.app" in result.stdout
-    assert result.stderr == f"no device is ready: starting an emulator\n{_STUB}"
+    assert result.stderr == "no device is ready: starting an emulator\n"
 
 
 def test_a_failed_assembly_is_one_line_and_exits_2(monkeypatch: pytest.MonkeyPatch) -> None:

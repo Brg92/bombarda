@@ -23,13 +23,16 @@ from bombarda.config import (
     select_model,
 )
 from bombarda.domain.ports import (
+    CrashSentinel,
     DeviceDriver,
     EmulatorLauncher,
     HostDiagnostics,
     LlmEndpointProbe,
     PlatformFactory,
+    StaticAnalyzer,
 )
 from bombarda.domain.text import one_line
+from bombarda.infrastructure.llm.probe import HttpEndpointProbe
 from bombarda.infrastructure.platforms import PlatformSettings
 from bombarda.infrastructure.platforms.android.factory import AndroidPlatformFactory
 
@@ -43,14 +46,16 @@ DEFAULT_PLATFORMS: Platforms = MappingProxyType({PLATFORM: AndroidPlatformFactor
 class RunDependencies:
     """What a `run` is assembled from.
 
-    It holds only what exists and has a consumer: the session context, the event bus, the LLM
-    adapter and the reporter are added by the tasks that first use them.
+    It holds only what exists and has a consumer: the LLM adapter and the reporter are added by
+    the tasks that first use them.
     """
 
     options: RunOptions
     platform: PlatformFactory
     driver: DeviceDriver
     launcher: EmulatorLauncher
+    analyzer: StaticAnalyzer
+    sentinel: CrashSentinel
 
 
 def compose(options: RunOptions, platforms: Platforms = DEFAULT_PLATFORMS) -> RunDependencies:
@@ -68,6 +73,8 @@ def compose(options: RunOptions, platforms: Platforms = DEFAULT_PLATFORMS) -> Ru
         platform=factory,
         driver=factory.device_driver(),
         launcher=factory.emulator_launcher(),
+        analyzer=factory.static_analyzer(),
+        sentinel=factory.crash_sentinel(),
     )
 
 
@@ -87,10 +94,12 @@ def user_config_path() -> Path:
     return default_config_path(os.environ, home)
 
 
-def compose_doctor(platforms: Platforms, models: LlmEndpointProbe) -> DoctorCheckUseCase:
+def compose_doctor(
+    platforms: Platforms = DEFAULT_PLATFORMS, models: LlmEndpointProbe | None = None
+) -> DoctorCheckUseCase:
     """Assemble what `doctor` runs, without looking at anything yet."""
     factory = platforms[PLATFORM](PlatformSettings())
-    return DoctorCheckUseCase(factory.host_diagnostics(), models)
+    return DoctorCheckUseCase(factory.host_diagnostics(), models or HttpEndpointProbe())
 
 
 def doctor_inputs(config: Path | None) -> tuple[ConfigState, ModelChoice]:

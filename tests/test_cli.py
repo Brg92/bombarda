@@ -8,7 +8,7 @@ import pytest
 from typer.testing import CliRunner, Result
 
 from bombarda.cli import app, main
-from tests.fakes.cli import use_platform
+from tests.fakes.cli import use_platform, use_sessions
 from tests.fakes.platform import FakePlatformFactory
 
 # Typer styles its help when it runs under GitHub Actions: drop the escape codes, and keep the
@@ -40,11 +40,13 @@ def test_the_console_script_is_the_entry_point_that_maps_unexpected_errors() -> 
 @pytest.mark.parametrize(
     "args", [["--blind", "-p", "com.example.app"], ["run", "--blind", "-p", "com.example.app"]]
 )
-def test_run_is_not_implemented_yet(args: list[str]) -> None:
+def test_run_runs_a_blind_session(args: list[str], monkeypatch: pytest.MonkeyPatch) -> None:
+    sessions = use_sessions(monkeypatch)
+
     result = _invoke(*args)
 
-    assert result.exit_code == 2
-    assert "`bombarda run` is not implemented yet (backlog M3-8)." in result.stderr
+    assert result.exit_code == 0
+    assert len(sessions.made) == 1
 
 
 @pytest.mark.parametrize("help_option", ["--help", "-h"])

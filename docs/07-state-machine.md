@@ -311,7 +311,7 @@ When several codes could apply, the order is: signal, error, findings, inconclus
 
 - The first interrupt (`SIGINT` from Ctrl-C, `SIGTERM` or `SIGHUP`), in any state, cancels the current activity and enters `TEARDOWN` with `INTERRUPTED` (T22). In `RECOVERING` there is no relaunch.
 - The process exits only after `TEARDOWN`, with 128 plus the number of the first signal (§5.7). The application keeps that number: `EndReason` does not carry it.
-- Blocking adapter calls already running in a thread cannot be cancelled ([ADR-0008](adr/0008-async-core-thread-bridged-adapters.md)): `TEARDOWN` waits for them up to the step timeout.
+- Blocking adapter calls already running in a thread cannot be cancelled ([ADR-0008](adr/0008-async-core-thread-bridged-adapters.md)): `TEARDOWN` waits for them up to the step timeout. Programs are ended ([ADR-0053](adr/0053-how-programs-are-run-and-stopped.md)) and adb socket calls are shut down ([ADR-0058](adr/0058-wiring-the-blind-session.md)).
 - Restore steps are shielded from cancellation. A second interrupt skips optional steps (evidence collection), never the restore.
 - During `BOOTSTRAP` only what had already been changed is restored.
 - If the process is killed outright, the host record lets the next run or `doctor` repair the device.

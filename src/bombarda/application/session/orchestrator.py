@@ -13,6 +13,7 @@ from collections.abc import Awaitable, Callable, Sequence
 from dataclasses import dataclass
 
 from bombarda.application.event_bus import DomainEventBus
+from bombarda.application.session.bus import log_masked_traceback
 from bombarda.application.session.clock import Clock
 from bombarda.application.session.executor import CommandExecutor, Executed
 from bombarda.application.session.feed import CrashFeed
@@ -63,6 +64,10 @@ VectorFactory = Callable[[AppMetadata, SessionConfig], Sequence[Vector]]
 
 class NavigationNotAvailable(BombardaError):
     """The session asks for a way of moving through the app that does not exist yet."""
+
+
+class SessionFailed(BombardaError):
+    """`TEARDOWN` raised, so there is no outcome. The message is masked (ADR-0058)."""
 
 
 class CommandsFailing(BombardaError):
@@ -165,7 +170,12 @@ class SessionOrchestrator:
             self._activity.cancel()
 
     async def run(self) -> SessionOutcome:
-        """Run the session to its end. An unexpected error ends it with `ERROR` and is raised."""
+        """Run the session to its end.
+
+        An unexpected error ends it with `ERROR`: its traceback is logged masked, and the outcome
+        says why (ADR-0058). Raise `SessionFailed` when `TEARDOWN` itself raises, and
+        `CancelledError` when the awaiting task is cancelled, after `TEARDOWN`.
+        """
         if self._started:
             raise RuntimeError("a session runs once")
         self._started = True
@@ -177,7 +187,6 @@ class SessionOrchestrator:
         self._activity = activity
         if self._interrupted:
             activity.cancel()
-        failure: Exception | None = None
         cancelled = False
         try:
             reason = await activity
@@ -186,19 +195,25 @@ class SessionOrchestrator:
             task = asyncio.current_task()
             cancelled = task is not None and task.cancelling() > 0
         except Exception as error:
-            reason, failure = EndReason.ERROR, error
-            self._error = one_line(self._masked(str(error) or type(error).__name__))
+            reason = EndReason.ERROR
+            log_masked_traceback(_logger, "the session failed unexpectedly", error, context.secrets)
+            self._error = self._reason_of(error)
         teardown = asyncio.ensure_future(self._teardown(reason))
-        while True:
+        while not teardown.done():
             try:
-                outcome = await asyncio.shield(teardown)
-                break
+                await asyncio.wait({teardown})
             except asyncio.CancelledError:
                 # Cancelled while tearing down: hurry the optional waits, never skip the rest.
                 cancelled = True
                 self._hurry.set()
-        if failure is not None:
-            raise failure
+        broken = teardown.exception()
+        if isinstance(broken, Exception):
+            log_masked_traceback(
+                _logger, "the teardown of the session failed", broken, context.secrets
+            )
+            # Raised outside an `except`, so that no unmasked error comes along as its context.
+            raise SessionFailed(self._reason_of(broken))
+        outcome = teardown.result()
         if cancelled:
             raise asyncio.CancelledError
         return outcome
@@ -215,7 +230,7 @@ class SessionOrchestrator:
                     step = await self._recovering(step)
             return step.reason
         except (PortError, CommandsFailing) as error:
-            self._error = one_line(self._masked(str(error) or type(error).__name__))
+            self._error = self._reason_of(error)
             return EndReason.ERROR
 
     async def _bootstrap(self) -> _Next:
@@ -470,6 +485,10 @@ class SessionOrchestrator:
             hurry.cancel()
             await reap(finish, hurry)
 
+    def _reason_of(self, error: BaseException) -> str:
+        """Why `error` happened, on one line and masked."""
+        return one_line(self._masked(str(error) or type(error).__name__))
+
     def _masked(self, text: str) -> str:
         return mask_secrets(text, self._context.secrets)
 
@@ -497,6 +516,7 @@ __all__ = [
     "CommandsFailing",
     "NavigationNotAvailable",
     "PrepareTarget",
+    "SessionFailed",
     "SessionOrchestrator",
     "VectorFactory",
 ]

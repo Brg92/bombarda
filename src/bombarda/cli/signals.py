@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""The asynchronous work of a command, which a stop signal cancels (ADR-0038)."""
+"""The asynchronous work of a command, which a stop signal ends (ADR-0038, ADR-0058)."""
 
 import asyncio
 import contextlib
@@ -7,7 +7,7 @@ import logging
 import os
 import signal
 import sys
-from collections.abc import Callable, Coroutine
+from collections.abc import Callable, Coroutine, Generator
 from pathlib import Path
 from typing import Any, TextIO, TypeVar
 
@@ -22,21 +22,54 @@ _logger = logging.getLogger(__name__)
 
 _Result = TypeVar("_Result")
 
+# Offered each stop signal, and says whether it took care of it.
+OnStop = Callable[[], bool]
+
+
+class StopSwitch:
+    """Hands the stop signals to whatever can end itself, while it runs (ADR-0058).
+
+    With nothing bound, a signal is left to cancel the work.
+    """
+
+    def __init__(self) -> None:
+        self._stop: Callable[[], None] | None = None
+
+    @contextlib.contextmanager
+    def bound(self, stop: Callable[[], None]) -> Generator[None]:
+        self._stop = stop
+        try:
+            yield
+        finally:
+            self._stop = None
+
+    def __call__(self) -> bool:
+        if self._stop is None:
+            return False
+        self._stop()
+        return True
+
 
 async def _cancel_on_signal(
-    work: Callable[[], Coroutine[Any, Any, _Result]], received: list[int]
+    work: Callable[[], Coroutine[Any, Any, _Result]],
+    received: list[int],
+    on_stop: OnStop | None,
 ) -> _Result:
-    """Run `work` and cancel it on the first stop signal, which is added to `received`.
+    """Run `work` and stop it on a signal; the first one is added to `received`.
 
-    Later ones do nothing, so that the teardown of the work can end (ADR-0038).
+    Every signal is offered to `on_stop`. When it does not take the first one, the work is
+    cancelled. Later ones never cancel, so that the teardown of the work can end (ADR-0038).
     """
     loop = asyncio.get_running_loop()
     task = asyncio.current_task()
     assert task is not None
 
     def stop(number: int) -> None:
-        if not received:
+        first = not received
+        if first:
             received.append(number)
+        handled = on_stop is not None and on_stop()
+        if first and not handled:
             task.cancel()
 
     # A signal ignored from the start stays ignored, so that `nohup` keeps working.
@@ -56,18 +89,21 @@ async def _cancel_on_signal(
 
 
 def run_async(
-    work: Callable[[], Coroutine[Any, Any, _Result]], shown: LogFilter | None = None
+    work: Callable[[], Coroutine[Any, Any, _Result]],
+    shown: LogFilter | None = None,
+    on_stop: OnStop | None = None,
 ) -> _Result:
     """Run the asynchronous work of a command, with its logging (ADR-0038).
 
-    A stop signal cancels the work, whose teardown runs, and the command exits 128 plus the
-    number of the signal: the signal wins over an error and over the result (ADR-0024).
+    A stop signal cancels the work, whose teardown runs, unless `on_stop` takes care of it. The
+    command then exits 128 plus the number of the first signal: the signal wins over an error
+    and over the result (ADR-0024).
     """
     received: list[int] = []
     before = {number: signal.getsignal(number) for number in _STOP_SIGNALS}
     with logging_to_stderr(shown):
         try:
-            result = asyncio.run(_cancel_on_signal(work, received))
+            result = asyncio.run(_cancel_on_signal(work, received, on_stop))
         except (asyncio.CancelledError, Exception) as error:
             if not received:
                 raise
