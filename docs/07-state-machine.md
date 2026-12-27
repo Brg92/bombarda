@@ -168,7 +168,7 @@ Every launch `k` has an optional instant `stable_at(k)`:
 
 - No input is sent before `stable_at(k)`.
 - The wait is a bounded wait on the crash stream, with one `is_running` call at the end: no polling and no sleep loop (specification §4.C).
-- The window leaves a wide margin over the times seen in S-01 between the launch command and a detected startup crash (maximum 0.91 s on Android 16 and 0.55 s on Android 10, emulators only). Slow physical devices were checked in M3 (M3-12): on a Samsung A50 (Android 11) crashes were detected 0.9 to 1.7 s after their trigger, so the window stays 5 s. The system's first-frame report (`am start -W`, SM-1) was evaluated there too: it answered `ok` once for an activity that crashed and did not answer within 20 s in the four tries after it, so it is not used to judge a screen stable.
+- The window leaves a wide margin over the times seen in S-01 between the launch command and a detected startup crash (maximum 0.91 s on Android 16 and 0.55 s on Android 10, emulators only). A slow physical device was checked in M3 (M3-12): on a Samsung A50 (Android 11) crashes were detected 0.9 to 1.7 s after their trigger, so the window stays 5 s. The system's first-frame report (`am start -W`, SM-1) was evaluated there too: it answered `ok` once for an activity that crashed and did not answer within 20 s in the four tries after it, so it is not used to judge a screen stable.
 
 ### 4.2 Facts derived from it
 
