@@ -51,6 +51,8 @@ On Android 17 the S-02 rules ([ADR-0040](adr/0040-apk-install-launch-rules.md), 
 
 **Result: 9 of 9 pass** (rows 1, 2, 2b, 2c, 2d, 3a, 3b, 4a, 4b).
 
+Row 4b, on the phone and on the emulator, is now automated by `tests/contracts/test_android_apks_install.py` ([ADR-0059](adr/0059-apks-device-test.md)); the rows stay as the record of M2.
+
 ### Emulator (API 36, x86_64)
 
 | # | Check | Command | Expected | Actual | Exit | Result |

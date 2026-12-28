@@ -155,6 +155,7 @@ def main(argv: list[str] | None = None) -> int:
     dist.mkdir()
     _extract(universal, "universal.apk", dist / "app.apk")
     _extract(splits, "splits/base-master.apk", dist / "base-master.apk")
+    shutil.copy(splits, dist / "app.apks")
     sums = "".join(f"{_sha256(path)}  {path.name}\n" for path in sorted(dist.iterdir()))
     (FIXTURE / "SHA256SUMS").write_text(sums, encoding="utf-8")
     print(sums, end="")

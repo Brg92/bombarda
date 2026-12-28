@@ -61,6 +61,7 @@
 | D-54 | NB | Rules of the session orchestrator for the reduced state machine | Closed → [ADR-0056](adr/0056-session-orchestrator-rules.md) |
 | D-55 | NB | End-of-run summary | Closed → [ADR-0057](adr/0057-end-of-run-summary.md) |
 | D-56 | NB | How `run --blind` is wired to a session | Closed → [ADR-0058](adr/0058-wiring-the-blind-session.md) |
+| D-57 | NB | How the `.apks` install is tested on a device | Closed → [ADR-0059](adr/0059-apks-device-test.md) |
 | D-58 | NB | Advisories with no fixed release | Closed → [ADR-0060](adr/0060-unfixable-advisories.md) |
 
 ---
@@ -385,6 +386,12 @@
 **Options:** (a) a use case in `application/`, signals offered to `interrupt()` while the session runs, sockets shut down on a stop, errors masked and turned into an outcome, the installed package mapped after `--apk`; (b) the flow in the command module, plain cancellation and the errors caught by the command line.
 **Proposal:** (a).
 **Outcome:** accepted — see [ADR-0058](adr/0058-wiring-the-blind-session.md).
+
+### D-57 — How the `.apks` install is tested on a device
+**Problem:** M3-14 turns check 4b of the M2 exit tests into an opt-in device test. The archive can be a committed fixture or be built by the test, and the set of splits expected on an unknown device and the meaning of "the app starts" are open.
+**Options:** (a) a committed archive with its checksum, the adapter's selector as the oracle with invariants of its own, a launch followed by the crash buffer; (b) an archive built by the test with bundletool, compared with `bundletool extract-apks`.
+**Proposal:** (a).
+**Outcome:** accepted — see [ADR-0059](adr/0059-apks-device-test.md).
 
 ### D-58 — Advisories with no fixed release
 **Problem:** `pip-audit` is a required check, and CVE-2026-137940 in Pillow, a transitive dependency, has no release that fixes it, so every pull request is blocked.
