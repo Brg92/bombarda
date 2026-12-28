@@ -65,18 +65,27 @@ Both of the last two answers contradict [ADR-0051](0051-intent-fuzzer-rules.md).
 The button tests passed 3 of 3. **The catalog run of 5 minutes failed: INT-04 was missing**, with the other entries found once each. See the second known limit below.
 
 ### On a phone: Samsung A50 (Android 11)
-The tests did not all pass, and these results are open.
+Two passes. The device tests did not all pass.
 
 | Test | Result |
 |---|---|
-| FLOOD-01 button | passed, detected 1.7 s after the tap, in both runs |
-| ANR-01 button | not raised in the first run; the second did not start, as `adb install` gave no answer in 180 s |
-| NAT-01 button | one `SIGSEGV` in the crash buffer reported as two native crashes, 3.7 s and 3.8 s after the tap; not reproduced, as the second run did not find the button on the screen |
+| FLOOD-01 button | passed, detected 1.7 s after the tap, in both runs of the first pass |
+| NAT-01 button | first pass: one `SIGSEGV` in the crash buffer reported as two native crashes, 3.7 s and 3.8 s after the tap. Second pass: five taps, each one event and one group, 1.5 s to 1.6 s after the tap |
+| ANR-01 button | never raised: one run in the first pass and three tries in the second |
 | Catalog, 5 min | failed: INT-04 missing, the other entries found once each; active 5 min 02 s, total 10 min 10 s, 528 of 981 cases, inconclusive note |
+| Recorded session, 5 min | 812 intents, 524 of 981 cases, INT-04 missing again, inconclusive note |
 | Ctrl+C | passed, stopped in 0.2 s |
-| Same seed, same order | not run, as `adb install` gave no answer in 180 s |
+| Same seed, same order | passed, 65, 66 and 60 distinct intents |
 
-The causes of the ANR-01, NAT-01 and install results are not established. The device log shows a restart of `SyncService` being scheduled during the catalog run, which is consistent with the lost intent below. Detection delays under load were not measured on the phone.
+In the first pass `adb install` twice gave no answer in 180 s. It answered in 6 s and 11 s when timed in the second.
+
+**NAT-01.** Over the five taps the `am_crash` record followed the first line of the `DEBUG` dump by 0.85, 0.57, 0.56, 0.53 and 0.55 s, inside the 1 s merge window of [ADR-0050](0050-crash-sentinel-rules.md). The double report of the first pass did not happen again and its cause is not established: the event log of that run was not kept.
+
+**ANR-01.** The trigger of [ADR-0046](0046-dummy-app-build-and-triggers.md) worked in each try: the tap blocked the main thread, and a key event waited about 9 s to be processed. The second key was delivered to the busy window although the first was unprocessed. No `am_anr` was logged, no dialog was shown and the process was not killed; the app then handled the keys and closed its activity. ANR-01 is not detected on this phone because the system raised no ANR, so it is a limit of the device and the sentinel is unchanged.
+
+**Detection delays under load**, from the recorded session, 104 failures: median 0.60 s, maximum 2.62 s, none above the 5 s settle window.
+
+The device log of the first pass shows a restart of `SyncService` being scheduled during the catalog run, which is consistent with the lost intent below. The INT-04 loss on the phone was not investigated further.
 
 ## Known limit: which command a crash is attributed to
 The session takes the last command started before the crash as its trigger ([state machine](../07-state-machine.md) §4.2). Intents go out about every 60 ms and an app dies later than that, so the last command is often not the cause. Grouping is not affected, as it reads the stack; the history of a crash, the trigger and the severity are.
