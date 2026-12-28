@@ -4,7 +4,7 @@
 from collections.abc import Sequence
 from dataclasses import dataclass
 
-from bombarda.domain.crash import CrashKind, Severity
+from bombarda.domain.crash import CrashKind
 from tests.e2e.summary import Finding
 
 PACKAGE = "dev.bombarda.dummy"
@@ -62,7 +62,11 @@ BUTTON_ENTRIES = {
 
 
 def disagreements(findings: Sequence[Finding]) -> list[str]:
-    """How the findings of a blind run differ from the catalog, one line each; none when right."""
+    """How the findings of a blind run differ from the catalog, one line each; none when right.
+
+    Severity is not compared: it follows the command a crash is attributed to, which timing
+    can get wrong (ADR-0061).
+    """
     lines: list[str] = []
     for entry in BLIND_ENTRIES:
         found = [finding for finding in findings if entry.matches(finding)]
@@ -70,8 +74,6 @@ def disagreements(findings: Sequence[Finding]) -> list[str]:
             lines.append(f"{entry.id}: missing")
         elif len(found) > 1:
             lines.append(f"{entry.id}: in {len(found)} groups")
-        elif not entry.kind.is_failure and found[0].severity is not Severity.LOW:
-            lines.append(f"{entry.id}: {found[0].severity.name}, not LOW")
     for finding in findings:
         known = any(entry.matches(finding) for entry in BLIND_ENTRIES)
         if not known or finding.package is not None:

@@ -91,16 +91,15 @@ def test_the_catalog_found_once_each_is_no_disagreement() -> None:
     assert disagreements([_finding(entry) for entry in BLIND_ENTRIES]) == []
 
 
-def test_reports_what_is_missing_twice_wrong_or_unexpected() -> None:
+def test_reports_what_is_missing_twice_or_unexpected_whatever_the_severity() -> None:
     findings = [_finding(entry) for entry in BLIND_ENTRIES if entry.id not in ("INT-02", "LOW-01")]
     findings.append(_finding(_BY_ID["DL-01"]))
-    findings.append(replace(_finding(_BY_ID["LOW-01"]), severity=Severity.HIGH))
+    findings.append(replace(_finding(_BY_ID["LOW-01"]), severity=Severity.CRITICAL))
     control = replace(_finding(_BY_ID["INT-01"]), top_frame=f"{PACKAGE}.SafeProfileActivity.x")
 
     assert disagreements([*findings, control]) == [
         "INT-02: missing",
         "DL-01: in 2 groups",
-        "LOW-01: HIGH, not LOW",
         f"unexpected: java java.lang.NullPointerException at {PACKAGE}.SafeProfileActivity.x",
     ]
 
