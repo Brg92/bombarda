@@ -15,6 +15,7 @@ as [S-02](../../docs/05-spikes.md#s-02--split-apks) saw.
 | `test-key.p12` | **Throwaway test key** (password `bombarda-test`). It signs nothing but this app. |
 | `dist/app.apk` | The universal APK: the whole app in one file. |
 | `dist/base-master.apk` | The base split alone: an incomplete set, which must be refused. |
+| `dist/app.apks` | The archive with every split, which the device test of [ADR-0059](../../docs/adr/0059-apks-device-test.md) installs. |
 | `SHA256SUMS` | The checksums of `dist/`; a test compares them. |
 
 ## Rebuilding
@@ -29,7 +30,7 @@ checksum it verifies. It downloads nothing and never runs in CI. The drawables a
 libraries (an ELF header with nothing in it, one per ABI) are written by the script, so there is no
 NDK and no binary source. The same tools give the same bytes.
 
-`build/` (not committed) holds the bundle and `app.apks`, which has every split.
+`build/` (not committed) holds the bundle and what is taken from it into `dist/`.
 
 ## The selections of `.apks`
 
