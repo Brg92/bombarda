@@ -181,6 +181,18 @@ BOMBARDA_TEST_DEVICE=<serial> uv run pytest tests/contracts/test_android_apks_in
 
 It needs `adb` on `PATH` and `aapt2` (`ANDROID_HOME` or `PATH`), and fails without it; it needs neither bundletool nor Java. `-rsP` shows the device spec it read and the files it found installed. The archive, `fixtures/install-app/dist/app.apks`, is committed: after a change to the sources of the test app, rebuild it with the other artifacts, with `uv run python scripts/build_install_app.py --bundletool <path to bundletool-all-1.18.3.jar>` (tools in [fixtures/install-app](fixtures/install-app/README.md)), which also writes its checksum to `fixtures/install-app/SHA256SUMS`.
 
+The end-to-end tests of the blind session are in `tests/e2e/` ([ADR-0061](docs/adr/0061-blind-end-to-end-test.md)) and use the same variable. They install the dummy app, clear its data before each run and uninstall it; nothing else on the device is changed, apart from a screen dump that is written and removed.
+
+```bash
+BOMBARDA_TEST_DEVICE=<serial> uv run pytest tests/e2e/test_dummy_blind_run.py --no-cov -rP
+```
+
+```bash
+BOMBARDA_TEST_DEVICE=<serial> uv run pytest tests/e2e/test_dummy_buttons.py --no-cov -rP
+```
+
+The first runs `bombarda run --blind` as a child process and checks the summary against the crash catalog, stops a run with Ctrl+C, and compares what two sessions of one seed send; it takes several times its `--duration`. The second taps the buttons of ANR-01, NAT-01 and FLOOD-01, which no intent reaches, while the crash sentinel watches. `-rP` shows the summary and the detection times. The helpers of both are tested in CI, without a device.
+
 The `HostDiagnostics` contract runs on the real host with the same variable, and only reads the host and its devices:
 
 ```bash
