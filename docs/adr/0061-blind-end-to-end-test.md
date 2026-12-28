@@ -36,7 +36,17 @@ Option 1 for the buttons, the real command as a child process, and the order rea
 - **Disagreement.** A device that disagrees fails the test. It is neither loosened nor marked as expected.
 
 ## Measurements
-To be recorded from the device runs: the duration of the end-to-end test, intents per minute, what a `light` run of 3 minutes reaches, where each entry is first hit, the delay from a crash to its detection under load, and the answers of `am` on Android 10 and 16.
+One session on an Android 16 emulator (API 36, `BE4B.251210.005`, x86_64), seed 7, `--duration 30`, on 2026-12-28, with a driver that notes each intent.
+
+- **Throughput.** 7,505 intents in 1 h 00 min of wall time, 125 a minute; about 900 a minute between recoveries. The safe pass of 981 cases was completed.
+- **Time.** Sending an intent takes 64 ms on average. The session spent 86% of the hour in 511 pauses of about 6.1 s each, recovering from a crash, mostly the 5 s settle window. ADR-0056's estimate of 5 to 6 s for each intent does not hold.
+- **Detection.** From a crash to its event: median 0.56 s, maximum 2.44 s, within the 5 s window.
+- **First hit of each entry**, as the number of the last intent sent before the crash and the elapsed time: LOW-01 and LOW-02 at the first launch (2 s), DL-02 2 (8 s), DL-01 6 (9 s), INT-01 26 (23 s), INT-05 56 (43 s), INT-04 78 (56 s), INT-02 299 (2 min 53 s).
+- **A default run.** INT-02 was first hit at 2 min 53 s with seed 7. Whether a `light` run of 3 minutes reaches it depends on the seed, and such a run was not measured.
+- **Duration of the test.** `--duration 5`, about 10 minutes of wall time; the default of `light` stays 3 minutes.
+- **Refusals.** 144 intents were refused, all to the service; its one crashing case was delivered 6 times and refused once.
+
+Still to be recorded: the answers of `am` on Android 10 and 16, the stop time, and the results on a phone.
 
 ## Consequences
 - M3 closes with three entries proven at the sentinel and the grouping, not through the whole command.
