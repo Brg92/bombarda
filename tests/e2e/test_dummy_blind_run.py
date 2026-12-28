@@ -47,8 +47,9 @@ from tests.e2e.summary import parse_summary
 from tests.fakes.embedded_adb import forbid_embedded_adb
 
 SEED = 7
-# Active minutes of the run that must find the catalog. To be set from the measurement run.
-MINUTES = 15
+# Active minutes of the run that must find the catalog: about 10 of wall time, 3.5 times what the
+# last entry needed when it was measured (ADR-0061).
+MINUTES = 5
 # Recovery does not count as active time until it equals it, and setup comes on top (ADR-0024).
 RUN_TIMEOUT_SECONDS = 2 * MINUTES * 60 + 300
 STOP_AFTER_SECONDS = 30
