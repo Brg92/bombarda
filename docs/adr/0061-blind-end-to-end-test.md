@@ -59,6 +59,11 @@ On the Android 16 (API 36) and Android 10 (API 29) emulators, with the commands 
 - **Hostile values:** 78 commands with shell syntax or option-like text in an extra value, an extra key, a list item, the data, the action and a category were all started, and none ran anything on the device. The same text unquoted did.
 - **A comma in a list item:** `am` reads `a\,b` as one item, but keeps the backslash, so the app receives `a\,b` and not `a,b`. ADR-0051 says a comma inside an item is written `\,` "as `am` reads it"; a list item holding a comma does not arrive as written. The driver is unchanged.
 
+Both of the last two answers contradict [ADR-0051](0051-intent-fuzzer-rules.md). A list item holding a comma is not delivered as written, and an unknown component, which the driver is meant to report as a failure, is reported as delivered when it is a receiver. The driver is unchanged; the follow-up is noted on backlog task M4-11.
+
+### The test on Android 10
+The button tests passed 3 of 3. **The catalog run of 5 minutes failed: INT-04 was missing**, with the other entries found once each. See the second known limit below.
+
 Still to be recorded: the results on a phone.
 
 ## Known limit: which command a crash is attributed to
@@ -78,7 +83,17 @@ The other 74 failures of the first column named the component that crashed, whic
 
 The pause was not adopted. No fixed value holds across devices: on a Samsung A50, converted crash times of INT-01 and DL-01 fell 0.35 to 0.43 s after `am start` (M3-12), already past 0.25 s. Backlog task M3-21 attributes a crash by the component in its stack instead.
 
+## Known limit: an intent sent to a dying app is lost
+Intents go out about 50 ms apart and a crash is detected about 0.55 s after it happens, so several intents are sent to a process that is already dying. `am` accepts them, and they never run.
+
+Seen on the Android 10 (API 29) emulator with seed 7:
+
+- In the catalog run the device log holds `Application dead when creating service` for `SyncService`.
+- In a shorter recorded run the intent of INT-04 was the 81st, sent 46 ms after the one before it and answered as delivered. The device log then shows a restart of the crashed service scheduled, and 9 ms later the force stop of the recovery, which cancels it.
+
+INT-04 has one crashing case, sent once in the safe pass, so losing it loses the entry. The API 36 emulator found it in both catalog runs; the loss depends on timing, so that does not rule it out there. The catalog test stays strict and fails when this happens. Backlog task M3-21 sends again, after recovery, the commands that followed the one a crash is attributed to.
+
 ## Consequences
 - M3 closes with three entries proven at the sentinel and the grouping, not through the whole command.
 - The end-to-end test depends on the text of [ADR-0057](0057-end-of-run-summary.md) and on the method names of the dummy app.
-- INT-04 has one case in the safe pass: a service start refused then, and not sent again, loses the entry.
+- INT-04 has one case in the safe pass: a service start that is refused or lost then, and not sent again, loses the entry.
