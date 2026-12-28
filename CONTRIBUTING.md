@@ -173,6 +173,14 @@ The `CrashSentinel` contract runs on a device or emulator with the same variable
 BOMBARDA_TEST_DEVICE=<serial> uv run pytest tests/contracts/test_android_crash_sentinel.py --no-cov -rxX
 ```
 
+The install of an `.apks` has a module of its own, outside the contract, since only Android has the format ([ADR-0059](docs/adr/0059-apks-device-test.md)). It installs the archive of the test app, checks that the device holds the splits chosen for it and that the app starts, and uninstalls it:
+
+```bash
+BOMBARDA_TEST_DEVICE=<serial> uv run pytest tests/contracts/test_android_apks_install.py --no-cov -rsP
+```
+
+It needs `adb` on `PATH` and `aapt2` (`ANDROID_HOME` or `PATH`), and fails without it; it needs neither bundletool nor Java. `-rsP` shows the device spec it read and the files it found installed. The archive, `fixtures/install-app/dist/app.apks`, is committed: after a change to the sources of the test app, rebuild it with the other artifacts, with `uv run python scripts/build_install_app.py --bundletool <path to bundletool-all-1.18.3.jar>` (tools in [fixtures/install-app](fixtures/install-app/README.md)), which also writes its checksum to `fixtures/install-app/SHA256SUMS`.
+
 The `HostDiagnostics` contract runs on the real host with the same variable, and only reads the host and its devices:
 
 ```bash
