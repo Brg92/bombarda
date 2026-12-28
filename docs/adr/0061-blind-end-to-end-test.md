@@ -93,6 +93,20 @@ Seen on the Android 10 (API 29) emulator with seed 7:
 
 INT-04 has one crashing case, sent once in the safe pass, so losing it loses the entry. The API 36 emulator found it in both catalog runs; the loss depends on timing, so that does not rule it out there. The catalog test stays strict and fails when this happens. Backlog task M3-21 sends again, after recovery, the commands that followed the one a crash is attributed to.
 
+## M3 accepts an inconclusive run
+M3 accepts a run that detects and groups every reachable entry and exits 1, although its summary says `recovery used up its allowance; the run is inconclusive`. Findings take precedence over inconclusive in the exit code ([ADR-0024](0024-session-end-rules-and-exit-codes.md)). The test asserts exit 1 and does not assert the note.
+
+Every run below ended on `active time used up`, with that note:
+
+| Run | Active time | Total time |
+|---|---|---|
+| Catalog, Android 16 (API 36), 5 min | 5 min 05 s | 10 min 13 s |
+| Catalog, Android 10 (API 29), 5 min | 5 min 01 s | 10 min 08 s |
+| Measurement, API 36, 30 min | 30 min 02 s | 1 h 00 min 09 s |
+| Recorded session, API 29, 2 min | 2 min 00 s | 4 min 14 s |
+
+A crash costs about 6 s of recovery and the allowance equals `--duration`, so on the dummy app it runs out and later recoveries are charged to the active time. In the 30-minute run about 22 of the 30 active minutes were recovery, estimated from 511 pauses of 6.1 s. A longer `--duration` does not help, as the allowance grows with it. The cost is less testing than asked for. Backlog task M4-12 looks at it; the re-sending of M3-21 adds recovery time too.
+
 ## Consequences
 - M3 closes with three entries proven at the sentinel and the grouping, not through the whole command.
 - The end-to-end test depends on the text of [ADR-0057](0057-end-of-run-summary.md) and on the method names of the dummy app.
