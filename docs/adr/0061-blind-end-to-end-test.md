@@ -48,7 +48,18 @@ One session on an Android 16 emulator (API 36, `BE4B.251210.005`, x86_64), seed 
 
 - **Device tests** on the same emulator, 6 of 6 passed in 18 minutes. The catalog run of 5 minutes (10 min of wall time, 1,194 commands, 732 of 981 cases) found each entry once. Ctrl+C ended a run in 0.1 s. Two sessions of one seed sent the same order and another seed did not. ANR-01 was detected 6.3 s after the tap, NAT-01 0.8 s and FLOOD-01 1.4 s.
 
-Still to be recorded: the answers of `am` on Android 10 and 16, and the results on Android 10 and on a phone.
+### What `am` does (the checks of ADR-0051)
+On the Android 16 (API 36) and Android 10 (API 29) emulators, with the commands built and sent by the code of the driver. Both gave the same results.
+
+- Each oracle intent crashes the dummy app as the catalog says, and CTRL-01 does not.
+- **Delivered:** `Starting: Intent {…}`, also with `Warning: Activity not started, intent has been delivered to currently running top-most instance.`; `Starting service: Intent {…}`; `Broadcasting: Intent {…}` then `Broadcast completed: result=0`.
+- **Failed, and read as such:** an unknown activity (`Error type 3`, `Error: Activity class {…} does not exist.`), an unresolved action (`Error: Activity not started, unable to resolve Intent {…}`), an unknown service (`Error: Not found; no service started.`), a service of an app that is not running (`Error: app is in background uid null`) and a protected broadcast (a `SecurityException`, printed after `Exception occurred while executing 'broadcast':` on Android 16 and after `Security exception:` on Android 10).
+- **Read as delivered:** an explicit broadcast to a receiver that does not exist, which `am` answers like any other.
+- **Size:** an extra of 65,000 characters is delivered. From 100,000 characters the adb connection is closed, which the transport reports as an unreachable device. The exact limit between the two was not looked for; the 64 KiB of the driver stays below it.
+- **Hostile values:** 78 commands with shell syntax or option-like text in an extra value, an extra key, a list item, the data, the action and a category were all started, and none ran anything on the device. The same text unquoted did.
+- **A comma in a list item:** `am` reads `a\,b` as one item, but keeps the backslash, so the app receives `a\,b` and not `a,b`. ADR-0051 says a comma inside an item is written `\,` "as `am` reads it"; a list item holding a comma does not arrive as written. The driver is unchanged.
+
+Still to be recorded: the results on a phone.
 
 ## Known limit: which command a crash is attributed to
 The session takes the last command started before the crash as its trigger ([state machine](../07-state-machine.md) §4.2). Intents go out about every 60 ms and an app dies later than that, so the last command is often not the cause. Grouping is not affected, as it reads the stack; the history of a crash, the trigger and the severity are.
