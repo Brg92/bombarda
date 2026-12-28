@@ -17,6 +17,32 @@ from tests.test_cli_summary import group, summary
 
 _BY_ID = {entry.id: entry for entry in BLIND_ENTRIES}
 
+# The output of a run as recorded: a change of the format of ADR-0057 has to show up here.
+RECORDED = """\
+Session ended: active time used up
+Time:       active 15 min 00 s, setup 4 s, total 24 min 10 s
+Commands:   1200 executed
+Findings:   6 distinct crashes and ANRs (6 Java; 17 occurrences), 2 low (36 occurrences)
+  1. MEDIUM    java  java.lang.NullPointerException  \u00d72
+      dev.bombarda.dummy.ProfileActivity.onCreate
+  2. MEDIUM    java  java.lang.ClassCastException  \u00d71
+      dev.bombarda.dummy.LabelActivity.onCreate
+  3. MEDIUM    java  java.lang.NullPointerException  \u00d72
+      dev.bombarda.dummy.SyncService.onStartCommand
+  4. MEDIUM    java  dev.bombarda.dummy.MalformedDummyUriException  \u00d74
+      dev.bombarda.dummy.ImportActivity.onCreate
+  5. MEDIUM    java  java.lang.NumberFormatException  \u00d75
+      dev.bombarda.dummy.ItemActivity.onCreate
+  6. MEDIUM    java  java.lang.IndexOutOfBoundsException  \u00d73
+      dev.bombarda.dummy.ItemActivity.onCreate
+  7. LOW       non_fatal  java.lang.IllegalStateException  \u00d718
+      dev.bombarda.dummy.DummyApplication.loadSettings
+  8. LOW       strict_mode  android.os.strictmode.DiskReadViolation  \u00d718
+      dev.bombarda.dummy.DummyApplication.readDiskOnMainThread
+Coverage: intent_fuzzing 981 of 981, then random
+Seed:       7
+"""
+
 
 def _finding(entry: Entry) -> Finding:
     severity = Severity.MEDIUM if entry.kind.is_failure else Severity.LOW
@@ -46,6 +72,14 @@ def test_reads_the_groups_and_the_seed_of_the_rendered_summary() -> None:
     )
     assert by_error["java.lang.Error"].package == "other.app"
     assert by_error["Input dispatching timed out"].kind is CrashKind.ANR
+
+
+def test_a_recorded_summary_of_a_full_run_agrees_with_the_oracle() -> None:
+    parsed = parse_summary(RECORDED)
+
+    assert parsed.seed == 7
+    assert [finding.occurrences for finding in parsed.findings] == [2, 1, 2, 4, 5, 3, 18, 18]
+    assert disagreements(parsed.findings) == []
 
 
 def test_an_output_that_does_not_end_with_the_seed_is_refused() -> None:
