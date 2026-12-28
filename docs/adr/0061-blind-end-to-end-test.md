@@ -64,7 +64,19 @@ Both of the last two answers contradict [ADR-0051](0051-intent-fuzzer-rules.md).
 ### The test on Android 10
 The button tests passed 3 of 3. **The catalog run of 5 minutes failed: INT-04 was missing**, with the other entries found once each. See the second known limit below.
 
-Still to be recorded: the results on a phone.
+### On a phone: Samsung A50 (Android 11)
+The tests did not all pass, and these results are open.
+
+| Test | Result |
+|---|---|
+| FLOOD-01 button | passed, detected 1.7 s after the tap, in both runs |
+| ANR-01 button | not raised in the first run; the second did not start, as `adb install` gave no answer in 180 s |
+| NAT-01 button | one `SIGSEGV` in the crash buffer reported as two native crashes, 3.7 s and 3.8 s after the tap; not reproduced, as the second run did not find the button on the screen |
+| Catalog, 5 min | failed: INT-04 missing, the other entries found once each; active 5 min 02 s, total 10 min 10 s, 528 of 981 cases, inconclusive note |
+| Ctrl+C | passed, stopped in 0.2 s |
+| Same seed, same order | not run, as `adb install` gave no answer in 180 s |
+
+The causes of the ANR-01, NAT-01 and install results are not established. The device log shows a restart of `SyncService` being scheduled during the catalog run, which is consistent with the lost intent below. Detection delays under load were not measured on the phone.
 
 ## Known limit: which command a crash is attributed to
 The session takes the last command started before the crash as its trigger ([state machine](../07-state-machine.md) §4.2). Intents go out about every 60 ms and an app dies later than that, so the last command is often not the cause. Grouping is not affected, as it reads the stack; the history of a crash, the trigger and the severity are.
