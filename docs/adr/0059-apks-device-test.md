@@ -1,6 +1,6 @@
 # ADR-0059 — Testing an `.apks` install on a device
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-28
 - **Originating open decision:** D-57
 
