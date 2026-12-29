@@ -104,3 +104,11 @@ def test_the_history_of_an_occurrence_is_ordered_and_not_after_the_crash() -> No
 
 def test_no_facts_is_unknown_and_not_critical() -> None:
     assert classify(CrashKind.JAVA, NO_FACTS) is Severity.HIGH
+
+
+def test_an_occurrence_is_blamed_on_a_command_of_its_history() -> None:
+    base = replace(occurrence("a", 10, "x.f"), history=(executed(1, 1),), history_truncated=False)
+
+    assert replace(base, blamed=1).blamed == 1
+    with pytest.raises(InvariantViolation, match="blamed"):
+        replace(base, blamed=2)
