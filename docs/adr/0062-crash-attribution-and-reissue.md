@@ -44,7 +44,7 @@ Option 5, and everything a dying app may not have run is sent again.
 
 **c. What is sent again.** Everything after the blamed command, in order. The rule that a command is sent again once is removed: the blamed command is not sent again and candidates start at the latest launch, so each recovery moves at least one command forward.
 
-When nothing matched, the pass resumes after the **earliest** candidate started in the `intent_interval` before the crash, and the range from there to the last intent sent before the detection goes out with `intent_interval` between **all** intents, up to the one that follows it. A crash inside the range then has one intent in that interval, so it is blamed on it, and the pass resumes after it. So an unmatched crash repeats at most once. Then the pass is at full speed again.
+When nothing matched, the pass resumes after the **earliest** candidate started in the `intent_interval` before the crash, and the range from there to the last intent sent before the detection goes out with `intent_interval` between **all** intents, up to the one that follows it. A crash inside the range then has one intent in that interval, so it is blamed on it, and the pass resumes after it. So an unmatched crash repeats at most once. Then the pass is at full speed again. A cause that is itself that earliest candidate is not sent again, so it does not repeat (see the known limits).
 
 The pass remembers its last 256 commands. A blamed command that has left the history of 100 commands cannot be matched, and the fallback applies.
 
@@ -62,6 +62,7 @@ Devices: to be filled.
 ## Known limits
 - A crash later than `intent_interval` after its intent can be blamed on a later intent to the same component.
 - A component whose class the stack does not name is not matched: a method inherited from a base class, such as an inherited `onCreate`, or an activity alias. The fallback applies.
+- A crash that nothing matches, caused by the first intent of its `intent_interval` (the first after a launch, for one), is not sent again and stays blamed on the last intent sent before it.
 - A crash that no command causes, coming between a launch and the first intent after it, moves the pass no further; the budget ends the session.
 
 ## Consequences
