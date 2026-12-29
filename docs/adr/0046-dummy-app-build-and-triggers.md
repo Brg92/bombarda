@@ -1,6 +1,7 @@
 # ADR-0046 — How the dummy app is built, and its M3 triggers
 
 - **Status:** Accepted
+- **Amended by:** ADR-0061
 - **Date:** 2026-12-19
 - **Originating open decision:** D-44
 
