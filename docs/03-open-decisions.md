@@ -65,6 +65,7 @@
 | D-58 | NB | Advisories with no fixed release | Closed → [ADR-0060](adr/0060-unfixable-advisories.md) |
 | D-59 | NB | How the blind session is tested end to end | Closed → [ADR-0061](adr/0061-blind-end-to-end-test.md) |
 | D-60 | NB | Which command caused a crash, and what is sent again | Closed → [ADR-0062](adr/0062-crash-attribution-and-reissue.md) |
+| D-62 | NB | How far apart the two signals of a crash may be, and which is matched | Closed → [ADR-0064](adr/0064-merge-window-per-kind.md) |
 
 ---
 
@@ -412,3 +413,9 @@
 **Options:** (a) the most recent command whose component the stack names; (b) the earliest; (c) (a) with intents to one component kept 1 s apart; (d) a pause after every intent.
 **Proposal:** (c), and send again everything after the blamed command.
 **Outcome:** accepted — see [ADR-0062](adr/0062-crash-attribution-and-reissue.md).
+
+### D-62 — How far apart the two signals of a crash may be, and which is matched
+**Problem:** the log report and the system record of a native crash were 0.95 s apart on a loaded Samsung A50, close to the 1 s merge window, and one crash of M3-10 was counted twice.
+**Options:** (a) 1 s for Java, 3 s for native and ANR; (b) 2 s for native only; (c) one wider window for all kinds.
+**Proposal:** (a), with each signal matched to the oldest counterpart, waiting or already returned alone.
+**Outcome:** accepted — see [ADR-0064](adr/0064-merge-window-per-kind.md).

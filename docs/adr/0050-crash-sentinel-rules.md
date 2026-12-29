@@ -1,6 +1,7 @@
 # ADR-0050 — Rules of the Android crash sentinel
 
 - **Status:** Accepted
+- **Amended by:** ADR-0064
 - **Date:** 2026-12-19
 - **Originating open decision:** D-48
 

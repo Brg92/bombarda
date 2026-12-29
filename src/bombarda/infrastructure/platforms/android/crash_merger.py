@@ -1,10 +1,13 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Merges the log report and the system record of a crash into one detection (ADR-0050 a-c).
+"""Merges the log report and the system record of a crash into one detection.
+
+The rules are those of ADR-0050 a-c, with the window and the order of ADR-0064.
 
 Pure and synchronous: the caller says what time it is on its monotonic clock, and the times
 of the crashes are those of the device. A fatal crash is known from two sources, the report
 in the log (the evidence) and the record of the system (the count), and each is matched to at
-most one of the other. A signal that waits for its counterpart longer than the grace is
+most one of the other: the oldest it can be of, whether that one is still waiting or was
+already returned alone. A signal that waits for its counterpart longer than the grace is
 returned alone.
 """
 
@@ -19,7 +22,10 @@ from bombarda.infrastructure.platforms.android.crash_reports import LogReport
 from bombarda.infrastructure.platforms.android.system_records import SystemRecord
 
 GRACE_SECONDS: Final = 2.0  # how long a lone signal waits for the other one (state machine §5.3)
-WINDOW: Final = timedelta(seconds=1)  # the device times of one crash differ by less than this
+# How far apart the device times of the two signals of one crash may be. A Java application
+# can crash twice a second apart; a native crash and an ANR are reported more slowly.
+JAVA_WINDOW: Final = timedelta(seconds=1)
+SLOW_WINDOW: Final = timedelta(seconds=3)  # native crashes and ANRs
 ABSORB: Final = timedelta(seconds=30)  # a late counterpart of a crash this recent is dropped
 REMEMBER: Final = timedelta(seconds=60)  # what a restart of a stream can replay
 MAX_PROCESSES: Final = 4096
@@ -81,9 +87,29 @@ def _compatible(
     return (
         kind is other_kind
         and process == other_process
-        and abs(time - other_time) <= WINDOW
+        and abs(time - other_time) <= (JAVA_WINDOW if kind is CrashKind.JAVA else SLOW_WINDOW)
         and (pid is None or other_pid is None or pid == other_pid)
         and (kind is not CrashKind.JAVA or error_type == other_error_type)
+    )
+
+
+def _lacks(recent: _Recent, report: LogReport | None, record: SystemRecord | None) -> bool:
+    """Whether the returned crash lacks this report or record and can be the one it is of."""
+    signal = report or record
+    assert signal is not None
+    assert signal.process is not None
+    taken = recent.has_report if report is not None else recent.has_record
+    return not taken and _compatible(
+        signal.kind,
+        signal.process,
+        signal.pid,
+        signal.error_type,
+        signal.time,
+        other_kind=recent.kind,
+        other_process=recent.process,
+        other_pid=recent.pid,
+        other_error_type=recent.error_type,
+        other_time=recent.time,
     )
 
 
@@ -149,13 +175,18 @@ class CrashMerger:
         if report.process is None or not self._owned(report.process):
             return []
         found = self.add_process(report.pid, report.process, now) if report.pid else []
-        for waiting in self._records:
-            if same_crash(report, waiting.item):
-                self._records.remove(waiting)
-                return [*found, self._detection(report, waiting.item)]
-        if not self._absorbed(report, None):
+        waiting = min(
+            (w for w in self._records if same_crash(report, w.item)),
+            key=lambda w: w.item.time,
+            default=None,
+        )
+        if self._absorbed(report, None, waiting.item.time if waiting else None):
+            return found
+        if waiting is None:
             self._reports.append(_Waiting(report, now))
-        return found
+            return found
+        self._records.remove(waiting)
+        return [*found, self._detection(report, waiting.item)]
 
     def add_record(self, record: SystemRecord, now: float) -> list[Detection]:
         """Take a record of the system, and return the crashes that this settles."""
@@ -163,14 +194,18 @@ class CrashMerger:
         key = ("record", record.kind, record.process, record.pid, record.time, record.error_type)
         if not self._first_time(key, record.time) or not self._owned(record.process):
             return []
-        for waiting in self._reports:
-            if same_crash(waiting.item, record):
-                self._reports.remove(waiting)
-                return [self._detection(waiting.item, record)]
-        if self._absorbed(None, record):
+        waiting = min(
+            (w for w in self._reports if same_crash(w.item, record)),
+            key=lambda w: w.item.time,
+            default=None,
+        )
+        if self._absorbed(None, record, waiting.item.time if waiting else None):
             return []
-        self._records.append(_Waiting(record, now))
-        return []
+        if waiting is None:
+            self._records.append(_Waiting(record, now))
+            return []
+        self._reports.remove(waiting)
+        return [self._detection(waiting.item, record)]
 
     def poll(self, now: float) -> list[Detection]:
         """Return what has waited for its counterpart or for its process for the whole grace."""
@@ -233,46 +268,26 @@ class CrashMerger:
         )
         return Detection(kind, time, process, pid, report, record)
 
-    def _absorbed(self, report: LogReport | None, record: SystemRecord | None) -> bool:
-        """Whether this is the late counterpart of a crash that was already returned alone."""
-        for recent in self._recent:
-            if (report is not None and recent.has_report) or (
-                record is not None and recent.has_record
-            ):
-                continue
-            if (
-                report is not None
-                and report.process is not None
-                and _compatible(
-                    report.kind,
-                    report.process,
-                    report.pid,
-                    report.error_type,
-                    report.time,
-                    other_kind=recent.kind,
-                    other_process=recent.process,
-                    other_pid=recent.pid,
-                    other_error_type=recent.error_type,
-                    other_time=recent.time,
-                )
-            ):
-                recent.has_report = True
-                return True
-            if record is not None and _compatible(
-                record.kind,
-                record.process,
-                record.pid,
-                record.error_type,
-                record.time,
-                other_kind=recent.kind,
-                other_process=recent.process,
-                other_pid=recent.pid,
-                other_error_type=recent.error_type,
-                other_time=recent.time,
-            ):
-                recent.has_record = True
-                return True
-        return False
+    def _absorbed(
+        self, report: LogReport | None, record: SystemRecord | None, waiting: datetime | None
+    ) -> bool:
+        """Whether this is the late counterpart of a crash that was already returned alone.
+
+        It is, when such a crash can be its own and is not newer than `waiting`, the time of the
+        oldest signal still held that can be.
+        """
+        late = min(
+            (recent for recent in self._recent if _lacks(recent, report, record)),
+            key=lambda recent: recent.time,
+            default=None,
+        )
+        if late is None or (waiting is not None and waiting < late.time):
+            return False
+        if report is not None:
+            late.has_report = True
+        else:
+            late.has_record = True
+        return True
 
     def _first_time(self, key: tuple[object, ...], time: datetime) -> bool:
         """Whether this report or record has not been seen already, as a replay shows it again."""
