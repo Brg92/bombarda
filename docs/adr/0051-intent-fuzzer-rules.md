@@ -1,6 +1,7 @@
 # ADR-0051 — Intent fuzzer rules
 
 - **Status:** Accepted
+- **Amended by:** ADR-0061
 - **Date:** 2026-12-19
 - **Originating open decision:** D-49
 

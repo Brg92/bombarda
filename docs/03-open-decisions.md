@@ -63,7 +63,7 @@
 | D-56 | NB | How `run --blind` is wired to a session | Closed → [ADR-0058](adr/0058-wiring-the-blind-session.md) |
 | D-57 | NB | How the `.apks` install is tested on a device | Closed → [ADR-0059](adr/0059-apks-device-test.md) |
 | D-58 | NB | Advisories with no fixed release | Closed → [ADR-0060](adr/0060-unfixable-advisories.md) |
-| D-59 | NB | How the blind session is tested end to end | Open → [ADR-0061](adr/0061-blind-end-to-end-test.md) |
+| D-59 | NB | How the blind session is tested end to end | Closed → [ADR-0061](adr/0061-blind-end-to-end-test.md) |
 
 ---
 
@@ -404,4 +404,4 @@
 **Problem:** M3-10 tests `run --blind` on the dummy app, but ANR-01, NAT-01 and FLOOD-01 have only buttons and M3 taps nothing, the default duration may not reach INT-02, and `run` records no command that a test could compare.
 **Options:** (a) the real command for the entries an intent reaches, the sentinel with taps for the three buttons, the order of a seed read through the driver; (b) taps during a live session; (c) exported triggers or a tap vector in M3.
 **Proposal:** (a).
-**Outcome:** pending — see [ADR-0061](adr/0061-blind-end-to-end-test.md).
+**Outcome:** accepted — see [ADR-0061](adr/0061-blind-end-to-end-test.md).

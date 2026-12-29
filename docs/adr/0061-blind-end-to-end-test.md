@@ -1,6 +1,6 @@
 # ADR-0061 — The blind end-to-end test on the dummy app
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-28
 - **Originating open decision:** D-59
 
@@ -28,6 +28,7 @@ Backlog task M3-10 tests `bombarda run -p dev.bombarda.dummy --blind` end to end
 Option 1 for the buttons, the real command as a child process, and the order read through the driver.
 
 - **Exit line.** INT-01, INT-02, INT-04, INT-05, DL-01, DL-02, LOW-01 and LOW-02 are detected and deduplicated by `run --blind`. ANR-01, NAT-01 and FLOOD-01 are detected and deduplicated by the session's sentinel on a device, and found by blind navigation from M4. This amends the Exit line of M3 and, for M3, ADR-0046.
+- **ADR-0051.** This amends [ADR-0051](0051-intent-fuzzer-rules.md) on what `am` does: a comma inside a list item written `\,` reaches the app with the backslash, and an explicit broadcast to a receiver that does not exist is read as delivered, not as a failure. The measurements are under "What `am` does".
 - **End-to-end test.** `tests/e2e/test_dummy_blind_run.py`, opt-in with `BOMBARDA_TEST_DEVICE`, installs the committed dummy app, clears its data, runs `python -m bombarda run` with a fixed seed, reads the summary and the exit code, and uninstalls the app. A second case stops a session with Ctrl+C and expects the summary and exit code 130.
 - **Oracle.** An entry is one group, identified by its kind, error type and top application frame, since the summary names no component. A missing entry, an entry in two groups and any other group fail the test, CTRL-01 included. Severity is not asserted, since it follows the attribution below. Occurrences are not counted: they depend on process starts and, on Android 16, on the restart of the crashed service.
 - **Same seed, same order.** Two sessions of one minute, run in the test process with a driver that notes each intent, send the same distinct intents in the same order over their common length; a third with another seed does not. Repeats are left out, since what is sent again after a crash depends on timing.
@@ -86,6 +87,9 @@ In the first pass `adb install` twice gave no answer in 180 s. It answered in 6 
 **Detection delays under load**, from the recorded session, 104 failures: median 0.60 s, maximum 2.62 s, none above the 5 s settle window.
 
 The device log of the first pass shows a restart of `SyncService` being scheduled during the catalog run, which is consistent with the lost intent below. The INT-04 loss on the phone was not investigated further.
+
+### Not run
+Android 17: not run, no USB permission on the host for the only Android 17 phone.
 
 ## Known limit: which command a crash is attributed to
 The session takes the last command started before the crash as its trigger ([state machine](../07-state-machine.md) §4.2). Intents go out about every 60 ms and an app dies later than that, so the last command is often not the cause. Grouping is not affected, as it reads the stack; the history of a crash, the trigger and the severity are.
