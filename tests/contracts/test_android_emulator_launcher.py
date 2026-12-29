@@ -6,11 +6,18 @@ Opt-in: set `BOMBARDA_TEST_AVD` to the name of an AVD listed by `emulator -list-
 is headless and read-only; devices and emulators already connected are not touched.
 """
 
+# ruff: noqa: E402 - nothing of the adapter is imported when there is no AVD to run on
+
 import os
-from collections.abc import Sequence
-from pathlib import Path
 
 import pytest
+
+AVD = os.environ.get("BOMBARDA_TEST_AVD", "")
+if not AVD:
+    pytest.skip("BOMBARDA_TEST_AVD names no AVD", allow_module_level=True)
+
+from collections.abc import Sequence
+from pathlib import Path
 
 from bombarda.infrastructure.platforms.android.driver import AndroidDriver
 from bombarda.infrastructure.platforms.android.emulator import AVD_VARIABLE, AndroidEmulatorLauncher
@@ -22,10 +29,6 @@ from bombarda.infrastructure.platforms.android.transport.emulator import (
 from tests.contracts.avd_home import avd_home
 from tests.contracts.emulator_launcher import EmulatorLauncherContract, EmulatorLauncherHarness
 from tests.fakes.embedded_adb import forbid_embedded_adb
-
-AVD = os.environ.get("BOMBARDA_TEST_AVD", "")
-if not AVD:
-    pytest.skip("BOMBARDA_TEST_AVD names no AVD", allow_module_level=True)
 
 # Read on import, before a fixture of `conftest.py` changes `HOME`.
 _AVD_HOME = avd_home(os.environ)

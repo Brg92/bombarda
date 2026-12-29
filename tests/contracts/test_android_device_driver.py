@@ -8,13 +8,20 @@ It installs the app of `fixtures/install-app/` and uninstalls it around each tes
 on the device is changed.
 """
 
-import gc
+# ruff: noqa: E402 - nothing of the adapter is imported when there is no device to run on
+
 import os
+
+import pytest
+
+SERIAL = os.environ.get("BOMBARDA_TEST_DEVICE", "")
+if not SERIAL:
+    pytest.skip("BOMBARDA_TEST_DEVICE names no device", allow_module_level=True)
+
+import gc
 import subprocess
 from collections.abc import Iterator
 from pathlib import Path
-
-import pytest
 
 from bombarda.domain.artifact import AppArtifact
 from bombarda.domain.identity import DeviceId, PackageName
@@ -22,10 +29,6 @@ from bombarda.infrastructure.platforms.android.driver import AndroidDriver
 from bombarda.infrastructure.platforms.android.transport.adb import AdbTransport
 from tests.contracts.device_driver import DeviceDriverContract, DeviceDriverHarness
 from tests.fakes.embedded_adb import forbid_embedded_adb
-
-SERIAL = os.environ.get("BOMBARDA_TEST_DEVICE", "")
-if not SERIAL:
-    pytest.skip("BOMBARDA_TEST_DEVICE names no device", allow_module_level=True)
 
 APP = PackageName("dev.bombarda.testapp")
 BUILT = Path(__file__).resolve().parents[2] / "fixtures" / "install-app" / "dist"
