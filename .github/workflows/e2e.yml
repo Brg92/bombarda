@@ -1,0 +1,110 @@
+# The device tests on an Android emulator: nightly, by hand, and on pull requests with the label
+# `e2e` (ADR-0017, ADR-0063). Not a required check, and no test is ever retried.
+name: E2E
+
+on:
+  schedule:
+    - cron: "17 2 * * *" # UTC
+  workflow_dispatch:
+    inputs:
+      api-level:
+        description: API level of the emulator
+        type: choice
+        options: ["36", "29"]
+        default: "36"
+  pull_request:
+    types: [opened, synchronize, reopened, labeled]
+
+permissions:
+  contents: read
+
+jobs:
+  emulator:
+    name: emulator (API ${{ inputs.api-level || '36' }})
+    # On a pull request: when the label `e2e` is added, and on every later push while it stays.
+    if: >-
+      github.event_name != 'pull_request' ||
+      (github.event.action == 'labeled' && github.event.label.name == 'e2e') ||
+      (github.event.action != 'labeled' && contains(github.event.pull_request.labels.*.name, 'e2e'))
+    # On the job and not on the workflow: a skipped run must not cancel one that is running.
+    concurrency:
+      group: e2e-${{ github.ref }}-${{ inputs.api-level || '36' }}
+      cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      API_LEVEL: ${{ inputs.api-level || '36' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version-file: pyproject.toml
+          python-version: "3.13"
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+      - run: uv sync --locked
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Run the device tests
+        id: first
+        continue-on-error: true
+        uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        env:
+          RESULTS: ${{ runner.temp }}/results
+        with:
+          api-level: ${{ env.API_LEVEL }}
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          cores: 4
+          ram-size: 4096M
+          disable-animations: false
+          script: bash .github/scripts/run_device_tests.sh
+
+      # The marker tells a boot that failed from a test that failed: only the first is retried.
+      - name: See whether the tests started
+        id: tests
+        if: steps.first.outcome == 'failure'
+        run: |
+          if [ -e "${RUNNER_TEMP}/results/tests-started" ]; then
+            echo "A test failed; nothing is retried." && exit 1
+          fi
+          echo "The emulator did not boot; starting it once more."
+
+      - name: Run the device tests after a failed boot
+        if: steps.first.outcome == 'failure'
+        uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        env:
+          RESULTS: ${{ runner.temp }}/results
+        with:
+          api-level: ${{ env.API_LEVEL }}
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          cores: 4
+          ram-size: 4096M
+          disable-animations: false
+          script: bash .github/scripts/run_device_tests.sh
+
+      - name: Keep the test output
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: tests-api${{ env.API_LEVEL }}-attempt${{ github.run_attempt }}
+          path: ${{ runner.temp }}/results/pytest.txt
+          if-no-files-found: warn
+          retention-days: 5
+      - name: Keep the device log
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: logcat-api${{ env.API_LEVEL }}-attempt${{ github.run_attempt }}
+          path: ${{ runner.temp }}/results/logcat.txt
+          if-no-files-found: warn
+          retention-days: 5

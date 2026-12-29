@@ -139,7 +139,7 @@ The hooks run ruff, ruff-format and pyright on staged files, check the [architec
 
 ### Tests on a real device
 
-The `DeviceDriver` contract also runs against a connected device or emulator. CI has none, so the module is skipped unless `BOMBARDA_TEST_DEVICE` holds a serial listed by `adb devices`:
+The `DeviceDriver` contract also runs against a connected device or emulator. The required checks have none, so the module is skipped unless `BOMBARDA_TEST_DEVICE` holds a serial listed by `adb devices`:
 
 ```bash
 BOMBARDA_TEST_DEVICE=<serial> uv run pytest tests/contracts/test_android_device_driver.py --no-cov -rxX
@@ -217,7 +217,7 @@ It needs the Android Emulator, an `adb` on `PATH` and a usable `/dev/kvm`. It bo
 
 ## 8. Continuous integration
 
-Two GitHub Actions workflows run on every pull request ([ADR-0017](docs/adr/0017-ci-pipeline.md)). Their results are summarized by two final jobs, and **those two are the required status checks of `main`**:
+Two GitHub Actions workflows run on every pull request ([ADR-0017](docs/adr/0017-ci-pipeline.md)), and a third, not required, [runs the device tests on an emulator](#device-tests-on-an-emulator-e2eyml). Their results are summarized by two final jobs, and **those two are the required status checks of `main`**:
 
 | Required check | Workflow | Passes when |
 |---|---|---|
@@ -244,6 +244,20 @@ Run the same commands locally before pushing. Everything runs from the repositor
 
 - A dependency whose license is not on the allowlist fails `dependency licenses`. Replace it, or review it: a weak copyleft license on a development-only dependency can be added to `REVIEWED` in `scripts/check_licenses.py` as [ADR-0027](docs/adr/0027-development-only-dependency-licenses.md) describes, and one on a runtime dependency to `RUNTIME_REVIEWED` under the conditions of [ADR-0031](docs/adr/0031-runtime-dependency-licenses.md); any other case follows [ADR-0002](docs/adr/0002-apache-2-0-license.md). A package listed in `REVIEWED` that is in the runtime dependency tree fails the check.
 - The workflow files themselves can be linted with `uvx --from actionlint-py actionlint`.
+
+### Device tests on an emulator (`e2e.yml`)
+
+[e2e.yml](.github/workflows/e2e.yml) runs `tests/e2e/` and the `DeviceDriver`, `.apks` install and `CrashSentinel` contracts on an Android emulator ([ADR-0063](docs/adr/0063-nightly-emulator-job.md)). It is not a required check.
+
+It runs every night at 02:17 UTC on `main`, on a pull request once the maintainer adds the label `e2e` (and again on every later push while the label stays), and by hand, with API level 36 or 29:
+
+```bash
+gh workflow run e2e.yml -f api-level=29
+```
+
+To read a run, open it under *Actions → E2E* or with `gh run view <run id> --log`. Its artifact `tests-api<level>-attempt<n>` holds the output of pytest, with the summaries the tests print, the delays from each intent to its crash and the time of each test. A failed run also has `logcat-api<level>-attempt<n>`, the log of the device. Both are kept for 5 days. An emulator that does not boot is started once more; a test is never retried. A test that fails there and not on a local emulator is reported, not loosened.
+
+GitHub disables the schedule of a public repository after 60 days without activity; enable it again with `gh workflow enable e2e.yml`.
 
 ### Governance checks (`governance.yml`)
 
