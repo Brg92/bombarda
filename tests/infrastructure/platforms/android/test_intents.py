@@ -6,7 +6,7 @@ import shlex
 from itertools import islice
 
 import pytest
-from hypothesis import given
+from hypothesis import example, given
 from hypothesis import strategies as st
 
 from bombarda.domain.intent import (
@@ -317,6 +317,7 @@ def test_a_hostile_value_stays_one_quoted_argument(value: str) -> None:
 
 
 @given(st.text(alphabet=st.characters(blacklist_characters="\x00", blacklist_categories=["Cs"])))
+@example("list")  # once the same key as the one of the list
 def test_no_text_without_nul_escapes_its_quotes(value: str) -> None:
     arguments = intent_arguments(
         IntentSpec(
@@ -325,7 +326,7 @@ def test_no_text_without_nul_escapes_its_quotes(value: str) -> None:
             data_uri=value,
             extras=(
                 IntentExtra(value or "k", ExtraType.STRING, value),
-                IntentExtra("list", ExtraType.STRING_LIST, (value, "end")),
+                IntentExtra(f"{value}.list", ExtraType.STRING_LIST, (value, "end")),
             ),
         )
     )
