@@ -19,7 +19,7 @@ Backlog task M3-21 asks to blame the most recent command whose component appears
 
 With the last rule and 20 minutes of wall time, INT-02 is missing in 1 seed of 200. About 10 to 15% of the time is spent waiting.
 
-**Delays in the logs of M3-10**, from the system's `START` line to the crash, activities only: Samsung A50, 92 crashes, p95 0.39 s, maximum 0.57 s (12 more crashes were not explained by the script); Android 10 (API 29) emulator, 38 crashes, maximum 0.11 s. The recorded runs hold no service crash; two on the Android 16 (API 36) emulator came 0.37 and 0.52 s after their intent.
+**Delays in the logs of M3-10**, from the system's `START` line to the crash, activities only: Samsung A50, 96 crashes, p95 0.39 s, maximum 0.57 s (8 more are not explained by the script: in 6 a later intent's activity crashed instead of the first crashing one, and 2 look like the second crash of a restarted process); Android 10 (API 29) emulator, 38 crashes, maximum 0.11 s. The recorded runs hold no service crash; two on the Android 16 (API 36) emulator came 0.37 and 0.52 s after their intent.
 
 ## Options considered
 **Which command:**
