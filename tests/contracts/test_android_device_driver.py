@@ -18,7 +18,6 @@ SERIAL = os.environ.get("BOMBARDA_TEST_DEVICE", "")
 if not SERIAL:
     pytest.skip("BOMBARDA_TEST_DEVICE names no device", allow_module_level=True)
 
-import gc
 import subprocess
 from collections.abc import Iterator
 from pathlib import Path
@@ -68,18 +67,6 @@ class AndroidDeviceDriverHarness(DeviceDriverHarness):
 
 
 class TestAndroidDeviceDriver(DeviceDriverContract):
-    # `adbutils` leaves the socket of a refused request to the garbage collector, and this test
-    # asks for a device the server does not know.
-    @pytest.mark.filterwarnings("ignore::ResourceWarning")
-    @pytest.mark.filterwarnings("ignore::pytest.PytestUnraisableExceptionWarning")
-    async def test_every_operation_needs_a_reachable_device(
-        self, harness: DeviceDriverHarness, tmp_path: Path
-    ) -> None:
-        try:
-            await super().test_every_operation_needs_a_reachable_device(harness, tmp_path)
-        finally:
-            gc.collect()  # while the filters above still apply
-
     @pytest.fixture
     def harness(self, tmp_path: Path) -> Iterator[DeviceDriverHarness]:
         _uninstall(SERIAL)
