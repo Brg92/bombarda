@@ -8,7 +8,7 @@ import pytest
 
 from bombarda.domain.command_history import ExecutedCommand
 from bombarda.domain.command_result import CommandResult, CommandStatus
-from bombarda.domain.commands import SendIntentCommand
+from bombarda.domain.commands import LaunchAppCommand, SendIntentCommand
 from bombarda.domain.crash import CrashEvent, CrashKind, CrashSource, Severity
 from bombarda.domain.crash_group import CrashOccurrence
 from bombarda.domain.crash_signature import signature_of
@@ -16,7 +16,7 @@ from bombarda.domain.identity import PackageName
 from bombarda.domain.intent import IntentSpec
 from bombarda.domain.stack_trace import StackFrame, StackTrace
 from tests.domain.test_crash_group import NO_FACTS
-from tests.e2e.delays import crash_delays
+from tests.e2e.delays import crash_delays, launch_blamed
 from tests.e2e.oracle import BLIND_ENTRIES, BUTTON_ENTRIES, PACKAGE, Entry, disagreements
 from tests.e2e.order import distinct_in_order, first_difference
 from tests.e2e.screen import centre_of
@@ -209,3 +209,15 @@ def test_a_crash_just_before_an_intent_to_its_component_is_counted_as_preceding_
 
     assert (report.matched, report.unmatched, report.preceding) == (0, 2, 1)
     assert str(report).startswith("intent to crash: none over 0 failures")
+
+
+def test_a_crash_blamed_on_a_launch_is_shown_with_the_next_intent() -> None:
+    crash = _crash(0.0, PROFILE.class_name)
+    launch = ExecutedCommand(
+        0, LaunchAppCommand(), _SENT - _SECOND, _SENT, CommandResult(CommandStatus.DONE)
+    )
+    blamed_on_launch = replace(crash, history=(launch,))
+
+    [line] = launch_blamed([blamed_on_launch, _crash(0.1, "a.Other")], [(_SENT, _TO_PROFILE)])
+
+    assert line.endswith("crash minus intent 0 ms")

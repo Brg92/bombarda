@@ -5,7 +5,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 
-from bombarda.domain.commands import SendIntentCommand
+from bombarda.domain.commands import LaunchAppCommand, SendIntentCommand
 from bombarda.domain.crash import CrashEvent
 from bombarda.domain.crash_group import CrashOccurrence
 from bombarda.domain.intent import IntentSpec
@@ -66,6 +66,35 @@ def crash_delays(
     return Delays(
         min(delays, default=None), max(delays, default=None), len(delays), unmatched, preceding
     )
+
+
+def launch_blamed(
+    occurrences: Sequence[CrashOccurrence], sent: Sequence[tuple[datetime, IntentSpec]]
+) -> list[str]:
+    """One line for each failure blamed on a launch, with the intent sent next after that launch.
+
+    A negative gap says that the converted time of the crash is before that intent: the sign
+    that the crash was the intent's and its time was converted too early.
+    """
+    lines: list[str] = []
+    for occurrence in occurrences:
+        event = occurrence.event
+        blamed = next((e for e in occurrence.history if e.sequence == occurrence.blamed), None)
+        if not event.kind.is_failure or blamed is None:
+            continue
+        if not isinstance(blamed.command, LaunchAppCommand):
+            continue
+        following = next((start for start, _ in sent if start > blamed.started_at), None)
+        gap = "no intent after that launch"
+        if following is not None:
+            gap = (
+                f"next intent started {following.isoformat()}, "
+                f"crash minus intent {_milliseconds(event.occurred_at - following)} ms"
+            )
+        lines.append(
+            f"blamed on a launch: {event.error_type} at {event.occurred_at.isoformat()}; {gap}"
+        )
+    return lines
 
 
 def _names(event: CrashEvent, intent: IntentSpec) -> bool:

@@ -41,7 +41,7 @@ from bombarda.infrastructure.platforms import PlatformSettings
 from bombarda.infrastructure.platforms.android.driver import AndroidDriver
 from bombarda.infrastructure.platforms.android.factory import AndroidPlatformFactory
 from bombarda.infrastructure.platforms.android.transport.adb import AdbTransport
-from tests.e2e.delays import crash_delays
+from tests.e2e.delays import crash_delays, launch_blamed
 from tests.e2e.device import clear_dummy, install_dummy, remove_dummy
 from tests.e2e.oracle import PACKAGE, disagreements
 from tests.e2e.order import distinct_in_order, first_difference
@@ -183,10 +183,18 @@ async def _session(seed: int) -> tuple[list[IntentSpec], list[tuple[str, ...]]]:
         prepare=installed_app(driver, factory.static_analyzer(), device, PackageName(PACKAGE)),
     )
     result = await session.run()
-    assert result.outcome.reason is EndReason.TIMEOUT, result.outcome.error
+    # Printed before the assertion, so that a session that ends early is explained too.
+    outcome = result.outcome
     sent = list(zip(driver.started, driver.intents, strict=True))
     interval = timedelta(seconds=SessionParameters().intent_interval)
     print(crash_delays(result.context.occurrences, sent, interval))
+    print(
+        f"clock offset {outcome.clock_offset.total_seconds():+.3f} s, "
+        f"uncertainty {outcome.clock_uncertainty}; refused intents {outcome.refused_intents}"
+    )
+    for line in launch_blamed(result.context.occurrences, sent):
+        print(line)
+    assert outcome.reason is EndReason.TIMEOUT, outcome.error
     groups = sorted(
         result.context.crashes, key=lambda g: min(o.event.occurred_at for o in g.occurrences)
     )
