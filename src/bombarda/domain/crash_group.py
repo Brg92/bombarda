@@ -24,6 +24,8 @@ class CrashOccurrence:
     `history` is the commands started at or before the crash, in order (`CommandRingBuffer.until`),
     and `history_truncated` says that older commands were dropped, so it may be partial. The
     time of `event` is host time: the application converts it before it builds the occurrence.
+    `blamed` is the sequence of the command in `history` that the crash is attributed to, where
+    its reproduction steps can end (ADR-0062); the facts are about that command.
     """
 
     event: CrashEvent
@@ -31,6 +33,7 @@ class CrashOccurrence:
     facts: CrashFacts
     history: tuple[ExecutedCommand, ...]
     history_truncated: bool
+    blamed: int | None = None
 
     def __post_init__(self) -> None:
         if self.signature.kind is not self.event.kind:
@@ -43,6 +46,8 @@ class CrashOccurrence:
             raise InvariantViolation("the history of a crash is ordered by sequence")
         if any(entry.started_at > self.event.occurred_at for entry in self.history):
             raise InvariantViolation("the history of a crash holds no command started after it")
+        if self.blamed is not None and self.blamed not in sequences:
+            raise InvariantViolation("a crash is blamed on a command of its history")
 
     @property
     def severity(self) -> Severity:

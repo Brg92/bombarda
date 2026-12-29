@@ -1,29 +1,27 @@
 # SPDX-License-Identifier: Apache-2.0
-"""The pass of `STRESSING`: whose turn it is, what to run again after a failure (ADR-0056)."""
+"""The pass of `STRESSING`: whose turn it is and what to send again (ADR-0056, ADR-0062)."""
 
 from collections.abc import Sequence
 from dataclasses import dataclass
-from datetime import datetime
 
 from bombarda.application.session.vectors import Step, Vector, VectorCoverage
 
-# How many finished commands are remembered to be re-issued after a failure.
-_MEMORY = 64
+# How many commands are remembered to be sent again after a failure.
+_MEMORY = 256
 
 
 @dataclass(frozen=True)
 class _Issued:
     vector: Vector
     position: int
-    finished_at: datetime
+    sequence: int
 
 
 class StressPlan:
-    """Takes turns among the vectors, and re-issues once what a dead process may have missed.
+    """Takes turns among the vectors, and sends again what a dead process may have missed.
 
-    The commands that finished after a failure's `occurred_at` probably reached a dead process
-    (§5.1): the vector gives them again, from the first such position. A position that was
-    re-issued once is never re-issued again, so a command that always crashes cannot loop.
+    After a failure every command sent after the blamed one is given again (§5.1). The blamed
+    one is not, and it was sent since the latest launch, so each recovery moves forward.
     """
 
     def __init__(self, vectors: Sequence[Vector]) -> None:
@@ -32,7 +30,8 @@ class StressPlan:
         self._disabled: list[str] = []
         self._turn = 0
         self._issued: list[_Issued] = []
-        self._reissued: set[tuple[str, int]] = set()
+        self._held: tuple[Vector, Step] | None = None
+        self._paced_until: dict[str, int] = {}
 
     @property
     def disabled(self) -> tuple[str, ...]:
@@ -42,7 +41,13 @@ class StressPlan:
         return tuple(vector.coverage() for vector in self._vectors)
 
     def next(self) -> tuple[Vector, Step] | None:
-        """The next step of the vector whose turn it is, or `None` when none has any left."""
+        """The held step, else the next step of the vector whose turn it is.
+
+        `None` when no vector has any left.
+        """
+        if self._held is not None:
+            held, self._held = self._held, None
+            return held
         for offset in range(len(self._vectors)):
             index = (self._turn + offset) % len(self._vectors)
             vector = self._vectors[index]
@@ -56,28 +61,40 @@ class StressPlan:
             return vector, step
         return None
 
-    def issued(self, vector: Vector, step: Step, finished_at: datetime) -> None:
-        self._issued.append(_Issued(vector, step.position, finished_at))
+    def hold(self, vector: Vector, step: Step) -> None:
+        """Keep a step that cannot be sent yet: `next` gives it again."""
+        self._held = (vector, step)
+
+    def paced(self, vector: Vector, step: Step) -> bool:
+        """Whether the step is in a range that is searched for the cause of a crash."""
+        return step.position <= self._paced_until.get(vector.name, -1)
+
+    def issued(self, vector: Vector, step: Step, sequence: int) -> None:
+        self._issued.append(_Issued(vector, step.position, sequence))
         del self._issued[:-_MEMORY]
 
     def disable(self, vector: Vector) -> None:
         if vector.name not in self._disabled:
             self._disabled.append(vector.name)
 
-    def after_failure(self, occurred_at: datetime) -> None:
-        """Rewind each vector to the first of its commands that finished after the failure."""
-        first: dict[str, tuple[Vector, int]] = {}
-        late: list[_Issued] = []
-        for issued in self._issued:
-            key = (issued.vector.name, issued.position)
-            if issued.finished_at > occurred_at and key not in self._reissued:
-                late.append(issued)
-                known = first.get(issued.vector.name)
-                if known is None or issued.position < known[1]:
-                    first[issued.vector.name] = (issued.vector, issued.position)
+    def after_failure(self, resume_after: int | None, *, paced: bool) -> None:
+        """Rewind each vector to the first of its commands sent after `resume_after`.
+
+        With `paced`, what was sent up to now is marked as a range to search.
+        """
+        if self._held is not None:  # never sent, so it is given again
+            vector, step = self._held
+            vector.rewind(step.position)
+            self._held = None
+        if resume_after is None:
+            return
+        late = [issued for issued in self._issued if issued.sequence > resume_after]
+        positions: dict[str, tuple[Vector, list[int]]] = {}
         for issued in late:
-            self._reissued.add((issued.vector.name, issued.position))
-        for vector, position in first.values():
-            vector.rewind(position)
-            self._spent.discard(vector.name)
-        self._issued = [i for i in self._issued if i not in late]
+            positions.setdefault(issued.vector.name, (issued.vector, []))[1].append(issued.position)
+        for name, (vector, found) in positions.items():
+            vector.rewind(min(found))
+            self._spent.discard(name)
+            if paced:
+                self._paced_until[name] = max(max(found), self._paced_until.get(name, -1))
+        self._issued = [issued for issued in self._issued if issued.sequence <= resume_after]

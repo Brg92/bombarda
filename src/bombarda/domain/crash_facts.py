@@ -12,11 +12,11 @@ from bombarda.domain.crash import CrashKind, Severity
 
 
 class TriggerClass(Enum):
-    """What the app was doing when it failed."""
+    """What the app was doing when it failed, by the command the crash is blamed on."""
 
-    USER_FLOW = "user_flow"  # the last command was anything but an Intent
-    EXTERNAL_INTENT = "external_intent"  # the last command was an Intent
-    UNKNOWN = "unknown"  # no command came before the crash
+    USER_FLOW = "user_flow"  # the blamed command was anything but an Intent
+    EXTERNAL_INTENT = "external_intent"  # the blamed command was an Intent
+    UNKNOWN = "unknown"  # no command could be blamed
 
 
 @dataclass(frozen=True)

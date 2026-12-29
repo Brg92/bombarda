@@ -64,6 +64,7 @@
 | D-57 | NB | How the `.apks` install is tested on a device | Closed → [ADR-0059](adr/0059-apks-device-test.md) |
 | D-58 | NB | Advisories with no fixed release | Closed → [ADR-0060](adr/0060-unfixable-advisories.md) |
 | D-59 | NB | How the blind session is tested end to end | Closed → [ADR-0061](adr/0061-blind-end-to-end-test.md) |
+| D-60 | NB | Which command caused a crash, and what is sent again | Closed → [ADR-0062](adr/0062-crash-attribution-and-reissue.md) |
 
 ---
 
@@ -405,3 +406,9 @@
 **Options:** (a) the real command for the entries an intent reaches, the sentinel with taps for the three buttons, the order of a seed read through the driver; (b) taps during a live session; (c) exported triggers or a tap vector in M3.
 **Proposal:** (a).
 **Outcome:** accepted — see [ADR-0061](adr/0061-blind-end-to-end-test.md).
+
+### D-60 — Which command caused a crash, and what is sent again
+**Problem:** a crash was blamed on the last command sent, and intents sent to a dying app were lost, so severity and history could be wrong and INT-04 could be missed.
+**Options:** (a) the most recent command whose component the stack names; (b) the earliest; (c) (a) with intents to one component kept 1 s apart; (d) a pause after every intent.
+**Proposal:** (c), and send again everything after the blamed command.
+**Outcome:** accepted — see [ADR-0062](adr/0062-crash-attribution-and-reissue.md).

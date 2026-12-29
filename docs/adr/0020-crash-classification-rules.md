@@ -1,6 +1,7 @@
 # ADR-0020 — Crash classification rules
 
 - **Status:** Accepted
+- **Amended by:** ADR-0062
 - **Date:** 2026-12-08
 - **Originating open decision:** D-20
 

@@ -45,8 +45,7 @@ Seed:       7
 
 
 def _finding(entry: Entry) -> Finding:
-    severity = Severity.MEDIUM if entry.kind.is_failure else Severity.LOW
-    return Finding(severity, entry.kind, entry.error_type, 1, None, entry.top_frame)
+    return Finding(entry.severity, entry.kind, entry.error_type, 1, None, entry.top_frame)
 
 
 def test_reads_the_groups_and_the_seed_of_the_rendered_summary() -> None:
@@ -91,7 +90,7 @@ def test_the_catalog_found_once_each_is_no_disagreement() -> None:
     assert disagreements([_finding(entry) for entry in BLIND_ENTRIES]) == []
 
 
-def test_reports_what_is_missing_twice_or_unexpected_whatever_the_severity() -> None:
+def test_reports_what_is_missing_twice_unexpected_or_of_another_severity() -> None:
     findings = [_finding(entry) for entry in BLIND_ENTRIES if entry.id not in ("INT-02", "LOW-01")]
     findings.append(_finding(_BY_ID["DL-01"]))
     findings.append(replace(_finding(_BY_ID["LOW-01"]), severity=Severity.CRITICAL))
@@ -100,6 +99,7 @@ def test_reports_what_is_missing_twice_or_unexpected_whatever_the_severity() -> 
     assert disagreements([*findings, control]) == [
         "INT-02: missing",
         "DL-01: in 2 groups",
+        "LOW-01: CRITICAL, not LOW",
         f"unexpected: java java.lang.NullPointerException at {PACKAGE}.SafeProfileActivity.x",
     ]
 

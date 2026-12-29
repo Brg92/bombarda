@@ -632,6 +632,7 @@ class CrashOccurrence:
     facts: CrashFacts
     history: tuple[ExecutedCommand, ...]
     history_truncated: bool        # stated in the report
+    blamed: int | None             # sequence of the command of `history` it is attributed to
 
 @dataclass(frozen=True)
 class CrashGroup:                  # one finding in the report
@@ -660,9 +661,10 @@ Deduplication **groups** occurrences instead of discarding them, because a later
 
 How the facts are established:
 
-- `trigger` is `EXTERNAL_INTENT` when the last command before the crash is `SendIntentCommand`. "Reachable **only** through a malformed Intent" cannot be proven from one occurrence: taking the maximum over the group implements it.
-- `trigger` is `USER_FLOW` after any other command, including tap, text input, rotation, network change, back, background, process kill and permission revocation, and `UNKNOWN` when no command preceded the crash.
-- `during_startup`: the last command is `LaunchAppCommand` and the app crashed before showing a stable screen. A process started by an Intent, or restored after a kill, is **not** a startup.
+- A crash is attributed to one command of its history, the **blamed** one ([ADR-0062](adr/0062-crash-attribution-and-reissue.md)): the most recent Intent whose component the stack names, else the last command that could cause it. `history` keeps every command up to the crash.
+- `trigger` is `EXTERNAL_INTENT` when the blamed command is `SendIntentCommand`. "Reachable **only** through a malformed Intent" cannot be proven from one occurrence: taking the maximum over the group implements it.
+- `trigger` is `USER_FLOW` when it is any other command, including tap, text input, rotation, network change, back, background, process kill and permission revocation, and `UNKNOWN` when no command could be blamed.
+- `during_startup`: the blamed command is `LaunchAppCommand` and the app crashed before showing a stable screen. A process started by an Intent, or restored after a kill, is **not** a startup.
 - `in_crash_loop`: the app crashed on two consecutive launches with no other input.
 
 An ANR during startup is MEDIUM, because rule 3 comes before rule 4. This is revisited after the first end-to-end runs.
@@ -970,6 +972,7 @@ classDiagram
     class StackTrace
     class CrashOccurrence {
         +CrashFacts facts
+        +int blamed
     }
     class CrashGroup {
         +Severity severity
