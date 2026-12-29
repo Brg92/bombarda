@@ -35,7 +35,7 @@ BUILT = Path(__file__).resolve().parents[2] / "fixtures" / "install-app" / "dist
 # The tests that need an operation of a later task, with the task that completes them. The marks
 # are strict: when that task arrives the test passes, the run fails and its line has to go.
 _NOT_YET = {
-    "test_runs_the_app_from_a_launch_until_it_is_ended[kill]": "M3",
+    "test_runs_the_app_from_a_launch_until_it_is_ended[kill]": "M4-6",
     "test_types_the_values_of_the_placeholders": "M4",
     "test_types_a_literal_that_looks_like_a_placeholder_as_it_is": "M4",
     "test_the_detail_of_a_result_holds_no_secret": "M4",

@@ -71,7 +71,7 @@
 - ☐ **M4-3** Structural `state_hasher`: no hash for opaque screens or the first WebView dump; settle the scroll and row traits against golden samples ([domain model §9.3](06-domain-model.md#93-open-questions-left-by-the-spike-outcomes)) (1)
 - ☐ **M4-4** `NavigationGraph` + hash-guided random exploration, as the first `NavigatorPort` implementation (M4-9) (1.5)
 - ☐ **M4-5** `concurrency_hammer` (1)
-- ☐ **M4-6** `lifecycle_thrasher`: rotation, permissions, network, background (2)
+- ☐ **M4-6** `lifecycle_thrasher`: rotation, permissions, network, background (2). It also brings the process kill (`KillProcessCommand`), one of the vectors LIFE-02 needs: M3 ended without it, and the driver and the contracts of `DeviceDriver` and `CrashSentinel` expect it to fail until then
 - ☐ **M4-7** Device state restore in `TEARDOWN` (also on exception/Ctrl-C), including what the UI dump agent left on the device (1)
 - ☐ **M4-8** Spike S-05: cut the network without losing adb (0.5)
 - ☐ **M4-9** `NavigatorPort` with `NavigationRequest` and `NavigationDecision` ([domain model §5.2](06-domain-model.md#52-arriving-later)); random exploration seeded per step is its first implementation (0.5)

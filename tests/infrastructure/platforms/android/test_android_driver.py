@@ -278,7 +278,7 @@ async def test_names_the_task_of_each_operation_still_missing() -> None:
     device, app = DeviceId("SERIAL1"), PackageName("com.example.app")
 
     for command, task in (
-        (KillProcessCommand(), "M3"),
+        (KillProcessCommand(), "M4-6"),
         (BackCommand(), "M4"),
     ):
         with pytest.raises(NotImplementedError, match=task):

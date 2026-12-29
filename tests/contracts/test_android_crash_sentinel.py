@@ -50,7 +50,7 @@ SETTLE_SECONDS = 3.5
 # The tests that need an operation of a later task, with the task that completes them. The marks
 # are strict: when that task arrives the test passes, the run fails and its line has to go.
 _NOT_YET = {
-    "test_yields_nothing_when_a_command_ends_the_process[KillProcessCommand]": "M3",
+    "test_yields_nothing_when_a_command_ends_the_process[KillProcessCommand]": "M4-6",
     "test_yields_nothing_when_a_command_ends_the_process[ClearAppDataCommand]": "M4",
     "test_yields_nothing_when_a_permission_is_revoked": "M4",
 }

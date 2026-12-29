@@ -273,7 +273,7 @@ class AndroidDriver(DeviceDriver):
             case SendIntentCommand(intent=intent):
                 failure = await self._send_intent(device, app, intent)
             case KillProcessCommand():
-                raise NotImplementedError("M3")
+                raise NotImplementedError("M4-6")
             case _:
                 raise NotImplementedError("M4")
         if failure is None:
