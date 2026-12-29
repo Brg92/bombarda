@@ -73,15 +73,120 @@ def test_a_report_and_a_record_of_one_crash_make_one_detection_whatever_comes_fi
     assert m.poll(60.0) == []
 
 
-def test_the_window_between_the_two_is_one_second_and_counts_both_ways() -> None:
+@pytest.mark.parametrize(
+    ("kind", "window"),
+    [(CrashKind.JAVA, 1.0), (CrashKind.NATIVE, 3.0), (CrashKind.ANR, 3.0)],
+)
+def test_the_window_between_the_two_depends_on_the_kind_and_counts_both_ways(
+    kind: CrashKind, window: float
+) -> None:
     inside = merger()
-    inside.add_record(record(9.0), 0.0)
+    inside.add_record(record(10.0 - window, kind=kind), 0.0)
     outside = merger()
-    outside.add_record(record(8.99), 0.0)
+    outside.add_record(record(9.99 - window, kind=kind), 0.0)
 
-    assert sides(inside.add_report(report(10.0), 0.1)) == [(True, True)]
-    assert outside.add_report(report(10.0), 0.1) == []
+    assert sides(inside.add_report(report(10.0, kind=kind), 0.1)) == [(True, True)]
+    assert outside.add_report(report(10.0, kind=kind), 0.1) == []
     assert sorted(sides(outside.poll(5.0))) == [(False, True), (True, False)]
+
+
+def slow_report(seconds: float, kind: CrashKind, pid: int = 100) -> LogReport:
+    return report(seconds, kind=kind, pid=pid, error_type="SIGSEGV")
+
+
+def slow_record(seconds: float, kind: CrashKind, pid: int = 100) -> SystemRecord:
+    """The record of a native crash carries no PID of the application."""
+    known = None if kind is CrashKind.NATIVE else pid
+    return record(seconds, kind=kind, pid=known, error_type="SIGSEGV")
+
+
+@pytest.mark.parametrize("kind", [CrashKind.NATIVE, CrashKind.ANR])
+@pytest.mark.parametrize("gap", [0.95, 1.5, 2.9])
+@pytest.mark.parametrize("report_first", [True, False])
+@pytest.mark.parametrize("late", [False, True])
+def test_the_slow_signals_of_one_crash_are_counted_once(
+    kind: CrashKind, gap: float, report_first: bool, late: bool
+) -> None:
+    m = merger()
+    first_at, second_at = 10.0, 10.0 + gap
+    arrival = 4.0 if late else 0.5
+
+    if report_first:
+        found = m.add_report(slow_report(first_at, kind), 0.0) + m.poll(arrival)
+        found += m.add_record(slow_record(second_at, kind), arrival)
+    else:
+        found = m.add_record(slow_record(first_at, kind), 0.0) + m.poll(arrival)
+        found += m.add_report(slow_report(second_at, kind), arrival)
+    found += m.poll(60.0)
+
+    assert len(found) == 1
+    # Within the grace the two are merged; after it the first was already returned alone.
+    assert sides(found) == [(report_first or not late, not report_first or not late)]
+
+
+@pytest.mark.parametrize("kind", [CrashKind.NATIVE, CrashKind.ANR])
+def test_two_slow_crashes_two_seconds_apart_with_all_their_signals_stay_two(
+    kind: CrashKind,
+) -> None:
+    m = merger()
+    found = m.add_report(slow_report(10.0, kind, pid=1), 0.0)
+    found += m.add_report(slow_report(12.0, kind, pid=2), 0.0)
+    found += m.add_record(slow_record(11.5, kind, pid=1), 0.1)
+    found += m.add_record(slow_record(13.5, kind, pid=2), 0.1)
+
+    assert sides(found) == [(True, True), (True, True)]
+    assert [d.pid for d in found] == [1, 2]
+    assert m.poll(60.0) == []
+
+
+@pytest.mark.parametrize("report_first", [True, False])
+def test_a_late_signal_goes_to_the_older_crash_returned_alone_before_the_waiting_one(
+    report_first: bool,
+) -> None:
+    m = merger()
+    kind = CrashKind.NATIVE
+    if report_first:
+        first = m.add_report(slow_report(10.0, kind, pid=1), 0.0) + m.poll(2.0)
+        first += m.add_report(slow_report(12.0, kind, pid=2), 2.0)
+        found = m.add_record(slow_record(12.9, kind), 2.9)
+        found += m.add_record(slow_record(14.9, kind), 3.5)
+    else:
+        first = m.add_record(slow_record(10.0, kind), 0.0) + m.poll(2.0)
+        first += m.add_record(slow_record(12.0, kind), 2.0)
+        found = m.add_report(slow_report(12.9, kind, pid=1), 2.9)
+        found += m.add_report(slow_report(14.9, kind, pid=2), 3.5)
+
+    assert len(first + found + m.poll(60.0)) == 2
+
+
+@pytest.mark.parametrize("report_first", [True, False])
+@pytest.mark.parametrize("late", [1, 2])
+def test_two_java_crashes_a_second_apart_stay_two_when_their_signals_are_late(
+    report_first: bool, late: int
+) -> None:
+    """INT-04: two processes, so two PIDs; `late` signals of the second source miss the grace."""
+    m = merger()
+    reports = [report(10.0, pid=1), report(11.0, pid=2)]
+    records = [record(10.003, pid=1), record(11.003, pid=2)]
+    found: list[Detection] = []
+
+    for i in range(2):
+        found += m.add_report(reports[i], 0.0) if report_first else m.add_record(records[i], 0.0)
+    for i in range(2):
+        now = 5.0 if i >= 2 - late else 0.1
+        found += m.poll(now)
+        found += m.add_record(records[i], now) if report_first else m.add_report(reports[i], now)
+    found += m.poll(60.0)
+
+    assert [d.pid for d in found] == [1, 2]
+
+
+def test_java_crashes_one_and_a_half_seconds_apart_are_not_merged() -> None:
+    m = merger()
+    m.add_report(report(10.0), 0.0)
+
+    assert m.add_record(record(11.5), 0.1) == []
+    assert len(m.poll(5.0)) == 2
 
 
 def test_the_matching_is_one_to_one_and_oldest_first() -> None:
