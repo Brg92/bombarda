@@ -75,10 +75,19 @@ class ListedDevice:
 
 
 class _ServerConnection(AdbConnection):
-    """A connection that does not start the server when it cannot connect."""
+    """A connection that only connects, and closes itself when a request on it is refused."""
 
     def _safe_connect(self) -> socket.socket:
         return self._create_socket()
+
+    def check_okay(self) -> None:
+        # `adbutils` raises out of the call that would have returned the connection to its
+        # owner, as for a device that the server does not know, and leaves the socket open.
+        try:
+            super().check_okay()
+        except BaseException:
+            self.close()
+            raise
 
 
 class _ServerClient(AdbClient):

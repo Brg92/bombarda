@@ -24,10 +24,11 @@ import sys
 import threading
 import time
 from collections.abc import Iterator, Mapping
-from datetime import timedelta
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 from bombarda.application.run_session import BlindSession, installed_app
+from bombarda.application.session.parameters import SessionParameters
 from bombarda.domain.command_result import CommandResult
 from bombarda.domain.commands import ActionCommand, SendIntentCommand
 from bombarda.domain.events import EndReason
@@ -40,6 +41,7 @@ from bombarda.infrastructure.platforms import PlatformSettings
 from bombarda.infrastructure.platforms.android.driver import AndroidDriver
 from bombarda.infrastructure.platforms.android.factory import AndroidPlatformFactory
 from bombarda.infrastructure.platforms.android.transport.adb import AdbTransport
+from tests.e2e.delays import crash_delays, launch_blamed
 from tests.e2e.device import clear_dummy, install_dummy, remove_dummy
 from tests.e2e.oracle import PACKAGE, disagreements
 from tests.e2e.order import distinct_in_order, first_difference
@@ -149,6 +151,7 @@ class RecordingDriver(AndroidDriver):
     def __init__(self) -> None:
         super().__init__(AdbTransport())
         self.intents: list[IntentSpec] = []
+        self.started: list[datetime] = []  # when each intent was asked for, in the same order
 
     async def execute(
         self,
@@ -159,6 +162,7 @@ class RecordingDriver(AndroidDriver):
     ) -> CommandResult:
         if isinstance(command, SendIntentCommand):
             self.intents.append(command.intent)
+            self.started.append(datetime.now(UTC))
         return await super().execute(device, app, command, secrets)
 
 
@@ -179,7 +183,18 @@ async def _session(seed: int) -> tuple[list[IntentSpec], list[tuple[str, ...]]]:
         prepare=installed_app(driver, factory.static_analyzer(), device, PackageName(PACKAGE)),
     )
     result = await session.run()
-    assert result.outcome.reason is EndReason.TIMEOUT, result.outcome.error
+    # Printed before the assertion, so that a session that ends early is explained too.
+    outcome = result.outcome
+    sent = list(zip(driver.started, driver.intents, strict=True))
+    interval = timedelta(seconds=SessionParameters().intent_interval)
+    print(crash_delays(result.context.occurrences, sent, interval))
+    print(
+        f"clock offset {outcome.clock_offset.total_seconds():+.3f} s, "
+        f"uncertainty {outcome.clock_uncertainty}; refused intents {outcome.refused_intents}"
+    )
+    for line in launch_blamed(result.context.occurrences, sent):
+        print(line)
+    assert outcome.reason is EndReason.TIMEOUT, outcome.error
     groups = sorted(
         result.context.crashes, key=lambda g: min(o.event.occurred_at for o in g.occurrences)
     )

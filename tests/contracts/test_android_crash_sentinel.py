@@ -9,14 +9,22 @@ deep link DL-01 (`fixtures/dummy-app/README.md`) and uninstalls it afterwards on
 installed it. Nothing else on the device is changed, and the adb server is never restarted.
 """
 
-import asyncio
+# ruff: noqa: E402 - nothing of the adapter is imported when there is no device to run on
+
 import os
+
+import pytest
+
+SERIAL = os.environ.get("BOMBARDA_TEST_DEVICE", "")
+if not SERIAL:
+    pytest.skip("BOMBARDA_TEST_DEVICE names no device", allow_module_level=True)
+
+import asyncio
 import subprocess
 from collections.abc import AsyncIterator
 from pathlib import Path
 from urllib.parse import quote
 
-import pytest
 import pytest_asyncio
 
 from bombarda.domain.command_result import CommandStatus
@@ -32,10 +40,6 @@ from bombarda.infrastructure.platforms.android.transport.logcat import LogcatStr
 from tests.contracts.crash_sentinel import CrashSentinelContract, CrashSentinelHarness
 from tests.fakes.embedded_adb import forbid_embedded_adb
 
-SERIAL = os.environ.get("BOMBARDA_TEST_DEVICE", "")
-if not SERIAL:
-    pytest.skip("BOMBARDA_TEST_DEVICE names no device", allow_module_level=True)
-
 APP = PackageName("dev.bombarda.dummy")
 APK = Path(__file__).resolve().parents[2] / "fixtures" / "dummy-app" / "dist" / "dummy.apk"
 
@@ -46,7 +50,7 @@ SETTLE_SECONDS = 3.5
 # The tests that need an operation of a later task, with the task that completes them. The marks
 # are strict: when that task arrives the test passes, the run fails and its line has to go.
 _NOT_YET = {
-    "test_yields_nothing_when_a_command_ends_the_process[KillProcessCommand]": "M3",
+    "test_yields_nothing_when_a_command_ends_the_process[KillProcessCommand]": "M4-6",
     "test_yields_nothing_when_a_command_ends_the_process[ClearAppDataCommand]": "M4",
     "test_yields_nothing_when_a_permission_is_revoked": "M4",
 }
