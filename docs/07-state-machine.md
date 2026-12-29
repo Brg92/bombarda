@@ -172,7 +172,9 @@ Every launch `k` has an optional instant `stable_at(k)`:
 
 ### 4.2 Facts derived from it
 
-Let `c` be a failure and `k` the launch that is the **last command** of `history.until(c.occurred_at)`; `c` is *launch-only* when such a launch exists.
+A crash is **blamed** on one command of `history.until(c.occurred_at)` ([ADR-0062](adr/0062-crash-attribution-and-reissue.md)): the most recent Intent since the latest launch, within the settle window, whose component the stack names; else the last command that is neither a force stop nor a refused Intent. `trigger` ([ADR-0020](adr/0020-crash-classification-rules.md)) is read from it.
+
+Let `c` be a failure and `k` the launch that `c` is blamed on; `c` is *launch-only* when such a launch exists.
 
 | Fact | Rule |
 |---|---|
@@ -181,7 +183,7 @@ Let `c` be a failure and `k` the launch that is the **last command** of `history
 
 - Both use the time the crash **happened**, not the time it was detected, so a late report is classified correctly even if input has already been sent.
 - If a failure arrives while `LaunchAppCommand` is still running, the facts are computed after the command has finished and is in the history.
-- A process started by an Intent, or restored by `ForegroundAppCommand` after a kill, has no launch as its last command, so it is never a startup.
+- A process started by an Intent, or restored by `ForegroundAppCommand` after a kill, is not blamed on a launch, so it is never a startup.
 - The application keeps one small record per launch (sequence, `stable_at`, whether it had a launch-only failure), because the ring buffer can drop old commands.
 - Both rules depend on converting device timestamps to host time, so `BOOTSTRAP` measures the offset between the two clocks. S-01 did not verify the conversion; M3-12 did, on a phone whose clock was 1.8 s ahead: converted crash times fell between the command that caused the crash and the arrival of the event (SM-12).
 
@@ -206,7 +208,7 @@ Known limit of both versions: an app that fails in background initialization aft
 | `TEARDOWN` | record only, never relaunch | record |
 
 - A late report about a process that has already been replaced never causes a second recovery: only current failures do.
-- Commands that ran after `c.occurred_at` probably reached a dead process. A vector re-issues them once after recovery.
+- What was sent after the command `c` is blamed on may have reached a dead process. A vector sends it again after recovery, with no limit on how often: the blamed command is not sent again, so the pass moves on. When no component matched, the range starts after the earliest Intent of the interval before `c` and goes out with the interval between all Intents ([ADR-0062](adr/0062-crash-attribution-and-reissue.md)).
 - A command that was followed by a failure is not offered to the navigator again from the same screen.
 - Process deaths requested by a command (stop, kill, clear data, permission revocation) are not yielded by the watch and never enter `RECOVERING`.
 
@@ -408,6 +410,7 @@ The crash loop threshold, the recovery limit and the allowance are decided ([ADR
 | Parameter | Value |
 |---|---|
 | Settle window (§4) | 5 s |
+| Interval between two Intents to one component | 1 s |
 | Crash loop threshold | 2 launches |
 | Recovery limit | 3 launches |
 | Recovery allowance | equal to `--duration` |

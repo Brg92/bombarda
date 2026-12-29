@@ -1,6 +1,7 @@
 # ADR-0061 — The blind end-to-end test on the dummy app
 
 - **Status:** Accepted
+- **Amended by:** ADR-0062
 - **Date:** 2026-12-28
 - **Originating open decision:** D-59
 

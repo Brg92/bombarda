@@ -1,6 +1,6 @@
 # ADR-0062 — Which command caused a crash, and what is sent again
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-29
 - **Originating open decision:** D-60
 
@@ -54,15 +54,33 @@ The pass remembers its last 256 commands. A blamed command that has left the his
 
 **f. Severity.** The end-to-end test compares it with the catalog again.
 
-**Duration of the end-to-end test:** to be decided after the run on the emulator. The default of `light` stays 3 minutes, and a default run is not expected to complete the catalog.
+**Duration of the end-to-end test:** 5 minutes of active time, as before: on the API 36 emulator INT-02 was first hit after 70 active seconds. The default of `light` stays 3 minutes, and a default run is not expected to complete the catalog.
 
 ## Measurements
-Devices: to be filled.
+On 2026-12-29, seed 7, on an Android 16 (API 36) emulator, an Android 10 (API 29) emulator and a Samsung A50 (Android 11).
+
+| | API 36 | API 29 | A50 |
+|---|---|---|---|
+| Catalog test, 5 min | passed | passed, INT-04 found | passed |
+| Cases reached by it, of 981 | 366 | 366 | 338 |
+| Recorded session: active time | 10 min | 5 min | 5 min |
+| Cases reached, of 981 | 817 | 366 | 338 |
+| Failures blamed on the right intent | 165 of 165 | 81 of 81 | 83 of 83 |
+| Intent to crash, smallest to largest | 36 to 340 ms | 30 to 106 ms | 57 to 529 ms |
+| Crashes that appear to precede their intent | 0 | 0 | 0 |
+| INT-04 and INT-02 first hit, active s | 16, 70 | 16, 70 | 19, 91 |
+| `SyncService`, app in the foreground, 10 times: median, maximum | 9, 11 ms | 10, 18 ms | 68, 86 ms |
+| Clock offset and its uncertainty | -0.83 ± 0.03 s | -0.67 ± 0.02 s | +1.33 ± 0.04 s |
+
+- "Right" means that the dummy app's sources say that the blamed intent crashes that entry. Every failure was matched by component, and every group of a crash was MEDIUM.
+- In the recorded sessions some intents crashed twice (3 on API 36, 1 on the A50): the system started a new process before the force stop. Both crashes are blamed on that intent.
+- **NAT-01 under load** on the A50 (8 busy loops, load average 25 to 27), 5 taps: one event and one group for each, one group over all. The `am_crash` record followed the first line of the `DEBUG` dump by 0.95, 0.66, 0.68, 0.66 and 0.66 s. The largest is 51 ms inside the 1 s merge window of [ADR-0050](0050-crash-sentinel-rules.md).
 
 ## Known limits
 - A crash later than `intent_interval` after its intent can be blamed on a later intent to the same component.
 - A component whose class the stack does not name is not matched: a method inherited from a base class, such as an inherited `onCreate`, or an activity alias. The fallback applies.
 - A crash that nothing matches, caused by the first intent of its `intent_interval` (the first after a launch, for one), is not sent again and stays blamed on the last intent sent before it.
+- An activity that a newer one overtakes may never be created. If the newer one then crashes the app, the overtaken intent was sent before the blamed one and is not sent again, so its case is not tried. Seen as a likely reading of the logs of M3-10 on the A50 (6 crashes), not verified on a device. The spacing does not prevent it between different components.
 - A crash that no command causes, coming between a launch and the first intent after it, moves the pass no further; the budget ends the session.
 
 ## Consequences
