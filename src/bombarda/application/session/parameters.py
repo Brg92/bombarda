@@ -22,9 +22,10 @@ class SessionParameters:
     failed_command_limit: int = 5
     drain: float = 2.0
     step_timeout: float = 10.0
+    intent_interval: float = 1.0  # between two Intents to one component (ADR-0062)
 
     def __post_init__(self) -> None:
-        for name in ("settle_window", "drain", "step_timeout"):
+        for name in ("settle_window", "drain", "step_timeout", "intent_interval"):
             if getattr(self, name) < 0:
                 raise InvariantViolation(f"{name} cannot be negative, got {getattr(self, name)}")
         for name in ("crash_loop_threshold", "recovery_limit", "failed_command_limit"):

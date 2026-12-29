@@ -20,6 +20,7 @@ from bombarda.application.session.feed import CrashFeed
 from bombarda.application.session.intake import CrashIntake
 from bombarda.application.session.launch import Launcher, LaunchOutcome, LaunchResult, Restart
 from bombarda.application.session.outcome import SessionOutcome
+from bombarda.application.session.pacing import Pacer
 from bombarda.application.session.parameters import SessionParameters
 from bombarda.application.session.recorder import (
     ClockOffset,
@@ -141,8 +142,10 @@ class SessionOrchestrator:
         self._watch: CrashWatch | None = None
         self._feed: CrashFeed | None = None
         self._intake: CrashIntake | None = None
+        self._recorder: CrashRecorder | None = None
         self._launcher: Launcher | None = None
         self._plan = StressPlan(())
+        self._pacer = Pacer(self._parameters.intent_interval)
         self._offset = ClockOffset()
         self._timer: SessionTimer | None = None
         # The counters of the machine.
@@ -247,8 +250,10 @@ class SessionOrchestrator:
         self._feed = CrashFeed(watch)
         self._feed.start()
         ledger = LaunchLedger()
-        recorder = CrashRecorder(context, self._bus, self._clock, ledger, self._offset)
-        self._intake = CrashIntake(self._feed, recorder, self._clock)
+        self._recorder = CrashRecorder(
+            context, self._bus, self._clock, ledger, self._offset, self._parameters
+        )
+        self._intake = CrashIntake(self._feed, self._recorder, self._clock)
         self._launcher = Launcher(
             driver=self._driver,
             context=context,
@@ -281,22 +286,33 @@ class SessionOrchestrator:
         assert self._executor is not None
         self._enter(SessionPhase.STRESSING)
         self._timer.enter(Bucket.ACTIVE)
+        recorded: list[Recorded] = []
         while True:
-            recorded = self._intake.ready()
+            recorded += self._intake.ready()
             self._see(recorded)
             self._sync_active()
             if self._timer.budget_reached():
                 return self._timeout()
             failure = _first_failure(recorded)
             if failure is not None:
-                self._plan.after_failure(failure.occurrence.event.occurred_at)
+                self._plan.after_failure(failure.resume_after, paced=failure.paced)
                 return _Recover(_failure_reason(failure))
+            recorded = []
             picked = self._plan.next()
             if picked is None:
                 return _Recover(RestartReason.PLANNED, final=True, pending=EndReason.EXHAUSTED)
             vector, step = picked
             if step.command is None:
                 return _Recover(RestartReason.PLANNED)
+            paced = self._plan.paced(vector, step)
+            now = self._clock.monotonic()
+            pause = self._pacer.pause(step.command, now, paced=paced)
+            if pause > 0:
+                # A failure ends the wait, and the held step is given back.
+                self._plan.hold(vector, step)
+                recorded = await self._intake.wait(pause, stop_on_failure=True)
+                continue
+            self._pacer.sent(step.command, now, paced=paced)
             try:
                 executed = await self._executor.run(step.command)
             except UnsupportedCommand as error:
@@ -304,7 +320,7 @@ class SessionOrchestrator:
                 self._plan.disable(vector)
                 continue
             self._executed += 1
-            self._plan.issued(vector, step, executed.entry.finished_at)
+            self._plan.issued(vector, step, executed.entry.sequence)
             self._count_failure(step.command, executed)
 
     async def _recovering(self, step: _Recover) -> _Next:
@@ -438,6 +454,8 @@ class SessionOrchestrator:
     def _count_failure(self, command: ActionCommand, executed: Executed) -> None:
         """Five failed commands in a row end the session; a refused intent is no failure."""
         if isinstance(command, SendIntentCommand) and executed.failed and not executed.raised:
+            assert self._recorder is not None
+            self._recorder.refused(executed.entry.sequence)
             self._refused_intents += 1
             component = command.intent.component
             if component is not None and component.kind is ComponentKind.SERVICE:

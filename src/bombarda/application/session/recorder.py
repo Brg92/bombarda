@@ -10,8 +10,11 @@ from datetime import datetime, timedelta
 
 from bombarda.application.event_bus import DomainEventBus
 from bombarda.application.session.clock import Clock
+from bombarda.application.session.parameters import SessionParameters
+from bombarda.domain.command_history import ExecutedCommand
 from bombarda.domain.commands import LaunchAppCommand, SendIntentCommand
 from bombarda.domain.crash import CaptureGap, CrashEvent
+from bombarda.domain.crash_attribution import attribute
 from bombarda.domain.crash_facts import CrashFacts, TriggerClass
 from bombarda.domain.crash_group import CrashOccurrence
 from bombarda.domain.crash_signature import signature_of
@@ -64,10 +67,15 @@ class LaunchLedger:
 
 @dataclass(frozen=True)
 class Recorded:
-    """A crash that was recorded. `current` is a failure of the latest launch (V-7)."""
+    """A crash that was recorded. `current` is a failure of the latest launch (V-7).
+
+    `resume_after` and `paced` say what to send again after it (`Attribution`).
+    """
 
     occurrence: CrashOccurrence
     current: bool
+    resume_after: int | None
+    paced: bool
 
 
 class CrashRecorder:
@@ -78,12 +86,20 @@ class CrashRecorder:
         clock: Clock,
         ledger: LaunchLedger,
         offset: ClockOffset,
+        parameters: SessionParameters,
     ) -> None:
         self._context = context
         self._bus = bus
         self._clock = clock
         self._ledger = ledger
         self._offset = offset
+        self._settle_window = timedelta(seconds=parameters.settle_window)
+        self._interval = timedelta(seconds=parameters.intent_interval)
+        self._refused: set[int] = set()
+
+    def refused(self, sequence: int) -> None:
+        """The system answered that it did not deliver the Intent of `sequence`."""
+        self._refused.add(sequence)
 
     def record(self, raw: CrashEvent) -> Recorded:
         """Save the crash in the context, then publish it (ADR-0028)."""
@@ -91,12 +107,22 @@ class CrashRecorder:
         assert app is not None, "a crash is recorded after BOOTSTRAP has the app"
         event = replace(raw, occurred_at=self._offset.to_host(raw.occurred_at))
         history = self._context.history
+        entries = history.until(event.occurred_at)
+        found = attribute(
+            entries,
+            event.stack,
+            event.occurred_at,
+            settle_window=self._settle_window,
+            interval=self._interval,
+            refused=self._refused,
+        )
         occurrence = CrashOccurrence(
             event,
             signature_of(event, app.namespaces, app.native_libraries),
-            self._facts(event),
-            history.until(event.occurred_at),
+            self._facts(event, found.blamed),
+            entries,
             history.truncated,
+            None if found.blamed is None else found.blamed.sequence,
         )
         self._context.occurrences = (*self._context.occurrences, occurrence)
         self._bus.publish(CrashDetected(self._context.id, self._clock.utc_now(), event))
@@ -104,7 +130,7 @@ class CrashRecorder:
         current = (
             event.kind.is_failure and latest is not None and event.occurred_at >= latest.started_at
         )
-        return Recorded(occurrence, current)
+        return Recorded(occurrence, current, found.resume_after, found.paced)
 
     def record_gap(self, gap: CaptureGap) -> None:
         converted = CrashStreamGap(
@@ -117,23 +143,21 @@ class CrashRecorder:
         self._context.gaps = (*self._context.gaps, converted)
         self._bus.publish(converted)
 
-    def _facts(self, event: CrashEvent) -> CrashFacts:
-        """The facts of §4.2, by the time the crash happened and not the time it was seen."""
-        entries = self._context.history.until(event.occurred_at)
-        last = entries[-1] if entries else None
-        if last is None:
+    def _facts(self, event: CrashEvent, blamed: ExecutedCommand | None) -> CrashFacts:
+        """The facts of §4.2 about the blamed command, by when the crash happened."""
+        if blamed is None:
             trigger = TriggerClass.UNKNOWN
-        elif isinstance(last.command, SendIntentCommand):
+        elif isinstance(blamed.command, SendIntentCommand):
             trigger = TriggerClass.EXTERNAL_INTENT
         else:
             trigger = TriggerClass.USER_FLOW
         during_startup = in_crash_loop = False
         if (
-            last is not None
+            blamed is not None
             and event.kind.is_failure
-            and isinstance(last.command, LaunchAppCommand)
+            and isinstance(blamed.command, LaunchAppCommand)
         ):
-            launch = self._ledger.of_sequence(last.sequence)
+            launch = self._ledger.of_sequence(blamed.sequence)
             if launch is not None:
                 during_startup = launch.stable_at is None or launch.stable_at > event.occurred_at
                 previous = self._ledger.before(launch)

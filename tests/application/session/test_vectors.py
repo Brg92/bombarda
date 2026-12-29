@@ -1,9 +1,11 @@
 # SPDX-License-Identifier: Apache-2.0
-"""The vectors of M3 and how a stressing pass takes turns, resumes and re-issues once."""
+"""The vectors of M3 and how a stressing pass takes turns, resumes and re-issues."""
 
 from dataclasses import replace
 from datetime import timedelta
 from itertools import islice
+
+import pytest
 
 from bombarda.application.session.stressing import StressPlan
 from bombarda.application.session.vectors import (
@@ -20,11 +22,9 @@ from bombarda.domain.session_config import (
     NavigationMode,
     SessionConfig,
 )
-from tests.fakes.clock import ManualClock
 from tests.fakes.dummy_app import DUMMY_APP
 from tests.fakes.scripted_vector import INTENT, RESTART, ScriptedVector
 
-NOW = ManualClock().utc_now()
 SAFE = frozenset({ChaosVector.INTENT_FUZZING_SAFE})
 
 
@@ -131,40 +131,77 @@ def test_a_disabled_vector_is_skipped_and_listed() -> None:
     assert plan.disabled == ("scripted",)
 
 
-def issue(plan: StressPlan, seconds: float) -> tuple[ScriptedVector, Step]:
+def issue(plan: StressPlan, sequence: int) -> tuple[ScriptedVector, Step]:
     picked = plan.next()
     assert picked is not None
     vector, step = picked
-    plan.issued(vector, step, NOW + timedelta(seconds=seconds))
+    plan.issued(vector, step, sequence)
     assert isinstance(vector, ScriptedVector)
     return vector, step
 
 
-def test_after_a_failure_the_commands_that_finished_after_it_are_issued_again_once() -> None:
+def test_after_a_failure_everything_after_the_blamed_command_is_issued_again() -> None:
     vector = ScriptedVector([INTENT] * 5)
     plan = StressPlan([vector])
-    for seconds in (1, 2, 3, 4):
-        issue(plan, seconds)
+    for sequence in (1, 2, 3, 4):
+        issue(plan, sequence)
 
-    plan.after_failure(NOW + timedelta(seconds=2.5))
+    plan.after_failure(2, paced=False)
 
     assert vector.rewound == [2]
-    issue(plan, 5)  # position 2 again
-    issue(plan, 6)  # position 3 again
-    # The same two fail again: they are not given a second time.
-    plan.after_failure(NOW + timedelta(seconds=4.5))
-    assert vector.rewound == [2]
+    assert issue(plan, 5)[1].position == 2
+    assert issue(plan, 6)[1].position == 3
+    # A second crash in the same range: nothing is given up because it was sent twice.
+    plan.after_failure(5, paced=False)
+    assert vector.rewound == [2, 3]
 
 
-def test_a_failure_before_every_command_issues_nothing_again() -> None:
+@pytest.mark.parametrize("resume_after", [2, None])
+def test_a_failure_after_every_command_issues_nothing_again(resume_after: int | None) -> None:
     vector = ScriptedVector([INTENT] * 3)
     plan = StressPlan([vector])
     issue(plan, 1)
     issue(plan, 2)
 
-    plan.after_failure(NOW + timedelta(seconds=10))
+    plan.after_failure(resume_after, paced=False)
 
     assert vector.rewound == []
+
+
+def test_a_held_step_is_given_again() -> None:
+    vector = ScriptedVector([INTENT] * 3)
+    plan = StressPlan([vector])
+    picked = plan.next()
+    assert picked is not None
+
+    plan.hold(*picked)
+
+    assert plan.next() == picked
+
+
+def test_a_held_step_that_a_failure_interrupts_is_not_lost() -> None:
+    vector = ScriptedVector([INTENT] * 3)
+    plan = StressPlan([vector])
+    issue(plan, 1)
+    picked = plan.next()
+    assert picked is not None
+    plan.hold(*picked)
+
+    plan.after_failure(1, paced=False)
+
+    assert issue(plan, 2)[1].position == 1
+
+
+def test_a_searched_range_ends_at_the_last_command_sent_before_the_failure() -> None:
+    vector = ScriptedVector([INTENT] * 6)
+    plan = StressPlan([vector])
+    for sequence in (1, 2, 3, 4):
+        issue(plan, sequence)
+
+    plan.after_failure(1, paced=True)
+
+    paced = [plan.paced(*issue(plan, sequence)) for sequence in (5, 6, 7, 8)]
+    assert paced == [True, True, True, False]
 
 
 def test_a_spent_vector_has_steps_again_after_a_rewind() -> None:
@@ -174,6 +211,6 @@ def test_a_spent_vector_has_steps_again_after_a_rewind() -> None:
     issue(plan, 2)
     assert plan.next() is None
 
-    plan.after_failure(NOW)
+    plan.after_failure(1, paced=False)
 
     assert plan.next() is not None
