@@ -31,7 +31,7 @@ from bombarda.infrastructure.platforms.android.transport.process import run_bloc
 from tests.fakes.embedded_adb import forbid_embedded_adb
 
 pytestmark = [
-    # `adbutils` leaves the socket of a refused connection or request to the garbage collector.
+    # `adbutils` leaves the socket of a failed connection to the garbage collector.
     pytest.mark.filterwarnings("ignore::ResourceWarning"),
     pytest.mark.filterwarnings("ignore::pytest.PytestUnraisableExceptionWarning"),
 ]
@@ -130,6 +130,16 @@ def _transport(server: FakeAdbServer, timeout: float = 5.0) -> AdbTransport:
     return AdbTransport("127.0.0.1", server.port, timeout)
 
 
+def _refused_request(transport: AdbTransport, kind: str, path: Path) -> None:
+    match kind:
+        case "shell":
+            transport.getprop("GONE")
+        case "sync":
+            transport.pull("GONE", "/data/app/base.apk", path)
+        case _:
+            transport.devices_text()
+
+
 def _closed_port() -> int:
     with socket.socket() as probe:
         probe.bind(("127.0.0.1", 0))
@@ -198,6 +208,25 @@ def test_returns_the_output_of_the_package_listing_commands(server: FakeAdbServe
 def test_an_unknown_device_is_unavailable(server: FakeAdbServer) -> None:
     with pytest.raises(DeviceUnavailable, match="not found"):
         _transport(server).getprop("GONE")
+
+
+@pytest.mark.parametrize("request_kind", ["shell", "sync", "host"])
+def test_a_refused_request_leaves_no_socket_open(
+    server: FakeAdbServer,
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+    request_kind: str,
+) -> None:
+    server.refuse_listing = True
+    opened: list[socket.socket] = []
+    # Held here, so that the garbage collector cannot close them first.
+    monkeypatch.setattr(adb_module, "watch_socket", opened.append)
+
+    with pytest.raises(PortError):
+        _refused_request(_transport(server), request_kind, tmp_path / "file")
+
+    assert opened
+    assert [connection.fileno() for connection in opened] == [-1] * len(opened)
 
 
 def test_a_refused_listing_is_a_port_error(server: FakeAdbServer) -> None:
